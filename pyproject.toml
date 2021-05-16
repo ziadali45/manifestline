@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=60.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "manifestline"
+version = "0.1.0"
+description = "International freight-forwarding operations CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Manifestline contributors" }]
+dependencies = [
+    "jsonschema>=3.2",
+    "prometheus-client>=0.9",
+]
+
+[project.scripts]
+manifestline = "manifestline.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=0.930",
+    "pip-audit>=1.0",
+    "pytest>=6.2",
+    "pytest-cov>=3.0",
+    "flake8>=4.0",
+    "types-jsonschema>=3.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/manifestline"]
+
+[tool.flake8]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests", "tools"]
+
+[tool.flake8.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.flake8.per-file-ignores]
+"src/manifestline/reports.py" = ["E402"]
+"src/manifestline/checks.py" = ["E402"]
+"src/manifestline/calculators.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = "src/manifestline"
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = ["slow: long-running checks"]
