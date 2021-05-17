@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-type-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: pip install -e . --all-groups --locked
+      - run: flake8 src tests tools
+      - run: flake8 --statistics src tests tools
+      - run: mypy
+      - run: python3 tools/duplication.py --max-filtered 24.5 --max-blocks 24
+      - run: pip-audit
+
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e . --all-groups --locked
+      - run: pytest --cov=manifestline --cov-fail-under=90 -q
