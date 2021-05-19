@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Verify tag matches package version
+        run: |
+          version=$(uv run python -c "import manifestline; print(manifestline.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME"
+      - run: uv sync --all-groups --locked
+      - run: uv run pytest -q
+      - run: uv build
+      - name: Container smoke
+        run: |
+          docker build -t manifestline:smoke .
+          docker run --rm manifestline:smoke --db /tmp/smoke.db health
+      # Publishing uses OIDC trusted publishing; enable the PyPI
+      # trusted publisher for this repository before uncommenting.
+      # - uses: pypa/gh-action-pypi-publish@release/v1
