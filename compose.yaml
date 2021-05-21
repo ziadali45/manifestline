@@ -1,0 +1,9 @@
+services:
+  manifestline:
+    build: .
+    volumes:
+      - manifestline-data:/data
+    command: ["--db", "/data/manifestline.db", "health"]
+
+volumes:
+  manifestline-data:
