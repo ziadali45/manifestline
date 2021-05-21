@@ -1,0 +1,114 @@
+# Manifestline
+
+International freight-forwarding operations CLI. Manifestline tracks
+shippers and consignees, bookings, shipments and bills of lading,
+carriers and routes, customs declarations and duty, documents,
+tracking milestones, charges and invoicing, sanctions screening and
+compliance, operations, staffing and client-portal sharing — in one
+local SQLite database with an audited, typed command surface.
+
+Scope: freight forwarding only. It is not a public-transit planner,
+not inventory or warehousing software, and not a marina system.
+
+## Features
+
+- 160 declared record types across 20 areas, each with a workflow
+  (states and legal transitions), validated fields and audit trail.
+- Exact arithmetic: money in integer cents, rates in basis points,
+  mass in grams, length in millimetres. Fractional cents are refused.
+- Cross-record services: booking confirmation, quote acceptance, duty
+  assessment, invoice issue/payment, sanctions screening,
+  consolidation closing, milestone advance, credit position.
+- Reports (per-area books plus named freight reports), reconciliation
+  checks, a dated diary, freight calculators, import/export with
+  jsonschema contracts and per-row quarantine, scoped portal exports,
+  authorised backup/restore, Prometheus metrics and health checks.
+- Staff registry with roles (admin/operator/viewer). Actor is
+  attribution, not authentication — see `docs/security.md`.
+
+## Installation
+
+Requires Python 3.10+.
+
+```bash
+uv sync
+uv run manifestline --help
+```
+
+Or with pip:
+
+```bash
+pip install .
+manifestline --help
+```
+
+## Quick start
+
+```bash
+manifestline --db demo.db init
+manifestline --db demo.db entity create shipper \
+  --set code=ACME --set name="Acme Exports" --set country=EG
+manifestline --db demo.db entity create consignee \
+  --set code=BUYER --set name="Buyer GmbH" --set country=DE
+manifestline --db demo.db report run catalogue-summary
+manifestline --db demo.db check run all
+manifestline --db demo.db calc run volumetric-grams \
+  --set length_mm=1200 --set width_mm=1000 --set height_mm=800 --set divisor=6000
+```
+
+Exit codes: `0` answered, `1` negative or partial answer (findings,
+quarantined import rows), `2` unusable input or environment. Add
+`--json` for machine-readable output. `--actor` names the acting
+staff member for attribution and authorisation.
+
+## Configuration
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `MANIFESTLINE_DB` | SQLite database path | `./manifestline.db` |
+| `MANIFESTLINE_LOG_LEVEL` | DEBUG/INFO/WARNING/ERROR | `INFO` |
+| `MANIFESTLINE_SENTRY_DSN` | Optional error-tracking DSN | unset |
+
+See `.env.example`. Secrets come from the environment only.
+
+## Deployment
+
+The database is a single SQLite file created mode `0600` (including
+WAL/SHM sidecars). Back it up with `manifestline backup create PATH`
+and restore with `manifestline backup restore PATH`; restore verifies
+integrity and schema version before atomically replacing the live
+file. A container image is provided:
+
+```bash
+docker build -t manifestline .
+docker run --rm -v manifestline-data:/data manifestline \
+  --db /data/manifestline.db health
+```
+
+`compose.yaml` wires the same volume for local use. Run one writer at
+a time; SQLite WAL plus `BEGIN IMMEDIATE` transactions serialise
+writers safely for a small operations team.
+
+## Documentation
+
+- `docs/guide.md` — worked operations guide with executed examples.
+- `docs/command-reference.md` — generated command reference.
+- `docs/architecture.md` — layering, data model, transaction rules.
+- `docs/security.md` — threat model and residual risks.
+- `docs/runbook.md` — backup, restore, and incident procedures.
+- `CONTRIBUTING.md` — development workflow and quality gates.
+- `CHANGELOG.md` — release history.
+
+## Development
+
+```bash
+uv sync --all-groups
+make gate
+```
+
+The gate runs ruff, mypy strict, the duplication checker, pip-audit
+and the test suite with coverage. See `CONTRIBUTING.md`.
+
+## Licence
+
+MIT. See `LICENSE`.
