@@ -1,0 +1,82 @@
+"""Catalogue registry: every declared entity, indexed by name and area."""
+
+from __future__ import annotations
+
+from manifestline import (
+    catalog_bookings,
+    catalog_carriers,
+    catalog_charges,
+    catalog_compliance,
+    catalog_customs,
+    catalog_digital,
+    catalog_documents,
+    catalog_finance_ops,
+    catalog_insurance,
+    catalog_operations,
+    catalog_parties,
+    catalog_portal,
+    catalog_pricing,
+    catalog_projects,
+    catalog_quality,
+    catalog_shipments,
+    catalog_staffing,
+    catalog_sustainability,
+    catalog_tracking,
+    catalog_trade_finance,
+)
+from manifestline.declarations import Entity
+from manifestline.errors import refuse
+
+_MODULES = (
+    catalog_parties,
+    catalog_bookings,
+    catalog_shipments,
+    catalog_carriers,
+    catalog_customs,
+    catalog_documents,
+    catalog_tracking,
+    catalog_charges,
+    catalog_compliance,
+    catalog_operations,
+    catalog_staffing,
+    catalog_portal,
+    catalog_insurance,
+    catalog_trade_finance,
+    catalog_sustainability,
+    catalog_pricing,
+    catalog_projects,
+    catalog_quality,
+    catalog_digital,
+    catalog_finance_ops,
+)
+
+ENTITIES: tuple[Entity, ...] = tuple(entity for module in _MODULES for entity in module.ENTITIES)
+BY_NAME: dict[str, Entity] = {entity.name: entity for entity in ENTITIES}
+AREAS: tuple[str, ...] = tuple(dict.fromkeys(entity.area for entity in ENTITIES))
+
+
+def entity(name: str) -> Entity:
+    try:
+        return BY_NAME[name]
+    except KeyError:
+        raise refuse("unknown_entity", f"unknown entity: {name!r}") from None
+
+
+def by_area(area: str) -> tuple[Entity, ...]:
+    return tuple(item for item in ENTITIES if item.area == area)
+
+
+def validate_catalog() -> list[str]:
+    """Cross-entity declaration checks; returns problem descriptions."""
+    problems: list[str] = []
+    if len(BY_NAME) != len(ENTITIES):
+        problems.append("duplicate entity names")
+    for item in ENTITIES:
+        for item_field in item.fields:
+            if item_field.kind == "ref" and item_field.ref not in BY_NAME:
+                problems.append(f"{item.name}.{item_field.name} refs unknown {item_field.ref}")
+        if item.money_field and not item.has_field(item.money_field):
+            problems.append(f"{item.name} money_field not declared")
+        if item.diary_date and not item.has_field(item.diary_date):
+            problems.append(f"{item.name} diary_date not declared")
+    return problems
