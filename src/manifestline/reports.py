@@ -1,0 +1,170 @@
+"""Reports: SQL-aggregated books over the catalogue.
+
+Generic per-area reports derive from declarations; named reports add
+freight-specific derivations. Renderers format only — every number is
+computed here or in SQL, never in the CLI.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from manifestline import catalog
+from manifestline.engine import Engine
+from manifestline.errors import refuse
+from manifestline.validation import format_cents, ratio_bp
+
+ReportFunc = Callable[[Engine, str], dict[str, Any]]
+
+
+def _area_report(area: str) -> ReportFunc:
+    def run(engine: Engine, actor: str) -> dict[str, Any]:
+        entities: dict[str, Any] = {}
+        for entity in catalog.by_area(area):
+            entry: dict[str, Any] = {
+                "records": engine.store.count(entity),
+                "by_state": engine.group_count(actor, entity.name, "state"),
+            }
+            if entity.money_field:
+                total, known = engine.money_totals(actor, entity.name, entity.money_field)
+                entry["money_field"] = entity.money_field
+                entry["money_total"] = format_cents(total)
+                entry["money_known"] = known
+            entities[entity.name] = entry
+        return {"area": area, "entities": entities}
+
+    return run
+
+
+def shipments_by_mode(engine: Engine, actor: str) -> dict[str, Any]:
+    return {"by_mode": engine.group_count(actor, "shipment", "mode")}
+
+
+def shipments_by_state(engine: Engine, actor: str) -> dict[str, Any]:
+    return {"by_state": engine.group_count(actor, "shipment", "state")}
+
+
+def bookings_by_mode(engine: Engine, actor: str) -> dict[str, Any]:
+    return {"by_mode": engine.group_count(actor, "booking", "mode")}
+
+
+def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
+    invoices = engine.list_rows(actor, "invoice")
+    buckets = {"draft": 0, "issued": 0, "part_paid": 0, "overdue": 0, "paid": 0}
+    outstanding = 0
+    for invoice in invoices:
+        state = str(invoice["state"])
+        if state in buckets:
+            buckets[state] += 1
+        if state in {"issued", "part_paid", "overdue"}:
+            outstanding += int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
+    return {
+        "buckets": buckets,
+        "outstanding": format_cents(outstanding),
+        "outstanding_cents": outstanding,
+    }
+
+
+def charge_mix(engine: Engine, actor: str) -> dict[str, Any]:
+    charges = engine.list_rows(actor, "charge")
+    by_kind: dict[str, int] = {}
+    for charge in charges:
+        if charge["state"] == "waived":
+            continue
+        by_kind[str(charge["kind"])] = by_kind.get(str(charge["kind"]), 0) + int(
+            charge["amount_cents"]
+        )
+    return {"by_kind_cents": by_kind, "total": format_cents(sum(by_kind.values()))}
+
+
+def customs_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
+    return {
+        "declarations_by_state": engine.group_count(actor, "customs_declaration", "state"),
+        "declarations_by_regime": engine.group_count(actor, "customs_declaration", "regime"),
+        "exams_by_state": engine.group_count(actor, "customs_exam", "state"),
+    }
+
+
+def duty_collected(engine: Engine, actor: str) -> dict[str, Any]:
+    duty, known = engine.money_totals(actor, "duty_assessment", "duty_cents")
+    vat, _ = engine.money_totals(actor, "duty_assessment", "vat_cents")
+    return {"duty": format_cents(duty), "vat": format_cents(vat), "assessments_known": known}
+
+
+def screening_outcomes(engine: Engine, actor: str) -> dict[str, Any]:
+    by_state = engine.group_count(actor, "screening_check", "state")
+    total = sum(by_state.values())
+    return {"by_state": by_state, "hit_rate_bp": ratio_bp(by_state.get("hit", 0), total)}
+
+
+def exception_summary(engine: Engine, actor: str) -> dict[str, Any]:
+    return {
+        "by_kind": engine.group_count(actor, "exception_case", "kind"),
+        "by_state": engine.group_count(actor, "exception_case", "state"),
+    }
+
+
+def carrier_mix(engine: Engine, actor: str) -> dict[str, Any]:
+    return {
+        "carriers_by_mode": engine.group_count(actor, "carrier", "mode"),
+        "routes_by_state": engine.group_count(actor, "service_route", "state"),
+    }
+
+
+def document_status(engine: Engine, actor: str) -> dict[str, Any]:
+    return {
+        "documents_by_type": engine.group_count(actor, "document", "doc_type"),
+        "checks_by_state": engine.group_count(actor, "document_check", "state"),
+    }
+
+
+def audit_summary(engine: Engine, actor: str) -> dict[str, Any]:
+    engine.authorize_read(actor)
+    return {"counts": engine.store.audit_counts()}
+
+
+def catalogue_summary(engine: Engine, actor: str) -> dict[str, Any]:
+    engine.authorize_read(actor)
+    return {
+        "areas": list(catalog.AREAS),
+        "entities": len(catalog.ENTITIES),
+        "records": sum(engine.store.count(entity) for entity in catalog.ENTITIES),
+    }
+
+
+REGISTRY: dict[str, ReportFunc] = {
+    **{f"area-{area}": _area_report(area) for area in catalog.AREAS},
+    "shipments-by-mode": shipments_by_mode,
+    "shipments-by-state": shipments_by_state,
+    "bookings-by-mode": bookings_by_mode,
+    "invoice-ageing": invoice_ageing,
+    "charge-mix": charge_mix,
+    "customs-pipeline": customs_pipeline,
+    "duty-collected": duty_collected,
+    "screening-outcomes": screening_outcomes,
+    "exception-summary": exception_summary,
+    "carrier-mix": carrier_mix,
+    "document-status": document_status,
+    "audit-summary": audit_summary,
+    "catalogue-summary": catalogue_summary,
+}
+
+
+def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
+    try:
+        func = REGISTRY[name]
+    except KeyError:
+        raise refuse("bad_value", f"unknown report: {name!r}") from None
+    return func(engine, actor)
+
+
+from manifestline import reports_depth as _depth
+from manifestline import reports_depth2 as _depth2
+
+REGISTRY.update(_depth.REGISTRY)
+REGISTRY.update(_depth2.REGISTRY)
+
+from manifestline import reports_depth3 as _depth3
+
+REGISTRY.update(_depth3.REGISTRY)
