@@ -1,0 +1,171 @@
+"""Shared fixtures and seed helpers, imported by every test module."""
+
+from __future__ import annotations
+
+import itertools
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from manifestline import catalog
+from manifestline.engine import Engine
+from manifestline.store import Store
+
+ACTOR = "operator"
+_counter = itertools.count(1)
+
+
+@pytest.fixture()
+def engine(tmp_path: Path) -> Engine:
+    return Engine(Store(tmp_path / "test.db"))
+
+
+def unique_token() -> str:
+    return f"T{next(_counter):05d}"
+
+
+def payload_for(engine: Engine, entity_name: str, **overrides: Any) -> dict[str, Any]:
+    """Build a valid payload, creating referenced records recursively."""
+    entity = catalog.entity(entity_name)
+    payload: dict[str, Any] = {}
+    for item in entity.fields:
+        if item.name in overrides:
+            continue
+        if not item.required:
+            continue
+        if item.kind == "ref":
+            payload[item.name] = make(engine, str(item.ref))["id"]
+        elif item.kind == "enum":
+            payload[item.name] = item.choices[0]
+        elif item.kind == "date":
+            payload[item.name] = "2027-01-15"
+        elif item.kind in {"cents", "count", "bp", "grams", "mm"}:
+            payload[item.name] = 100
+        elif item.kind == "bool":
+            payload[item.name] = True
+        elif item.name in {"code", "reference", "number", "email"}:
+            token = unique_token()
+            payload[item.name] = f"{token.lower()}@example.com" if item.name == "email" else token
+        elif item.name == "role":
+            payload[item.name] = "operator"
+        else:
+            payload[item.name] = f"{item.name} value"
+    payload.update(overrides)
+    return payload
+
+
+def make(engine: Engine, entity_name: str, **overrides: Any) -> dict[str, Any]:
+    if entity_name == "staff_member" and not engine.list_rows(ACTOR, "staff_member"):
+        overrides.setdefault("code", ACTOR)
+        overrides.setdefault("role", "admin")
+    return engine.create(ACTOR, entity_name, payload_for(engine, entity_name, **overrides))
+
+
+def make_shipper(engine: Engine, **overrides: Any) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "code": unique_token(),
+        "name": "Acme Exports",
+        "country": "EG",
+    }
+    defaults.update(overrides)
+    return engine.create(ACTOR, "shipper", defaults)
+
+
+def make_consignee(engine: Engine, **overrides: Any) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "code": unique_token(),
+        "name": "Buyer GmbH",
+        "country": "DE",
+    }
+    defaults.update(overrides)
+    return engine.create(ACTOR, "consignee", defaults)
+
+
+def make_shipment(engine: Engine, **overrides: Any) -> dict[str, Any]:
+    shipper = make_shipper(engine)
+    consignee = make_consignee(engine)
+    defaults: dict[str, Any] = {
+        "reference": unique_token(),
+        "shipper": shipper["id"],
+        "consignee": consignee["id"],
+        "mode": "sea",
+        "origin": "EGALY",
+        "destination": "DEHAM",
+    }
+    defaults.update(overrides)
+    return engine.create(ACTOR, "shipment", defaults)
+
+
+def make_invoice(engine: Engine, *, total_cents: int = 240_000) -> dict[str, Any]:
+    shipper = make_shipper(engine)
+    account = engine.create(
+        ACTOR,
+        "client_account",
+        {
+            "code": unique_token(),
+            "shipper": shipper["id"],
+            "currency": "USD",
+            "credit_limit_cents": 1_000_000,
+        },
+    )
+    invoice = engine.create(
+        ACTOR,
+        "invoice",
+        {
+            "number": unique_token(),
+            "client_account": account["id"],
+            "due_on": "2027-02-01",
+        },
+    )
+    engine.create(
+        ACTOR,
+        "invoice_line",
+        {
+            "invoice": invoice["id"],
+            "description": "Freight",
+            "amount_cents": total_cents,
+        },
+    )
+    return invoice
+
+
+def assert_lifecycle(engine: Engine, entity_name: str) -> None:
+    """Create, fetch, list and transition one record; assert each outcome."""
+    from manifestline import catalog as _catalog
+
+    entity = _catalog.entity(entity_name)
+    row = make(engine, entity_name)
+    assert row["state"] == entity.initial_state
+    assert row["id"].startswith(f"{entity_name}-")
+    fetched = engine.get(ACTOR, entity_name, row["id"])
+    assert fetched["id"] == row["id"]
+    listed = engine.list_rows(ACTOR, entity_name)
+    assert row["id"] in {item["id"] for item in listed}
+    if entity.transitions:
+        target = entity.transitions[0][1]
+        moved = engine.transition(ACTOR, entity_name, row["id"], target)
+        assert moved["state"] == target
+        by_state = engine.group_count(ACTOR, entity_name, "state")
+        assert by_state[target] >= 1
+
+
+def assert_requires_fields(engine: Engine, entity_name: str) -> None:
+    import pytest
+
+    from manifestline.errors import DomainError
+
+    with pytest.raises(DomainError):
+        engine.create(ACTOR, entity_name, {})
+
+
+def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:
+    """Argv for `entity create` with --set pairs, shared by CLI tests."""
+    args: list[str] = ["entity", "create", entity_name]
+    for name, value in fields.items():
+        args += ["--set", f"{name}={value}"]
+    return tuple(args)
+
+
+SHIPPER_ARGS = cli_create_args("shipper", code="ACME", name="Acme", country="EG")
+CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country="DE")
