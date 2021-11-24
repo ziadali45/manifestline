@@ -1,0 +1,84 @@
+"""Store primitives: transactions, permissions, schema guard."""
+
+import os
+import sqlite3
+import stat
+from pathlib import Path
+
+import pytest
+
+from conftest import ACTOR, make_shipper
+from manifestline import catalog
+from manifestline.engine import Engine
+from manifestline.errors import DomainError
+from manifestline.store import Store
+
+
+def test_database_permissions(tmp_path: Path) -> None:
+    path = tmp_path / "perm.db"
+    engine = Engine(Store(path))
+    make_shipper(engine)
+    engine.store.close()
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+
+
+def test_transaction_rolls_back(engine: Engine) -> None:
+    with pytest.raises(RuntimeError), engine.store.transaction():
+        make_shipper(engine, code="ROLLBACK")
+        raise RuntimeError("boom")
+    assert engine.list_rows(ACTOR, "shipper") == []
+
+
+def test_nested_transaction_joins_outer(engine: Engine) -> None:
+    with engine.store.transaction(), engine.store.transaction():
+        make_shipper(engine, code="NESTED")
+    assert len(engine.list_rows(ACTOR, "shipper")) == 1
+
+
+def test_savepoint_rolls_back_one_row(engine: Engine) -> None:
+    with engine.store.transaction():
+        make_shipper(engine, code="KEEP")
+        with pytest.raises(RuntimeError), engine.store.savepoint("sp1"):
+            make_shipper(engine, code="DROP")
+            raise RuntimeError("boom")
+    codes = [row["code"] for row in engine.list_rows(ACTOR, "shipper")]
+    assert codes == ["KEEP"]
+
+
+def test_newer_schema_refused(tmp_path: Path) -> None:
+    path = tmp_path / "future.db"
+    conn = sqlite3.connect(str(path))
+    conn.execute("CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT)")
+    conn.execute("INSERT INTO schema_meta VALUES ('version', '999')")
+    conn.commit()
+    conn.close()
+    with pytest.raises(DomainError) as caught:
+        Engine(Store(path))
+    assert caught.value.code == "schema_too_new"
+
+
+def test_additive_migration_preserves_rows(tmp_path: Path) -> None:
+    path = tmp_path / "legacy.db"
+    conn = sqlite3.connect(str(path))
+    conn.execute(
+        "CREATE TABLE shipper (id TEXT PRIMARY KEY, state TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, updated_at TEXT NOT NULL, code TEXT, "
+        "name TEXT, country TEXT)"
+    )
+    conn.execute(
+        "INSERT INTO shipper VALUES ('shipper-000001', 'active', 't', 't', 'OLD', 'Old Co', 'EG')"
+    )
+    conn.commit()
+    conn.close()
+    engine = Engine(Store(path))
+    row = engine.get(ACTOR, "shipper", "shipper-000001")
+    assert row["code"] == "OLD"
+    assert row["credit_limit_cents"] is None
+
+
+def test_integrity_and_counts(engine: Engine) -> None:
+    assert engine.store.integrity_ok()
+    assert engine.store.count(catalog.entity("shipper")) == 0
+    make_shipper(engine)
+    assert engine.store.count(catalog.entity("shipper")) == 1
