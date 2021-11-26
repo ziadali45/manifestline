@@ -231,11 +231,11 @@ options:
 
 ```text
 usage: manifestline service [-h]
-                            {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run}
+                            {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
                             ...
 
 positional arguments:
-  {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run}
+  {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
 
 options:
   -h, --help            show this help message and exit
