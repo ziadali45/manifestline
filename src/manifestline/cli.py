@@ -25,6 +25,7 @@ from manifestline import (
     services,
     services_depth,
     services_depth2,
+    services_depth3,
     sweeps,
 )
 from manifestline.config import Config
@@ -169,6 +170,17 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--records", type=int, required=True)
     sync.add_argument("--errors", type=int, required=True)
     sync.add_argument("--started-on", required=True)
+    detention = service_sub.add_parser("detention-position")
+    detention.add_argument("id")
+    detention.add_argument("--today")
+    detention.add_argument("--free-days", type=int, default=7)
+    landed = service_sub.add_parser("landed-cost")
+    landed.add_argument("id")
+    dunning = service_sub.add_parser("dunning-ladder")
+    dunning.add_argument("--today")
+    forecast = service_sub.add_parser("milestone-forecast")
+    forecast.add_argument("--today")
+    forecast.add_argument("--horizon-days", type=int, default=14)
 
     diary_cmd = sub.add_parser("diary", help="dated obligations")
     diary_cmd.add_argument("--today")
@@ -426,6 +438,26 @@ def _service(args: argparse.Namespace, engine: Engine, actor: str) -> int:
         row = services_depth2.record_sync_run(
             engine, actor, args.id, args.records, args.errors, started_on=args.started_on
         )
+    elif sub == "detention-position":
+        payload = services_depth3.detention_position(
+            engine, actor, args.id, today=_today(args.today), free_days=args.free_days
+        )
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "landed-cost":
+        payload = services_depth3.landed_cost(engine, actor, args.id)
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "dunning-ladder":
+        payload = services_depth3.dunning_ladder(engine, actor, today=_today(args.today))
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "milestone-forecast":
+        payload = services_depth3.milestone_forecast(
+            engine, actor, today=_today(args.today), horizon_days=args.horizon_days
+        )
+        _emit(args, payload, render_record(payload))
+        return 0
     elif sub == "credit-position":
         payload = services.credit_position(engine, actor, args.id)
         _emit(args, payload, render_record(payload))
