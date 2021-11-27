@@ -41,6 +41,7 @@ manifestline --db demo.db entity create customs_declaration --set reference=CD-1
 manifestline --db demo.db entity create declaration_line --set customs_declaration=customs_declaration-000001 --set tariff_code=0901 --set description=Coffee --set value_cents=10000.00 --set duty_bp=5
 manifestline --db demo.db entity transition customs_declaration customs_declaration-000001 submitted
 manifestline --db demo.db service assess-duty customs_declaration-000001
+manifestline --db demo.db entity transition duty_assessment duty_assessment-000001 paid
 manifestline --db demo.db report run duty-collected
 ```
 
@@ -74,4 +75,13 @@ manifestline --db demo.db export shipment
 manifestline --db demo.db portal export client_account-000001
 manifestline --db demo.db backup create demo-backup.db
 manifestline --db demo.db audit --limit 5
+```
+
+## 8. Free time, landed cost and dunning
+
+```bash
+manifestline --db demo.db service detention-position shipment-000001 --today 2027-02-10 --free-days 7
+manifestline --db demo.db service landed-cost customs_declaration-000001
+manifestline --db demo.db service dunning-ladder --today 2027-03-20
+manifestline --db demo.db service milestone-forecast --today 2027-01-01 --horizon-days 14
 ```
