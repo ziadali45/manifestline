@@ -243,3 +243,7 @@ REGISTRY.update(_depth2.REGISTRY)
 from manifestline import checks_depth3 as _depth3
 
 REGISTRY.update(_depth3.REGISTRY)
+
+from manifestline import checks_depth4 as _depth4
+
+REGISTRY.update(_depth4.REGISTRY)
