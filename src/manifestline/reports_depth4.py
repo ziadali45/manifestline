@@ -1,0 +1,80 @@
+"""Additional freight reports: free time, dunning, lanes, carriers."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+from manifestline import analytics, services_depth3
+from manifestline.engine import Engine
+from manifestline.validation import format_cents
+
+
+def detention_book(engine: Engine, actor: str) -> dict[str, Any]:
+    """Container states plus shipments past ETA still not delivered."""
+    today = date.today()
+    exposed = []
+    for shipment in engine.list_rows(actor, "shipment"):
+        if shipment["state"] in {"delivered", "closed"}:
+            continue
+        eta = shipment.get("eta")
+        if eta and date.fromisoformat(str(eta)) < today:
+            position = services_depth3.detention_position(
+                engine, actor, str(shipment["id"]), today=today
+            )
+            exposed.append(position)
+    total = sum(int(item["charge_cents"] or 0) for item in exposed)
+    return {
+        "containers_by_state": engine.group_count(actor, "container", "state"),
+        "exposed_shipments": exposed,
+        "exposure_cents": total,
+        "exposure": format_cents(total),
+    }
+
+
+def dunning_book(engine: Engine, actor: str) -> dict[str, Any]:
+    ladder = services_depth3.dunning_ladder(engine, actor, today=date.today())
+    stages = ladder["stages"]
+    total = sum(int(stage["outstanding_cents"]) for stage in stages.values())
+    return {
+        "stages": stages,
+        "outstanding_cents": total,
+        "outstanding": format_cents(total),
+        "invoices_by_state": engine.group_count(actor, "invoice", "state"),
+    }
+
+
+def lane_book(engine: Engine, actor: str) -> dict[str, Any]:
+    lanes = analytics.lane_performance(engine, actor)
+    return {
+        "lanes": lanes,
+        "lane_count": len(lanes),
+        "revenue_cents": sum(int(lane["revenue_cents"]) for lane in lanes),
+    }
+
+
+def carrier_book(engine: Engine, actor: str) -> dict[str, Any]:
+    carriers = analytics.carrier_scorecard(engine, actor)
+    return {
+        "carriers": carriers,
+        "carrier_count": len(carriers),
+        "legs": sum(int(carrier["legs"]) for carrier in carriers),
+    }
+
+
+def milestone_book(engine: Engine, actor: str) -> dict[str, Any]:
+    forecast = services_depth3.milestone_forecast(engine, actor, today=date.today())
+    return {
+        "by_state": engine.group_count(actor, "milestone", "state"),
+        "by_kind": engine.group_count(actor, "milestone", "kind"),
+        "forecast": forecast,
+    }
+
+
+REGISTRY: dict[str, Any] = {
+    "detention-book": detention_book,
+    "dunning-book": dunning_book,
+    "lane-book": lane_book,
+    "carrier-book": carrier_book,
+    "milestone-book": milestone_book,
+}
