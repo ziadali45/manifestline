@@ -213,3 +213,7 @@ def run(name: str, values: dict[str, int]) -> int | list[int] | None:
 from manifestline import calculators_depth as _depth
 
 REGISTRY.update(_depth.REGISTRY)
+
+from manifestline import calculators_depth2 as _depth2
+
+REGISTRY.update(_depth2.REGISTRY)
