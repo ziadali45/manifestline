@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-from conftest import ACTOR, make, make_invoice, make_shipment
 
+from conftest import ACTOR, make, make_invoice, make_shipment
 from manifestline import services, services_depth3
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
