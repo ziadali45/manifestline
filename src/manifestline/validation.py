@@ -92,3 +92,10 @@ def ratio_bp(part: int, whole: int) -> int | None:
     if whole <= 0:
         return None
     return (part * FULL_BP + whole // 2) // whole
+
+
+def positive(name: str, value: int) -> int:
+    """Refuse non-positive calculator inputs with a typed error."""
+    if value <= 0:
+        raise refuse("bad_value", f"{name} must be positive")
+    return value
