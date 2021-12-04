@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline import analytics, services_depth3
+from manifestline import analytics, analytics_depth, services_depth3
 from manifestline.engine import Engine
 from manifestline.validation import format_cents
 
@@ -71,7 +71,29 @@ def milestone_book(engine: Engine, actor: str) -> dict[str, Any]:
     }
 
 
+def quote_funnel_book(engine: Engine, actor: str) -> dict[str, Any]:
+    return {"by_mode": analytics_depth.quote_funnel_by_mode(engine, actor)}
+
+
+def payload_safety_book(engine: Engine, actor: str) -> dict[str, Any]:
+    return analytics_depth.container_payload_safety(engine, actor)
+
+
+def duty_variance_book(engine: Engine, actor: str) -> dict[str, Any]:
+    rows = analytics_depth.duty_variance(engine, actor)
+    return {"declarations": rows, "declaration_count": len(rows)}
+
+
+def charge_mix_book(engine: Engine, actor: str) -> dict[str, Any]:
+    rows = analytics_depth.charge_mix(engine, actor)
+    return {"by_kind": rows, "kind_count": len(rows)}
+
+
 REGISTRY: dict[str, Any] = {
+    "quote-funnel-book": quote_funnel_book,
+    "payload-safety-book": payload_safety_book,
+    "duty-variance-book": duty_variance_book,
+    "charge-mix-book": charge_mix_book,
     "detention-book": detention_book,
     "dunning-book": dunning_book,
     "lane-book": lane_book,
