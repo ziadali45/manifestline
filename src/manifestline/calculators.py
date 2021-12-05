@@ -216,4 +216,6 @@ REGISTRY.update(_depth.REGISTRY)
 
 from manifestline import calculators_depth2 as _depth2
 
-REGISTRY.update(_depth2.REGISTRY)
+REGISTRY.update(
+    {name: _calc(name, desc, params, func) for name, desc, params, func in _depth2.FUNCTIONS}  # type: ignore[arg-type]
+)
