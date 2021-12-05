@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from manifestline import services_depth3
-from manifestline.calculators import Calculator, _calc, _positive
 from manifestline.errors import refuse
 from manifestline.validation import apply_bp
+from manifestline.validation import positive as _positive
 
 
 def demurrage_cents(days_used: int, free_days: int, containers: int) -> int:
@@ -33,32 +33,24 @@ def storage_cents(pallets: int, days: int, rate_cents_per_day: int) -> int:
     return pallets * days * rate_cents_per_day
 
 
-REGISTRY: dict[str, Calculator] = {
-    item.name: item
-    for item in (
-        _calc(
-            "demurrage-tiered",
-            "Tiered demurrage beyond free time",
-            "days_used free_days containers",
-            demurrage_cents,
-        ),
-        _calc(
-            "landed-cost-duty",
-            "Value plus duty plus freight",
-            "value_cents duty_bp freight_cents",
-            landed_cost_cents,
-        ),
-        _calc(
-            "late-interest",
-            "Simple late-payment interest",
-            "outstanding_cents annual_bp days_overdue",
-            late_interest_cents,
-        ),
-        _calc(
-            "storage",
-            "Pallet storage by day",
-            "pallets days rate_cents_per_day",
-            storage_cents,
-        ),
-    )
-}
+FUNCTIONS: tuple[tuple[str, str, str, object], ...] = (
+    (
+        "demurrage-tiered",
+        "Tiered demurrage beyond free time",
+        "days_used free_days containers",
+        demurrage_cents,
+    ),
+    (
+        "landed-cost-duty",
+        "Value plus duty plus freight",
+        "value_cents duty_bp freight_cents",
+        landed_cost_cents,
+    ),
+    (
+        "late-interest",
+        "Simple late-payment interest",
+        "outstanding_cents annual_bp days_overdue",
+        late_interest_cents,
+    ),
+    ("storage", "Pallet storage by day", "pallets days rate_cents_per_day", storage_cents),
+)
