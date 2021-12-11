@@ -71,8 +71,5 @@ def test_depth_calculators_exact() -> None:
         == 7_300
     )
     assert (
-        calculators.run(
-            "storage", {"pallets": 10, "days": 30, "rate_cents_per_day": 150}
-        )
-        == 45_000
+        calculators.run("storage", {"pallets": 10, "days": 30, "rate_cents_per_day": 150}) == 45_000
     )
