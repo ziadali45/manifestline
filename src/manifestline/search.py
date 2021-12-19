@@ -31,16 +31,12 @@ def search(engine: Engine, actor: str, query: str, *, limit: int = 20) -> dict[s
         text_fields = [item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}]
         if not text_fields:
             continue
-        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in text_fields)
-        rows = engine.store.conn.execute(
-            f"SELECT * FROM {entity.name} WHERE {clauses} ORDER BY id",
-            [pattern] * len(text_fields),
-        ).fetchall()
+        rows = engine.store.search_rows(entity, text_fields, pattern)
         if rows:
             total += len(rows)
             results[entity.name] = {
                 "total": len(rows),
-                "records": [dict(row) for row in rows[:limit]],
+                "records": rows[:limit],
                 "truncated": len(rows) > limit,
             }
     return {"query": query, "total": total, "results": results}
