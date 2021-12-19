@@ -11,6 +11,7 @@ import logging
 import sys
 from typing import Any
 
+import structlog
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
 from manifestline import catalog
@@ -18,13 +19,20 @@ from manifestline.config import Config
 from manifestline.engine import Engine
 
 
-def configure_logging(config: Config) -> logging.Logger:
-    logger = logging.getLogger("manifestline")
-    if not logger.handlers:
-        handler = logging.StreamHandler(sys.stderr)
-        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
-        logger.addHandler(handler)
-    logger.setLevel(config.log_level)
+def configure_logging(config: Config) -> structlog.stdlib.BoundLogger:
+    """Structured JSON logging via structlog, level from config."""
+    logging.basicConfig(format="%(message)s", stream=sys.stderr, level=config.log_level)
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.add_log_level,
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.processors.JSONRenderer(),
+        ],
+        wrapper_class=structlog.make_filtering_bound_logger(getattr(logging, config.log_level)),
+        cache_logger_on_first_use=True,
+    )
+    logger: structlog.stdlib.BoundLogger = structlog.get_logger("manifestline")
     return logger
 
 
