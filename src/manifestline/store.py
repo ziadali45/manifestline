@@ -245,6 +245,21 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def search_rows(self, entity: Entity, field_names: list[str], pattern: str) -> list[Row]:
+        """LIKE search over declared text-like fields; pattern is bound."""
+        allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
+        unknown = [name for name in field_names if name not in allowed]
+        if unknown:
+            raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
+        if not field_names:
+            return []
+        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
+        rows = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE {clauses} ORDER BY id",
+            [pattern] * len(field_names),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
         return int(row["n"])

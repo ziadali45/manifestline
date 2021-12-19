@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from manifestline import services
 from manifestline.checks import _finding
 from manifestline.engine import Engine
 
@@ -66,8 +67,6 @@ def delivery_orders_expired(engine: Engine, actor: str, today: date) -> list[dic
 
 
 def credit_limit_breaches(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    from manifestline import services
-
     findings = []
     for account in engine.list_rows(actor, "client_account"):
         position = services.credit_position(engine, actor, str(account["id"]))
