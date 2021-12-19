@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from manifestline import catalog
@@ -37,8 +37,6 @@ def diary(
 
 
 def _plus_days(today: date, days: int) -> str:
-    from datetime import timedelta
-
     return (today + timedelta(days=days)).isoformat()
 
 
