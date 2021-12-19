@@ -142,12 +142,12 @@ def assert_lifecycle(engine: Engine, entity_name: str) -> None:
     assert fetched["id"] == row["id"]
     listed = engine.list_rows(ACTOR, entity_name)
     assert row["id"] in {item["id"] for item in listed}
+    by_state = engine.group_count(ACTOR, entity_name, "state")
+    assert by_state[entity.initial_state] >= 1
     if entity.transitions:
         target = entity.transitions[0][1]
         moved = engine.transition(ACTOR, entity_name, row["id"], target)
         assert moved["state"] == target
-        by_state = engine.group_count(ACTOR, entity_name, "state")
-        assert by_state[target] >= 1
 
 
 def assert_requires_fields(engine: Engine, entity_name: str) -> None:
