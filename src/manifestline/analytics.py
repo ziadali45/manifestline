@@ -78,7 +78,6 @@ def carrier_scorecard(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Legs, exceptions and on-time arrivals per carrier."""
     legs = engine.list_rows(actor, "shipment_leg")
     exceptions = engine.list_rows(actor, "exception_case")
-    shipments = {str(s["id"]): s for s in engine.list_rows(actor, "shipment")}
     exception_shipments = {str(e["shipment"]) for e in exceptions}
     by_carrier: dict[str, dict[str, Any]] = {}
     for leg in legs:
@@ -99,7 +98,6 @@ def carrier_scorecard(engine: Engine, actor: str) -> list[dict[str, Any]]:
             entry["exception_legs"] += 1
     for entry in by_carrier.values():
         entry["arrival_rate_bp"] = ratio_bp(int(entry["arrived"]), int(entry["legs"]))
-    _ = shipments
     return sorted(by_carrier.values(), key=lambda item: str(item["carrier"]))
 
 
