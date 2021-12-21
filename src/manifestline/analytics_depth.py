@@ -6,7 +6,6 @@ from datetime import date
 from typing import Any
 
 from manifestline.engine import Engine
-from manifestline.errors import refuse
 from manifestline.validation import ratio_bp
 
 
@@ -133,9 +132,3 @@ def charge_mix(engine: Engine, actor: str) -> list[dict[str, Any]]:
             }
         )
     return rows
-
-
-def assert_positive_horizon(horizon_days: int) -> int:
-    if horizon_days < 0:
-        raise refuse("bad_value", "horizon_days must not be negative")
-    return horizon_days

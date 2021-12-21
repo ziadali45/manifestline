@@ -10,9 +10,9 @@ from manifestline.engine import Engine
 from manifestline.validation import format_cents
 
 
-def detention_book(engine: Engine, actor: str) -> dict[str, Any]:
+def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
     """Container states plus shipments past ETA still not delivered."""
-    today = date.today()
+    today = today or date.today()
     exposed = []
     for shipment in engine.list_rows(actor, "shipment"):
         if shipment["state"] in {"delivered", "closed"}:
@@ -32,8 +32,8 @@ def detention_book(engine: Engine, actor: str) -> dict[str, Any]:
     }
 
 
-def dunning_book(engine: Engine, actor: str) -> dict[str, Any]:
-    ladder = services_depth3.dunning_ladder(engine, actor, today=date.today())
+def dunning_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
+    ladder = services_depth3.dunning_ladder(engine, actor, today=today or date.today())
     stages = ladder["stages"]
     total = sum(int(stage["outstanding_cents"]) for stage in stages.values())
     return {
@@ -62,8 +62,8 @@ def carrier_book(engine: Engine, actor: str) -> dict[str, Any]:
     }
 
 
-def milestone_book(engine: Engine, actor: str) -> dict[str, Any]:
-    forecast = services_depth3.milestone_forecast(engine, actor, today=date.today())
+def milestone_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
+    forecast = services_depth3.milestone_forecast(engine, actor, today=today or date.today())
     return {
         "by_state": engine.group_count(actor, "milestone", "state"),
         "by_kind": engine.group_count(actor, "milestone", "kind"),
