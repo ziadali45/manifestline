@@ -45,9 +45,7 @@ def test_milestone_and_declaration_checks(engine: Engine) -> None:
 
 def test_consolidation_past_close_check(engine: Engine) -> None:
     consolidation = make(engine, "consolidation", closes_on="2027-01-01")
-    findings = checks.run_check(
-        engine, ACTOR, "consolidations-open-past-close", today=date(2027, 1, 15)
-    )
+    findings = checks.run_check(engine, ACTOR, "consolidations-stale", today=date(2027, 1, 15))
     assert [item["id"] for item in findings] == [consolidation["id"]]
 
 

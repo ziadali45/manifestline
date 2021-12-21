@@ -5,18 +5,15 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from manifestline.checks import _finding
 from manifestline.engine import Engine
-
-
-def _finding(check: str, entity: str, record_id: object, detail: str) -> dict[str, Any]:
-    return {"check": check, "entity": entity, "id": str(record_id), "detail": detail}
 
 
 def containers_discharged(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Discharged containers not yet returned accrue detention."""
     return [
         _finding(
-            "containers-discharged",
+            "containers-awaiting-return",
             "container",
             row["id"],
             f"container {row['number']} discharged, not returned",
@@ -65,26 +62,9 @@ def declarations_unreleased(engine: Engine, actor: str, today: date) -> list[dic
     ]
 
 
-def consolidations_open_past_close(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    findings = []
-    for row in engine.list_rows(actor, "consolidation", {"state": "open"}):
-        closes = row.get("closes_on")
-        if closes and date.fromisoformat(str(closes)) < today:
-            findings.append(
-                _finding(
-                    "consolidations-open-past-close",
-                    "consolidation",
-                    row["id"],
-                    f"consolidation {row['reference']} open past close {closes}",
-                )
-            )
-    return findings
-
-
 REGISTRY: dict[str, Any] = {
-    "containers-discharged": containers_discharged,
+    "containers-awaiting-return": containers_discharged,
     "invoices-final-notice": invoices_final_notice,
     "milestones-missed": milestones_missed,
     "declarations-unreleased": declarations_unreleased,
-    "consolidations-open-past-close": consolidations_open_past_close,
 }
