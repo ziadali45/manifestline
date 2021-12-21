@@ -29,4 +29,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --all-groups --locked
-      - run: uv run pytest --cov=manifestline --cov-fail-under=90 -q
+      - run: uv run pytest --cov=manifestline --cov-fail-under=93 -q
