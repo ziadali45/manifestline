@@ -102,9 +102,7 @@ class Engine:
         values: Row = {}
         for name, value in payload.items():
             item = entity.field(name)
-            if item.readonly and not partial:
-                raise refuse("readonly_field", f"{entity.name}.{name} is derived")
-            if item.readonly and partial:
+            if item.readonly:
                 raise refuse("readonly_field", f"{entity.name}.{name} is derived")
             values[name] = self._validate_value(entity, item, value)
         if not partial:
@@ -197,7 +195,8 @@ class Engine:
                 actor, "update", entity_name, record_id, json.dumps(payload, default=str), stamp
             )
             updated = self.store.get(entity, record_id)
-            assert updated is not None
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
             return updated
 
     def write_derived(self, actor: str, entity_name: str, record_id: str, payload: Row) -> Row:
@@ -216,7 +215,8 @@ class Engine:
                 actor, "derive", entity_name, record_id, json.dumps(payload, default=str), stamp
             )
             updated = self.store.get(entity, record_id)
-            assert updated is not None
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
             return updated
 
     def transition(self, actor: str, entity_name: str, record_id: str, target: str) -> Row:
@@ -239,7 +239,8 @@ class Engine:
                 actor, "transition", entity_name, record_id, f"{current['state']}->{target}", stamp
             )
             updated = self.store.get(entity, record_id)
-            assert updated is not None
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
             return updated
 
     def find_in(
