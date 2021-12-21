@@ -58,7 +58,11 @@ def restore_backup(engine: Engine, actor: str, source: str | Path) -> Path:
         finally:
             probe.close()
         engine.store.conn.close()
-        os.replace(staging, live_path)
+        try:
+            os.replace(staging, live_path)
+        except OSError:
+            engine.store.adopt(Store(live_path))
+            raise
         for suffix in ("-wal", "-shm"):
             sidecar = Path(str(live_path) + suffix)
             if sidecar.exists():

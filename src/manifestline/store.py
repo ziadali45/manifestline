@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -33,14 +34,12 @@ class Store:
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._depth = 0
-        existed = self.path.exists()
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.conn.execute("PRAGMA busy_timeout=5000")
         self._tighten_permissions()
-        _ = existed
 
     def _tighten_permissions(self) -> None:
         if os.name != "posix":
@@ -85,6 +84,8 @@ class Store:
 
     @contextmanager
     def savepoint(self, name: str) -> Iterator[None]:
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            raise refuse("bad_value", f"bad savepoint name: {name!r}")
         self.conn.execute(f"SAVEPOINT {name}")
         try:
             yield

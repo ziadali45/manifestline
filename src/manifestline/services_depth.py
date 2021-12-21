@@ -29,12 +29,12 @@ def file_claim(
         declared = policy.get("declared_cents")
         if declared is not None and claimed_cents > int(declared):
             raise refuse("state_conflict", "claim exceeds declared value")
-        count = len(engine.list_rows(actor, "insurance_claim")) + 1
+        reference = engine.store.next_id("claim_reference").replace("claim_reference-", "CLM-")
         return engine.create(
             actor,
             "insurance_claim",
             {
-                "reference": f"CLM-{count:06d}",
+                "reference": reference,
                 "insurance_policy": policy_id,
                 "claimed_cents": claimed_cents,
                 "reported_on": reported_on,
