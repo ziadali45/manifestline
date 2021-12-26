@@ -256,3 +256,49 @@ class Engine:
     def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
         self.authorize_read(actor)
         return self.store.money_totals(catalog.entity(entity_name), field_name)
+
+    def group_totals(
+        self,
+        actor: str,
+        entity_name: str,
+        group_field: str,
+        sum_field: str,
+        *,
+        exclude_states: tuple[str, ...] = (),
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_totals(
+            catalog.entity(entity_name),
+            group_field,
+            sum_field,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
+
+    def field_totals(
+        self,
+        actor: str,
+        entity_name: str,
+        sum_fields: tuple[str, ...],
+        *,
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.field_totals(
+            catalog.entity(entity_name), sum_fields, include_states=include_states
+        )
+
+    def project(
+        self,
+        actor: str,
+        entity_name: str,
+        columns: tuple[str, ...],
+        filters: Row | None = None,
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.project(catalog.entity(entity_name), columns, filters)
+
+    def ref_set(self, actor: str, entity_name: str, field_name: str) -> set[str]:
+        self.authorize_read(actor)
+        return self.store.ref_set(catalog.entity(entity_name), field_name)
