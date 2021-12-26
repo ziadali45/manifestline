@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from manifestline.calculators import Calculator, _calc
-from manifestline.validation import positive as _positive
 from manifestline.errors import refuse
 from manifestline.validation import apply_bp, ratio_bp
+from manifestline.validation import positive as _positive
 
 
 def revenue_tonne_grams(actual_grams: int, volume_mm3: int) -> int:
