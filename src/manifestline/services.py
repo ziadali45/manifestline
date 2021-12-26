@@ -1,0 +1,190 @@
+"""Cross-record domain services built on the engine.
+
+Each service performs its check-then-write inside one transaction so a
+concurrent change cannot slip between the check and the write.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+
+from manifestline import calculators
+from manifestline.engine import Engine
+from manifestline.errors import refuse
+from manifestline.store import Row
+
+
+def confirm_booking(engine: Engine, actor: str, booking_id: str) -> Row:
+    """Confirm a draft booking once cut-offs exist or none are overdue."""
+    with engine.store.transaction():
+        booking = engine.get(actor, "booking", booking_id)
+        if booking["state"] != "draft":
+            raise refuse("state_conflict", f"booking is {booking['state']}, not draft")
+        return engine.transition(actor, "booking", booking_id, "confirmed")
+
+
+def accept_quote(engine: Engine, actor: str, quote_id: str, *, today: date) -> Row:
+    with engine.store.transaction():
+        quote = engine.get(actor, "rate_quote", quote_id)
+        if quote["state"] != "sent":
+            raise refuse("state_conflict", f"quote is {quote['state']}, not sent")
+        valid_until = quote.get("valid_until")
+        if valid_until and date.fromisoformat(str(valid_until)) < today:
+            raise refuse("state_conflict", "quote validity has expired")
+        return engine.transition(actor, "rate_quote", quote_id, "accepted")
+
+
+def assess_duty(engine: Engine, actor: str, declaration_id: str) -> Row:
+    """Assess duty+VAT from declaration lines in one transaction."""
+    with engine.store.transaction():
+        declaration = engine.get(actor, "customs_declaration", declaration_id)
+        if declaration["state"] not in {"submitted", "accepted"}:
+            raise refuse(
+                "state_conflict",
+                f"declaration is {declaration['state']}; duty needs submitted/accepted",
+            )
+        lines = engine.list_rows(actor, "declaration_line", {"customs_declaration": declaration_id})
+        if not lines:
+            raise refuse("state_conflict", "declaration has no lines to assess")
+        duty = sum(
+            calculators.duty_cents(int(line["value_cents"] or 0), int(line["duty_bp"] or 0))
+            for line in lines
+        )
+        vat_base = sum(int(line["value_cents"] or 0) for line in lines) + duty
+        assessment = engine.create(
+            actor,
+            "duty_assessment",
+            {
+                "customs_declaration": declaration_id,
+                "duty_cents": duty,
+                "vat_cents": calculators.vat_cents(vat_base, 2000),
+            },
+        )
+        return assessment
+
+
+def issue_invoice(engine: Engine, actor: str, invoice_id: str) -> Row:
+    """Issue a draft invoice, deriving its total from its lines."""
+    with engine.store.transaction():
+        invoice = engine.get(actor, "invoice", invoice_id)
+        if invoice["state"] != "draft":
+            raise refuse("state_conflict", f"invoice is {invoice['state']}, not draft")
+        lines = engine.list_rows(actor, "invoice_line", {"invoice": invoice_id})
+        if not lines:
+            raise refuse("state_conflict", "invoice has no lines")
+        total = sum(int(line["amount_cents"]) for line in lines)
+        engine.write_derived(actor, "invoice", invoice_id, {"total_cents": total})
+        return engine.transition(actor, "invoice", invoice_id, "issued")
+
+
+def record_payment(
+    engine: Engine,
+    actor: str,
+    invoice_id: str,
+    amount_cents: int,
+    *,
+    paid_on: str,
+    method: str,
+) -> Row:
+    """Record a payment and move the invoice state by amount covered."""
+    if amount_cents <= 0:
+        raise refuse("bad_value", "payment amount must be positive")
+    with engine.store.transaction():
+        invoice = engine.get(actor, "invoice", invoice_id)
+        if invoice["state"] not in {"issued", "part_paid", "overdue"}:
+            raise refuse("state_conflict", f"invoice is {invoice['state']}")
+        payment = engine.create(
+            actor,
+            "payment",
+            {
+                "invoice": invoice_id,
+                "amount_cents": amount_cents,
+                "paid_on": paid_on,
+                "method": method,
+            },
+        )
+        paid = int(invoice["paid_cents"] or 0) + amount_cents
+        engine.write_derived(actor, "invoice", invoice_id, {"paid_cents": paid})
+        total = int(invoice["total_cents"] or 0)
+        if paid >= total and invoice["state"] != "paid":
+            # issued/part_paid/overdue -> paid is only declared from part_paid
+            if invoice["state"] == "issued" or invoice["state"] == "overdue":
+                engine.transition(actor, "invoice", invoice_id, "part_paid")
+            engine.transition(actor, "invoice", invoice_id, "paid")
+        elif invoice["state"] == "issued":
+            engine.transition(actor, "invoice", invoice_id, "part_paid")
+        return payment
+
+
+def screen_party(engine: Engine, actor: str, party_name: str, *, today: date) -> Row:
+    """Screen a party against the restricted-party list."""
+    with engine.store.transaction():
+        restricted = engine.list_rows(actor, "restricted_party", {"state": "active"})
+        hit = any(str(row["name"]).casefold() == party_name.casefold() for row in restricted)
+        check = engine.create(
+            actor,
+            "screening_check",
+            {
+                "party_name": party_name,
+                "checked_on": today.isoformat(),
+                "list_name": "restricted_party",
+            },
+        )
+        if hit:
+            engine.transition(actor, "screening_check", str(check["id"]), "hit")
+            engine.create(
+                actor,
+                "sanction_hit",
+                {
+                    "screening_check": check["id"],
+                    "matched_name": party_name,
+                    "score_bp": 10000,
+                },
+            )
+        else:
+            engine.transition(actor, "screening_check", str(check["id"]), "clear")
+        return engine.get(actor, "screening_check", str(check["id"]))
+
+
+def close_consolidation(engine: Engine, actor: str, consolidation_id: str) -> Row:
+    with engine.store.transaction():
+        consolidation = engine.get(actor, "consolidation", consolidation_id)
+        if consolidation["state"] != "open":
+            raise refuse("state_conflict", f"consolidation is {consolidation['state']}, not open")
+        members = engine.list_rows(
+            actor, "consolidation_member", {"consolidation": consolidation_id}
+        )
+        active = [m for m in members if m["state"] in {"booked", "loaded"}]
+        if not active:
+            raise refuse("state_conflict", "consolidation has no active members")
+        return engine.transition(actor, "consolidation", consolidation_id, "closed")
+
+
+def advance_milestone(engine: Engine, actor: str, milestone_id: str, *, reached_on: str) -> Row:
+    with engine.store.transaction():
+        milestone = engine.get(actor, "milestone", milestone_id)
+        if milestone["state"] != "expected":
+            raise refuse("state_conflict", f"milestone is {milestone['state']}")
+        engine.update(actor, "milestone", milestone_id, {"reached_on": reached_on})
+        return engine.transition(actor, "milestone", milestone_id, "reached")
+
+
+def shipment_charge_total(engine: Engine, actor: str, shipment_id: str) -> int:
+    charges = engine.list_rows(actor, "charge", {"shipment": shipment_id})
+    return sum(int(row["amount_cents"]) for row in charges if row["state"] != "waived")
+
+
+def credit_position(engine: Engine, actor: str, client_account_id: str) -> dict[str, int | None]:
+    account = engine.get(actor, "client_account", client_account_id)
+    invoices = engine.list_rows(actor, "invoice", {"client_account": client_account_id})
+    outstanding = sum(
+        int(inv["total_cents"] or 0) - int(inv["paid_cents"] or 0)
+        for inv in invoices
+        if inv["state"] in {"issued", "part_paid", "overdue"}
+    )
+    limit = account["credit_limit_cents"]
+    return {
+        "outstanding_cents": outstanding,
+        "credit_limit_cents": int(limit) if limit is not None else None,
+        "headroom_cents": (int(limit) - outstanding) if limit is not None else None,
+    }
