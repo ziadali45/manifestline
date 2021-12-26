@@ -12,12 +12,7 @@ from dataclasses import dataclass
 
 from manifestline.errors import refuse
 from manifestline.validation import FULL_BP, apply_bp, ratio_bp
-
-
-def _positive(name: str, value: int) -> int:
-    if value <= 0:
-        raise refuse("bad_value", f"{name} must be positive")
-    return value
+from manifestline.validation import positive as _positive
 
 
 def volumetric_grams(length_mm: int, width_mm: int, height_mm: int, divisor: int) -> int:
