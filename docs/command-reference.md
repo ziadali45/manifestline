@@ -1,0 +1,252 @@
+# Command reference
+
+Generated from the CLI parser by `tools/command_reference.py`.
+
+```text
+usage: manifestline [-h] [--db DB] [--actor ACTOR] [--json]
+                    {init,health,healthcheck,metrics,catalog,entity,report,check,calc,service,diary,export,import,backup,portal,sweep,search,analytics,audit}
+                    ...
+
+International freight-forwarding operations CLI
+
+positional arguments:
+  {init,health,healthcheck,metrics,catalog,entity,report,check,calc,service,diary,export,import,backup,portal,sweep,search,analytics,audit}
+    init                initialise the database
+    health              health summary
+    healthcheck         alias of health
+    metrics             Prometheus metrics
+    catalog             list catalogue entities
+    entity              record operations
+    report              reports
+    check               reconciliation checks
+    calc                freight calculators
+    service             cross-record services
+    diary               dated obligations
+    export              export an entity as JSON
+    import              import JSON records
+    backup              backup operations
+    portal              client portal exports
+    sweep               idempotent expiry sweeps
+    search              cross-catalogue search
+    analytics           freight analytics
+    audit               audit trail
+
+options:
+  -h, --help            show this help message and exit
+  --db DB               database path (default from MANIFESTLINE_DB)
+  --actor ACTOR         acting staff code/name
+  --json                emit JSON
+```
+
+## analytics
+
+```text
+usage: manifestline analytics [-h]
+                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate}
+
+positional arguments:
+  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate}
+
+options:
+  -h, --help            show this help message and exit
+```
+
+## audit
+
+```text
+usage: manifestline audit [-h] [--limit LIMIT]
+
+options:
+  -h, --help     show this help message and exit
+  --limit LIMIT
+```
+
+## backup
+
+```text
+usage: manifestline backup [-h] {create,restore} ...
+
+positional arguments:
+  {create,restore}
+
+options:
+  -h, --help        show this help message and exit
+```
+
+## calc
+
+```text
+usage: manifestline calc [-h] {list,run} ...
+
+positional arguments:
+  {list,run}
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## catalog
+
+```text
+usage: manifestline catalog [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## check
+
+```text
+usage: manifestline check [-h] {list,run} ...
+
+positional arguments:
+  {list,run}
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## diary
+
+```text
+usage: manifestline diary [-h] [--today TODAY] [--horizon-days HORIZON_DAYS]
+
+options:
+  -h, --help            show this help message and exit
+  --today TODAY
+  --horizon-days HORIZON_DAYS
+```
+
+## entity
+
+```text
+usage: manifestline entity [-h] {create,list,get,update,transition} ...
+
+positional arguments:
+  {create,list,get,update,transition}
+
+options:
+  -h, --help            show this help message and exit
+```
+
+## export
+
+```text
+usage: manifestline export [-h] entity
+
+positional arguments:
+  entity
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## health
+
+```text
+usage: manifestline health [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## healthcheck
+
+```text
+usage: manifestline healthcheck [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## import
+
+```text
+usage: manifestline import [-h] entity path
+
+positional arguments:
+  entity
+  path
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## init
+
+```text
+usage: manifestline init [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## metrics
+
+```text
+usage: manifestline metrics [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## portal
+
+```text
+usage: manifestline portal [-h] {export} ...
+
+positional arguments:
+  {export}
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## report
+
+```text
+usage: manifestline report [-h] {list,run} ...
+
+positional arguments:
+  {list,run}
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## search
+
+```text
+usage: manifestline search [-h] [--limit LIMIT] query
+
+positional arguments:
+  query
+
+options:
+  -h, --help     show this help message and exit
+  --limit LIMIT
+```
+
+## service
+
+```text
+usage: manifestline service [-h]
+                            {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
+                            ...
+
+positional arguments:
+  {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
+
+options:
+  -h, --help            show this help message and exit
+```
+
+## sweep
+
+```text
+usage: manifestline sweep [-h] [--today TODAY]
+
+options:
+  -h, --help     show this help message and exit
+  --today TODAY
+```
