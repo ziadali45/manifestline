@@ -1,0 +1,258 @@
+"""Domain engine: validated, authorised, audited record operations.
+
+Actor is attribution, not authentication (see docs/security.md). While
+the staff registry is empty the system runs in single-operator mode;
+the first staff member must be an admin and registration then locks
+the registry behind the ``staff.manage`` permission.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from typing import Any
+
+from manifestline import catalog
+from manifestline.declarations import Entity, Field
+from manifestline.errors import refuse
+from manifestline.store import Row, Store
+from manifestline.validation import parse_date
+
+ROLES = ("admin", "operator", "viewer")
+_PERMISSIONS = {
+    "admin": {"read", "write", "staff.manage", "backup"},
+    "operator": {"read", "write"},
+    "viewer": {"read"},
+}
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Engine:
+    """Validated CRUD + workflow transitions over the catalogue."""
+
+    def __init__(self, store: Store) -> None:
+        self.store = store
+        store.initialise(catalog.ENTITIES)
+
+    # -- authorisation -------------------------------------------------
+    def _staff(self) -> list[Row]:
+        return self.store.find(catalog.entity("staff_member"), {})
+
+    def _actor_row(self, actor: str) -> Row | None:
+        if not actor or not actor.strip():
+            raise refuse("actor_required", "an actor is required for every operation")
+        for row in self._staff():
+            if row["code"] == actor or row["name"] == actor:
+                return row
+        return None
+
+    def authorize(self, actor: str, permission: str) -> None:
+        staff = self._staff()
+        if not staff:
+            if not actor or not actor.strip():
+                raise refuse("actor_required", "an actor is required")
+            return  # single-operator mode until first admin registers
+        row = self._actor_row(actor)
+        if row is None:
+            raise refuse("forbidden", f"actor {actor!r} is not registered staff")
+        if row["state"] != "active":
+            raise refuse("forbidden", f"actor {actor!r} is not active")
+        if permission not in _PERMISSIONS.get(str(row["role"]), set()):
+            raise refuse("forbidden", f"role {row['role']} lacks {permission}")
+
+    def authorize_read(self, actor: str) -> None:
+        self.authorize(actor, "read")
+
+    # -- validation ----------------------------------------------------
+    def _validate_value(self, entity: Entity, item: Field, value: Any) -> Any:
+        if value is None:
+            if item.required:
+                raise refuse("missing_field", f"{entity.name}.{item.name} is required")
+            return None
+        if item.kind in {"cents", "count", "bp", "grams", "mm"}:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise refuse("bad_value", f"{entity.name}.{item.name} must be an integer")
+            if item.minimum is not None and value < item.minimum:
+                raise refuse("bad_value", f"{entity.name}.{item.name} must be >= {item.minimum}")
+            return value
+        if item.kind == "bool":
+            if not isinstance(value, bool):
+                raise refuse("bad_value", f"{entity.name}.{item.name} must be true/false")
+            return int(value)
+        if not isinstance(value, str) or not value.strip():
+            raise refuse("bad_value", f"{entity.name}.{item.name} must be non-blank text")
+        value = value.strip()
+        if item.kind == "date":
+            return parse_date(value, field=item.name)
+        if item.kind == "enum" and value not in item.choices:
+            raise refuse(
+                "bad_value",
+                f"{entity.name}.{item.name} must be one of {', '.join(item.choices)}",
+            )
+        if item.kind == "ref":
+            target = catalog.entity(str(item.ref))
+            if self.store.get(target, value) is None:
+                raise refuse("unknown_reference", f"{item.ref} {value!r} does not exist")
+        return value
+
+    def _validate_payload(self, entity: Entity, payload: Row, *, partial: bool) -> Row:
+        values: Row = {}
+        for name, value in payload.items():
+            item = entity.field(name)
+            if item.readonly:
+                raise refuse("readonly_field", f"{entity.name}.{name} is derived")
+            values[name] = self._validate_value(entity, item, value)
+        if not partial:
+            for item in entity.fields:
+                if item.name not in values:
+                    values[item.name] = self._validate_value(entity, item, None)
+        return values
+
+    # -- operations ----------------------------------------------------
+    def create(self, actor: str, entity_name: str, payload: Row) -> Row:
+        entity = catalog.entity(entity_name)
+        if entity_name == "staff_member":
+            return self._create_staff(actor, payload)
+        self.authorize(actor, "write")
+        with self.store.transaction():
+            values = self._validate_payload(entity, payload, partial=False)
+            stamp = now_iso()
+            record_id = self.store.next_id(entity_name)
+            row: Row = {
+                "id": record_id,
+                "state": entity.initial_state,
+                "created_at": stamp,
+                "updated_at": stamp,
+                **values,
+            }
+            self.store.insert(entity, row)
+            self.store.audit(
+                actor, "create", entity_name, record_id, json.dumps(payload, default=str), stamp
+            )
+            return row
+
+    def _create_staff(self, actor: str, payload: Row) -> Row:
+        entity = catalog.entity("staff_member")
+        staff = self._staff()
+        if not staff:
+            if payload.get("role") != "admin":
+                raise refuse("staff_bootstrap", "the first staff member must be an admin")
+        else:
+            self.authorize(actor, "staff.manage")
+        with self.store.transaction():
+            values = self._validate_payload(entity, payload, partial=False)
+            stamp = now_iso()
+            record_id = self.store.next_id("staff_member")
+            row: Row = {
+                "id": record_id,
+                "state": entity.initial_state,
+                "created_at": stamp,
+                "updated_at": stamp,
+                **values,
+            }
+            self.store.insert(entity, row)
+            self.store.audit(
+                actor, "create", "staff_member", record_id, json.dumps(payload, default=str), stamp
+            )
+            return row
+
+    def get(self, actor: str, entity_name: str, record_id: str) -> Row:
+        self.authorize_read(actor)
+        entity = catalog.entity(entity_name)
+        row = self.store.get(entity, record_id)
+        if row is None:
+            raise refuse("not_found", f"{entity_name} {record_id} not found")
+        return row
+
+    def list_rows(self, actor: str, entity_name: str, filters: Row | None = None) -> list[Row]:
+        self.authorize_read(actor)
+        entity = catalog.entity(entity_name)
+        return self.store.find(entity, filters or {})
+
+    def all_rows(self, actor: str, entity_name: str) -> list[Row]:
+        """Export path; still passes the read seat."""
+        return self.list_rows(actor, entity_name)
+
+    def update(self, actor: str, entity_name: str, record_id: str, payload: Row) -> Row:
+        self.authorize(actor, "write")
+        entity = catalog.entity(entity_name)
+        with self.store.transaction():
+            current = self.store.get(entity, record_id)
+            if current is None:
+                raise refuse("not_found", f"{entity_name} {record_id} not found")
+            if current["state"] in entity.terminal_states:
+                raise refuse(
+                    "state_conflict",
+                    f"{entity_name} {record_id} is {current['state']} and closed to edits",
+                )
+            values = self._validate_payload(entity, payload, partial=True)
+            stamp = now_iso()
+            self.store.update(entity, record_id, {**values, "updated_at": stamp})
+            self.store.audit(
+                actor, "update", entity_name, record_id, json.dumps(payload, default=str), stamp
+            )
+            updated = self.store.get(entity, record_id)
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
+            return updated
+
+    def write_derived(self, actor: str, entity_name: str, record_id: str, payload: Row) -> Row:
+        """Service-only write for derived totals, still validated/audited."""
+        self.authorize(actor, "write")
+        entity = catalog.entity(entity_name)
+        with self.store.transaction():
+            if self.store.get(entity, record_id) is None:
+                raise refuse("not_found", f"{entity_name} {record_id} not found")
+            values: Row = {}
+            for name, value in payload.items():
+                values[name] = self._validate_value(entity, entity.field(name), value)
+            stamp = now_iso()
+            self.store.update(entity, record_id, {**values, "updated_at": stamp})
+            self.store.audit(
+                actor, "derive", entity_name, record_id, json.dumps(payload, default=str), stamp
+            )
+            updated = self.store.get(entity, record_id)
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
+            return updated
+
+    def transition(self, actor: str, entity_name: str, record_id: str, target: str) -> Row:
+        self.authorize(actor, "write")
+        entity = catalog.entity(entity_name)
+        if target not in entity.states:
+            raise refuse("bad_value", f"{entity_name} has no state {target!r}")
+        with self.store.transaction():
+            current = self.store.get(entity, record_id)
+            if current is None:
+                raise refuse("not_found", f"{entity_name} {record_id} not found")
+            if not entity.can_transition(str(current["state"]), target):
+                raise refuse(
+                    "invalid_transition",
+                    f"{entity_name} cannot move {current['state']} -> {target}",
+                )
+            stamp = now_iso()
+            self.store.update(entity, record_id, {"state": target, "updated_at": stamp})
+            self.store.audit(
+                actor, "transition", entity_name, record_id, f"{current['state']}->{target}", stamp
+            )
+            updated = self.store.get(entity, record_id)
+            if updated is None:
+                raise refuse("database_error", f"{entity_name} {record_id} vanished")
+            return updated
+
+    def find_in(
+        self, actor: str, entity_name: str, field_name: str, values: list[Any]
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.find_in(catalog.entity(entity_name), field_name, values)
+
+    def group_count(self, actor: str, entity_name: str, field_name: str) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_count(catalog.entity(entity_name), field_name)
+
+    def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
+        self.authorize_read(actor)
+        return self.store.money_totals(catalog.entity(entity_name), field_name)

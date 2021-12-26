@@ -1,4 +1,4 @@
-COVERAGE_FLOOR ?= 90
+COVERAGE_FLOOR ?= 93
 UV ?= uv
 
 .PHONY: gate lint type duplication audit test coverage

@@ -1,0 +1,292 @@
+"""SQLite persistence: bound parameters, closed-shape identifiers only.
+
+Identifiers come exclusively from entity declarations (validated names);
+values are always bound parameters. IN-lists travel as one JSON
+parameter expanded with ``json_each``. The database file and its WAL/SHM
+sidecars are created mode 0600.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+from manifestline.declarations import INTEGER_KINDS, Entity
+from manifestline.errors import refuse
+
+SCHEMA_VERSION = 1
+Row = dict[str, Any]
+
+
+def _column_type(kind: str) -> str:
+    return "INTEGER" if kind in INTEGER_KINDS else "TEXT"
+
+
+class Store:
+    """Owns the SQLite connection and all SQL primitives."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = Path(path)
+        self._depth = 0
+        self.conn = sqlite3.connect(str(self.path), isolation_level=None)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        self.conn.execute("PRAGMA busy_timeout=5000")
+        self._tighten_permissions()
+
+    def _tighten_permissions(self) -> None:
+        if os.name != "posix":
+            return
+        for suffix in ("", "-wal", "-shm"):
+            candidate = Path(str(self.path) + suffix)
+            if candidate.exists():
+                candidate.chmod(0o600)
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def adopt(self, other: Store) -> None:
+        """Take over another store's live connection (restore handover)."""
+        self.conn.close()
+        self.conn = other.conn
+        self.path = other.path
+        self._depth = 0
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """One transaction boundary; nested calls join the outer one."""
+        if self._depth:
+            self._depth += 1
+            try:
+                yield
+            finally:
+                self._depth -= 1
+            return
+        self.conn.execute("BEGIN IMMEDIATE")
+        self._depth = 1
+        try:
+            yield
+        except BaseException:
+            self.conn.execute("ROLLBACK")
+            raise
+        else:
+            self.conn.execute("COMMIT")
+        finally:
+            self._depth = 0
+            self._tighten_permissions()
+
+    @contextmanager
+    def savepoint(self, name: str) -> Iterator[None]:
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            raise refuse("bad_value", f"bad savepoint name: {name!r}")
+        self.conn.execute(f"SAVEPOINT {name}")
+        try:
+            yield
+        except BaseException:
+            self.conn.execute(f"ROLLBACK TO {name}")
+            self.conn.execute(f"RELEASE {name}")
+            raise
+        else:
+            self.conn.execute(f"RELEASE {name}")
+
+    def initialise(self, entities: Sequence[Entity]) -> None:
+        """Create tables additively; refuse a newer stored schema."""
+        with self.transaction():
+            self.conn.execute(
+                "CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+            )
+            row = self.conn.execute(
+                "SELECT value FROM schema_meta WHERE key = ?", ("version",)
+            ).fetchone()
+            if row is not None and int(row[0]) > SCHEMA_VERSION:
+                raise refuse(
+                    "schema_too_new",
+                    f"database schema {row[0]} is newer than supported {SCHEMA_VERSION}",
+                )
+            self.conn.execute(
+                "CREATE TABLE IF NOT EXISTS audit_log ("
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL, "
+                "action TEXT NOT NULL, entity TEXT NOT NULL, record_id TEXT NOT NULL, "
+                "detail TEXT NOT NULL, at TEXT NOT NULL)"
+            )
+            self.conn.execute(
+                "CREATE TABLE IF NOT EXISTS sequences "
+                "(name TEXT PRIMARY KEY, value INTEGER NOT NULL)"
+            )
+            for entity in entities:
+                self._create_table(entity)
+            self.conn.execute(
+                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+                ("version", str(SCHEMA_VERSION)),
+            )
+
+    def _create_table(self, entity: Entity) -> None:
+        columns = [
+            "id TEXT PRIMARY KEY",
+            "state TEXT NOT NULL",
+            "created_at TEXT NOT NULL",
+            "updated_at TEXT NOT NULL",
+        ]
+        for item in entity.fields:
+            column = f"{item.name} {_column_type(item.kind)}"
+            if item.kind == "ref" and item.ref:
+                column += f" REFERENCES {item.ref}(id)"
+            columns.append(column)
+        self.conn.execute(f"CREATE TABLE IF NOT EXISTS {entity.name} ({', '.join(columns)})")
+        existing = {row[1] for row in self.conn.execute(f"PRAGMA table_info({entity.name})")}
+        for item in entity.fields:
+            if item.name not in existing:
+                self.conn.execute(
+                    f"ALTER TABLE {entity.name} ADD COLUMN {item.name} {_column_type(item.kind)}"
+                )
+        for name in entity.unique:
+            self.conn.execute(
+                f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{entity.name}_{name} "
+                f"ON {entity.name}({name}) WHERE {name} IS NOT NULL"
+            )
+        self.conn.execute(
+            f"CREATE INDEX IF NOT EXISTS idx_{entity.name}_state ON {entity.name}(state)"
+        )
+
+    def next_id(self, entity_name: str) -> str:
+        row = self.conn.execute(
+            "INSERT INTO sequences (name, value) VALUES (?, 1) "
+            "ON CONFLICT(name) DO UPDATE SET value = value + 1 RETURNING value",
+            (entity_name,),
+        ).fetchone()
+        return f"{entity_name}-{int(row[0]):06d}"
+
+    def insert(self, entity: Entity, values: Row) -> None:
+        names = list(values)
+        placeholders = ", ".join("?" for _ in names)
+        try:
+            self.conn.execute(
+                f"INSERT INTO {entity.name} ({', '.join(names)}) VALUES ({placeholders})",
+                [values[name] for name in names],
+            )
+        except sqlite3.IntegrityError as exc:
+            raise refuse("unique_violation", f"{entity.name}: {exc}") from exc
+
+    def update(self, entity: Entity, record_id: str, values: Row) -> None:
+        assignments = ", ".join(f"{name} = ?" for name in values)
+        try:
+            cursor = self.conn.execute(
+                f"UPDATE {entity.name} SET {assignments} WHERE id = ?",
+                [*values.values(), record_id],
+            )
+        except sqlite3.IntegrityError as exc:
+            raise refuse("unique_violation", f"{entity.name}: {exc}") from exc
+        if cursor.rowcount == 0:
+            raise refuse("not_found", f"{entity.name} {record_id} not found")
+
+    def get(self, entity: Entity, record_id: str) -> Row | None:
+        row = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE id = ?", (record_id,)
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+    def find(self, entity: Entity, filters: Row) -> list[Row]:
+        clauses, params = [], []
+        for name, value in filters.items():
+            if name not in {"id", "state"} and not entity.has_field(name):
+                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
+            if value is None:
+                clauses.append(f"{name} IS NULL")
+            else:
+                clauses.append(f"{name} = ?")
+                params.append(value)
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = self.conn.execute(
+            f"SELECT * FROM {entity.name}{where} ORDER BY id", params
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def find_in(self, entity: Entity, field_name: str, values: Sequence[Any]) -> list[Row]:
+        if field_name not in {"id", "state"} and not entity.has_field(field_name):
+            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        rows = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE {field_name} IN "
+            "(SELECT value FROM json_each(?)) ORDER BY id",
+            (json.dumps(list(values)),),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def group_count(self, entity: Entity, field_name: str) -> dict[str, int]:
+        if field_name != "state" and not entity.has_field(field_name):
+            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        rows = self.conn.execute(
+            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name} GROUP BY {field_name}"
+        ).fetchall()
+        return {str(row["k"]): int(row["n"]) for row in rows}
+
+    def money_totals(self, entity: Entity, field_name: str) -> tuple[int, int]:
+        """(sum, known_count) for an integer field, aggregated in SQL."""
+        if not entity.has_field(field_name):
+            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        row = self.conn.execute(
+            f"SELECT COALESCE(SUM({field_name}), 0) AS total, "
+            f"COUNT({field_name}) AS known FROM {entity.name}"
+        ).fetchone()
+        return int(row["total"]), int(row["known"])
+
+    def rows_due(self, entity: Entity, date_field: str, on_or_before: str) -> list[Row]:
+        if not entity.has_field(date_field):
+            raise refuse("unknown_field", f"{entity.name} has no field {date_field!r}")
+        rows = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE {date_field} IS NOT NULL "
+            f"AND {date_field} <= ? ORDER BY {date_field}, id",
+            (on_or_before,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def search_rows(self, entity: Entity, field_names: list[str], pattern: str) -> list[Row]:
+        """LIKE search over declared text-like fields; pattern is bound."""
+        allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
+        unknown = [name for name in field_names if name not in allowed]
+        if unknown:
+            raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
+        if not field_names:
+            return []
+        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
+        rows = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE {clauses} ORDER BY id",
+            [pattern] * len(field_names),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def count(self, entity: Entity) -> int:
+        row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
+        return int(row["n"])
+
+    def audit(
+        self, actor: str, action: str, entity: str, record_id: str, detail: str, at: str
+    ) -> None:
+        self.conn.execute(
+            "INSERT INTO audit_log (actor, action, entity, record_id, detail, at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (actor, action, entity, record_id, detail, at),
+        )
+
+    def audit_trail(self, limit: int = 100) -> list[Row]:
+        rows = self.conn.execute(
+            "SELECT * FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def audit_counts(self) -> list[Row]:
+        rows = self.conn.execute(
+            "SELECT actor, action, COUNT(*) AS n FROM audit_log "
+            "GROUP BY actor, action ORDER BY actor, action"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def integrity_ok(self) -> bool:
+        row = self.conn.execute("PRAGMA integrity_check").fetchone()
+        return bool(row) and row[0] == "ok"
