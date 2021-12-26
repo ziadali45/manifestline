@@ -50,15 +50,18 @@ def bookings_by_mode(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
-    invoices = engine.list_rows(actor, "invoice")
-    buckets = {"draft": 0, "issued": 0, "part_paid": 0, "overdue": 0, "paid": 0}
-    outstanding = 0
-    for invoice in invoices:
-        state = str(invoice["state"])
-        if state in buckets:
-            buckets[state] += 1
-        if state in {"issued", "part_paid", "overdue"}:
-            outstanding += int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
+    counts = engine.group_count(actor, "invoice", "state")
+    buckets = {
+        state: counts.get(state, 0)
+        for state in ("draft", "issued", "part_paid", "overdue", "paid")
+    }
+    totals = engine.field_totals(
+        actor,
+        "invoice",
+        ("total_cents", "paid_cents"),
+        include_states=("issued", "part_paid", "overdue"),
+    )
+    outstanding = totals["total_cents"] - totals["paid_cents"]
     return {
         "buckets": buckets,
         "outstanding": format_cents(outstanding),
@@ -67,14 +70,9 @@ def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def charge_mix(engine: Engine, actor: str) -> dict[str, Any]:
-    charges = engine.list_rows(actor, "charge")
-    by_kind: dict[str, int] = {}
-    for charge in charges:
-        if charge["state"] == "waived":
-            continue
-        by_kind[str(charge["kind"])] = by_kind.get(str(charge["kind"]), 0) + int(
-            charge["amount_cents"]
-        )
+    by_kind = engine.group_totals(
+        actor, "charge", "kind", "amount_cents", exclude_states=("waived",)
+    )
     return {"by_kind_cents": by_kind, "total": format_cents(sum(by_kind.values()))}
 
 
