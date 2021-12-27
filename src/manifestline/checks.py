@@ -22,56 +22,58 @@ def _finding(check: str, entity: str, record_id: Any, detail: str) -> dict[str, 
 
 def overdue_invoices(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for invoice in engine.list_rows(actor, "invoice"):
-        due = invoice.get("due_on")
-        if (
-            invoice["state"] in {"issued", "part_paid"}
-            and due
-            and date.fromisoformat(str(due)) < today
+    for state in ("issued", "part_paid"):
+        for invoice in engine.project(
+            actor, "invoice", ("id", "state", "due_on"), {"state": state}
         ):
-            findings.append(
-                _finding(
-                    "overdue-invoices",
-                    "invoice",
-                    invoice["id"],
-                    f"due {due} still {invoice['state']}",
+            due = invoice.get("due_on")
+            if due and date.fromisoformat(str(due)) < today:
+                findings.append(
+                    _finding(
+                        "overdue-invoices",
+                        "invoice",
+                        invoice["id"],
+                        f"due {due} still {invoice['state']}",
+                    )
                 )
-            )
     return findings
 
 
 def invoice_overpaid(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("invoice-overpaid", "invoice", inv["id"], "paid exceeds total")
-        for inv in engine.list_rows(actor, "invoice")
+        for inv in engine.project(actor, "invoice", ("id", "paid_cents", "total_cents"))
         if int(inv["paid_cents"] or 0) > int(inv["total_cents"] or 0)
     ]
 
 
 def credit_notes_exceed_invoice(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    totals: dict[str, int] = {}
-    for note in engine.list_rows(actor, "credit_note"):
-        if note["state"] in {"issued", "applied"}:
-            key = str(note["invoice"])
-            totals[key] = totals.get(key, 0) + int(note["amount_cents"])
-    findings = []
-    for invoice_id, credited in totals.items():
-        invoice = engine.get(actor, "invoice", invoice_id)
-        if credited > int(invoice["total_cents"] or 0):
-            findings.append(
-                _finding(
-                    "credit-notes-exceed-invoice",
-                    "invoice",
-                    invoice_id,
-                    "credit notes exceed invoice total",
-                )
-            )
-    return findings
+    totals = engine.group_totals(
+        actor,
+        "credit_note",
+        "invoice",
+        "amount_cents",
+        include_states=("issued", "applied"),
+    )
+    invoice_totals = {
+        str(row["id"]): int(row["total_cents"] or 0)
+        for row in engine.project(actor, "invoice", ("id", "total_cents"))
+    }
+    return [
+        _finding(
+            "credit-notes-exceed-invoice",
+            "invoice",
+            invoice_id,
+            "credit notes exceed invoice total",
+        )
+        for invoice_id, credited in totals.items()
+        if credited > invoice_totals.get(invoice_id, 0)
+    ]
 
 
 def stale_bookings(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for booking in engine.list_rows(actor, "booking", {"state": "draft"}):
+    for booking in engine.project(actor, "booking", ("id", "ready_on"), {"state": "draft"}):
         ready = booking.get("ready_on")
         if ready and date.fromisoformat(str(ready)) < today:
             findings.append(
@@ -84,7 +86,9 @@ def stale_bookings(engine: Engine, actor: str, today: date) -> list[dict[str, An
 
 def missed_milestones(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for milestone in engine.list_rows(actor, "milestone", {"state": "expected"}):
+    for milestone in engine.project(
+        actor, "milestone", ("id", "expected_on"), {"state": "expected"}
+    ):
         expected = milestone.get("expected_on")
         if expected and date.fromisoformat(str(expected)) < today:
             findings.append(
@@ -95,7 +99,7 @@ def missed_milestones(engine: Engine, actor: str, today: date) -> list[dict[str,
 
 def expired_quotes(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for quote in engine.list_rows(actor, "rate_quote", {"state": "sent"}):
+    for quote in engine.project(actor, "rate_quote", ("id", "valid_until"), {"state": "sent"}):
         valid = quote.get("valid_until")
         if valid and date.fromisoformat(str(valid)) < today:
             findings.append(
@@ -105,20 +109,17 @@ def expired_quotes(engine: Engine, actor: str, today: date) -> list[dict[str, An
 
 
 def shipments_without_documents(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    documented = {
-        str(doc["shipment"]) for doc in engine.list_rows(actor, "document") if doc.get("shipment")
-    }
+    documented = engine.ref_set(actor, "document", "shipment")
     return [
         _finding("shipments-without-documents", "shipment", ship["id"], "no documents recorded")
-        for ship in engine.list_rows(actor, "shipment")
-        if ship["state"] in {"in_transit", "arrived"} and ship["id"] not in documented
+        for state in ("in_transit", "arrived")
+        for ship in engine.project(actor, "shipment", ("id",), {"state": state})
+        if ship["id"] not in documented
     ]
 
 
 def declarations_without_lines(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    with_lines = {
-        str(line["customs_declaration"]) for line in engine.list_rows(actor, "declaration_line")
-    }
+    with_lines = engine.ref_set(actor, "declaration_line", "customs_declaration")
     return [
         _finding(
             "declarations-without-lines",
@@ -126,8 +127,9 @@ def declarations_without_lines(engine: Engine, actor: str, today: date) -> list[
             decl["id"],
             "submitted without lines",
         )
-        for decl in engine.list_rows(actor, "customs_declaration")
-        if decl["state"] in {"submitted", "accepted"} and decl["id"] not in with_lines
+        for state in ("submitted", "accepted")
+        for decl in engine.project(actor, "customs_declaration", ("id",), {"state": state})
+        if decl["id"] not in with_lines
     ]
 
 
@@ -139,8 +141,10 @@ def open_exceptions(engine: Engine, actor: str, today: date) -> list[dict[str, A
             case["id"],
             f"{case['kind']} opened {case.get('opened_on')}",
         )
-        for case in engine.list_rows(actor, "exception_case")
-        if case["state"] in {"open", "investigating"}
+        for state in ("open", "investigating")
+        for case in engine.project(
+            actor, "exception_case", ("id", "kind", "opened_on"), {"state": state}
+        )
     ]
 
 
@@ -152,27 +156,27 @@ def screening_hits_open(engine: Engine, actor: str, today: date) -> list[dict[st
             hit["id"],
             f"unreviewed hit {hit['matched_name']}",
         )
-        for hit in engine.list_rows(actor, "sanction_hit", {"state": "open"})
+        for hit in engine.project(actor, "sanction_hit", ("id", "matched_name"), {"state": "open"})
     ]
 
 
 def containers_overdue_return(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("containers-discharged", "container", box["id"], "discharged but not returned")
-        for box in engine.list_rows(actor, "container", {"state": "discharged"})
+        for box in engine.project(actor, "container", ("id",), {"state": "discharged"})
     ]
 
 
 def charges_uninvoiced(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("charges-uninvoiced", "charge", charge["id"], "approved charge not invoiced")
-        for charge in engine.list_rows(actor, "charge", {"state": "approved"})
+        for charge in engine.project(actor, "charge", ("id",), {"state": "approved"})
     ]
 
 
 def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for permit in engine.list_rows(actor, "permit", {"state": "granted"}):
+    for permit in engine.project(actor, "permit", ("id", "expires_on"), {"state": "granted"}):
         expires = permit.get("expires_on")
         if expires and date.fromisoformat(str(expires)) < today:
             findings.append(
@@ -186,7 +190,7 @@ def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, 
 def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     seen: dict[str, str] = {}
     findings = []
-    for ship in engine.list_rows(actor, "shipment"):
+    for ship in engine.project(actor, "shipment", ("id", "reference")):
         reference = str(ship["reference"])
         if reference in seen:
             findings.append(
