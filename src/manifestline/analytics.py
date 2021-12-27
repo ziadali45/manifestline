@@ -11,16 +11,13 @@ from manifestline.validation import ratio_bp
 
 def lane_performance(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Shipment count and charge revenue per origin-destination lane."""
-    shipments = engine.list_rows(actor, "shipment")
-    charges = engine.list_rows(actor, "charge")
-    revenue_by_shipment: dict[str, int] = {}
-    for charge in charges:
-        if charge["state"] == "waived":
-            continue
-        key = str(charge["shipment"])
-        revenue_by_shipment[key] = revenue_by_shipment.get(key, 0) + int(charge["amount_cents"])
+    revenue_by_shipment = engine.group_totals(
+        actor, "charge", "shipment", "amount_cents", exclude_states=("waived",)
+    )
     lanes: dict[tuple[str, str], dict[str, Any]] = {}
-    for shipment in shipments:
+    for shipment in engine.project(
+        actor, "shipment", ("id", "origin", "destination", "gross_grams")
+    ):
         lane_key = (str(shipment["origin"]), str(shipment["destination"]))
         lane = lanes.setdefault(
             lane_key,
@@ -40,25 +37,27 @@ def lane_performance(engine: Engine, actor: str) -> list[dict[str, Any]]:
 
 def client_profitability(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Invoice revenue minus charge cost per client account."""
-    invoices = engine.list_rows(actor, "invoice")
-    charges = engine.list_rows(actor, "charge")
-    shipments = {str(s["id"]): s for s in engine.list_rows(actor, "shipment")}
-    accounts = {str(a["id"]): a for a in engine.list_rows(actor, "client_account")}
-    shipper_to_account = {str(a["shipper"]): str(a["id"]) for a in accounts.values()}
-    revenue: dict[str, int] = {}
-    for invoice in invoices:
-        if invoice["state"] in {"issued", "part_paid", "overdue", "paid"}:
-            key = str(invoice["client_account"])
-            revenue[key] = revenue.get(key, 0) + int(invoice["total_cents"] or 0)
+    revenue = engine.group_totals(
+        actor,
+        "invoice",
+        "client_account",
+        "total_cents",
+        include_states=("issued", "part_paid", "overdue", "paid"),
+    )
+    cost_by_shipment = engine.group_totals(actor, "charge", "shipment", "cost_cents")
+    shipper_of = {
+        str(row["id"]): str(row["shipper"])
+        for row in engine.project(actor, "shipment", ("id", "shipper"))
+    }
+    account_of_shipper = {
+        str(row["shipper"]): str(row["id"])
+        for row in engine.project(actor, "client_account", ("id", "shipper"))
+    }
     cost: dict[str, int] = {}
-    for charge in charges:
-        shipment = shipments.get(str(charge["shipment"]))
-        if shipment is None:
-            continue
-        account_id = shipper_to_account.get(str(shipment["shipper"]))
-        if account_id is None:
-            continue
-        cost[account_id] = cost.get(account_id, 0) + int(charge["cost_cents"] or 0)
+    for shipment_id, cents in cost_by_shipment.items():
+        account_id = account_of_shipper.get(shipper_of.get(shipment_id, ""))
+        if account_id is not None:
+            cost[account_id] = cost.get(account_id, 0) + cents
     rows = []
     for account_id in sorted(set(revenue) | set(cost)):
         rev, cst = revenue.get(account_id, 0), cost.get(account_id, 0)
@@ -76,20 +75,13 @@ def client_profitability(engine: Engine, actor: str) -> list[dict[str, Any]]:
 
 def carrier_scorecard(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Legs, exceptions and on-time arrivals per carrier."""
-    legs = engine.list_rows(actor, "shipment_leg")
-    exceptions = engine.list_rows(actor, "exception_case")
-    exception_shipments = {str(e["shipment"]) for e in exceptions}
+    exception_shipments = engine.ref_set(actor, "exception_case", "shipment")
     by_carrier: dict[str, dict[str, Any]] = {}
-    for leg in legs:
+    for leg in engine.project(actor, "shipment_leg", ("carrier", "state", "shipment")):
         carrier = str(leg.get("carrier") or "unknown")
         entry = by_carrier.setdefault(
             carrier,
-            {
-                "carrier": carrier,
-                "legs": 0,
-                "arrived": 0,
-                "exception_legs": 0,
-            },
+            {"carrier": carrier, "legs": 0, "arrived": 0, "exception_legs": 0},
         )
         entry["legs"] += 1
         if leg["state"] == "arrived":
@@ -104,25 +96,27 @@ def carrier_scorecard(engine: Engine, actor: str) -> list[dict[str, Any]]:
 def invoice_ageing_buckets(engine: Engine, actor: str, *, today: date) -> dict[str, int]:
     """Outstanding cents by days-overdue bucket."""
     buckets = {"current": 0, "1_30": 0, "31_60": 0, "61_90": 0, "over_90": 0}
-    for invoice in engine.list_rows(actor, "invoice"):
-        if invoice["state"] not in {"issued", "part_paid", "overdue"}:
-            continue
-        outstanding = int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
-        due = invoice.get("due_on")
-        if not due:
-            buckets["current"] += outstanding
-            continue
-        days = (today - date.fromisoformat(str(due))).days
-        if days <= 0:
-            buckets["current"] += outstanding
-        elif days <= 30:
-            buckets["1_30"] += outstanding
-        elif days <= 60:
-            buckets["31_60"] += outstanding
-        elif days <= 90:
-            buckets["61_90"] += outstanding
-        else:
-            buckets["over_90"] += outstanding
+    for state in ("issued", "part_paid", "overdue"):
+        rows = engine.project(
+            actor,
+            "invoice",
+            ("due_on", "total_cents", "paid_cents"),
+            {"state": state},
+        )
+        for invoice in rows:
+            outstanding = int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
+            due = invoice.get("due_on")
+            days = (today - date.fromisoformat(str(due))).days if due else 0
+            if days <= 0:
+                buckets["current"] += outstanding
+            elif days <= 30:
+                buckets["1_30"] += outstanding
+            elif days <= 60:
+                buckets["31_60"] += outstanding
+            elif days <= 90:
+                buckets["61_90"] += outstanding
+            else:
+                buckets["over_90"] += outstanding
     return buckets
 
 
