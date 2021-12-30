@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline.checks import _finding
+from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
 
