@@ -51,3 +51,22 @@ def test_suspended_staff_cannot_act(engine: Engine) -> None:
     with pytest.raises(DomainError) as caught:
         make_shipper(engine)
     assert caught.value.code == "forbidden"
+
+
+def test_portal_export_seat_excludes_viewer(engine: Engine) -> None:
+    from manifestline import portal
+
+    _register(engine, ACTOR, "boss", "admin")
+    _register(engine, "boss", "op1", "operator")
+    _register(engine, "boss", "view1", "viewer")
+    shipper = engine.create("op1", "shipper", {"code": "S9", "name": "S", "country": "EG"})
+    account = engine.create(
+        "op1",
+        "client_account",
+        {"code": "ACC-9", "shipper": shipper["id"], "currency": "USD"},
+    )
+    payload = portal.portal_export(engine, "op1", account["id"])
+    assert payload["client_account"]["code"] == "ACC-9"
+    with pytest.raises(DomainError) as caught:
+        portal.portal_export(engine, "view1", account["id"])
+    assert caught.value.code == "forbidden"

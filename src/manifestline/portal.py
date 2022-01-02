@@ -15,16 +15,14 @@ from manifestline.errors import refuse
 
 
 def portal_export(engine: Engine, actor: str, client_account_id: str) -> dict[str, Any]:
-    engine.authorize_read(actor)
+    engine.authorize(actor, "portal.export")
     account = engine.get(actor, "client_account", client_account_id)
     shipper_id = account["shipper"]
     shipments = engine.list_rows(actor, "shipment", {"shipper": shipper_id})
     shipment_ids = {str(row["id"]) for row in shipments}
-    documents = [
-        doc
-        for doc in engine.list_rows(actor, "document")
-        if str(doc.get("shipment")) in shipment_ids
-    ]
+    documents = (
+        engine.find_in(actor, "document", "shipment", sorted(shipment_ids)) if shipment_ids else []
+    )
     invoices = engine.list_rows(actor, "invoice", {"client_account": client_account_id})
     users = engine.list_rows(actor, "portal_user", {"client_account": client_account_id})
     return {

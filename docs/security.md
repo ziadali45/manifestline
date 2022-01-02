@@ -12,7 +12,8 @@
 - **Repudiation**: mitigated by the append-only audit log recording
   actor, action, entity, record and timestamp for every mutation,
   including backup create/restore.
-- **Information disclosure**: portal exports are scoped by client
+- **Information disclosure**: portal exports require the `portal.export`
+  seat (admin/operator, never viewer) and are scoped by client
   account joins; backup files are mode 0600; secrets come from the
   environment only and are never stored in the database.
 - **Denial of service**: import size is capped; list output is

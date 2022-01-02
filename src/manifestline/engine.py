@@ -20,8 +20,8 @@ from manifestline.validation import parse_date
 
 ROLES = ("admin", "operator", "viewer")
 _PERMISSIONS = {
-    "admin": {"read", "write", "staff.manage", "backup"},
-    "operator": {"read", "write"},
+    "admin": {"read", "write", "staff.manage", "backup", "portal.export"},
+    "operator": {"read", "write", "portal.export"},
     "viewer": {"read"},
 }
 
