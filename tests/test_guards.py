@@ -77,6 +77,16 @@ def test_no_function_local_imports_or_debug() -> None:
                 raise AssertionError(f"function-local import in {path.name}: {line}")
 
 
+def test_no_mid_file_imports() -> None:
+    for path in (ROOT / "src/manifestline").glob("*.py"):
+        seen_code = False
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith(("def ", "class ", "@")):
+                seen_code = True
+            if seen_code and line.startswith(("import ", "from ")):
+                raise AssertionError(f"mid-file import in {path.name}: {line}")
+
+
 def test_sql_only_in_store() -> None:
     pattern = re.compile(r"\b(SELECT|INSERT INTO|UPDATE \w+ SET|DELETE FROM)\b")
     for path in (ROOT / "src/manifestline").glob("*.py"):
