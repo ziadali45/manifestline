@@ -7,9 +7,10 @@ guard test fails if a helper is added without wiring.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
-
+from manifestline import calculators_depth as _depth
+from manifestline import calculators_depth2 as _depth2
+from manifestline.calc_common import Calculator
+from manifestline.calc_common import calc as _calc
 from manifestline.errors import refuse
 from manifestline.validation import FULL_BP, apply_bp, ratio_bp
 from manifestline.validation import positive as _positive
@@ -111,20 +112,6 @@ def split_cents(total_cents: int, parts: int) -> list[int]:
     return [base + (1 if index < remainder else 0) for index in range(parts)]
 
 
-@dataclass(frozen=True)
-class Calculator:
-    name: str
-    description: str
-    params: tuple[str, ...]
-    func: Callable[..., int | list[int] | None]
-
-
-def _calc(
-    name: str, description: str, params: str, func: Callable[..., int | list[int] | None]
-) -> Calculator:
-    return Calculator(name, description, tuple(params.split()), func)
-
-
 REGISTRY: dict[str, Calculator] = {
     item.name: item
     for item in (
@@ -205,11 +192,8 @@ def run(name: str, values: dict[str, int]) -> int | list[int] | None:
     return calculator.func(*(values[param] for param in calculator.params))
 
 
-from manifestline import calculators_depth as _depth
-
 REGISTRY.update(_depth.REGISTRY)
 
-from manifestline import calculators_depth2 as _depth2
 
 REGISTRY.update(
     {name: _calc(name, desc, params, func) for name, desc, params, func in _depth2.FUNCTIONS}  # type: ignore[arg-type]
