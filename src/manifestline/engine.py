@@ -249,9 +249,22 @@ class Engine:
         self.authorize_read(actor)
         return self.store.find_in(catalog.entity(entity_name), field_name, values)
 
-    def group_count(self, actor: str, entity_name: str, field_name: str) -> dict[str, int]:
+    def group_count(
+        self,
+        actor: str,
+        entity_name: str,
+        field_name: str,
+        *,
+        exclude_states: tuple[str, ...] = (),
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
         self.authorize_read(actor)
-        return self.store.group_count(catalog.entity(entity_name), field_name)
+        return self.store.group_count(
+            catalog.entity(entity_name),
+            field_name,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
 
     def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
         self.authorize_read(actor)

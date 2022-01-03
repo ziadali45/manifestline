@@ -218,11 +218,28 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def group_count(self, entity: Entity, field_name: str) -> dict[str, int]:
+    def group_count(
+        self,
+        entity: Entity,
+        field_name: str,
+        *,
+        exclude_states: Sequence[str] = (),
+        include_states: Sequence[str] = (),
+    ) -> dict[str, int]:
         if field_name != "state" and not entity.has_field(field_name):
             raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        clauses, params = [], []
+        if exclude_states:
+            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(exclude_states)))
+        if include_states:
+            clauses.append("state IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(include_states)))
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
         rows = self.conn.execute(
-            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name} GROUP BY {field_name}"
+            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name}{where} "
+            f"GROUP BY {field_name}",
+            params,
         ).fetchall()
         return {str(row["k"]): int(row["n"]) for row in rows}
 
