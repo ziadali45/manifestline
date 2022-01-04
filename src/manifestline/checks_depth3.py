@@ -10,15 +10,12 @@ from manifestline.engine import Engine
 
 
 def lifts_without_permit(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    permitted = {
-        str(row["heavy_lift"])
-        for row in engine.list_rows(actor, "lifting_permit", {"state": "granted"})
-    }
+    permitted = engine.ref_set(actor, "lifting_permit", "heavy_lift", state="granted")
     return [
         _finding(
             "lifts-without-permit", "heavy_lift", lift["id"], "approved lift has no granted permit"
         )
-        for lift in engine.list_rows(actor, "heavy_lift", {"state": "approved"})
+        for lift in engine.project(actor, "heavy_lift", ("id",), {"state": "approved"})
         if lift["id"] not in permitted
     ]
 
@@ -31,14 +28,16 @@ def nonconformances_open_high(engine: Engine, actor: str, today: date) -> list[d
             row["id"],
             f"{row['severity']} nonconformance still {row['state']}",
         )
-        for row in engine.list_rows(actor, "nonconformance")
+        for row in engine.project(actor, "nonconformance", ("id", "severity", "state"))
         if row["severity"] in {"high", "critical"} and row["state"] in {"open", "investigating"}
     ]
 
 
 def calibrations_expired(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for record in engine.list_rows(actor, "calibration_record", {"state": "calibrated"}):
+    for record in engine.project(
+        actor, "calibration_record", ("id", "expires_on"), {"state": "calibrated"}
+    ):
         expires = record.get("expires_on")
         if expires and date.fromisoformat(str(expires)) < today:
             findings.append(
@@ -57,7 +56,9 @@ def edi_rejected(engine: Engine, actor: str, today: date) -> list[dict[str, Any]
             row["id"],
             f"rejected {row['message_type']} for {row['partner']}",
         )
-        for row in engine.list_rows(actor, "edi_message", {"state": "rejected"})
+        for row in engine.project(
+            actor, "edi_message", ("id", "message_type", "partner"), {"state": "rejected"}
+        )
     ]
 
 
@@ -69,7 +70,7 @@ def reconciliations_disputed(engine: Engine, actor: str, today: date) -> list[di
             row["id"],
             "bank reconciliation disputed",
         )
-        for row in engine.list_rows(actor, "bank_reconciliation", {"state": "disputed"})
+        for row in engine.project(actor, "bank_reconciliation", ("id",), {"state": "disputed"})
     ]
 
 
@@ -78,7 +79,7 @@ def accruals_stale_draft(engine: Engine, actor: str, today: date) -> list[dict[s
         _finding(
             "accruals-stale-draft", "accrual", row["id"], f"draft accrual for {row['period_label']}"
         )
-        for row in engine.list_rows(actor, "accrual", {"state": "draft"})
+        for row in engine.project(actor, "accrual", ("id", "period_label"), {"state": "draft"})
     ]
 
 

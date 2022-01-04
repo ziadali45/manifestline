@@ -324,11 +324,17 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def ref_set(self, entity: Entity, field_name: str) -> set[str]:
+    def ref_set(
+        self, entity: Entity, field_name: str, *, state: str | None = None
+    ) -> set[str]:
         """Distinct non-null values of a reference field, in SQL."""
         self._checked(entity, field_name)
+        where = " AND state = ?" if state is not None else ""
+        params = (state,) if state is not None else ()
         rows = self.conn.execute(
-            f"SELECT DISTINCT {field_name} AS k FROM {entity.name} WHERE {field_name} IS NOT NULL"
+            f"SELECT DISTINCT {field_name} AS k FROM {entity.name} "
+            f"WHERE {field_name} IS NOT NULL{where}",
+            params,
         ).fetchall()
         return {str(row["k"]) for row in rows}
 
