@@ -11,6 +11,10 @@ from collections.abc import Callable
 from typing import Any
 
 from manifestline import catalog
+from manifestline import reports_depth as _depth
+from manifestline import reports_depth2 as _depth2
+from manifestline import reports_depth3 as _depth3
+from manifestline import reports_depth4 as _depth4
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -52,8 +56,7 @@ def bookings_by_mode(engine: Engine, actor: str) -> dict[str, Any]:
 def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
     counts = engine.group_count(actor, "invoice", "state")
     buckets = {
-        state: counts.get(state, 0)
-        for state in ("draft", "issued", "part_paid", "overdue", "paid")
+        state: counts.get(state, 0) for state in ("draft", "issued", "part_paid", "overdue", "paid")
     }
     totals = engine.field_totals(
         actor,
@@ -157,16 +160,11 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
     return func(engine, actor)
 
 
-from manifestline import reports_depth as _depth
-from manifestline import reports_depth2 as _depth2
-
 REGISTRY.update(_depth.REGISTRY)
 REGISTRY.update(_depth2.REGISTRY)
 
-from manifestline import reports_depth3 as _depth3
 
 REGISTRY.update(_depth3.REGISTRY)
 
-from manifestline import reports_depth4 as _depth4
 
 REGISTRY.update(_depth4.REGISTRY)
