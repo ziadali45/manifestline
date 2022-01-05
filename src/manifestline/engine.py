@@ -312,6 +312,25 @@ class Engine:
         self.authorize_read(actor)
         return self.store.project(catalog.entity(entity_name), columns, filters)
 
+    def rows_due(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        on_or_before: str,
+        *,
+        state: str | None = None,
+        exclusive: bool = False,
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.rows_due(
+            catalog.entity(entity_name),
+            date_field,
+            on_or_before,
+            state=state,
+            exclusive=exclusive,
+        )
+
     def ref_set(
         self, actor: str, entity_name: str, field_name: str, *, state: str | None = None
     ) -> set[str]:

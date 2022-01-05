@@ -324,9 +324,7 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def ref_set(
-        self, entity: Entity, field_name: str, *, state: str | None = None
-    ) -> set[str]:
+    def ref_set(self, entity: Entity, field_name: str, *, state: str | None = None) -> set[str]:
         """Distinct non-null values of a reference field, in SQL."""
         self._checked(entity, field_name)
         where = " AND state = ?" if state is not None else ""
@@ -338,13 +336,24 @@ class Store:
         ).fetchall()
         return {str(row["k"]) for row in rows}
 
-    def rows_due(self, entity: Entity, date_field: str, on_or_before: str) -> list[Row]:
+    def rows_due(
+        self,
+        entity: Entity,
+        date_field: str,
+        on_or_before: str,
+        *,
+        state: str | None = None,
+        exclusive: bool = False,
+    ) -> list[Row]:
         if not entity.has_field(date_field):
             raise refuse("unknown_field", f"{entity.name} has no field {date_field!r}")
+        operator = "<" if exclusive else "<="
+        state_clause = " AND state = ?" if state is not None else ""
+        params: tuple[str, ...] = (on_or_before, state) if state is not None else (on_or_before,)
         rows = self.conn.execute(
             f"SELECT * FROM {entity.name} WHERE {date_field} IS NOT NULL "
-            f"AND {date_field} <= ? ORDER BY {date_field}, id",
-            (on_or_before,),
+            f"AND {date_field} {operator} ?{state_clause} ORDER BY {date_field}, id",
+            params,
         ).fetchall()
         return [dict(row) for row in rows]
 
