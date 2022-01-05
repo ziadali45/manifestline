@@ -120,7 +120,9 @@ def dunning_ladder(engine: Engine, actor: str, *, today: date) -> dict[str, Any]
         "escalation": {"invoices": 0, "outstanding_cents": 0},
         "final_notice": {"invoices": 0, "outstanding_cents": 0},
     }
-    for invoice in engine.list_rows(actor, "invoice"):
+    for invoice in engine.project(
+        actor, "invoice", ("state", "due_on", "total_cents", "paid_cents")
+    ):
         if invoice["state"] not in {"issued", "part_paid", "overdue"}:
             continue
         due = invoice.get("due_on")
@@ -146,7 +148,9 @@ def milestone_forecast(
         raise refuse("bad_value", "horizon_days must not be negative")
     by_kind: dict[str, int] = {}
     overdue = 0
-    for milestone in engine.list_rows(actor, "milestone", {"state": "expected"}):
+    for milestone in engine.project(
+        actor, "milestone", ("kind", "expected_on"), {"state": "expected"}
+    ):
         expected = milestone.get("expected_on")
         if not expected:
             continue
