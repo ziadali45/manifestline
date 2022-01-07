@@ -15,6 +15,7 @@ from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
 from manifestline import reports_depth4 as _depth4
+from manifestline import reports_reefer as _reefer
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -168,3 +169,4 @@ REGISTRY.update(_depth3.REGISTRY)
 
 
 REGISTRY.update(_depth4.REGISTRY)
+REGISTRY.update(_reefer.REGISTRY)
