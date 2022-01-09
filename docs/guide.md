@@ -85,3 +85,23 @@ manifestline --db demo.db service landed-cost customs_declaration-000001
 manifestline --db demo.db service dunning-ladder --today 2027-03-20
 manifestline --db demo.db service milestone-forecast --today 2027-01-01 --horizon-days 14
 ```
+
+## 9. Cold chain (reefer)
+
+Worked cold chain records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create reefer_booking --set reference=RB-100 --set commodity="frozen peas" --set setpoint_celsius="-18.0" --set ventilation_cbm_per_hour=0 --set humidity_bp=8500 --set freight_cents=4200.00 --set load_on=2027-03-01
+manifestline --db demo.db entity create temperature_log --set reefer_booking=reefer_booking-000001 --set recorded_on=2027-03-02 --set supply_celsius="-18.4" --set return_celsius="-17.9" --set deviation_tenths=4 --set probe_count=3
+manifestline --db demo.db entity create precool_record --set reefer_booking=reefer_booking-000001 --set code=PC-7 --set target_celsius="-20.0" --set started_on=2027-02-28 --set duration_minutes=180 --set energy_kwh=96 --set cost_cents=145.00
+manifestline --db demo.db entity create reefer_alarm --set reefer_booking=reefer_booking-000001 --set code=AL-31 --set alarm_type=high_temp --set severity=major --set raised_on=2027-03-03 --set response_minutes=42 --set repair_cents=380.00
+manifestline --db demo.db entity create setpoint_change --set reefer_booking=reefer_booking-000001 --set reference=SPC-9 --set old_setpoint_celsius="-18.0" --set new_setpoint_celsius="-16.0" --set reason="customer instruction" --set requested_on=2027-03-04 --set handling_cents=25.00
+manifestline --db demo.db entity create cold_chain_breach --set reefer_booking=reefer_booking-000001 --set reference=CCB-4 --set excursion_minutes=95 --set max_deviation_tenths=38 --set affected_pallets=6 --set cargo_value_cents=12500.00 --set detected_on=2027-03-05
+manifestline --db demo.db entity create reefer_inspection --set reefer_booking=reefer_booking-000001 --set code=RI-12 --set inspected_on=2027-02-25 --set inspector="M. Haddad" --set defect_count=0 --set fee_cents=90.00 --set next_due_on=2027-08-25
+manifestline --db demo.db entity create genset_assignment --set reefer_booking=reefer_booking-000001 --set code=GS-55 --set genset_serial=GEN-8841 --set fuel_litres=320 --set hire_cents=650.00 --set mounted_on=2027-03-01
+manifestline --db demo.db entity transition reefer_booking reefer_booking-000001 confirmed
+manifestline --db demo.db report run reefer-pipeline
+manifestline --db demo.db report run reefer-freight-by-commodity
+manifestline --db demo.db report run reefer-incident-costs
+```
