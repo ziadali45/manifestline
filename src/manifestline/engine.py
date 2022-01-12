@@ -312,6 +312,8 @@ class Engine:
         self.authorize_read(actor)
         return self.store.project(catalog.entity(entity_name), columns, filters)
 
-    def ref_set(self, actor: str, entity_name: str, field_name: str) -> set[str]:
+    def ref_set(
+        self, actor: str, entity_name: str, field_name: str, *, state: str | None = None
+    ) -> set[str]:
         self.authorize_read(actor)
-        return self.store.ref_set(catalog.entity(entity_name), field_name)
+        return self.store.ref_set(catalog.entity(entity_name), field_name, state=state)
