@@ -15,24 +15,23 @@ from manifestline.engine import Engine
 def expire_quotes(engine: Engine, actor: str, *, today: date) -> list[str]:
     expired: list[str] = []
     with engine.store.transaction():
-        for quote in engine.list_rows(actor, "rate_quote", {"state": "sent"}):
-            valid = quote.get("valid_until")
-            if valid and date.fromisoformat(str(valid)) < today:
-                engine.transition(actor, "rate_quote", str(quote["id"]), "expired")
-                expired.append(str(quote["id"]))
+        due = engine.rows_due(
+            actor, "rate_quote", "valid_until", today.isoformat(), state="sent", exclusive=True
+        )
+        for quote in due:
+            engine.transition(actor, "rate_quote", str(quote["id"]), "expired")
+            expired.append(str(quote["id"]))
     return expired
 
 
 def flag_overdue_invoices(engine: Engine, actor: str, *, today: date) -> list[str]:
     flagged: list[str] = []
     with engine.store.transaction():
-        for invoice in engine.list_rows(actor, "invoice"):
-            due = invoice.get("due_on")
-            if (
-                invoice["state"] in {"issued", "part_paid"}
-                and due
-                and date.fromisoformat(str(due)) < today
-            ):
+        for state in ("issued", "part_paid"):
+            due = engine.rows_due(
+                actor, "invoice", "due_on", today.isoformat(), state=state, exclusive=True
+            )
+            for invoice in due:
                 engine.transition(actor, "invoice", str(invoice["id"]), "overdue")
                 flagged.append(str(invoice["id"]))
     return flagged
@@ -41,22 +40,24 @@ def flag_overdue_invoices(engine: Engine, actor: str, *, today: date) -> list[st
 def miss_milestones(engine: Engine, actor: str, *, today: date) -> list[str]:
     missed: list[str] = []
     with engine.store.transaction():
-        for milestone in engine.list_rows(actor, "milestone", {"state": "expected"}):
-            expected = milestone.get("expected_on")
-            if expected and date.fromisoformat(str(expected)) < today:
-                engine.transition(actor, "milestone", str(milestone["id"]), "missed")
-                missed.append(str(milestone["id"]))
+        due = engine.rows_due(
+            actor, "milestone", "expected_on", today.isoformat(), state="expected", exclusive=True
+        )
+        for milestone in due:
+            engine.transition(actor, "milestone", str(milestone["id"]), "missed")
+            missed.append(str(milestone["id"]))
     return missed
 
 
 def expire_permits(engine: Engine, actor: str, *, today: date) -> list[str]:
     expired: list[str] = []
     with engine.store.transaction():
-        for permit in engine.list_rows(actor, "permit", {"state": "granted"}):
-            expires = permit.get("expires_on")
-            if expires and date.fromisoformat(str(expires)) < today:
-                engine.transition(actor, "permit", str(permit["id"]), "expired")
-                expired.append(str(permit["id"]))
+        due = engine.rows_due(
+            actor, "permit", "expires_on", today.isoformat(), state="granted", exclusive=True
+        )
+        for permit in due:
+            engine.transition(actor, "permit", str(permit["id"]), "expired")
+            expired.append(str(permit["id"]))
     return expired
 
 
