@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typing import Any
 
 from manifestline import catalog
+from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
@@ -170,3 +171,4 @@ REGISTRY.update(_depth3.REGISTRY)
 
 REGISTRY.update(_depth4.REGISTRY)
 REGISTRY.update(_reefer.REGISTRY)
+REGISTRY.update(_air_cargo.REGISTRY)
