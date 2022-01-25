@@ -105,3 +105,23 @@ manifestline --db demo.db report run reefer-pipeline
 manifestline --db demo.db report run reefer-freight-by-commodity
 manifestline --db demo.db report run reefer-incident-costs
 ```
+
+## 10. Air cargo (air_cargo)
+
+Worked air cargo records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create air_waybill --set number=157-12345675 --set origin_airport=CAI --set destination_airport=FRA --set pieces=40 --set chargeable_grams=850000 --set freight_cents=2550.00 --set issued_on=2027-03-01
+manifestline --db demo.db entity create flight_booking --set air_waybill=air_waybill-000001 --set reference=FB-21 --set flight_number=MS785 --set departs_on=2027-03-02 --set allocated_grams=900000 --set allotment_pieces=40 --set rate_cents=3.10
+manifestline --db demo.db entity create uld --set code=AKE12345MS --set uld_type=ake --set station=CAI --set tare_grams=100000 --set max_gross_grams=1588000 --set lease_cents=180.00
+manifestline --db demo.db entity create air_screening --set air_waybill=air_waybill-000001 --set reference=SCR-8 --set method=xray --set screener="S. Nasser" --set screened_on=2027-03-01 --set pieces_screened=40 --set fee_cents=120.00
+manifestline --db demo.db entity create known_shipper --set code=KS-EG-441 --set legal_name="Acme Exports Ltd" --set validated_on=2027-01-10 --set expires_on=2028-01-09 --set sites_count=2 --set audit_fee_cents=750.00
+manifestline --db demo.db entity create air_capacity --set reference=CAP-03 --set origin_airport=CAI --set destination_airport=FRA --set flight_on=2027-03-02 --set capacity_grams=12000000 --set booked_grams=850000 --set price_cents=2.95
+manifestline --db demo.db entity create dim_weight_check --set air_waybill=air_waybill-000001 --set reference=DIM-6 --set length_mm=1200 --set width_mm=1000 --set height_mm=800 --set volumetric_grams=160000 --set actual_grams=140000 --set adjustment_cents=62.00
+manifestline --db demo.db entity create airline_claim --set air_waybill=air_waybill-000001 --set reference=ACL-17 --set claim_type=damage --set claimed_cents=480.00 --set pieces_affected=3 --set filed_on=2027-03-09
+manifestline --db demo.db entity transition air_waybill air_waybill-000001 in_transit
+manifestline --db demo.db report run air-waybill-pipeline
+manifestline --db demo.db report run air-freight-revenue
+manifestline --db demo.db report run air-screening-posture
+```
