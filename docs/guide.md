@@ -125,3 +125,23 @@ manifestline --db demo.db report run air-waybill-pipeline
 manifestline --db demo.db report run air-freight-revenue
 manifestline --db demo.db report run air-screening-posture
 ```
+
+## 11. Rail freight (rail_freight)
+
+Worked rail freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rail_consignment --set reference=RC-700 --set origin_station=Alexandria --set destination_station=Khartoum --set wagons=12 --set gross_grams=480000000 --set freight_cents=18000.00 --set departs_on=2027-03-04
+manifestline --db demo.db entity create wagon_assignment --set rail_consignment=rail_consignment-000001 --set number=WGN-55021 --set wagon_type=covered --set capacity_grams=60000000 --set hire_cents=950.00 --set assigned_on=2027-03-03
+manifestline --db demo.db entity create rail_schedule --set reference=RS-44 --set train_number=T-901 --set origin_station=Alexandria --set destination_station=Khartoum --set departs_on=2027-03-04 --set arrives_on=2027-03-09 --set slots=30
+manifestline --db demo.db entity create border_transhipment --set rail_consignment=rail_consignment-000001 --set reference=BT-19 --set border_station="Wadi Halfa" --set gauge_from_mm=1435 --set gauge_to_mm=1067 --set dwell_hours=36 --set handling_cents=2100.00 --set arrived_on=2027-03-07
+manifestline --db demo.db entity create rail_tariff --set code=RT-ALX-KRT --set origin_station=Alexandria --set destination_station=Khartoum --set rate_cents=42.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31 --set discount_bp=500 --set min_grams=10000000
+manifestline --db demo.db entity create train_slot --set rail_schedule=rail_schedule-000001 --set code=SLOT-901-A --set wagon_capacity=12 --set price_cents=6000.00 --set slot_on=2027-03-04
+manifestline --db demo.db entity create rail_delay --set rail_consignment=rail_consignment-000001 --set reference=RD-23 --set cause=border --set delay_minutes=2160 --set compensation_cents=750.00 --set reported_on=2027-03-08
+manifestline --db demo.db entity create intermodal_transfer --set rail_consignment=rail_consignment-000001 --set reference=IMT-31 --set from_mode=rail --set to_mode=road --set lifts=12 --set handling_cents=1440.00 --set transfer_on=2027-03-10
+manifestline --db demo.db entity transition rail_consignment rail_consignment-000001 in_transit
+manifestline --db demo.db report run rail-pipeline
+manifestline --db demo.db report run rail-freight-by-origin
+manifestline --db demo.db report run rail-delay-costs
+```
