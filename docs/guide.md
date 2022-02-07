@@ -145,3 +145,23 @@ manifestline --db demo.db report run rail-pipeline
 manifestline --db demo.db report run rail-freight-by-origin
 manifestline --db demo.db report run rail-delay-costs
 ```
+
+## 12. Road freight (road_freight)
+
+Worked road freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create haulage_order --set reference=HO-810 --set pickup_place="Alexandria port" --set delivery_place="6th of October City" --set pallets=26 --set gross_grams=21000000 --set haulage_cents=1850.00 --set collect_on=2027-03-02
+manifestline --db demo.db entity create truck_assignment --set haulage_order=haulage_order-000001 --set registration=EG-48291 --set driver_name="K. Mansour" --set trailer_type=curtain --set capacity_grams=24000000 --set day_rate_cents=450.00 --set assigned_on=2027-03-02
+manifestline --db demo.db entity create driver_record --set code=DRV-114 --set full_name="Karim Mansour" --set licence_number=LIC-77821 --set licence_expiry=2029-05-01 --set weekly_hours=48 --set wage_cents=3200.00
+manifestline --db demo.db entity create cmr_note --set haulage_order=haulage_order-000001 --set number=CMR-2027-091 --set consignor="Acme Exports" --set consignee_name="Buyer GmbH" --set packages=26 --set gross_grams=21000000 --set declared_value_cents=24000.00 --set issued_on=2027-03-02
+manifestline --db demo.db entity create road_toll --set haulage_order=haulage_order-000001 --set reference=TOLL-66 --set toll_road="Cairo-Alexandria desert road" --set country=EG --set amount_cents=125.00 --set distance_km=220 --set tolled_on=2027-03-02
+manifestline --db demo.db entity create road_delivery_appointment --set haulage_order=haulage_order-000001 --set reference=RDA-18 --set warehouse="October DC" --set window_on=2027-03-03 --set bay_number=B7 --set waiting_minutes=35 --set detention_cents=60.00
+manifestline --db demo.db entity create vehicle_inspection --set code=VI-209 --set registration=EG-48291 --set inspected_on=2027-02-20 --set inspector="A. Farouk" --set odometer_km=412000 --set defect_count=1 --set fee_cents=150.00
+manifestline --db demo.db entity create subcontractor_rate --set code=SCR-ALX-OCT --set lane_from=Alexandria --set lane_to="6th of October City" --set rate_cents=1700.00 --set fuel_surcharge_bp=800 --set min_pallets=10 --set valid_until=2027-06-30
+manifestline --db demo.db entity transition haulage_order haulage_order-000001 dispatched
+manifestline --db demo.db report run haulage-pipeline
+manifestline --db demo.db report run haulage-revenue-by-pickup
+manifestline --db demo.db report run road-costs
+```
