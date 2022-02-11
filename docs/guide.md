@@ -165,3 +165,23 @@ manifestline --db demo.db report run haulage-pipeline
 manifestline --db demo.db report run haulage-revenue-by-pickup
 manifestline --db demo.db report run road-costs
 ```
+
+## 13. Port operations (port_operations)
+
+Worked port operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create terminal_call --set reference=TC-2027-118 --set vessel_name="MV Nile Star" --set terminal="Alexandria T1" --set eta_on=2027-03-05 --set etd_on=2027-03-07 --set moves=640 --set call_cents=9500.00
+manifestline --db demo.db entity create berth_window --set terminal_call=terminal_call-000001 --set code=BW-T1-04 --set berth_name="Berth 4" --set window_on=2027-03-05 --set length_mm=320000 --set fee_cents=2800.00
+manifestline --db demo.db entity create stevedore_order --set terminal_call=terminal_call-000001 --set reference=STV-77 --set gang_size=18 --set shift=night --set moves=320 --set labour_cents=4100.00 --set ordered_on=2027-03-04
+manifestline --db demo.db entity create terminal_charge --set terminal_call=terminal_call-000001 --set reference=TCH-301 --set charge_type=thc --set amount_cents=185.00 --set units=40 --set charged_on=2027-03-06
+manifestline --db demo.db entity create gate_pass --set reference=GP-9917 --set terminal="Alexandria T1" --set driver_name="K. Mansour" --set valid_on=2027-03-06 --set visits=1 --set fee_cents=25.00
+manifestline --db demo.db entity create vessel_arrival --set reference=VA-118 --set vessel_name="MV Nile Star" --set voyage_number=V118E --set terminal="Alexandria T1" --set arrived_on=2027-03-05 --set draft_mm=13500 --set pilot_cents=1200.00
+manifestline --db demo.db entity create discharge_list --set terminal_call=terminal_call-000001 --set reference=DIS-118 --set containers=320 --set gross_grams=4800000000 --set handling_cents=7200.00 --set discharge_on=2027-03-05
+manifestline --db demo.db entity create load_list --set terminal_call=terminal_call-000001 --set reference=LOD-118 --set containers=300 --set gross_grams=4500000000 --set handling_cents=6750.00 --set rolled_count=0 --set load_on=2027-03-06
+manifestline --db demo.db entity transition terminal_call terminal_call-000001 berthed
+manifestline --db demo.db report run terminal-call-pipeline
+manifestline --db demo.db report run terminal-charges-by-type
+manifestline --db demo.db report run port-moves
+```
