@@ -8,6 +8,7 @@ from manifestline import (
     catalog_carriers,
     catalog_charges,
     catalog_compliance,
+    catalog_container_leasing,
     catalog_customs,
     catalog_digital,
     catalog_documents,
@@ -58,6 +59,7 @@ _MODULES = (
     catalog_rail_freight,
     catalog_road_freight,
     catalog_port_operations,
+    catalog_container_leasing,
 )
 
 ENTITIES: tuple[Entity, ...] = tuple(entity for module in _MODULES for entity in module.ENTITIES)
