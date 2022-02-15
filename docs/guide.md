@@ -185,3 +185,23 @@ manifestline --db demo.db report run terminal-call-pipeline
 manifestline --db demo.db report run terminal-charges-by-type
 manifestline --db demo.db report run port-moves
 ```
+
+## 14. Container leasing (container_leasing)
+
+Worked container leasing records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lease_agreement --set reference=LA-2027-05 --set lessee_name="Acme Exports" --set starts_on=2027-03-01 --set ends_on=2028-02-29 --set units=25 --set monthly_rate_cents=950.00 --set deposit_cents=5000.00
+manifestline --db demo.db entity create container_lease_unit --set lease_agreement=lease_agreement-000001 --set code=CLU-1001 --set equipment_type=40hc --set daily_rate_cents=32.00 --set on_hire_on=2027-03-01
+manifestline --db demo.db entity create lease_invoice_run --set lease_agreement=lease_agreement-000001 --set number=LIR-2027-03 --set period_on=2027-03-01 --set units=25 --set total_cents=23750.00
+manifestline --db demo.db entity create damage_survey --set container_lease_unit=container_lease_unit-000001 --set reference=DS-88 --set surveyor="Port Survey Co" --set severity=major --set damage_count=4 --set survey_fee_cents=220.00 --set surveyed_on=2027-09-14
+manifestline --db demo.db entity create repair_estimate --set damage_survey=damage_survey-000001 --set reference=RE-88 --set labour_cents=640.00 --set parts_cents=910.00 --set total_cents=1550.00 --set repair_days=5 --set valid_until=2027-10-14
+manifestline --db demo.db entity create offhire_notice --set container_lease_unit=container_lease_unit-000001 --set reference=OHN-41 --set depot="Alexandria depot" --set notice_on=2028-01-15 --set notice_days=30 --set offhire_cents=960.00
+manifestline --db demo.db entity create interchange_receipt --set container_lease_unit=container_lease_unit-000001 --set number=EIR-5501 --set depot="Alexandria depot" --set direction=out --set seal_number=SL-88123 --set fee_cents=35.00 --set exchanged_on=2027-03-01
+manifestline --db demo.db entity create lease_renewal --set lease_agreement=lease_agreement-000001 --set reference=LRN-05 --set new_monthly_rate_cents=1026.00 --set term_months=12 --set uplift_bp=800 --set proposed_on=2028-01-20
+manifestline --db demo.db entity transition lease_agreement lease_agreement-000001 signed
+manifestline --db demo.db report run lease-pipeline
+manifestline --db demo.db report run lease-revenue
+manifestline --db demo.db report run lease-damage-costs
+```
