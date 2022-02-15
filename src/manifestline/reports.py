@@ -12,6 +12,7 @@ from typing import Any
 
 from manifestline import catalog
 from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
@@ -178,3 +179,4 @@ REGISTRY.update(_air_cargo.REGISTRY)
 REGISTRY.update(_rail_freight.REGISTRY)
 REGISTRY.update(_road_freight.REGISTRY)
 REGISTRY.update(_port_operations.REGISTRY)
+REGISTRY.update(_container_leasing.REGISTRY)
