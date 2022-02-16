@@ -17,6 +17,7 @@ from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
 from manifestline import reports_depth4 as _depth4
+from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_port_operations as _port_operations
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_reefer as _reefer
@@ -180,3 +181,4 @@ REGISTRY.update(_rail_freight.REGISTRY)
 REGISTRY.update(_road_freight.REGISTRY)
 REGISTRY.update(_port_operations.REGISTRY)
 REGISTRY.update(_container_leasing.REGISTRY)
+REGISTRY.update(_freight_audit.REGISTRY)
