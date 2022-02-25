@@ -205,3 +205,70 @@ manifestline --db demo.db report run lease-pipeline
 manifestline --db demo.db report run lease-revenue
 manifestline --db demo.db report run lease-damage-costs
 ```
+
+## 15. Freight audit
+
+Open an audit case over a client's carrier invoices, record each rate discrepancy against the contracted tariff, claim the overcharge and track the recovery payment until the saving is realised.
+
+```bash
+manifestline --db demo.db entity create audit_case \
+    --set reference=AUD-2027-014 \
+    --set scope=ocean \
+    --set period_start=2026-07-01 \
+    --set period_end=2026-12-31 \
+    --set invoices_in_scope=342 \
+    --set potential_saving_cents=18450.00 \
+    --set auditor="M. Haddad"
+manifestline --db demo.db entity create rate_discrepancy \
+    --set reference=RD-881 \
+    --set audit_case=audit_case-000001 \
+    --set charge_kind=bunker \
+    --set billed_cents=4120.00 \
+    --set contracted_cents=3650.00 \
+    --set variance_bp=1288 \
+    --set detected_on=2027-01-12
+manifestline --db demo.db entity create overcharge_claim \
+    --set reference=CLM-204 \
+    --set rate_discrepancy=rate_discrepancy-000001 \
+    --set claimed_cents=470.00 \
+    --set filed_on=2027-01-20 \
+    --set response_due_on=2027-02-19 \
+    --set claim_basis=contract_rate
+manifestline --db demo.db entity create audit_saving \
+    --set reference=SAV-077 \
+    --set audit_case=audit_case-000001 \
+    --set saving_kind=rate_correction \
+    --set amount_cents=1290.00 \
+    --set verified_on=2027-02-02
+manifestline --db demo.db entity create carrier_invoice_check \
+    --set reference=CHK-5520 \
+    --set checked_cents=9864.00 \
+    --set tolerance_bp=50 \
+    --set lines_checked=18 \
+    --set checked_on=2027-01-15 \
+    --set result=overbilled
+manifestline --db demo.db entity create tariff_reference \
+    --set code=EGALY-DEHAM-BAF \
+    --set lane=EGALY-DEHAM \
+    --set charge_kind=bunker \
+    --set rate_cents=185.00 \
+    --set effective_from=2027-01-01 \
+    --set effective_to=2027-03-31 \
+    --set currency=USD
+manifestline --db demo.db entity create audit_rule \
+    --set code=RULE-BAF-2PCT \
+    --set rule_kind=rate_match \
+    --set threshold_bp=200 \
+    --set max_variance_cents=250.00 \
+    --set applies_to=ocean
+manifestline --db demo.db entity create recovery_payment \
+    --set reference=REC-331 \
+    --set overcharge_claim=overcharge_claim-000001 \
+    --set amount_cents=470.00 \
+    --set received_on=2027-03-04 \
+    --set method=credit_note \
+    --set bank_reference=CN-9917
+manifestline --db demo.db report run audit-recovery-position
+manifestline --db demo.db report run audit-findings-mix
+manifestline --db demo.db report run audit-savings
+```
