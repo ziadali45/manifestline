@@ -272,3 +272,75 @@ manifestline --db demo.db report run audit-recovery-position
 manifestline --db demo.db report run audit-findings-mix
 manifestline --db demo.db report run audit-savings
 ```
+
+## 16. Overseas agents
+
+Record the agency agreement first; commissions, profit shares, statements, visits, service reviews and disputes all hang off it, and a remittance settles an issued statement.
+
+```bash
+manifestline --db demo.db entity create agent_agreement \
+    --set code=AGT-DE-01 \
+    --set agent_name="Hanseatic Forwarding GmbH" \
+    --set country=DE \
+    --set territory="Northern Germany" \
+    --set commission_bp=250 \
+    --set profit_share_bp=5000 \
+    --set signed_on=2027-01-10 \
+    --set expires_on=2028-01-09
+manifestline --db demo.db entity create agent_commission \
+    --set reference=COM-4102 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set basis_cents=2400.00 \
+    --set rate_bp=250 \
+    --set amount_cents=60.00 \
+    --set earned_on=2027-01-25
+manifestline --db demo.db entity create profit_share \
+    --set reference=PS-2027-01 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set period=2027-01 \
+    --set gross_profit_cents=9800.00 \
+    --set share_bp=5000 \
+    --set share_cents=4900.00 \
+    --set shipments_count=41
+manifestline --db demo.db entity create agent_statement \
+    --set number=AST-2027-01 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set period=2027-01 \
+    --set opening_cents=1250.00 \
+    --set closing_cents=6210.00 \
+    --set due_on=2027-02-28 \
+    --set lines_count=43
+manifestline --db demo.db entity create agent_visit \
+    --set reference=VIS-118 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set visited_on=2027-03-08 \
+    --set visitor="S. Nasser" \
+    --set purpose=audit \
+    --set travel_cost_cents=845.00 \
+    --set findings_count=3
+manifestline --db demo.db entity create service_level_review \
+    --set reference=SLR-2027-Q1 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set period=2027-Q1 \
+    --set on_time_bp=9400 \
+    --set documentation_bp=9750 \
+    --set response_hours=6 \
+    --set score_bp=9575
+manifestline --db demo.db entity create agent_dispute \
+    --set reference=DSP-064 \
+    --set agent_agreement=agent_agreement-000001 \
+    --set dispute_kind=profit_share \
+    --set amount_cents=735.00 \
+    --set raised_on=2027-02-14
+manifestline --db demo.db entity create remittance \
+    --set reference=REM-9021 \
+    --set agent_statement=agent_statement-000001 \
+    --set amount_cents=6210.00 \
+    --set currency=EUR \
+    --set fx_rate_bp=10825 \
+    --set sent_on=2027-02-25 \
+    --set bank_charges_cents=18.00
+manifestline --db demo.db report run agent-commission-position
+manifestline --db demo.db report run agent-profit-share
+manifestline --db demo.db report run agent-service-levels
+```
