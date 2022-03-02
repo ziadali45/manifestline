@@ -344,3 +344,70 @@ manifestline --db demo.db report run agent-commission-position
 manifestline --db demo.db report run agent-profit-share
 manifestline --db demo.db report run agent-service-levels
 ```
+
+## 17. Export controls
+
+Apply for the licence before it is granted, attach its conditions and the end-use statement, classify controlled goods, and record any screening override or restricted-party listing that affects a shipment.
+
+```bash
+manifestline --db demo.db entity create licence_application \
+    --set reference=APP-771 \
+    --set applicant="Nile Precision Industries" \
+    --set goods_description="CNC milling centres, 5-axis" \
+    --set value_cents=485000.00 \
+    --set submitted_on=2027-01-18 \
+    --set authority="Export Control Authority"
+manifestline --db demo.db entity create export_licence \
+    --set number=EL-2027-0031 \
+    --set licence_application=licence_application-000001 \
+    --set destination_country=DE \
+    --set licence_kind=individual \
+    --set value_cap_cents=485000.00 \
+    --set quantity_cap=4 \
+    --set valid_from=2027-02-01 \
+    --set valid_to=2027-08-31
+manifestline --db demo.db entity create licence_condition \
+    --set code=EL31-C1 \
+    --set export_licence=export_licence-000001 \
+    --set condition_kind=reporting \
+    --set description="Quarterly end-use reports to the authority" \
+    --set due_on=2027-05-01
+manifestline --db demo.db entity create controlled_goods \
+    --set code=CG-220 \
+    --set description="5-axis CNC milling centre" \
+    --set control_code=2B001 \
+    --set quantity=2 \
+    --set gross_grams=8400000 \
+    --set value_cents=242500.00
+manifestline --db demo.db entity create end_use_statement \
+    --set reference=EUS-540 \
+    --set export_licence=export_licence-000001 \
+    --set stated_use="Civilian automotive component machining" \
+    --set signed_on=2027-01-28 \
+    --set signatory="K. Weber"
+manifestline --db demo.db entity create screening_override \
+    --set reference=OVR-119 \
+    --set party_name="Weber Maschinen GmbH" \
+    --set list_name="Consolidated screening list" \
+    --set reason="Name match only; registration number differs" \
+    --set approved_by="Compliance lead" \
+    --set expires_on=2027-04-30 \
+    --set matches_count=1
+manifestline --db demo.db entity create restricted_party_record \
+    --set code=RP-6630 \
+    --set party_name="Example Trading FZE" \
+    --set country=AE \
+    --set list_source=entity_list \
+    --set listed_on=2026-11-02 \
+    --set aliases_count=3
+manifestline --db demo.db entity create control_classification \
+    --set code=CLS-2B001-A \
+    --set controlled_goods=controlled_goods-000001 \
+    --set classification_code=2B001.a \
+    --set regime=wassenaar \
+    --set classified_on=2027-01-22 \
+    --set review_fee_cents=350.00
+manifestline --db demo.db report run export-licence-position
+manifestline --db demo.db report run controlled-goods-exposure
+manifestline --db demo.db report run screening-overrides
+```
