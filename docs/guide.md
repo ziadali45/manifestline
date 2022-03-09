@@ -411,3 +411,75 @@ manifestline --db demo.db report run export-licence-position
 manifestline --db demo.db report run controlled-goods-exposure
 manifestline --db demo.db report run screening-overrides
 ```
+
+## 18. Packaging
+
+Approve a packing specification, raise the crating order against it, then evidence the work with timber treatment, photographs, labels and a final pack inspection.
+
+```bash
+manifestline --db demo.db entity create packing_spec \
+    --set code=SPEC-PUMP-40 \
+    --set product="Centrifugal pump, 40 kW" \
+    --set material=plywood \
+    --set max_gross_grams=1250000 \
+    --set length_mm=1800 \
+    --set width_mm=900 \
+    --set height_mm=1100 \
+    --set unit_cost_cents=420.00
+manifestline --db demo.db entity create crating_order \
+    --set reference=CRT-314 \
+    --set packing_spec=packing_spec-000001 \
+    --set crate_count=6 \
+    --set timber_mm=25 \
+    --set quoted_cents=2520.00 \
+    --set needed_on=2027-02-11 \
+    --set crate_style=closed
+manifestline --db demo.db entity create timber_treatment \
+    --set reference=TT-902 \
+    --set crating_order=crating_order-000001 \
+    --set method=heat \
+    --set treated_on=2027-02-06 \
+    --set core_temp_c=56 \
+    --set stamp_code=EG-HT-118 \
+    --set pieces_count=144 \
+    --set cost_cents=360.00
+manifestline --db demo.db entity create packing_photo \
+    --set reference=PHO-5510 \
+    --set crating_order=crating_order-000001 \
+    --set stage=sealed \
+    --set file_name=crt314-sealed-03.jpg \
+    --set captured_on=2027-02-09 \
+    --set size_bytes=2840000
+manifestline --db demo.db entity create carton_label \
+    --set code=LBL-PUMP-40-H \
+    --set packing_spec=packing_spec-000001 \
+    --set label_kind=handling \
+    --set copies=24 \
+    --set printed_on=2027-02-08 \
+    --set print_cost_cents=12.00
+manifestline --db demo.db entity create pallet_build \
+    --set reference=PAL-778 \
+    --set pallet_type=eur \
+    --set carton_count=48 \
+    --set gross_grams=720000 \
+    --set height_mm=1450 \
+    --set wrap_layers=3
+manifestline --db demo.db entity create packaging_material \
+    --set code=MAT-PLY-18 \
+    --set material_name="Plywood sheet 18 mm, ISPM-15 exempt" \
+    --set unit=sheet \
+    --set stock_count=210 \
+    --set reorder_level=60 \
+    --set unit_cost_cents=39.00
+manifestline --db demo.db entity create pack_inspection \
+    --set reference=PIN-207 \
+    --set crating_order=crating_order-000001 \
+    --set inspected_on=2027-02-10 \
+    --set inspector="R. Farouk" \
+    --set defects_count=1 \
+    --set drop_test_mm=600 \
+    --set result_note="One corner batten re-nailed"
+manifestline --db demo.db report run crating-pipeline
+manifestline --db demo.db report run packaging-material-stock
+manifestline --db demo.db report run pack-quality
+```
