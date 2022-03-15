@@ -176,12 +176,14 @@ def shipment_charge_total(engine: Engine, actor: str, shipment_id: str) -> int:
 
 def credit_position(engine: Engine, actor: str, client_account_id: str) -> dict[str, int | None]:
     account = engine.get(actor, "client_account", client_account_id)
-    invoices = engine.list_rows(actor, "invoice", {"client_account": client_account_id})
-    outstanding = sum(
-        int(inv["total_cents"] or 0) - int(inv["paid_cents"] or 0)
-        for inv in invoices
-        if inv["state"] in {"issued", "part_paid", "overdue"}
+    states = ("issued", "part_paid", "overdue")
+    totals = engine.group_totals(
+        actor, "invoice", "client_account", "total_cents", include_states=states
     )
+    paid = engine.group_totals(
+        actor, "invoice", "client_account", "paid_cents", include_states=states
+    )
+    outstanding = totals.get(client_account_id, 0) - paid.get(client_account_id, 0)
     limit = account["credit_limit_cents"]
     return {
         "outstanding_cents": outstanding,
