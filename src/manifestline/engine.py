@@ -115,8 +115,14 @@ class Engine:
     def create(self, actor: str, entity_name: str, payload: Row) -> Row:
         entity = catalog.entity(entity_name)
         if entity_name == "staff_member":
-            return self._create_staff(actor, payload)
-        self.authorize(actor, "write")
+            staff = self._staff()
+            if not staff:
+                if payload.get("role") != "admin":
+                    raise refuse("staff_bootstrap", "the first staff member must be an admin")
+            else:
+                self.authorize(actor, "staff.manage")
+        else:
+            self.authorize(actor, "write")
         with self.store.transaction():
             values = self._validate_payload(entity, payload, partial=False)
             stamp = now_iso()
@@ -131,31 +137,6 @@ class Engine:
             self.store.insert(entity, row)
             self.store.audit(
                 actor, "create", entity_name, record_id, json.dumps(payload, default=str), stamp
-            )
-            return row
-
-    def _create_staff(self, actor: str, payload: Row) -> Row:
-        entity = catalog.entity("staff_member")
-        staff = self._staff()
-        if not staff:
-            if payload.get("role") != "admin":
-                raise refuse("staff_bootstrap", "the first staff member must be an admin")
-        else:
-            self.authorize(actor, "staff.manage")
-        with self.store.transaction():
-            values = self._validate_payload(entity, payload, partial=False)
-            stamp = now_iso()
-            record_id = self.store.next_id("staff_member")
-            row: Row = {
-                "id": record_id,
-                "state": entity.initial_state,
-                "created_at": stamp,
-                "updated_at": stamp,
-                **values,
-            }
-            self.store.insert(entity, row)
-            self.store.audit(
-                actor, "create", "staff_member", record_id, json.dumps(payload, default=str), stamp
             )
             return row
 

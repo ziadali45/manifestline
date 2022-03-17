@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline import services
 from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
@@ -65,11 +64,20 @@ def delivery_orders_expired(engine: Engine, actor: str, today: date) -> list[dic
 
 
 def credit_limit_breaches(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
+    states = ("issued", "part_paid", "overdue")
+    totals = engine.group_totals(
+        actor, "invoice", "client_account", "total_cents", include_states=states
+    )
+    paid = engine.group_totals(
+        actor, "invoice", "client_account", "paid_cents", include_states=states
+    )
     findings = []
-    for account in engine.project(actor, "client_account", ("id",)):
-        position = services.credit_position(engine, actor, str(account["id"]))
-        headroom = position["headroom_cents"]
-        if headroom is not None and headroom < 0:
+    for account in engine.project(actor, "client_account", ("id", "credit_limit_cents")):
+        limit = account["credit_limit_cents"]
+        if limit is None:
+            continue
+        outstanding = totals.get(str(account["id"]), 0) - paid.get(str(account["id"]), 0)
+        if outstanding > int(limit):
             findings.append(
                 _finding(
                     "credit-limit-breaches",
