@@ -483,3 +483,70 @@ manifestline --db demo.db report run crating-pipeline
 manifestline --db demo.db report run packaging-material-stock
 manifestline --db demo.db report run pack-quality
 ```
+
+## 19. Fumigation
+
+Accredit the treatment provider, book the fumigation order, and follow it through gas readings, ventilation, certification and invoicing.
+
+```bash
+manifestline --db demo.db entity create treatment_provider \
+    --set code=FUM-EG-07 \
+    --set provider_name="Delta Fumigation Services" \
+    --set country=EG \
+    --set accreditation_no=NPPO-EG-447 \
+    --set licence_expires_on=2027-12-31 \
+    --set crew_count=5 \
+    --set day_rate_cents=650.00
+manifestline --db demo.db entity create fumigation_order \
+    --set reference=FMO-663 \
+    --set treatment_provider=treatment_provider-000001 \
+    --set commodity="Sesame seed, bagged" \
+    --set fumigant=phosphine \
+    --set dose_grams=1200 \
+    --set quoted_cents=480.00 \
+    --set treatment_on=2027-02-15
+manifestline --db demo.db entity create treatment_certificate \
+    --set number=TC-2027-091 \
+    --set fumigation_order=fumigation_order-000001 \
+    --set issued_on=2027-02-22 \
+    --set standard=importing_country \
+    --set exposure_hours=168 \
+    --set fee_cents=75.00
+manifestline --db demo.db entity create gas_reading \
+    --set reference=GAS-3308 \
+    --set fumigation_order=fumigation_order-000001 \
+    --set reading_ppm=850 \
+    --set taken_on=2027-02-17 \
+    --set location="Container door, top probe" \
+    --set probe_count=4
+manifestline --db demo.db entity create ventilation_record \
+    --set reference=VEN-412 \
+    --set fumigation_order=fumigation_order-000001 \
+    --set started_on=2027-02-22 \
+    --set clearance_ppm=1 \
+    --set fans_count=2 \
+    --set duration_hours=9
+manifestline --db demo.db entity create phytosanitary_cert \
+    --set number=PC-EG-88120 \
+    --set commodity="Sesame seed, bagged" \
+    --set origin_country=EG \
+    --set inspected_on=2027-02-23 \
+    --set fee_cents=120.00
+manifestline --db demo.db entity create reinspection \
+    --set reference=REI-057 \
+    --set fumigation_order=fumigation_order-000001 \
+    --set reason=certificate_query \
+    --set requested_on=2027-02-25 \
+    --set live_pests_count=0 \
+    --set fee_cents=150.00
+manifestline --db demo.db entity create fumigation_invoice \
+    --set number=FINV-2291 \
+    --set fumigation_order=fumigation_order-000001 \
+    --set amount_cents=555.00 \
+    --set due_on=2027-03-24 \
+    --set gas_cost_cents=195.00 \
+    --set labour_cents=285.00
+manifestline --db demo.db report run fumigation-pipeline
+manifestline --db demo.db report run treatment-compliance
+manifestline --db demo.db report run fumigation-revenue
+```
