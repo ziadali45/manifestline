@@ -26,6 +26,7 @@ from manifestline import reports_port_operations as _port_operations
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -190,3 +191,4 @@ REGISTRY.update(_overseas_agents.REGISTRY)
 REGISTRY.update(_export_controls.REGISTRY)
 REGISTRY.update(_packaging.REGISTRY)
 REGISTRY.update(_fumigation.REGISTRY)
+REGISTRY.update(_survey_inspection.REGISTRY)
