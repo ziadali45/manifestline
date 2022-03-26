@@ -13,6 +13,7 @@ from typing import Any
 from manifestline import catalog
 from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_container_leasing as _container_leasing
+from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
@@ -192,3 +193,4 @@ REGISTRY.update(_export_controls.REGISTRY)
 REGISTRY.update(_packaging.REGISTRY)
 REGISTRY.update(_fumigation.REGISTRY)
 REGISTRY.update(_survey_inspection.REGISTRY)
+REGISTRY.update(_demurrage.REGISTRY)
