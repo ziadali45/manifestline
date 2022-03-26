@@ -550,3 +550,68 @@ manifestline --db demo.db report run fumigation-pipeline
 manifestline --db demo.db report run treatment-compliance
 manifestline --db demo.db report run fumigation-revenue
 ```
+
+## 20. Survey and inspection
+
+Instruct the cargo survey, issue written instructions, and collect the report, damage photographs, tally, fees and equipment condition report.
+
+```bash
+manifestline --db demo.db entity create cargo_survey \
+    --set reference=SUR-1044 \
+    --set survey_kind=loading \
+    --set location="Alexandria port, berth 42" \
+    --set instructed_on=2027-02-18 \
+    --set fee_cents=950.00
+manifestline --db demo.db entity create survey_instruction \
+    --set reference=INS-1044-A \
+    --set cargo_survey=cargo_survey-000001 \
+    --set instructions="Tally all bags; photograph hold before loading" \
+    --set sent_on=2027-02-18 \
+    --set attend_by_on=2027-02-20 \
+    --set contact="Duty surveyor"
+manifestline --db demo.db entity create cargo_survey_report \
+    --set number=SRPT-1044 \
+    --set cargo_survey=cargo_survey-000001 \
+    --set issued_on=2027-02-24 \
+    --set findings_count=4 \
+    --set recommendation=accept_with_remarks
+manifestline --db demo.db entity create damage_photo \
+    --set reference=DPH-7712 \
+    --set cargo_survey=cargo_survey-000001 \
+    --set damage_kind=torn \
+    --set file_name=sur1044-torn-bags-02.jpg \
+    --set captured_on=2027-02-20 \
+    --set severity_bp=1200
+manifestline --db demo.db entity create quantity_survey \
+    --set reference=QTY-1044 \
+    --set cargo_survey=cargo_survey-000001 \
+    --set expected_count=1200 \
+    --set counted_count=1194 \
+    --set shortfall_count=6 \
+    --set unit=bags
+manifestline --db demo.db entity create draft_survey \
+    --set reference=DRS-208 \
+    --set vessel_name="MV Example Star" \
+    --set initial_displacement_grams=12500000000 \
+    --set final_displacement_grams=18340000000 \
+    --set cargo_grams=5840000000 \
+    --set surveyed_on=2027-02-21 \
+    --set fee_cents=1400.00
+manifestline --db demo.db entity create survey_fee \
+    --set reference=FEE-1044 \
+    --set cargo_survey=cargo_survey-000001 \
+    --set basis=fixed \
+    --set amount_cents=950.00 \
+    --set hours_count=11 \
+    --set travel_cents=80.00
+manifestline --db demo.db entity create condition_report \
+    --set reference=CR-5519 \
+    --set cargo_survey=cargo_survey-000001 \
+    --set condition=worn \
+    --set defects_count=2 \
+    --set reported_on=2027-02-20 \
+    --set repair_estimate_cents=220.00
+manifestline --db demo.db report run survey-pipeline
+manifestline --db demo.db report run survey-damage-mix
+manifestline --db demo.db report run survey-fees
+```
