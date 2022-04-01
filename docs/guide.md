@@ -615,3 +615,25 @@ manifestline --db demo.db report run survey-pipeline
 manifestline --db demo.db report run survey-damage-mix
 manifestline --db demo.db report run survey-fees
 ```
+
+## 21. Demurrage, detention and free time
+
+Open a case when a container passes its free days, agree free time up
+front where the trade allows it, and bill, waive or dispute the accrual
+from the same record.
+
+```bash
+manifestline --db demo.db entity create demurrage_case --set reference=DEM-1 --set container_number=MSKU1234567 --set port_code=EGALY --set charge_kind=demurrage --set free_days=7 --set chargeable_days=4 --set accrued_cents=480.00 --set opened_on=2027-02-01
+manifestline --db demo.db entity create free_time_agreement --set reference=FTA-1 --set port_code=EGALY --set free_days=14 --set daily_rate_cents=95.00 --set effective_on=2027-01-01 --set expires_on=2027-12-31
+manifestline --db demo.db entity create detention_invoice --set number=DET-100 --set demurrage_case=demurrage_case-000001 --set days_billed=4 --set daily_rate_cents=120.00 --set total_cents=480.00 --set due_on=2027-03-01
+manifestline --db demo.db entity create waiver_request --set reference=WVR-1 --set demurrage_case=demurrage_case-000001 --set reason=customs_hold --set days_requested=2 --set amount_cents=240.00 --set requested_on=2027-02-05
+manifestline --db demo.db entity create tariff_clock --set reference=CLK-1 --set demurrage_case=demurrage_case-000001 --set clock_kind=demurrage --set started_on=2027-01-25 --set free_days=7 --set elapsed_days=11 --set daily_rate_cents=120.00
+manifestline --db demo.db entity create storage_charge --set reference=STO-1 --set demurrage_case=demurrage_case-000001 --set location_code=ALY-YARD-3 --set days_stored=11 --set daily_rate_cents=22.00 --set total_cents=242.00 --set stored_from=2027-01-25
+manifestline --db demo.db entity create demurrage_dispute --set reference=DSP-1 --set demurrage_case=demurrage_case-000001 --set grounds=free_time_miscount --set disputed_cents=160.00 --set raised_on=2027-02-06 --set evidence_count=3
+manifestline --db demo.db entity create clock_pause --set reference=PAU-1 --set tariff_clock=tariff_clock-000001 --set reason=port_closure --set paused_days=3 --set starts_on=2027-02-03 --set ends_on=2027-02-06
+manifestline --db demo.db entity transition demurrage_case demurrage_case-000001 accruing
+manifestline --db demo.db entity transition detention_invoice detention_invoice-000001 issued
+manifestline --db demo.db report run demurrage-exposure
+manifestline --db demo.db report run demurrage-waivers
+manifestline --db demo.db report run detention-billing
+```
