@@ -1,7 +1,11 @@
 """Outcome tests for the demurrage catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, make
+from manifestline import reports_demurrage
 from manifestline.engine import Engine
+from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
