@@ -637,3 +637,24 @@ manifestline --db demo.db report run demurrage-exposure
 manifestline --db demo.db report run demurrage-waivers
 manifestline --db demo.db report run detention-billing
 ```
+
+## 22. Equipment control
+
+Track depot pools, gate moves and empty repositioning so a booking is
+never promised a box the depot does not hold.
+
+```bash
+manifestline --db demo.db entity create depot_equipment_pool --set code=ALY-40HC --set name="Alexandria 40HC pool" --set location_code=EGALY --set equipment_type=40hc --set capacity_units=120 --set available_units=34 --set daily_storage_cents=18.00
+manifestline --db demo.db entity create equipment_move --set reference=MOV-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set container_number=TCLU7654321 --set move_kind=gate_out --set from_location=EGALY --set to_location=SHIPPER-YARD --set planned_on=2027-02-10 --set cost_cents=125.00
+manifestline --db demo.db entity create empty_reposition --set reference=REP-1 --set equipment_type=40gp --set quantity=25 --set origin_code=DEHAM --set destination_code=EGALY --set needed_on=2027-03-01 --set estimated_cost_cents=6250.00
+manifestline --db demo.db entity create equipment_hold --set reference=HLD-1 --set container_number=MSKU1234567 --set hold_kind=customs --set placed_on=2027-02-01 --set release_due_on=2027-02-10 --set storage_cents=90.00
+manifestline --db demo.db entity create interchange_out --set reference=INT-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set container_number=OOLU1112223 --set released_to="Haulier Co" --set condition=sound --set out_on=2027-02-10
+manifestline --db demo.db entity create equipment_count --set reference=CNT-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set count_on=2027-02-15 --set expected_units=120 --set counted_units=117 --set variance_units=3 --set counter_name="Depot Team A"
+manifestline --db demo.db entity create maintenance_order --set reference=MNT-1 --set container_number=TCLU7654321 --set work_kind=reefer_service --set estimated_cents=800.00 --set workshop_code=WS-ALY-2 --set due_on=2027-02-20
+manifestline --db demo.db entity create equipment_release --set reference=REL-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set equipment_type=40hc --set quantity=2 --set pickup_code=PK-8841 --set valid_until=2027-02-20 --set deposit_cents=1000.00
+manifestline --db demo.db entity transition equipment_move equipment_move-000001 dispatched
+manifestline --db demo.db entity transition equipment_release equipment_release-000001 authorised
+manifestline --db demo.db report run equipment-pool-position
+manifestline --db demo.db report run equipment-moves
+manifestline --db demo.db report run equipment-maintenance
+```
