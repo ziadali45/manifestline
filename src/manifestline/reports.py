@@ -18,6 +18,7 @@ from manifestline import reports_depth as _depth
 from manifestline import reports_depth2 as _depth2
 from manifestline import reports_depth3 as _depth3
 from manifestline import reports_depth4 as _depth4
+from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_freight_audit as _freight_audit
@@ -196,3 +197,4 @@ REGISTRY.update(_fumigation.REGISTRY)
 REGISTRY.update(_survey_inspection.REGISTRY)
 REGISTRY.update(_demurrage.REGISTRY)
 REGISTRY.update(_equipment_control.REGISTRY)
+REGISTRY.update(_electronic_bl.REGISTRY)
