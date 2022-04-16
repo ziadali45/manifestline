@@ -658,3 +658,24 @@ manifestline --db demo.db report run equipment-pool-position
 manifestline --db demo.db report run equipment-moves
 manifestline --db demo.db report run equipment-maintenance
 ```
+
+## 23. Electronic bills of lading
+
+Issue, transfer and surrender electronic bills on a platform, with the
+title holder, signatures and audit trail recorded alongside.
+
+```bash
+manifestline --db demo.db entity create ebl_record --set number=EBL-9001 --set platform_code=WAVE --set issue_place=EGALY --set issued_on=2027-01-20 --set freight_cents=2400.00 --set originals_count=1
+manifestline --db demo.db entity create ebl_transfer --set reference=TRF-1 --set ebl_record=ebl_record-000001 --set from_holder="Acme Exports" --set to_holder="Trade Bank" --set transfer_kind=bank_pledge --set initiated_on=2027-01-22 --set fee_cents=25.00
+manifestline --db demo.db entity create ebl_surrender --set reference=SUR-1 --set ebl_record=ebl_record-000001 --set surrender_place=DEHAM --set delivery_agent="Hamburg Agent" --set requested_on=2027-02-10 --set surrender_fee_cents=40.00 --set telex_release=true
+manifestline --db demo.db entity create platform_enrolment --set code=ENR-BANK-1 --set platform_code=WAVE --set party_name="Trade Bank" --set party_kind=bank --set enrolled_on=2027-01-05 --set annual_fee_cents=1200.00 --set seats_count=6
+manifestline --db demo.db entity create digital_signature --set reference=SIG-1 --set ebl_record=ebl_record-000001 --set signer_name="Carrier Agent" --set signer_role=carrier_agent --set certificate_ref=CERT-77 --set signed_on=2027-01-20 --set signature_count=1
+manifestline --db demo.db entity create ebl_amendment --set reference=AMD-1 --set ebl_record=ebl_record-000001 --set field_name=consignee_name --set old_value="Buyer GmbH" --set new_value="Buyer Holding GmbH" --set amendment_fee_cents=60.00 --set requested_on=2027-01-25
+manifestline --db demo.db entity create title_holder --set code=HLD-BANK --set ebl_record=ebl_record-000001 --set holder_name="Trade Bank" --set holder_kind=bank --set acquired_on=2027-01-22 --set share_bp=100.00
+manifestline --db demo.db entity create ebl_audit_event --set reference=AUD-1 --set ebl_record=ebl_record-000001 --set event_kind=transfer --set actor_name=ops.user --set occurred_on=2027-01-22 --set severity=low
+manifestline --db demo.db entity transition ebl_record ebl_record-000001 issued
+manifestline --db demo.db entity transition ebl_transfer ebl_transfer-000001 endorsed
+manifestline --db demo.db report run ebl-issuance
+manifestline --db demo.db report run ebl-transfers
+manifestline --db demo.db report run ebl-platform
+```
