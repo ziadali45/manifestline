@@ -679,3 +679,24 @@ manifestline --db demo.db report run ebl-issuance
 manifestline --db demo.db report run ebl-transfers
 manifestline --db demo.db report run ebl-platform
 ```
+
+## 24. Customer onboarding
+
+Run KYC, beneficial-owner, sanctions and credit checks before an
+account is activated, then review it periodically.
+
+```bash
+manifestline --db demo.db entity create onboarding_case --set reference=ONB-1 --set applicant_name="Nile Trading" --set applicant_kind=shipper --set country_code=EG --set opened_on=2027-01-10 --set expected_monthly_cents=9000.00 --set risk_bp=12.00
+manifestline --db demo.db entity create kyc_document --set reference=KYC-1 --set onboarding_case=onboarding_case-000001 --set doc_kind=trade_licence --set issued_on=2026-06-01 --set expires_on=2027-06-01 --set pages_count=4 --set verification_cents=15.00
+manifestline --db demo.db entity create beneficial_owner --set code=BO-1 --set onboarding_case=onboarding_case-000001 --set owner_name="Majority Owner" --set nationality_code=EG --set ownership_bp=60.00 --set is_pep=false --set declared_on=2027-01-11
+manifestline --db demo.db entity create credit_assessment --set reference=CRA-1 --set onboarding_case=onboarding_case-000001 --set score_bp=78.00 --set recommended_limit_cents=25000.00 --set assessed_on=2027-01-14 --set bureau_name="Example Bureau"
+manifestline --db demo.db entity create onboarding_checklist_item --set reference=CHK-1 --set onboarding_case=onboarding_case-000001 --set item_kind=bank_details --set owner_name="Onboarding Desk" --set due_on=2027-02-01 --set estimated_minutes=45
+manifestline --db demo.db entity create sanctions_clearance --set reference=SAN-1 --set onboarding_case=onboarding_case-000001 --set screened_name="Nile Trading" --set list_kind=ofac --set screened_on=2027-01-15 --set match_count=0 --set screening_cents=8.00
+manifestline --db demo.db entity create account_activation --set code=ACT-1 --set onboarding_case=onboarding_case-000001 --set currency=USD --set credit_limit_cents=25000.00 --set activated_on=2027-01-20 --set users_count=4
+manifestline --db demo.db entity create periodic_review --set reference=REV-1 --set onboarding_case=onboarding_case-000001 --set review_kind=annual --set due_on=2028-01-20
+manifestline --db demo.db entity transition onboarding_case onboarding_case-000001 documents_pending
+manifestline --db demo.db entity transition kyc_document kyc_document-000001 received
+manifestline --db demo.db report run onboarding-pipeline
+manifestline --db demo.db report run onboarding-kyc
+manifestline --db demo.db report run onboarding-credit
+```
