@@ -700,3 +700,24 @@ manifestline --db demo.db report run onboarding-pipeline
 manifestline --db demo.db report run onboarding-kyc
 manifestline --db demo.db report run onboarding-credit
 ```
+
+## 25. Credit control
+
+Set and review limits, chase overdue balances through a dunning ladder,
+and provision or insure what may not be recovered.
+
+```bash
+manifestline --db demo.db entity create credit_limit_review --set reference=CLR-1 --set current_limit_cents=10000.00 --set proposed_limit_cents=15000.00 --set utilisation_bp=82.00 --set requested_on=2027-02-01
+manifestline --db demo.db entity create dunning_letter --set reference=DUN-1 --set stage=reminder --set amount_cents=3400.00 --set sent_on=2027-02-01 --set due_on=2027-02-08
+manifestline --db demo.db entity create payment_promise --set reference=PRM-1 --set promised_cents=1700.00 --set promised_on=2027-02-15 --set contact_name="Accounts Payable" --set instalments_count=2
+manifestline --db demo.db entity create credit_hold --set reference=CHD-1 --set reason=overdue_balance --set held_cents=5200.00 --set placed_on=2027-02-01 --set review_on=2027-02-15
+manifestline --db demo.db entity create collection_case --set reference=COL-1 --set claim_cents=8000.00 --set agency_name="Recovery Partners" --set opened_on=2027-02-01
+manifestline --db demo.db entity create bad_debt_provision --set reference=BDP-1 --set provision_bp=40.00 --set amount_cents=3200.00 --set period_label=2027-Q1 --set proposed_on=2027-02-01
+manifestline --db demo.db entity create credit_insurance_limit --set code=CIL-1 --set insurer_name="Example Insurer" --set insured_limit_cents=50000.00 --set premium_cents=750.00 --set cover_bp=90.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create payment_behaviour --set code=PB-2027-01 --set period_label=2027-01 --set invoices_count=20 --set paid_on_time_count=11 --set average_days_late=9 --set on_time_bp=55.00
+manifestline --db demo.db entity transition dunning_letter dunning_letter-000001 sent
+manifestline --db demo.db entity transition credit_limit_review credit_limit_review-000001 analysed
+manifestline --db demo.db report run credit-exposure
+manifestline --db demo.db report run dunning-outcomes
+manifestline --db demo.db report run collections-position
+```
