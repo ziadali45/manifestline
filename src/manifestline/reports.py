@@ -32,6 +32,7 @@ from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_survey_inspection as _survey_inspection
+from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -202,3 +203,4 @@ REGISTRY.update(_equipment_control.REGISTRY)
 REGISTRY.update(_electronic_bl.REGISTRY)
 REGISTRY.update(_customer_onboarding.REGISTRY)
 REGISTRY.update(_credit_control.REGISTRY)
+REGISTRY.update(_treasury_fx.REGISTRY)
