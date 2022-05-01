@@ -721,3 +721,24 @@ manifestline --db demo.db report run credit-exposure
 manifestline --db demo.db report run dunning-outcomes
 manifestline --db demo.db report run collections-position
 ```
+
+## 26. Treasury and foreign exchange
+
+Book FX deals against currency positions, revalue at period end, and
+forecast cash by currency before payment runs go out.
+
+```bash
+manifestline --db demo.db entity create fx_deal --set reference=FX-1 --set deal_kind=forward --set buy_currency=EUR --set sell_currency=USD --set buy_cents=10000.00 --set sell_cents=10800.00 --set rate_bp=108.00 --set value_on=2027-03-01 --set counterparty_name="Example Bank"
+manifestline --db demo.db entity create currency_position --set code=POS-EUR --set currency=EUR --set position_cents=7500.00 --set receivable_cents=9000.00 --set payable_cents=1500.00 --set as_of_on=2027-01-31 --set hedge_bp=60.00
+manifestline --db demo.db entity create fx_revaluation --set reference=REV-FX-1 --set currency_position=currency_position-000001 --set period_label=2027-01 --set gain_cents=-420.00 --set rate_movement_bp=1.80 --set valued_on=2027-01-31
+manifestline --db demo.db entity create bank_account_record --set code=BANK-USD-1 --set bank_name="Example Bank" --set currency=USD --set balance_cents=42000.00 --set opened_on=2026-01-05 --set signatories_count=3
+manifestline --db demo.db entity create payment_run --set reference=PAY-1 --set bank_account_record=bank_account_record-000001 --set currency=USD --set total_cents=12500.00 --set payments_count=18 --set scheduled_on=2027-02-05
+manifestline --db demo.db entity create fx_rate_table --set code=FXT-2027-01-31 --set base_currency=USD --set quote_currency=EUR --set rate_bp=92.60 --set effective_on=2027-01-31 --set source_name="Example Bank" --set pairs_count=12
+manifestline --db demo.db entity create hedging_contract --set reference=HDG-1 --set fx_deal=fx_deal-000001 --set currency_position=currency_position-000001 --set hedge_kind=collar --set notional_cents=7500.00 --set premium_cents=90.00 --set cover_bp=80.00 --set matures_on=2027-06-30
+manifestline --db demo.db entity create treasury_cash_forecast --set reference=FCST-2027-02 --set period_label=2027-02 --set currency=USD --set inflow_cents=30000.00 --set outflow_cents=24000.00 --set opening_balance_cents=42000.00 --set forecast_on=2027-02-01 --set confidence_bp=75.00
+manifestline --db demo.db entity transition fx_deal fx_deal-000001 booked
+manifestline --db demo.db entity transition payment_run payment_run-000001 approved
+manifestline --db demo.db report run fx-deal-book
+manifestline --db demo.db report run currency-exposure
+manifestline --db demo.db report run treasury-liquidity
+```
