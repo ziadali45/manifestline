@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from manifestline import calculators_depth as _depth
 from manifestline import calculators_depth2 as _depth2
+from manifestline import calculators_round2 as _round2
 from manifestline.calc_common import Calculator
 from manifestline.calc_common import calc as _calc
 from manifestline.errors import refuse
@@ -198,3 +199,4 @@ REGISTRY.update(_depth.REGISTRY)
 REGISTRY.update(
     {name: _calc(name, desc, params, func) for name, desc, params, func in _depth2.FUNCTIONS}  # type: ignore[arg-type]
 )
+REGISTRY.update(_round2.REGISTRY)
