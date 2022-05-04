@@ -14,6 +14,7 @@ from manifestline import checks_depth as _depth
 from manifestline import checks_depth2 as _depth2
 from manifestline import checks_depth3 as _depth3
 from manifestline import checks_depth4 as _depth4
+from manifestline import checks_round2 as _round2
 from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 from manifestline.errors import refuse
@@ -247,3 +248,4 @@ REGISTRY.update(_depth3.REGISTRY)
 
 
 REGISTRY.update(_depth4.REGISTRY)
+REGISTRY.update(_round2.REGISTRY)
