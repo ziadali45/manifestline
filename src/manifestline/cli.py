@@ -26,6 +26,7 @@ from manifestline import (
     services_depth,
     services_depth2,
     services_depth3,
+    services_round2,
     sweeps,
 )
 from manifestline.config import Config
@@ -181,6 +182,16 @@ def build_parser() -> argparse.ArgumentParser:
     forecast = service_sub.add_parser("milestone-forecast")
     forecast.add_argument("--today")
     forecast.add_argument("--horizon-days", type=int, default=14)
+    for name in (
+        "reefer-excursion-position",
+        "audit-recovery-position",
+        "onboarding-readiness",
+    ):
+        item = service_sub.add_parser(name)
+        item.add_argument("id")
+    exposure = service_sub.add_parser("credit-exposure-position")
+    exposure.add_argument("id")
+    exposure.add_argument("--today")
 
     diary_cmd = sub.add_parser("diary", help="dated obligations")
     diary_cmd.add_argument("--today")
@@ -455,6 +466,24 @@ def _service(args: argparse.Namespace, engine: Engine, actor: str) -> int:
     elif sub == "milestone-forecast":
         payload = services_depth3.milestone_forecast(
             engine, actor, today=_today(args.today), horizon_days=args.horizon_days
+        )
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "reefer-excursion-position":
+        payload = services_round2.reefer_excursion_position(engine, actor, args.id)
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "audit-recovery-position":
+        payload = services_round2.audit_recovery_position(engine, actor, args.id)
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "onboarding-readiness":
+        payload = services_round2.onboarding_readiness(engine, actor, args.id)
+        _emit(args, payload, render_record(payload))
+        return 0
+    elif sub == "credit-exposure-position":
+        payload = services_round2.credit_exposure_position(
+            engine, actor, args.id, today=_today(args.today)
         )
         _emit(args, payload, render_record(payload))
         return 0
