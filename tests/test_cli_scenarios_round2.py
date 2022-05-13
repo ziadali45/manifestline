@@ -144,7 +144,7 @@ def test_freight_audit_scenario(db: str, capsys: pytest.CaptureFixture[str]) -> 
     )
     assert recovery == 7500 or recovery["result"] == 7500
     listed = run_json(db, capsys, "entity", "list", "audit_case")
-    assert listed[0]["state"] == "in_review"
+    assert listed["records"][0]["state"] == "in_review"
 
 
 def test_credit_control_scenario(db: str, capsys: pytest.CaptureFixture[str]) -> None:
