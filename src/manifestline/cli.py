@@ -12,6 +12,7 @@ from typing import Any
 
 from manifestline import (
     analytics,
+    analytics_round2,
     backup,
     calculators,
     catalog,
@@ -223,7 +224,17 @@ def build_parser() -> argparse.ArgumentParser:
     analytics_cmd = sub.add_parser("analytics", help="freight analytics")
     analytics_cmd.add_argument(
         "name",
-        choices=["lane-performance", "client-profitability", "carrier-scorecard", "quote-win-rate"],
+        choices=[
+            "lane-performance",
+            "client-profitability",
+            "carrier-scorecard",
+            "quote-win-rate",
+            "modal-mix",
+            "audit-recovery-by-scope",
+            "onboarding-funnel",
+            "credit-hold-exposure",
+            "lease-portfolio",
+        ],
     )
     audit = sub.add_parser("audit", help="audit trail")
     audit.add_argument("--limit", type=int, default=100)
@@ -349,6 +360,11 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "client-profitability": analytics.client_profitability,
             "carrier-scorecard": analytics.carrier_scorecard,
             "quote-win-rate": analytics.quote_win_rate,
+            "modal-mix": analytics_round2.modal_mix,
+            "audit-recovery-by-scope": analytics_round2.audit_recovery_by_scope,
+            "onboarding-funnel": analytics_round2.onboarding_funnel,
+            "credit-hold-exposure": analytics_round2.credit_hold_exposure,
+            "lease-portfolio": analytics_round2.lease_portfolio,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
