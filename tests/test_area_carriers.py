@@ -1,68 +1,123 @@
 """Outcome tests for the carriers catalogue area."""
 
-from conftest import assert_lifecycle, assert_requires_fields
+from conftest import assert_behaviour
 from manifestline.engine import Engine
 
 
-def test_carrier_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "carrier")
+def test_carrier_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "carrier",
+        {
+            "code": "CARRIER-D1",
+            "name": "name value",
+            "mode": "sea",
+            "country": "country value",
+            "contact_email": "contact_email value",
+        },
+        invalid="closed",
+        valid="suspended",
+        duplicate=True,
+    )
 
 
-def test_carrier_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "carrier")
+def test_service_route_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "service_route",
+        {
+            "code": "SERVICE_ROUTE-D1",
+            "origin": "origin value",
+            "destination": "destination value",
+            "transit_days": 7,
+            "frequency_per_week": 7,
+        },
+        invalid="closed",
+        valid="suspended",
+        duplicate=True,
+    )
 
 
-def test_service_route_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "service_route")
+def test_vessel_voyage_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "vessel_voyage",
+        {
+            "vessel_name": "vessel_name value",
+            "voyage_no": "voyage_no value",
+            "origin": "origin value",
+            "destination": "destination value",
+            "departs_on": "2027-04-01",
+            "arrives_on": "2027-04-01",
+        },
+        invalid="berthed",
+        valid="sailing",
+    )
 
 
-def test_service_route_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "service_route")
+def test_flight_schedule_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "flight_schedule",
+        {
+            "flight_no": "flight_no value",
+            "origin": "origin value",
+            "destination": "destination value",
+            "departs_on": "2027-04-01",
+            "capacity_grams": 5000,
+        },
+        invalid="landed",
+        valid="departed",
+    )
 
 
-def test_vessel_voyage_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "vessel_voyage")
+def test_haulage_job_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "haulage_job",
+        {
+            "reference": "HAULAGE_JOB-D1",
+            "pickup_on": "2027-04-01",
+            "delivery_on": "2027-04-01",
+            "cost_cents": 123400,
+        },
+        invalid="in_transit",
+        valid="collected",
+        duplicate=True,
+    )
 
 
-def test_vessel_voyage_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "vessel_voyage")
+def test_carrier_rate_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "carrier_rate",
+        {
+            "origin": "origin value",
+            "destination": "destination value",
+            "amount_cents": 123400,
+            "valid_from": "2027-04-01",
+            "valid_until": "2027-04-01",
+        },
+        invalid="expired",
+        valid="active",
+    )
 
 
-def test_flight_schedule_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "flight_schedule")
+def test_capacity_allocation_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "capacity_allocation",
+        {"containers": 7, "week_start": "2027-04-01"},
+        invalid="released",
+        valid="confirmed",
+    )
 
 
-def test_flight_schedule_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "flight_schedule")
-
-
-def test_haulage_job_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "haulage_job")
-
-
-def test_haulage_job_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "haulage_job")
-
-
-def test_carrier_rate_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "carrier_rate")
-
-
-def test_carrier_rate_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "carrier_rate")
-
-
-def test_capacity_allocation_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "capacity_allocation")
-
-
-def test_capacity_allocation_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "capacity_allocation")
-
-
-def test_equipment_pool_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "equipment_pool")
-
-
-def test_equipment_pool_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "equipment_pool")
+def test_equipment_pool_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "equipment_pool",
+        {"depot": "depot value", "equipment_type": "20gp", "available": 7},
+        invalid="active",
+        valid="closed",
+    )
