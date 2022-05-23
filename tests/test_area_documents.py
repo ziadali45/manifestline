@@ -1,68 +1,106 @@
 """Outcome tests for the documents catalogue area."""
 
-from conftest import assert_lifecycle, assert_requires_fields
+from conftest import assert_behaviour
 from manifestline.engine import Engine
 
 
-def test_document_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "document")
+def test_document_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "document",
+        {
+            "reference": "DOCUMENT-D1",
+            "doc_type": "bill_of_lading",
+            "issued_on": "2027-04-01",
+            "file_name": "file_name value",
+        },
+        invalid="superseded",
+        valid="issued",
+        duplicate=True,
+    )
 
 
-def test_document_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "document")
+def test_document_check_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "document_check",
+        {"checker": "checker value", "checked_on": "2027-04-01", "notes": "notes value"},
+        invalid="failed",
+        valid="passed",
+    )
 
 
-def test_document_check_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "document_check")
+def test_bill_of_lading_draft_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "bill_of_lading_draft",
+        {"freight_terms": "prepaid", "originals": 7},
+        invalid="approved",
+        valid="sent",
+    )
 
 
-def test_document_check_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "document_check")
+def test_certificate_origin_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "certificate_origin",
+        {
+            "number": "CERTIFICATE_ORIGIN-D1",
+            "origin_country": "origin_country value",
+            "issued_on": "2027-04-01",
+        },
+        invalid="void",
+        valid="issued",
+        duplicate=True,
+    )
 
 
-def test_bill_of_lading_draft_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "bill_of_lading_draft")
+def test_packing_list_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "packing_list",
+        {"pieces": 7, "gross_grams": 5000, "net_grams": 5000},
+        invalid="superseded",
+        valid="final",
+    )
 
 
-def test_bill_of_lading_draft_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "bill_of_lading_draft")
+def test_commercial_invoice_doc_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "commercial_invoice_doc",
+        {"invoice_no": "invoice_no value", "total_cents": 123400, "currency": "currency value"},
+        invalid="superseded",
+        valid="final",
+    )
 
 
-def test_certificate_origin_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "certificate_origin")
+def test_delivery_order_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "delivery_order",
+        {
+            "number": "DELIVERY_ORDER-D1",
+            "issued_on": "2027-04-01",
+            "expires_on": "2027-04-01",
+            "released_to": "released_to value",
+        },
+        invalid="released",
+        valid="issued",
+        duplicate=True,
+    )
 
 
-def test_certificate_origin_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "certificate_origin")
-
-
-def test_packing_list_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "packing_list")
-
-
-def test_packing_list_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "packing_list")
-
-
-def test_commercial_invoice_doc_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "commercial_invoice_doc")
-
-
-def test_commercial_invoice_doc_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "commercial_invoice_doc")
-
-
-def test_delivery_order_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "delivery_order")
-
-
-def test_delivery_order_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "delivery_order")
-
-
-def test_document_amendment_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "document_amendment")
-
-
-def test_document_amendment_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "document_amendment")
+def test_document_amendment_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "document_amendment",
+        {
+            "field_name": "field_name value",
+            "old_value": "old_value value",
+            "new_value": "new_value value",
+            "fee_cents": 123400,
+        },
+        invalid="rejected",
+        valid="approved",
+    )

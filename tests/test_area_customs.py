@@ -1,68 +1,126 @@
 """Outcome tests for the customs catalogue area."""
 
-from conftest import assert_lifecycle, assert_requires_fields
+from conftest import assert_behaviour
 from manifestline.engine import Engine
 
 
-def test_customs_declaration_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "customs_declaration")
+def test_customs_declaration_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "customs_declaration",
+        {
+            "reference": "CUSTOMS_DECLARATION-D1",
+            "regime": "import",
+            "submitted_on": "2027-04-01",
+            "customs_value_cents": 123400,
+        },
+        invalid="accepted",
+        valid="submitted",
+        duplicate=True,
+    )
 
 
-def test_customs_declaration_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "customs_declaration")
+def test_declaration_line_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "declaration_line",
+        {
+            "tariff_code": "tariff_code value",
+            "description": "description value",
+            "quantity": 7,
+            "value_cents": 123400,
+            "duty_bp": 250,
+        },
+        invalid="open",
+        valid="closed",
+    )
 
 
-def test_declaration_line_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "declaration_line")
+def test_tariff_code_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "tariff_code",
+        {
+            "code": "TARIFF_CODE-D1",
+            "description": "description value",
+            "duty_bp": 250,
+            "vat_bp": 250,
+            "requires_licence": True,
+        },
+        invalid="active",
+        valid="retired",
+        duplicate=True,
+    )
 
 
-def test_declaration_line_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "declaration_line")
+def test_duty_assessment_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "duty_assessment",
+        {
+            "duty_cents": 123400,
+            "vat_cents": 123400,
+            "assessed_on": "2027-04-01",
+            "paid_on": "2027-04-01",
+        },
+        invalid="disputed",
+        valid="paid",
+    )
 
 
-def test_tariff_code_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "tariff_code")
+def test_customs_exam_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "customs_exam",
+        {
+            "exam_type": "documentary",
+            "ordered_on": "2027-04-01",
+            "cleared_on": "2027-04-01",
+            "cost_cents": 123400,
+        },
+        invalid="cleared",
+        valid="in_progress",
+    )
 
 
-def test_tariff_code_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "tariff_code")
+def test_permit_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "permit",
+        {
+            "reference": "PERMIT-D1",
+            "permit_type": "permit_type value",
+            "issued_on": "2027-04-01",
+            "expires_on": "2027-04-01",
+        },
+        invalid="expired",
+        valid="granted",
+        duplicate=True,
+    )
 
 
-def test_duty_assessment_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "duty_assessment")
+def test_licence_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "licence",
+        {
+            "reference": "LICENCE-D1",
+            "holder": "holder value",
+            "scope": "scope value",
+            "issued_on": "2027-04-01",
+            "expires_on": "2027-04-01",
+        },
+        invalid="expired",
+        valid="granted",
+        duplicate=True,
+    )
 
 
-def test_duty_assessment_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "duty_assessment")
-
-
-def test_customs_exam_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "customs_exam")
-
-
-def test_customs_exam_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "customs_exam")
-
-
-def test_permit_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "permit")
-
-
-def test_permit_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "permit")
-
-
-def test_licence_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "licence")
-
-
-def test_licence_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "licence")
-
-
-def test_clearance_instruction_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "clearance_instruction")
-
-
-def test_clearance_instruction_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "clearance_instruction")
+def test_clearance_instruction_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "clearance_instruction",
+        {"instruction": "instruction value", "due_on": "2027-04-01"},
+        invalid="acknowledged",
+        valid="sent",
+    )
