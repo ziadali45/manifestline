@@ -9,10 +9,10 @@ def test_screening_check_behaviour(engine: Engine) -> None:
         engine,
         "screening_check",
         {
-            "party_name": "party_name value",
+            "party_name": "screening_check party_name",
             "checked_on": "2027-04-01",
-            "list_name": "list_name value",
-            "result_notes": "result_notes value",
+            "list_name": "screening_check list_name",
+            "result_notes": "screening_check result_notes",
         },
         invalid="pending",
         valid="clear",
@@ -23,7 +23,11 @@ def test_sanction_hit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "sanction_hit",
-        {"matched_name": "matched_name value", "score_bp": 250, "reviewed_by": "reviewed_by value"},
+        {
+            "matched_name": "sanction_hit matched_name",
+            "score_bp": 174,
+            "reviewed_by": "sanction_hit reviewed_by",
+        },
         invalid="false_positive",
         valid="confirmed",
     )
@@ -34,10 +38,10 @@ def test_restricted_party_behaviour(engine: Engine) -> None:
         engine,
         "restricted_party",
         {
-            "name": "name value",
-            "country": "country value",
-            "reason": "reason value",
-            "listed_on": "2027-04-01",
+            "name": "restricted_party name",
+            "country": "restricted_party country",
+            "reason": "restricted_party reason",
+            "listed_on": "2027-04-03",
         },
         invalid="active",
         valid="removed",
@@ -49,9 +53,9 @@ def test_export_control_behaviour(engine: Engine) -> None:
         engine,
         "export_control",
         {
-            "control_code": "control_code value",
-            "assessed_on": "2027-04-01",
-            "assessor": "assessor value",
+            "control_code": "export_control control_code",
+            "assessed_on": "2027-04-04",
+            "assessor": "export_control assessor",
         },
         invalid="exempt",
         valid="licensed",
@@ -63,10 +67,10 @@ def test_dangerous_goods_behaviour(engine: Engine) -> None:
         engine,
         "dangerous_goods",
         {
-            "un_number": "un_number value",
-            "hazard_class": "hazard_class value",
+            "un_number": "dangerous_goods un_number",
+            "hazard_class": "dangerous_goods hazard_class",
             "packing_group": "i",
-            "net_grams": 5000,
+            "net_grams": 7065,
         },
         invalid="rejected",
         valid="approved",
@@ -77,7 +81,7 @@ def test_dg_declaration_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "dg_declaration",
-        {"signed_by": "signed_by value", "signed_on": "2027-04-01"},
+        {"signed_by": "dg_declaration signed_by", "signed_on": "2027-04-06"},
         invalid="accepted",
         valid="signed",
     )
@@ -88,10 +92,10 @@ def test_compliance_case_behaviour(engine: Engine) -> None:
         engine,
         "compliance_case",
         {
-            "subject": "subject value",
+            "subject": "compliance_case subject",
             "kind": "sanctions",
-            "opened_on": "2027-04-01",
-            "owner": "owner value",
+            "opened_on": "2027-04-07",
+            "owner": "compliance_case owner",
         },
         invalid="closed",
         valid="investigating",
@@ -102,7 +106,7 @@ def test_compliance_finding_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "compliance_finding",
-        {"finding": "finding value", "severity": "low", "due_on": "2027-04-01"},
+        {"finding": "compliance_finding finding", "severity": "low", "due_on": "2027-04-08"},
         invalid="accepted_risk",
         valid="remediated",
     )
