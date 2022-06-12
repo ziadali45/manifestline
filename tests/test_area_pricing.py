@@ -21,10 +21,10 @@ def test_surcharge_behaviour(engine: Engine) -> None:
         "surcharge",
         {
             "code": "SURCHARGE-D1",
-            "label": "label value",
-            "amount_cents": 123400,
-            "valid_from": "2027-04-01",
-            "valid_until": "2027-04-01",
+            "label": "surcharge label",
+            "amount_cents": 127400,
+            "valid_from": "2027-04-02",
+            "valid_until": "2027-04-02",
         },
         invalid="expired",
         valid="active",
@@ -38,9 +38,9 @@ def test_tariff_table_behaviour(engine: Engine) -> None:
         "tariff_table",
         {
             "code": "TARIFF_TABLE-D1",
-            "origin": "origin value",
-            "destination": "destination value",
-            "published_on": "2027-04-01",
+            "origin": "tariff_table origin",
+            "destination": "tariff_table destination",
+            "published_on": "2027-04-03",
         },
         invalid="superseded",
         valid="published",
@@ -52,7 +52,7 @@ def test_discount_agreement_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "discount_agreement",
-        {"discount_bp": 250, "starts_on": "2027-04-01", "ends_on": "2027-04-01"},
+        {"discount_bp": 248, "starts_on": "2027-04-04", "ends_on": "2027-04-04"},
         invalid="expired",
         valid="active",
     )
@@ -62,7 +62,7 @@ def test_rebate_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "rebate",
-        {"amount_cents": 123400, "period_label": "period_label value"},
+        {"amount_cents": 168500, "period_label": "rebate period_label"},
         invalid="paid",
         valid="approved",
     )
@@ -72,7 +72,7 @@ def test_minimum_charge_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "minimum_charge",
-        {"kind": "freight", "amount_cents": 123400},
+        {"kind": "freight", "amount_cents": 182200},
         invalid="active",
         valid="retired",
     )
@@ -82,7 +82,11 @@ def test_currency_adjustment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "currency_adjustment",
-        {"currency": "currency value", "adjustment_bp": 250, "effective_on": "2027-04-01"},
+        {
+            "currency": "currency_adjustment currency",
+            "adjustment_bp": 359,
+            "effective_on": "2027-04-07",
+        },
         invalid="expired",
         valid="active",
     )
@@ -92,7 +96,11 @@ def test_rate_review_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "rate_review",
-        {"period_label": "period_label value", "held_on": "2027-04-01", "chair": "chair value"},
+        {
+            "period_label": "rate_review period_label",
+            "held_on": "2027-04-08",
+            "chair": "rate_review chair",
+        },
         invalid="actions_open",
         valid="held",
     )
