@@ -9,7 +9,7 @@ def test_staff_member_behaviour(engine: Engine) -> None:
         engine,
         "staff_member",
         {
-            "code": "STAFF_MEMBER-D1",
+            "code": "operator",
             "name": "staff_member name",
             "role": "admin",
             "email": "staff_member@example.com",
