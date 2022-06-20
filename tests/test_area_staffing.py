@@ -1,24 +1,28 @@
 """Outcome tests for the staffing catalogue area."""
 
-from conftest import assert_behaviour
+import pytest
+
+from conftest import ACTOR, assert_behaviour, make
 from manifestline.engine import Engine
+from manifestline.errors import DomainError
 
 
 def test_staff_member_behaviour(engine: Engine) -> None:
-    assert_behaviour(
+    row = make(
         engine,
         "staff_member",
-        {
-            "code": "operator",
-            "name": "staff_member name",
-            "role": "admin",
-            "email": "staff_member@example.com",
-            "team": "staff_member team",
-        },
-        invalid="active",
-        valid="suspended",
-        duplicate=False,
+        code="operator",
+        name="Operator Admin",
+        role="admin",
+        email="operator@example.com",
     )
+    assert row["state"] == "active"
+    assert row["role"] == "admin"
+    with pytest.raises(DomainError) as caught:
+        engine.transition(ACTOR, "staff_member", row["id"], "active")
+    assert caught.value.code == "invalid_transition"
+    moved = engine.transition(ACTOR, "staff_member", row["id"], "suspended")
+    assert moved["state"] == "suspended"
 
 
 def test_team_behaviour(engine: Engine) -> None:
