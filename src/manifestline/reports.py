@@ -178,29 +178,28 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
     return func(engine, actor)
 
 
-REGISTRY.update(_depth.REGISTRY)
-REGISTRY.update(_depth2.REGISTRY)
-
-
-REGISTRY.update(_depth3.REGISTRY)
-
-
-REGISTRY.update(_depth4.REGISTRY)
-REGISTRY.update(_reefer.REGISTRY)
-REGISTRY.update(_air_cargo.REGISTRY)
-REGISTRY.update(_rail_freight.REGISTRY)
-REGISTRY.update(_road_freight.REGISTRY)
-REGISTRY.update(_port_operations.REGISTRY)
-REGISTRY.update(_container_leasing.REGISTRY)
-REGISTRY.update(_freight_audit.REGISTRY)
-REGISTRY.update(_overseas_agents.REGISTRY)
-REGISTRY.update(_export_controls.REGISTRY)
-REGISTRY.update(_packaging.REGISTRY)
-REGISTRY.update(_fumigation.REGISTRY)
-REGISTRY.update(_survey_inspection.REGISTRY)
-REGISTRY.update(_demurrage.REGISTRY)
-REGISTRY.update(_equipment_control.REGISTRY)
-REGISTRY.update(_electronic_bl.REGISTRY)
-REGISTRY.update(_customer_onboarding.REGISTRY)
-REGISTRY.update(_credit_control.REGISTRY)
-REGISTRY.update(_treasury_fx.REGISTRY)
+for _module in (
+    _depth,
+    _depth2,
+    _depth3,
+    _depth4,
+    _reefer,
+    _air_cargo,
+    _rail_freight,
+    _road_freight,
+    _port_operations,
+    _container_leasing,
+    _freight_audit,
+    _overseas_agents,
+    _export_controls,
+    _packaging,
+    _fumigation,
+    _survey_inspection,
+    _demurrage,
+    _equipment_control,
+    _electronic_bl,
+    _customer_onboarding,
+    _credit_control,
+    _treasury_fx,
+):
+    REGISTRY.update(_module.REGISTRY)
