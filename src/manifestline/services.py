@@ -34,7 +34,12 @@ def accept_quote(engine: Engine, actor: str, quote_id: str, *, today: date) -> R
         return engine.transition(actor, "rate_quote", quote_id, "accepted")
 
 
-def assess_duty(engine: Engine, actor: str, declaration_id: str) -> Row:
+DEFAULT_VAT_BP = 2000
+
+
+def assess_duty(
+    engine: Engine, actor: str, declaration_id: str, *, vat_bp: int = DEFAULT_VAT_BP
+) -> Row:
     """Assess duty+VAT from declaration lines in one transaction."""
     with engine.store.transaction():
         declaration = engine.get(actor, "customs_declaration", declaration_id)
@@ -57,7 +62,7 @@ def assess_duty(engine: Engine, actor: str, declaration_id: str) -> Row:
             {
                 "customs_declaration": declaration_id,
                 "duty_cents": duty,
-                "vat_cents": calculators.vat_cents(vat_base, 2000),
+                "vat_cents": calculators.vat_cents(vat_base, vat_bp),
             },
         )
         return assessment
