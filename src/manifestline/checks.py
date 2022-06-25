@@ -240,12 +240,5 @@ def run_all(engine: Engine, actor: str, *, today: date) -> list[dict[str, Any]]:
     return findings
 
 
-REGISTRY.update(_depth.REGISTRY)
-REGISTRY.update(_depth2.REGISTRY)
-
-
-REGISTRY.update(_depth3.REGISTRY)
-
-
-REGISTRY.update(_depth4.REGISTRY)
-REGISTRY.update(_round2.REGISTRY)
+for _module in (_depth, _depth2, _depth3, _depth4, _round2):
+    REGISTRY.update(_module.REGISTRY)
