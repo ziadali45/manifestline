@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from manifestline import services_depth3
 from manifestline.errors import refuse
 from manifestline.validation import apply_bp
@@ -33,7 +35,7 @@ def storage_cents(pallets: int, days: int, rate_cents_per_day: int) -> int:
     return pallets * days * rate_cents_per_day
 
 
-FUNCTIONS: tuple[tuple[str, str, str, object], ...] = (
+FUNCTIONS: tuple[tuple[str, str, str, Callable[..., int]], ...] = (
     (
         "demurrage-tiered",
         "Tiered demurrage beyond free time",

@@ -41,9 +41,6 @@ src = ["src", "tests", "tools"]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.flake8.per-file-ignores]
-"src/manifestline/reports.py" = ["E402"]
-"src/manifestline/checks.py" = ["E402"]
-"src/manifestline/calculators.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.10"
