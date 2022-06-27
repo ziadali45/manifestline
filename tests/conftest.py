@@ -169,3 +169,35 @@ def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:
 
 SHIPPER_ARGS = cli_create_args("shipper", code="ACME", name="Acme", country="EG")
 CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country="DE")
+
+
+def assert_behaviour(
+    engine: Engine,
+    entity_name: str,
+    overrides: dict[str, Any],
+    *,
+    invalid: str,
+    valid: str,
+    duplicate: bool = False,
+) -> dict[str, Any]:
+    """Distinct-value behaviour: fields, refused moves, unique, valid move."""
+    import pytest
+
+    from manifestline.errors import DomainError
+
+    row = make(engine, entity_name, **overrides)
+    entity = catalog.entity(entity_name)
+    assert row["state"] == entity.initial_state
+    for name, value in overrides.items():
+        assert row[name] == value, f"{entity_name}.{name}"
+    with pytest.raises(DomainError) as caught:
+        engine.transition(ACTOR, entity_name, row["id"], invalid)
+    assert caught.value.code == "invalid_transition"
+    if duplicate:
+        with pytest.raises(DomainError) as dup:
+            make(engine, entity_name, **overrides)
+        assert dup.value.code == "unique_violation"
+    moved = engine.transition(ACTOR, entity_name, row["id"], valid)
+    assert moved["state"] == valid
+    assert engine.get(ACTOR, entity_name, row["id"])["state"] == valid
+    return row

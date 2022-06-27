@@ -23,13 +23,17 @@ def booking_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def consolidation_load(engine: Engine, actor: str) -> dict[str, Any]:
-    members = engine.list_rows(actor, "consolidation_member")
-    grams = sum(int(m["gross_grams"] or 0) for m in members if m["state"] == "loaded")
-    volume = sum(int(m["volume_mm3"] or 0) for m in members if m["state"] == "loaded")
+    totals = engine.field_totals(
+        actor,
+        "consolidation_member",
+        ("gross_grams", "volume_mm3"),
+        include_states=("loaded",),
+    )
+    counts = engine.group_count(actor, "consolidation_member", "state")
     return {
-        "loaded_members": sum(1 for m in members if m["state"] == "loaded"),
-        "loaded_grams": grams,
-        "loaded_volume_mm3": volume,
+        "loaded_members": counts.get("loaded", 0),
+        "loaded_grams": totals["gross_grams"],
+        "loaded_volume_mm3": totals["volume_mm3"],
     }
 
 
@@ -47,20 +51,18 @@ def milestone_performance(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def disbursement_position(engine: Engine, actor: str) -> dict[str, Any]:
-    rows = engine.list_rows(actor, "disbursement")
-    by_state: dict[str, int] = {}
-    for row in rows:
-        by_state[str(row["state"])] = by_state.get(str(row["state"]), 0) + int(row["amount_cents"])
+    by_state = engine.group_totals(actor, "disbursement", "state", "amount_cents")
     return {"by_state_cents": by_state, "outstanding": format_cents(by_state.get("paid", 0))}
 
 
 def client_concentration(engine: Engine, actor: str) -> dict[str, Any]:
-    invoices = engine.list_rows(actor, "invoice")
-    by_client: dict[str, int] = {}
-    for invoice in invoices:
-        if invoice["state"] in {"issued", "part_paid", "overdue", "paid"}:
-            key = str(invoice["client_account"])
-            by_client[key] = by_client.get(key, 0) + int(invoice["total_cents"] or 0)
+    by_client = engine.group_totals(
+        actor,
+        "invoice",
+        "client_account",
+        "total_cents",
+        include_states=("issued", "part_paid", "overdue", "paid"),
+    )
     total = sum(by_client.values())
     top = max(by_client.values(), default=0)
     return {"by_client_cents": by_client, "top_share_bp": ratio_bp(top, total)}

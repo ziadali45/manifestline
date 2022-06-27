@@ -34,7 +34,12 @@ def accept_quote(engine: Engine, actor: str, quote_id: str, *, today: date) -> R
         return engine.transition(actor, "rate_quote", quote_id, "accepted")
 
 
-def assess_duty(engine: Engine, actor: str, declaration_id: str) -> Row:
+DEFAULT_VAT_BP = 2000
+
+
+def assess_duty(
+    engine: Engine, actor: str, declaration_id: str, *, vat_bp: int = DEFAULT_VAT_BP
+) -> Row:
     """Assess duty+VAT from declaration lines in one transaction."""
     with engine.store.transaction():
         declaration = engine.get(actor, "customs_declaration", declaration_id)
@@ -57,7 +62,7 @@ def assess_duty(engine: Engine, actor: str, declaration_id: str) -> Row:
             {
                 "customs_declaration": declaration_id,
                 "duty_cents": duty,
-                "vat_cents": calculators.vat_cents(vat_base, 2000),
+                "vat_cents": calculators.vat_cents(vat_base, vat_bp),
             },
         )
         return assessment
@@ -176,12 +181,14 @@ def shipment_charge_total(engine: Engine, actor: str, shipment_id: str) -> int:
 
 def credit_position(engine: Engine, actor: str, client_account_id: str) -> dict[str, int | None]:
     account = engine.get(actor, "client_account", client_account_id)
-    invoices = engine.list_rows(actor, "invoice", {"client_account": client_account_id})
-    outstanding = sum(
-        int(inv["total_cents"] or 0) - int(inv["paid_cents"] or 0)
-        for inv in invoices
-        if inv["state"] in {"issued", "part_paid", "overdue"}
+    states = ("issued", "part_paid", "overdue")
+    totals = engine.group_totals(
+        actor, "invoice", "client_account", "total_cents", include_states=states
     )
+    paid = engine.group_totals(
+        actor, "invoice", "client_account", "paid_cents", include_states=states
+    )
+    outstanding = totals.get(client_account_id, 0) - paid.get(client_account_id, 0)
     limit = account["credit_limit_cents"]
     return {
         "outstanding_cents": outstanding,

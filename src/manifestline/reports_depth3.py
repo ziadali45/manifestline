@@ -26,9 +26,8 @@ def quality_posture(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def digital_health(engine: Engine, actor: str) -> dict[str, Any]:
-    runs = engine.list_rows(actor, "sync_run")
-    records = sum(int(r["records"] or 0) for r in runs)
-    errors = sum(int(r["errors"] or 0) for r in runs)
+    totals = engine.field_totals(actor, "sync_run", ("records", "errors"))
+    records, errors = totals["records"], totals["errors"]
     return {
         "integrations_by_state": engine.group_count(actor, "integration", "state"),
         "edi_by_state": engine.group_count(actor, "edi_message", "state"),

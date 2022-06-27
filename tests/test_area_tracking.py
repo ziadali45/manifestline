@@ -1,68 +1,97 @@
 """Outcome tests for the tracking catalogue area."""
 
-from conftest import assert_lifecycle, assert_requires_fields
+from conftest import assert_behaviour
 from manifestline.engine import Engine
 
 
-def test_milestone_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "milestone")
+def test_milestone_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "milestone",
+        {"kind": "booked", "expected_on": "2027-04-01", "reached_on": "2027-04-01"},
+        invalid="expected",
+        valid="reached",
+    )
 
 
-def test_milestone_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "milestone")
+def test_tracking_event_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "tracking_event",
+        {
+            "location": "tracking_event location",
+            "event_on": "2027-04-02",
+            "description": "tracking_event description",
+        },
+        invalid="corrected",
+        valid="verified",
+    )
 
 
-def test_tracking_event_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "tracking_event")
+def test_exception_case_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "exception_case",
+        {
+            "kind": "delay",
+            "opened_on": "2027-04-03",
+            "owner": "exception_case owner",
+            "cost_cents": 141100,
+        },
+        invalid="open",
+        valid="investigating",
+    )
 
 
-def test_tracking_event_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "tracking_event")
+def test_arrival_notice_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "arrival_notice",
+        {"sent_on": "2027-04-04", "eta": "2027-04-04"},
+        invalid="acknowledged",
+        valid="sent",
+    )
 
 
-def test_exception_case_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "exception_case")
+def test_delivery_appointment_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "delivery_appointment",
+        {
+            "appointment_on": "2027-04-05",
+            "location": "delivery_appointment location",
+            "contact": "delivery_appointment contact",
+        },
+        invalid="completed",
+        valid="confirmed",
+    )
 
 
-def test_exception_case_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "exception_case")
+def test_proof_of_delivery_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "proof_of_delivery",
+        {"received_on": "2027-04-06", "signed_by": "proof_of_delivery signed_by", "pieces": 9},
+        invalid="disputed",
+        valid="received",
+    )
 
 
-def test_arrival_notice_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "arrival_notice")
+def test_delay_notice_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "delay_notice",
+        {"reason": "delay_notice reason", "revised_eta": "2027-04-07", "sent_on": "2027-04-07"},
+        invalid="acknowledged",
+        valid="sent",
+    )
 
 
-def test_arrival_notice_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "arrival_notice")
-
-
-def test_delivery_appointment_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "delivery_appointment")
-
-
-def test_delivery_appointment_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "delivery_appointment")
-
-
-def test_proof_of_delivery_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "proof_of_delivery")
-
-
-def test_proof_of_delivery_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "proof_of_delivery")
-
-
-def test_delay_notice_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "delay_notice")
-
-
-def test_delay_notice_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "delay_notice")
-
-
-def test_status_subscription_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "status_subscription")
-
-
-def test_status_subscription_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "status_subscription")
+def test_status_subscription_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "status_subscription",
+        {"subscriber_email": "status_subscription subscriber_email", "channel": "email"},
+        invalid="closed",
+        valid="paused",
+    )

@@ -1,68 +1,104 @@
 """Outcome tests for the operations catalogue area."""
 
-from conftest import assert_lifecycle, assert_requires_fields
+from conftest import assert_behaviour
 from manifestline.engine import Engine
 
 
-def test_job_file_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "job_file")
+def test_job_file_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "job_file",
+        {"reference": "JOB_FILE-D1", "owner": "job_file owner", "opened_on": "2027-04-01"},
+        invalid="closed",
+        valid="in_progress",
+        duplicate=True,
+    )
 
 
-def test_job_file_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "job_file")
+def test_job_note_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "job_note",
+        {"author": "job_note author", "body": "job_note body", "noted_on": "2027-04-02"},
+        invalid="open",
+        valid="closed",
+    )
 
 
-def test_job_note_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "job_note")
+def test_handover_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "handover",
+        {"from_user": "handover from_user", "to_user": "handover to_user", "due_on": "2027-04-03"},
+        invalid="accepted",
+        valid="sent",
+    )
 
 
-def test_job_note_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "job_note")
+def test_escalation_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "escalation",
+        {
+            "subject": "escalation subject",
+            "severity": "low",
+            "owner": "escalation owner",
+            "opened_on": "2027-04-04",
+        },
+        invalid="resolved",
+        valid="acknowledged",
+    )
 
 
-def test_handover_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "handover")
+def test_sla_breach_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "sla_breach",
+        {"sla_name": "sla_breach sla_name", "breached_on": "2027-04-05", "credit_cents": 168500},
+        invalid="credited",
+        valid="explained",
+    )
 
 
-def test_handover_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "handover")
+def test_service_incident_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "service_incident",
+        {
+            "title": "service_incident title",
+            "severity": "low",
+            "opened_on": "2027-04-06",
+            "owner": "service_incident owner",
+        },
+        invalid="resolved",
+        valid="investigating",
+    )
 
 
-def test_escalation_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "escalation")
+def test_corrective_action_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "corrective_action",
+        {
+            "action": "corrective_action action",
+            "owner": "corrective_action owner",
+            "due_on": "2027-04-07",
+        },
+        invalid="done",
+        valid="in_progress",
+    )
 
 
-def test_escalation_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "escalation")
-
-
-def test_sla_breach_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "sla_breach")
-
-
-def test_sla_breach_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "sla_breach")
-
-
-def test_service_incident_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "service_incident")
-
-
-def test_service_incident_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "service_incident")
-
-
-def test_corrective_action_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "corrective_action")
-
-
-def test_corrective_action_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "corrective_action")
-
-
-def test_operations_review_lifecycle(engine: Engine) -> None:
-    assert_lifecycle(engine, "operations_review")
-
-
-def test_operations_review_requires_fields(engine: Engine) -> None:
-    assert_requires_fields(engine, "operations_review")
+def test_operations_review_behaviour(engine: Engine) -> None:
+    assert_behaviour(
+        engine,
+        "operations_review",
+        {
+            "period_label": "operations_review period_label",
+            "held_on": "2027-04-08",
+            "chair": "operations_review chair",
+            "decisions": "operations_review decisions",
+        },
+        invalid="actions_open",
+        valid="held",
+    )

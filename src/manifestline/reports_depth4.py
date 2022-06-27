@@ -14,7 +14,7 @@ def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> 
     """Container states plus shipments past ETA still not delivered."""
     today = today or date.today()
     exposed = []
-    for shipment in engine.list_rows(actor, "shipment"):
+    for shipment in engine.project(actor, "shipment", ("id", "state", "eta")):
         if shipment["state"] in {"delivered", "closed"}:
             continue
         eta = shipment.get("eta")

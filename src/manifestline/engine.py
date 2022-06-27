@@ -20,8 +20,8 @@ from manifestline.validation import parse_date
 
 ROLES = ("admin", "operator", "viewer")
 _PERMISSIONS = {
-    "admin": {"read", "write", "staff.manage", "backup"},
-    "operator": {"read", "write"},
+    "admin": {"read", "write", "staff.manage", "backup", "portal.export"},
+    "operator": {"read", "write", "portal.export"},
     "viewer": {"read"},
 }
 
@@ -115,8 +115,14 @@ class Engine:
     def create(self, actor: str, entity_name: str, payload: Row) -> Row:
         entity = catalog.entity(entity_name)
         if entity_name == "staff_member":
-            return self._create_staff(actor, payload)
-        self.authorize(actor, "write")
+            staff = self._staff()
+            if not staff:
+                if payload.get("role") != "admin":
+                    raise refuse("staff_bootstrap", "the first staff member must be an admin")
+            else:
+                self.authorize(actor, "staff.manage")
+        else:
+            self.authorize(actor, "write")
         with self.store.transaction():
             values = self._validate_payload(entity, payload, partial=False)
             stamp = now_iso()
@@ -131,31 +137,6 @@ class Engine:
             self.store.insert(entity, row)
             self.store.audit(
                 actor, "create", entity_name, record_id, json.dumps(payload, default=str), stamp
-            )
-            return row
-
-    def _create_staff(self, actor: str, payload: Row) -> Row:
-        entity = catalog.entity("staff_member")
-        staff = self._staff()
-        if not staff:
-            if payload.get("role") != "admin":
-                raise refuse("staff_bootstrap", "the first staff member must be an admin")
-        else:
-            self.authorize(actor, "staff.manage")
-        with self.store.transaction():
-            values = self._validate_payload(entity, payload, partial=False)
-            stamp = now_iso()
-            record_id = self.store.next_id("staff_member")
-            row: Row = {
-                "id": record_id,
-                "state": entity.initial_state,
-                "created_at": stamp,
-                "updated_at": stamp,
-                **values,
-            }
-            self.store.insert(entity, row)
-            self.store.audit(
-                actor, "create", "staff_member", record_id, json.dumps(payload, default=str), stamp
             )
             return row
 
@@ -249,10 +230,90 @@ class Engine:
         self.authorize_read(actor)
         return self.store.find_in(catalog.entity(entity_name), field_name, values)
 
-    def group_count(self, actor: str, entity_name: str, field_name: str) -> dict[str, int]:
+    def group_count(
+        self,
+        actor: str,
+        entity_name: str,
+        field_name: str,
+        *,
+        exclude_states: tuple[str, ...] = (),
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
         self.authorize_read(actor)
-        return self.store.group_count(catalog.entity(entity_name), field_name)
+        return self.store.group_count(
+            catalog.entity(entity_name),
+            field_name,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
 
     def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
         self.authorize_read(actor)
         return self.store.money_totals(catalog.entity(entity_name), field_name)
+
+    def group_totals(
+        self,
+        actor: str,
+        entity_name: str,
+        group_field: str,
+        sum_field: str,
+        *,
+        exclude_states: tuple[str, ...] = (),
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_totals(
+            catalog.entity(entity_name),
+            group_field,
+            sum_field,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
+
+    def field_totals(
+        self,
+        actor: str,
+        entity_name: str,
+        sum_fields: tuple[str, ...],
+        *,
+        include_states: tuple[str, ...] = (),
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.field_totals(
+            catalog.entity(entity_name), sum_fields, include_states=include_states
+        )
+
+    def project(
+        self,
+        actor: str,
+        entity_name: str,
+        columns: tuple[str, ...],
+        filters: Row | None = None,
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.project(catalog.entity(entity_name), columns, filters)
+
+    def rows_due(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        on_or_before: str,
+        *,
+        state: str | None = None,
+        exclusive: bool = False,
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.rows_due(
+            catalog.entity(entity_name),
+            date_field,
+            on_or_before,
+            state=state,
+            exclusive=exclusive,
+        )
+
+    def ref_set(
+        self, actor: str, entity_name: str, field_name: str, *, state: str | None = None
+    ) -> set[str]:
+        self.authorize_read(actor)
+        return self.store.ref_set(catalog.entity(entity_name), field_name, state=state)
