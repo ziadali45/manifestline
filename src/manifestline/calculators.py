@@ -197,6 +197,6 @@ REGISTRY.update(_depth.REGISTRY)
 
 
 REGISTRY.update(
-    {name: _calc(name, desc, params, func) for name, desc, params, func in _depth2.FUNCTIONS}  # type: ignore[arg-type]
+    {name: _calc(name, desc, params, func) for name, desc, params, func in _depth2.FUNCTIONS}
 )
 REGISTRY.update(_round2.REGISTRY)
