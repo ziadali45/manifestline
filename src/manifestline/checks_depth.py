@@ -5,15 +5,12 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline import services
-from manifestline.checks import _finding
+from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
 
 def bookings_without_shipment(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    shipped = {
-        str(row["booking"]) for row in engine.list_rows(actor, "shipment") if row.get("booking")
-    }
+    shipped = engine.ref_set(actor, "shipment", "booking")
     return [
         _finding(
             "bookings-without-shipment",
@@ -21,14 +18,14 @@ def bookings_without_shipment(engine: Engine, actor: str, today: date) -> list[d
             booking["id"],
             "confirmed booking has no shipment",
         )
-        for booking in engine.list_rows(actor, "booking", {"state": "confirmed"})
+        for booking in engine.project(actor, "booking", ("id",), {"state": "confirmed"})
         if booking["id"] not in shipped
     ]
 
 
 def shipments_past_eta(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for ship in engine.list_rows(actor, "shipment", {"state": "in_transit"}):
+    for ship in engine.project(actor, "shipment", ("id", "eta"), {"state": "in_transit"}):
         eta = ship.get("eta")
         if eta and date.fromisoformat(str(eta)) < today:
             findings.append(
@@ -42,20 +39,20 @@ def shipments_past_eta(engine: Engine, actor: str, today: date) -> list[dict[str
 def duty_unpaid(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("duty-unpaid", "duty_assessment", row["id"], "assessed duty not paid")
-        for row in engine.list_rows(actor, "duty_assessment", {"state": "assessed"})
+        for row in engine.project(actor, "duty_assessment", ("id",), {"state": "assessed"})
     ]
 
 
 def exams_held(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("exams-held", "customs_exam", row["id"], "customs exam held")
-        for row in engine.list_rows(actor, "customs_exam", {"state": "held"})
+        for row in engine.project(actor, "customs_exam", ("id",), {"state": "held"})
     ]
 
 
 def delivery_orders_expired(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for order in engine.list_rows(actor, "delivery_order", {"state": "issued"}):
+    for order in engine.project(actor, "delivery_order", ("id", "expires_on"), {"state": "issued"}):
         expires = order.get("expires_on")
         if expires and date.fromisoformat(str(expires)) < today:
             findings.append(
@@ -67,11 +64,20 @@ def delivery_orders_expired(engine: Engine, actor: str, today: date) -> list[dic
 
 
 def credit_limit_breaches(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
+    states = ("issued", "part_paid", "overdue")
+    totals = engine.group_totals(
+        actor, "invoice", "client_account", "total_cents", include_states=states
+    )
+    paid = engine.group_totals(
+        actor, "invoice", "client_account", "paid_cents", include_states=states
+    )
     findings = []
-    for account in engine.list_rows(actor, "client_account"):
-        position = services.credit_position(engine, actor, str(account["id"]))
-        headroom = position["headroom_cents"]
-        if headroom is not None and headroom < 0:
+    for account in engine.project(actor, "client_account", ("id", "credit_limit_cents")):
+        limit = account["credit_limit_cents"]
+        if limit is None:
+            continue
+        outstanding = totals.get(str(account["id"]), 0) - paid.get(str(account["id"]), 0)
+        if outstanding > int(limit):
             findings.append(
                 _finding(
                     "credit-limit-breaches",
@@ -84,7 +90,7 @@ def credit_limit_breaches(engine: Engine, actor: str, today: date) -> list[dict[
 
 
 def dg_without_declaration(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    declared = {str(row["dangerous_goods"]) for row in engine.list_rows(actor, "dg_declaration")}
+    declared = engine.ref_set(actor, "dg_declaration", "dangerous_goods")
     return [
         _finding(
             "dg-without-declaration",
@@ -92,14 +98,16 @@ def dg_without_declaration(engine: Engine, actor: str, today: date) -> list[dict
             row["id"],
             "approved dangerous goods without declaration",
         )
-        for row in engine.list_rows(actor, "dangerous_goods", {"state": "approved"})
+        for row in engine.project(actor, "dangerous_goods", ("id",), {"state": "approved"})
         if row["id"] not in declared
     ]
 
 
 def consolidations_stale(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
-    for consolidation in engine.list_rows(actor, "consolidation", {"state": "open"}):
+    for consolidation in engine.project(
+        actor, "consolidation", ("id", "closes_on"), {"state": "open"}
+    ):
         closes = consolidation.get("closes_on")
         if closes and date.fromisoformat(str(closes)) < today:
             findings.append(

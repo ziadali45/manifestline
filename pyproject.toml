@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "manifestline"
-version = "0.1.0"
+version = "0.2.0"
 description = "International freight-forwarding operations CLI"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -41,9 +41,6 @@ src = ["src", "tests", "tools"]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.flake8.per-file-ignores]
-"src/manifestline/reports.py" = ["E402"]
-"src/manifestline/checks.py" = ["E402"]
-"src/manifestline/calculators.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.10"

@@ -85,3 +85,372 @@ manifestline --db demo.db service landed-cost customs_declaration-000001
 manifestline --db demo.db service dunning-ladder --today 2027-03-20
 manifestline --db demo.db service milestone-forecast --today 2027-01-01 --horizon-days 14
 ```
+
+## 9. Cold chain (reefer)
+
+Worked cold chain records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create reefer_booking --set reference=RB-100 --set commodity="frozen peas" --set setpoint_celsius="-18.0" --set ventilation_cbm_per_hour=0 --set humidity_bp=8500 --set freight_cents=4200.00 --set load_on=2027-03-01
+manifestline --db demo.db entity create temperature_log --set reefer_booking=reefer_booking-000001 --set recorded_on=2027-03-02 --set supply_celsius="-18.4" --set return_celsius="-17.9" --set deviation_tenths=4 --set probe_count=3
+manifestline --db demo.db entity create precool_record --set reefer_booking=reefer_booking-000001 --set code=PC-7 --set target_celsius="-20.0" --set started_on=2027-02-28 --set duration_minutes=180 --set energy_kwh=96 --set cost_cents=145.00
+manifestline --db demo.db entity create reefer_alarm --set reefer_booking=reefer_booking-000001 --set code=AL-31 --set alarm_type=high_temp --set severity=major --set raised_on=2027-03-03 --set response_minutes=42 --set repair_cents=380.00
+manifestline --db demo.db entity create setpoint_change --set reefer_booking=reefer_booking-000001 --set reference=SPC-9 --set old_setpoint_celsius="-18.0" --set new_setpoint_celsius="-16.0" --set reason="customer instruction" --set requested_on=2027-03-04 --set handling_cents=25.00
+manifestline --db demo.db entity create cold_chain_breach --set reefer_booking=reefer_booking-000001 --set reference=CCB-4 --set excursion_minutes=95 --set max_deviation_tenths=38 --set affected_pallets=6 --set cargo_value_cents=12500.00 --set detected_on=2027-03-05
+manifestline --db demo.db entity create reefer_inspection --set reefer_booking=reefer_booking-000001 --set code=RI-12 --set inspected_on=2027-02-25 --set inspector="M. Haddad" --set defect_count=0 --set fee_cents=90.00 --set next_due_on=2027-08-25
+manifestline --db demo.db entity create genset_assignment --set reefer_booking=reefer_booking-000001 --set code=GS-55 --set genset_serial=GEN-8841 --set fuel_litres=320 --set hire_cents=650.00 --set mounted_on=2027-03-01
+manifestline --db demo.db entity transition reefer_booking reefer_booking-000001 confirmed
+manifestline --db demo.db report run reefer-pipeline
+manifestline --db demo.db report run reefer-freight-by-commodity
+manifestline --db demo.db report run reefer-incident-costs
+```
+
+## 10. Air cargo (air_cargo)
+
+Worked air cargo records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create air_waybill --set number=157-12345675 --set origin_airport=CAI --set destination_airport=FRA --set pieces=40 --set chargeable_grams=850000 --set freight_cents=2550.00 --set issued_on=2027-03-01
+manifestline --db demo.db entity create flight_booking --set air_waybill=air_waybill-000001 --set reference=FB-21 --set flight_number=MS785 --set departs_on=2027-03-02 --set allocated_grams=900000 --set allotment_pieces=40 --set rate_cents=3.10
+manifestline --db demo.db entity create uld --set code=AKE12345MS --set uld_type=ake --set station=CAI --set tare_grams=100000 --set max_gross_grams=1588000 --set lease_cents=180.00
+manifestline --db demo.db entity create air_screening --set air_waybill=air_waybill-000001 --set reference=SCR-8 --set method=xray --set screener="S. Nasser" --set screened_on=2027-03-01 --set pieces_screened=40 --set fee_cents=120.00
+manifestline --db demo.db entity create known_shipper --set code=KS-EG-441 --set legal_name="Acme Exports Ltd" --set validated_on=2027-01-10 --set expires_on=2028-01-09 --set sites_count=2 --set audit_fee_cents=750.00
+manifestline --db demo.db entity create air_capacity --set reference=CAP-03 --set origin_airport=CAI --set destination_airport=FRA --set flight_on=2027-03-02 --set capacity_grams=12000000 --set booked_grams=850000 --set price_cents=2.95
+manifestline --db demo.db entity create dim_weight_check --set air_waybill=air_waybill-000001 --set reference=DIM-6 --set length_mm=1200 --set width_mm=1000 --set height_mm=800 --set volumetric_grams=160000 --set actual_grams=140000 --set adjustment_cents=62.00
+manifestline --db demo.db entity create airline_claim --set air_waybill=air_waybill-000001 --set reference=ACL-17 --set claim_type=damage --set claimed_cents=480.00 --set pieces_affected=3 --set filed_on=2027-03-09
+manifestline --db demo.db entity transition air_waybill air_waybill-000001 in_transit
+manifestline --db demo.db report run air-waybill-pipeline
+manifestline --db demo.db report run air-freight-revenue
+manifestline --db demo.db report run air-screening-posture
+```
+
+## 11. Rail freight (rail_freight)
+
+Worked rail freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rail_consignment --set reference=RC-700 --set origin_station=Alexandria --set destination_station=Khartoum --set wagons=12 --set gross_grams=480000000 --set freight_cents=18000.00 --set departs_on=2027-03-04
+manifestline --db demo.db entity create wagon_assignment --set rail_consignment=rail_consignment-000001 --set number=WGN-55021 --set wagon_type=covered --set capacity_grams=60000000 --set hire_cents=950.00 --set assigned_on=2027-03-03
+manifestline --db demo.db entity create rail_schedule --set reference=RS-44 --set train_number=T-901 --set origin_station=Alexandria --set destination_station=Khartoum --set departs_on=2027-03-04 --set arrives_on=2027-03-09 --set slots=30
+manifestline --db demo.db entity create border_transhipment --set rail_consignment=rail_consignment-000001 --set reference=BT-19 --set border_station="Wadi Halfa" --set gauge_from_mm=1435 --set gauge_to_mm=1067 --set dwell_hours=36 --set handling_cents=2100.00 --set arrived_on=2027-03-07
+manifestline --db demo.db entity create rail_tariff --set code=RT-ALX-KRT --set origin_station=Alexandria --set destination_station=Khartoum --set rate_cents=42.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31 --set discount_bp=500 --set min_grams=10000000
+manifestline --db demo.db entity create train_slot --set rail_schedule=rail_schedule-000001 --set code=SLOT-901-A --set wagon_capacity=12 --set price_cents=6000.00 --set slot_on=2027-03-04
+manifestline --db demo.db entity create rail_delay --set rail_consignment=rail_consignment-000001 --set reference=RD-23 --set cause=border --set delay_minutes=2160 --set compensation_cents=750.00 --set reported_on=2027-03-08
+manifestline --db demo.db entity create intermodal_transfer --set rail_consignment=rail_consignment-000001 --set reference=IMT-31 --set from_mode=rail --set to_mode=road --set lifts=12 --set handling_cents=1440.00 --set transfer_on=2027-03-10
+manifestline --db demo.db entity transition rail_consignment rail_consignment-000001 in_transit
+manifestline --db demo.db report run rail-pipeline
+manifestline --db demo.db report run rail-freight-by-origin
+manifestline --db demo.db report run rail-delay-costs
+```
+
+## 12. Road freight (road_freight)
+
+Worked road freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create haulage_order --set reference=HO-810 --set pickup_place="Alexandria port" --set delivery_place="6th of October City" --set pallets=26 --set gross_grams=21000000 --set haulage_cents=1850.00 --set collect_on=2027-03-02
+manifestline --db demo.db entity create truck_assignment --set haulage_order=haulage_order-000001 --set registration=EG-48291 --set driver_name="K. Mansour" --set trailer_type=curtain --set capacity_grams=24000000 --set day_rate_cents=450.00 --set assigned_on=2027-03-02
+manifestline --db demo.db entity create driver_record --set code=DRV-114 --set full_name="Karim Mansour" --set licence_number=LIC-77821 --set licence_expiry=2029-05-01 --set weekly_hours=48 --set wage_cents=3200.00
+manifestline --db demo.db entity create cmr_note --set haulage_order=haulage_order-000001 --set number=CMR-2027-091 --set consignor="Acme Exports" --set consignee_name="Buyer GmbH" --set packages=26 --set gross_grams=21000000 --set declared_value_cents=24000.00 --set issued_on=2027-03-02
+manifestline --db demo.db entity create road_toll --set haulage_order=haulage_order-000001 --set reference=TOLL-66 --set toll_road="Cairo-Alexandria desert road" --set country=EG --set amount_cents=125.00 --set distance_km=220 --set tolled_on=2027-03-02
+manifestline --db demo.db entity create road_delivery_appointment --set haulage_order=haulage_order-000001 --set reference=RDA-18 --set warehouse="October DC" --set window_on=2027-03-03 --set bay_number=B7 --set waiting_minutes=35 --set detention_cents=60.00
+manifestline --db demo.db entity create vehicle_inspection --set code=VI-209 --set registration=EG-48291 --set inspected_on=2027-02-20 --set inspector="A. Farouk" --set odometer_km=412000 --set defect_count=1 --set fee_cents=150.00
+manifestline --db demo.db entity create subcontractor_rate --set code=SCR-ALX-OCT --set lane_from=Alexandria --set lane_to="6th of October City" --set rate_cents=1700.00 --set fuel_surcharge_bp=800 --set min_pallets=10 --set valid_until=2027-06-30
+manifestline --db demo.db entity transition haulage_order haulage_order-000001 dispatched
+manifestline --db demo.db report run haulage-pipeline
+manifestline --db demo.db report run haulage-revenue-by-pickup
+manifestline --db demo.db report run road-costs
+```
+
+## 13. Port operations (port_operations)
+
+Worked port operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create terminal_call --set reference=TC-2027-118 --set vessel_name="MV Nile Star" --set terminal="Alexandria T1" --set eta_on=2027-03-05 --set etd_on=2027-03-07 --set moves=640 --set call_cents=9500.00
+manifestline --db demo.db entity create berth_window --set terminal_call=terminal_call-000001 --set code=BW-T1-04 --set berth_name="Berth 4" --set window_on=2027-03-05 --set length_mm=320000 --set fee_cents=2800.00
+manifestline --db demo.db entity create stevedore_order --set terminal_call=terminal_call-000001 --set reference=STV-77 --set gang_size=18 --set shift=night --set moves=320 --set labour_cents=4100.00 --set ordered_on=2027-03-04
+manifestline --db demo.db entity create terminal_charge --set terminal_call=terminal_call-000001 --set reference=TCH-301 --set charge_type=thc --set amount_cents=185.00 --set units=40 --set charged_on=2027-03-06
+manifestline --db demo.db entity create gate_pass --set reference=GP-9917 --set terminal="Alexandria T1" --set driver_name="K. Mansour" --set valid_on=2027-03-06 --set visits=1 --set fee_cents=25.00
+manifestline --db demo.db entity create vessel_arrival --set reference=VA-118 --set vessel_name="MV Nile Star" --set voyage_number=V118E --set terminal="Alexandria T1" --set arrived_on=2027-03-05 --set draft_mm=13500 --set pilot_cents=1200.00
+manifestline --db demo.db entity create discharge_list --set terminal_call=terminal_call-000001 --set reference=DIS-118 --set containers=320 --set gross_grams=4800000000 --set handling_cents=7200.00 --set discharge_on=2027-03-05
+manifestline --db demo.db entity create load_list --set terminal_call=terminal_call-000001 --set reference=LOD-118 --set containers=300 --set gross_grams=4500000000 --set handling_cents=6750.00 --set rolled_count=0 --set load_on=2027-03-06
+manifestline --db demo.db entity transition terminal_call terminal_call-000001 berthed
+manifestline --db demo.db report run terminal-call-pipeline
+manifestline --db demo.db report run terminal-charges-by-type
+manifestline --db demo.db report run port-moves
+```
+
+## 14. Container leasing (container_leasing)
+
+Worked container leasing records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lease_agreement --set reference=LA-2027-05 --set lessee_name="Acme Exports" --set starts_on=2027-03-01 --set ends_on=2028-02-29 --set units=25 --set monthly_rate_cents=950.00 --set deposit_cents=5000.00
+manifestline --db demo.db entity create container_lease_unit --set lease_agreement=lease_agreement-000001 --set code=CLU-1001 --set equipment_type=40hc --set daily_rate_cents=32.00 --set on_hire_on=2027-03-01
+manifestline --db demo.db entity create lease_invoice_run --set lease_agreement=lease_agreement-000001 --set number=LIR-2027-03 --set period_on=2027-03-01 --set units=25 --set total_cents=23750.00
+manifestline --db demo.db entity create damage_survey --set container_lease_unit=container_lease_unit-000001 --set reference=DS-88 --set surveyor="Port Survey Co" --set severity=major --set damage_count=4 --set survey_fee_cents=220.00 --set surveyed_on=2027-09-14
+manifestline --db demo.db entity create repair_estimate --set damage_survey=damage_survey-000001 --set reference=RE-88 --set labour_cents=640.00 --set parts_cents=910.00 --set total_cents=1550.00 --set repair_days=5 --set valid_until=2027-10-14
+manifestline --db demo.db entity create offhire_notice --set container_lease_unit=container_lease_unit-000001 --set reference=OHN-41 --set depot="Alexandria depot" --set notice_on=2028-01-15 --set notice_days=30 --set offhire_cents=960.00
+manifestline --db demo.db entity create interchange_receipt --set container_lease_unit=container_lease_unit-000001 --set number=EIR-5501 --set depot="Alexandria depot" --set direction=out --set seal_number=SL-88123 --set fee_cents=35.00 --set exchanged_on=2027-03-01
+manifestline --db demo.db entity create lease_renewal --set lease_agreement=lease_agreement-000001 --set reference=LRN-05 --set new_monthly_rate_cents=1026.00 --set term_months=12 --set uplift_bp=800 --set proposed_on=2028-01-20
+manifestline --db demo.db entity transition lease_agreement lease_agreement-000001 signed
+manifestline --db demo.db report run lease-pipeline
+manifestline --db demo.db report run lease-revenue
+manifestline --db demo.db report run lease-damage-costs
+```
+
+## 15. Freight audit
+
+Open an audit case over a client's carrier invoices, record each rate discrepancy against the contracted tariff, claim the overcharge and track the recovery payment until the saving is realised.
+
+```bash
+manifestline --db demo.db entity create audit_case --set reference=AUD-2027-014 --set scope=ocean --set period_start=2026-07-01 --set period_end=2026-12-31 --set invoices_in_scope=342 --set potential_saving_cents=18450.00 --set auditor="M. Haddad"
+manifestline --db demo.db entity create rate_discrepancy --set reference=RD-881 --set audit_case=audit_case-000001 --set charge_kind=bunker --set billed_cents=4120.00 --set contracted_cents=3650.00 --set variance_bp=1288 --set detected_on=2027-01-12
+manifestline --db demo.db entity create overcharge_claim --set reference=CLM-204 --set rate_discrepancy=rate_discrepancy-000001 --set claimed_cents=470.00 --set filed_on=2027-01-20 --set response_due_on=2027-02-19 --set claim_basis=contract_rate
+manifestline --db demo.db entity create audit_saving --set reference=SAV-077 --set audit_case=audit_case-000001 --set saving_kind=rate_correction --set amount_cents=1290.00 --set verified_on=2027-02-02
+manifestline --db demo.db entity create carrier_invoice_check --set reference=CHK-5520 --set checked_cents=9864.00 --set tolerance_bp=50 --set lines_checked=18 --set checked_on=2027-01-15 --set result=overbilled
+manifestline --db demo.db entity create tariff_reference --set code=EGALY-DEHAM-BAF --set lane=EGALY-DEHAM --set charge_kind=bunker --set rate_cents=185.00 --set effective_from=2027-01-01 --set effective_to=2027-03-31 --set currency=USD
+manifestline --db demo.db entity create audit_rule --set code=RULE-BAF-2PCT --set rule_kind=rate_match --set threshold_bp=200 --set max_variance_cents=250.00 --set applies_to=ocean
+manifestline --db demo.db entity create recovery_payment --set reference=REC-331 --set overcharge_claim=overcharge_claim-000001 --set amount_cents=470.00 --set received_on=2027-03-04 --set method=credit_note --set bank_reference=CN-9917
+manifestline --db demo.db report run audit-recovery-position
+manifestline --db demo.db report run audit-findings-mix
+manifestline --db demo.db report run audit-savings
+```
+
+## 16. Overseas agents
+
+Record the agency agreement first; commissions, profit shares, statements, visits, service reviews and disputes all hang off it, and a remittance settles an issued statement.
+
+```bash
+manifestline --db demo.db entity create agent_agreement --set code=AGT-DE-01 --set agent_name="Hanseatic Forwarding GmbH" --set country=DE --set territory="Northern Germany" --set commission_bp=250 --set profit_share_bp=5000 --set signed_on=2027-01-10 --set expires_on=2028-01-09
+manifestline --db demo.db entity create agent_commission --set reference=COM-4102 --set agent_agreement=agent_agreement-000001 --set basis_cents=2400.00 --set rate_bp=250 --set amount_cents=60.00 --set earned_on=2027-01-25
+manifestline --db demo.db entity create profit_share --set reference=PS-2027-01 --set agent_agreement=agent_agreement-000001 --set period=2027-01 --set gross_profit_cents=9800.00 --set share_bp=5000 --set share_cents=4900.00 --set shipments_count=41
+manifestline --db demo.db entity create agent_statement --set number=AST-2027-01 --set agent_agreement=agent_agreement-000001 --set period=2027-01 --set opening_cents=1250.00 --set closing_cents=6210.00 --set due_on=2027-02-28 --set lines_count=43
+manifestline --db demo.db entity create agent_visit --set reference=VIS-118 --set agent_agreement=agent_agreement-000001 --set visited_on=2027-03-08 --set visitor="S. Nasser" --set purpose=audit --set travel_cost_cents=845.00 --set findings_count=3
+manifestline --db demo.db entity create service_level_review --set reference=SLR-2027-Q1 --set agent_agreement=agent_agreement-000001 --set period=2027-Q1 --set on_time_bp=9400 --set documentation_bp=9750 --set response_hours=6 --set score_bp=9575
+manifestline --db demo.db entity create agent_dispute --set reference=DSP-064 --set agent_agreement=agent_agreement-000001 --set dispute_kind=profit_share --set amount_cents=735.00 --set raised_on=2027-02-14
+manifestline --db demo.db entity create remittance --set reference=REM-9021 --set agent_statement=agent_statement-000001 --set amount_cents=6210.00 --set currency=EUR --set fx_rate_bp=10825 --set sent_on=2027-02-25 --set bank_charges_cents=18.00
+manifestline --db demo.db report run agent-commission-position
+manifestline --db demo.db report run agent-profit-share
+manifestline --db demo.db report run agent-service-levels
+```
+
+## 17. Export controls
+
+Apply for the licence before it is granted, attach its conditions and the end-use statement, classify controlled goods, and record any screening override or restricted-party listing that affects a shipment.
+
+```bash
+manifestline --db demo.db entity create licence_application --set reference=APP-771 --set applicant="Nile Precision Industries" --set goods_description="CNC milling centres, 5-axis" --set value_cents=485000.00 --set submitted_on=2027-01-18 --set authority="Export Control Authority"
+manifestline --db demo.db entity create export_licence --set number=EL-2027-0031 --set licence_application=licence_application-000001 --set destination_country=DE --set licence_kind=individual --set value_cap_cents=485000.00 --set quantity_cap=4 --set valid_from=2027-02-01 --set valid_to=2027-08-31
+manifestline --db demo.db entity create licence_condition --set code=EL31-C1 --set export_licence=export_licence-000001 --set condition_kind=reporting --set description="Quarterly end-use reports to the authority" --set due_on=2027-05-01
+manifestline --db demo.db entity create controlled_goods --set code=CG-220 --set description="5-axis CNC milling centre" --set control_code=2B001 --set quantity=2 --set gross_grams=8400000 --set value_cents=242500.00
+manifestline --db demo.db entity create end_use_statement --set reference=EUS-540 --set export_licence=export_licence-000001 --set stated_use="Civilian automotive component machining" --set signed_on=2027-01-28 --set signatory="K. Weber"
+manifestline --db demo.db entity create screening_override --set reference=OVR-119 --set party_name="Weber Maschinen GmbH" --set list_name="Consolidated screening list" --set reason="Name match only; registration number differs" --set approved_by="Compliance lead" --set expires_on=2027-04-30 --set matches_count=1
+manifestline --db demo.db entity create restricted_party_record --set code=RP-6630 --set party_name="Example Trading FZE" --set country=AE --set list_source=entity_list --set listed_on=2026-11-02 --set aliases_count=3
+manifestline --db demo.db entity create control_classification --set code=CLS-2B001-A --set controlled_goods=controlled_goods-000001 --set classification_code=2B001.a --set regime=wassenaar --set classified_on=2027-01-22 --set review_fee_cents=350.00
+manifestline --db demo.db report run export-licence-position
+manifestline --db demo.db report run controlled-goods-exposure
+manifestline --db demo.db report run screening-overrides
+```
+
+## 18. Packaging
+
+Approve a packing specification, raise the crating order against it, then evidence the work with timber treatment, photographs, labels and a final pack inspection.
+
+```bash
+manifestline --db demo.db entity create packing_spec --set code=SPEC-PUMP-40 --set product="Centrifugal pump, 40 kW" --set material=plywood --set max_gross_grams=1250000 --set length_mm=1800 --set width_mm=900 --set height_mm=1100 --set unit_cost_cents=420.00
+manifestline --db demo.db entity create crating_order --set reference=CRT-314 --set packing_spec=packing_spec-000001 --set crate_count=6 --set timber_mm=25 --set quoted_cents=2520.00 --set needed_on=2027-02-11 --set crate_style=closed
+manifestline --db demo.db entity create timber_treatment --set reference=TT-902 --set crating_order=crating_order-000001 --set method=heat --set treated_on=2027-02-06 --set core_temp_c=56 --set stamp_code=EG-HT-118 --set pieces_count=144 --set cost_cents=360.00
+manifestline --db demo.db entity create packing_photo --set reference=PHO-5510 --set crating_order=crating_order-000001 --set stage=sealed --set file_name=crt314-sealed-03.jpg --set captured_on=2027-02-09 --set size_bytes=2840000
+manifestline --db demo.db entity create carton_label --set code=LBL-PUMP-40-H --set packing_spec=packing_spec-000001 --set label_kind=handling --set copies=24 --set printed_on=2027-02-08 --set print_cost_cents=12.00
+manifestline --db demo.db entity create pallet_build --set reference=PAL-778 --set pallet_type=eur --set carton_count=48 --set gross_grams=720000 --set height_mm=1450 --set wrap_layers=3
+manifestline --db demo.db entity create packaging_material --set code=MAT-PLY-18 --set material_name="Plywood sheet 18 mm, ISPM-15 exempt" --set unit=sheet --set stock_count=210 --set reorder_level=60 --set unit_cost_cents=39.00
+manifestline --db demo.db entity create pack_inspection --set reference=PIN-207 --set crating_order=crating_order-000001 --set inspected_on=2027-02-10 --set inspector="R. Farouk" --set defects_count=1 --set drop_test_mm=600 --set result_note="One corner batten re-nailed"
+manifestline --db demo.db report run crating-pipeline
+manifestline --db demo.db report run packaging-material-stock
+manifestline --db demo.db report run pack-quality
+```
+
+## 19. Fumigation
+
+Accredit the treatment provider, book the fumigation order, and follow it through gas readings, ventilation, certification and invoicing.
+
+```bash
+manifestline --db demo.db entity create treatment_provider --set code=FUM-EG-07 --set provider_name="Delta Fumigation Services" --set country=EG --set accreditation_no=NPPO-EG-447 --set licence_expires_on=2027-12-31 --set crew_count=5 --set day_rate_cents=650.00
+manifestline --db demo.db entity create fumigation_order --set reference=FMO-663 --set treatment_provider=treatment_provider-000001 --set commodity="Sesame seed, bagged" --set fumigant=phosphine --set dose_grams=1200 --set quoted_cents=480.00 --set treatment_on=2027-02-15
+manifestline --db demo.db entity create treatment_certificate --set number=TC-2027-091 --set fumigation_order=fumigation_order-000001 --set issued_on=2027-02-22 --set standard=importing_country --set exposure_hours=168 --set fee_cents=75.00
+manifestline --db demo.db entity create gas_reading --set reference=GAS-3308 --set fumigation_order=fumigation_order-000001 --set reading_ppm=850 --set taken_on=2027-02-17 --set location="Container door, top probe" --set probe_count=4
+manifestline --db demo.db entity create ventilation_record --set reference=VEN-412 --set fumigation_order=fumigation_order-000001 --set started_on=2027-02-22 --set clearance_ppm=1 --set fans_count=2 --set duration_hours=9
+manifestline --db demo.db entity create phytosanitary_cert --set number=PC-EG-88120 --set commodity="Sesame seed, bagged" --set origin_country=EG --set inspected_on=2027-02-23 --set fee_cents=120.00
+manifestline --db demo.db entity create reinspection --set reference=REI-057 --set fumigation_order=fumigation_order-000001 --set reason=certificate_query --set requested_on=2027-02-25 --set live_pests_count=0 --set fee_cents=150.00
+manifestline --db demo.db entity create fumigation_invoice --set number=FINV-2291 --set fumigation_order=fumigation_order-000001 --set amount_cents=555.00 --set due_on=2027-03-24 --set gas_cost_cents=195.00 --set labour_cents=285.00
+manifestline --db demo.db report run fumigation-pipeline
+manifestline --db demo.db report run treatment-compliance
+manifestline --db demo.db report run fumigation-revenue
+```
+
+## 20. Survey and inspection
+
+Instruct the cargo survey, issue written instructions, and collect the report, damage photographs, tally, fees and equipment condition report.
+
+```bash
+manifestline --db demo.db entity create cargo_survey --set reference=SUR-1044 --set survey_kind=loading --set location="Alexandria port, berth 42" --set instructed_on=2027-02-18 --set fee_cents=950.00
+manifestline --db demo.db entity create survey_instruction --set reference=INS-1044-A --set cargo_survey=cargo_survey-000001 --set instructions="Tally all bags; photograph hold before loading" --set sent_on=2027-02-18 --set attend_by_on=2027-02-20 --set contact="Duty surveyor"
+manifestline --db demo.db entity create cargo_survey_report --set number=SRPT-1044 --set cargo_survey=cargo_survey-000001 --set issued_on=2027-02-24 --set findings_count=4 --set recommendation=accept_with_remarks
+manifestline --db demo.db entity create damage_photo --set reference=DPH-7712 --set cargo_survey=cargo_survey-000001 --set damage_kind=torn --set file_name=sur1044-torn-bags-02.jpg --set captured_on=2027-02-20 --set severity_bp=1200
+manifestline --db demo.db entity create quantity_survey --set reference=QTY-1044 --set cargo_survey=cargo_survey-000001 --set expected_count=1200 --set counted_count=1194 --set shortfall_count=6 --set unit=bags
+manifestline --db demo.db entity create draft_survey --set reference=DRS-208 --set vessel_name="MV Example Star" --set initial_displacement_grams=12500000000 --set final_displacement_grams=18340000000 --set cargo_grams=5840000000 --set surveyed_on=2027-02-21 --set fee_cents=1400.00
+manifestline --db demo.db entity create survey_fee --set reference=FEE-1044 --set cargo_survey=cargo_survey-000001 --set basis=fixed --set amount_cents=950.00 --set hours_count=11 --set travel_cents=80.00
+manifestline --db demo.db entity create condition_report --set reference=CR-5519 --set cargo_survey=cargo_survey-000001 --set condition=worn --set defects_count=2 --set reported_on=2027-02-20 --set repair_estimate_cents=220.00
+manifestline --db demo.db report run survey-pipeline
+manifestline --db demo.db report run survey-damage-mix
+manifestline --db demo.db report run survey-fees
+```
+
+## 21. Demurrage, detention and free time
+
+Open a case when a container passes its free days, agree free time up
+front where the trade allows it, and bill, waive or dispute the accrual
+from the same record.
+
+```bash
+manifestline --db demo.db entity create demurrage_case --set reference=DEM-1 --set container_number=MSKU1234567 --set port_code=EGALY --set charge_kind=demurrage --set free_days=7 --set chargeable_days=4 --set accrued_cents=480.00 --set opened_on=2027-02-01
+manifestline --db demo.db entity create free_time_agreement --set reference=FTA-1 --set port_code=EGALY --set free_days=14 --set daily_rate_cents=95.00 --set effective_on=2027-01-01 --set expires_on=2027-12-31
+manifestline --db demo.db entity create detention_invoice --set number=DET-100 --set demurrage_case=demurrage_case-000001 --set days_billed=4 --set daily_rate_cents=120.00 --set total_cents=480.00 --set due_on=2027-03-01
+manifestline --db demo.db entity create waiver_request --set reference=WVR-1 --set demurrage_case=demurrage_case-000001 --set reason=customs_hold --set days_requested=2 --set amount_cents=240.00 --set requested_on=2027-02-05
+manifestline --db demo.db entity create tariff_clock --set reference=CLK-1 --set demurrage_case=demurrage_case-000001 --set clock_kind=demurrage --set started_on=2027-01-25 --set free_days=7 --set elapsed_days=11 --set daily_rate_cents=120.00
+manifestline --db demo.db entity create storage_charge --set reference=STO-1 --set demurrage_case=demurrage_case-000001 --set location_code=ALY-YARD-3 --set days_stored=11 --set daily_rate_cents=22.00 --set total_cents=242.00 --set stored_from=2027-01-25
+manifestline --db demo.db entity create demurrage_dispute --set reference=DSP-1 --set demurrage_case=demurrage_case-000001 --set grounds=free_time_miscount --set disputed_cents=160.00 --set raised_on=2027-02-06 --set evidence_count=3
+manifestline --db demo.db entity create clock_pause --set reference=PAU-1 --set tariff_clock=tariff_clock-000001 --set reason=port_closure --set paused_days=3 --set starts_on=2027-02-03 --set ends_on=2027-02-06
+manifestline --db demo.db entity transition demurrage_case demurrage_case-000001 accruing
+manifestline --db demo.db entity transition detention_invoice detention_invoice-000001 issued
+manifestline --db demo.db report run demurrage-exposure
+manifestline --db demo.db report run demurrage-waivers
+manifestline --db demo.db report run detention-billing
+```
+
+## 22. Equipment control
+
+Track depot pools, gate moves and empty repositioning so a booking is
+never promised a box the depot does not hold.
+
+```bash
+manifestline --db demo.db entity create depot_equipment_pool --set code=ALY-40HC --set name="Alexandria 40HC pool" --set location_code=EGALY --set equipment_type=40hc --set capacity_units=120 --set available_units=34 --set daily_storage_cents=18.00
+manifestline --db demo.db entity create equipment_move --set reference=MOV-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set container_number=TCLU7654321 --set move_kind=gate_out --set from_location=EGALY --set to_location=SHIPPER-YARD --set planned_on=2027-02-10 --set cost_cents=125.00
+manifestline --db demo.db entity create empty_reposition --set reference=REP-1 --set equipment_type=40gp --set quantity=25 --set origin_code=DEHAM --set destination_code=EGALY --set needed_on=2027-03-01 --set estimated_cost_cents=6250.00
+manifestline --db demo.db entity create equipment_hold --set reference=HLD-1 --set container_number=MSKU1234567 --set hold_kind=customs --set placed_on=2027-02-01 --set release_due_on=2027-02-10 --set storage_cents=90.00
+manifestline --db demo.db entity create interchange_out --set reference=INT-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set container_number=OOLU1112223 --set released_to="Haulier Co" --set condition=sound --set out_on=2027-02-10
+manifestline --db demo.db entity create equipment_count --set reference=CNT-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set count_on=2027-02-15 --set expected_units=120 --set counted_units=117 --set variance_units=3 --set counter_name="Depot Team A"
+manifestline --db demo.db entity create maintenance_order --set reference=MNT-1 --set container_number=TCLU7654321 --set work_kind=reefer_service --set estimated_cents=800.00 --set workshop_code=WS-ALY-2 --set due_on=2027-02-20
+manifestline --db demo.db entity create equipment_release --set reference=REL-1 --set depot_equipment_pool=depot_equipment_pool-000001 --set equipment_type=40hc --set quantity=2 --set pickup_code=PK-8841 --set valid_until=2027-02-20 --set deposit_cents=1000.00
+manifestline --db demo.db entity transition equipment_move equipment_move-000001 dispatched
+manifestline --db demo.db entity transition equipment_release equipment_release-000001 authorised
+manifestline --db demo.db report run equipment-pool-position
+manifestline --db demo.db report run equipment-moves
+manifestline --db demo.db report run equipment-maintenance
+```
+
+## 23. Electronic bills of lading
+
+Issue, transfer and surrender electronic bills on a platform, with the
+title holder, signatures and audit trail recorded alongside.
+
+```bash
+manifestline --db demo.db entity create ebl_record --set number=EBL-9001 --set platform_code=WAVE --set issue_place=EGALY --set issued_on=2027-01-20 --set freight_cents=2400.00 --set originals_count=1
+manifestline --db demo.db entity create ebl_transfer --set reference=TRF-1 --set ebl_record=ebl_record-000001 --set from_holder="Acme Exports" --set to_holder="Trade Bank" --set transfer_kind=bank_pledge --set initiated_on=2027-01-22 --set fee_cents=25.00
+manifestline --db demo.db entity create ebl_surrender --set reference=SUR-1 --set ebl_record=ebl_record-000001 --set surrender_place=DEHAM --set delivery_agent="Hamburg Agent" --set requested_on=2027-02-10 --set surrender_fee_cents=40.00 --set telex_release=true
+manifestline --db demo.db entity create platform_enrolment --set code=ENR-BANK-1 --set platform_code=WAVE --set party_name="Trade Bank" --set party_kind=bank --set enrolled_on=2027-01-05 --set annual_fee_cents=1200.00 --set seats_count=6
+manifestline --db demo.db entity create digital_signature --set reference=SIG-1 --set ebl_record=ebl_record-000001 --set signer_name="Carrier Agent" --set signer_role=carrier_agent --set certificate_ref=CERT-77 --set signed_on=2027-01-20 --set signature_count=1
+manifestline --db demo.db entity create ebl_amendment --set reference=AMD-1 --set ebl_record=ebl_record-000001 --set field_name=consignee_name --set old_value="Buyer GmbH" --set new_value="Buyer Holding GmbH" --set amendment_fee_cents=60.00 --set requested_on=2027-01-25
+manifestline --db demo.db entity create title_holder --set code=HLD-BANK --set ebl_record=ebl_record-000001 --set holder_name="Trade Bank" --set holder_kind=bank --set acquired_on=2027-01-22 --set share_bp=100.00
+manifestline --db demo.db entity create ebl_audit_event --set reference=AUD-1 --set ebl_record=ebl_record-000001 --set event_kind=transfer --set actor_name=ops.user --set occurred_on=2027-01-22 --set severity=low
+manifestline --db demo.db entity transition ebl_record ebl_record-000001 issued
+manifestline --db demo.db entity transition ebl_transfer ebl_transfer-000001 endorsed
+manifestline --db demo.db report run ebl-issuance
+manifestline --db demo.db report run ebl-transfers
+manifestline --db demo.db report run ebl-platform
+```
+
+## 24. Customer onboarding
+
+Run KYC, beneficial-owner, sanctions and credit checks before an
+account is activated, then review it periodically.
+
+```bash
+manifestline --db demo.db entity create onboarding_case --set reference=ONB-1 --set applicant_name="Nile Trading" --set applicant_kind=shipper --set country_code=EG --set opened_on=2027-01-10 --set expected_monthly_cents=9000.00 --set risk_bp=12.00
+manifestline --db demo.db entity create kyc_document --set reference=KYC-1 --set onboarding_case=onboarding_case-000001 --set doc_kind=trade_licence --set issued_on=2026-06-01 --set expires_on=2027-06-01 --set pages_count=4 --set verification_cents=15.00
+manifestline --db demo.db entity create beneficial_owner --set code=BO-1 --set onboarding_case=onboarding_case-000001 --set owner_name="Majority Owner" --set nationality_code=EG --set ownership_bp=60.00 --set is_pep=false --set declared_on=2027-01-11
+manifestline --db demo.db entity create credit_assessment --set reference=CRA-1 --set onboarding_case=onboarding_case-000001 --set score_bp=78.00 --set recommended_limit_cents=25000.00 --set assessed_on=2027-01-14 --set bureau_name="Example Bureau"
+manifestline --db demo.db entity create onboarding_checklist_item --set reference=CHK-1 --set onboarding_case=onboarding_case-000001 --set item_kind=bank_details --set owner_name="Onboarding Desk" --set due_on=2027-02-01 --set estimated_minutes=45
+manifestline --db demo.db entity create sanctions_clearance --set reference=SAN-1 --set onboarding_case=onboarding_case-000001 --set screened_name="Nile Trading" --set list_kind=ofac --set screened_on=2027-01-15 --set match_count=0 --set screening_cents=8.00
+manifestline --db demo.db entity create account_activation --set code=ACT-1 --set onboarding_case=onboarding_case-000001 --set currency=USD --set credit_limit_cents=25000.00 --set activated_on=2027-01-20 --set users_count=4
+manifestline --db demo.db entity create periodic_review --set reference=REV-1 --set onboarding_case=onboarding_case-000001 --set review_kind=annual --set due_on=2028-01-20
+manifestline --db demo.db entity transition onboarding_case onboarding_case-000001 documents_pending
+manifestline --db demo.db entity transition kyc_document kyc_document-000001 received
+manifestline --db demo.db report run onboarding-pipeline
+manifestline --db demo.db report run onboarding-kyc
+manifestline --db demo.db report run onboarding-credit
+```
+
+## 25. Credit control
+
+Set and review limits, chase overdue balances through a dunning ladder,
+and provision or insure what may not be recovered.
+
+```bash
+manifestline --db demo.db entity create credit_limit_review --set reference=CLR-1 --set current_limit_cents=10000.00 --set proposed_limit_cents=15000.00 --set utilisation_bp=82.00 --set requested_on=2027-02-01
+manifestline --db demo.db entity create dunning_letter --set reference=DUN-1 --set stage=reminder --set amount_cents=3400.00 --set sent_on=2027-02-01 --set due_on=2027-02-08
+manifestline --db demo.db entity create payment_promise --set reference=PRM-1 --set promised_cents=1700.00 --set promised_on=2027-02-15 --set contact_name="Accounts Payable" --set instalments_count=2
+manifestline --db demo.db entity create credit_hold --set reference=CHD-1 --set reason=overdue_balance --set held_cents=5200.00 --set placed_on=2027-02-01 --set review_on=2027-02-15
+manifestline --db demo.db entity create collection_case --set reference=COL-1 --set claim_cents=8000.00 --set agency_name="Recovery Partners" --set opened_on=2027-02-01
+manifestline --db demo.db entity create bad_debt_provision --set reference=BDP-1 --set provision_bp=40.00 --set amount_cents=3200.00 --set period_label=2027-Q1 --set proposed_on=2027-02-01
+manifestline --db demo.db entity create credit_insurance_limit --set code=CIL-1 --set insurer_name="Example Insurer" --set insured_limit_cents=50000.00 --set premium_cents=750.00 --set cover_bp=90.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create payment_behaviour --set code=PB-2027-01 --set period_label=2027-01 --set invoices_count=20 --set paid_on_time_count=11 --set average_days_late=9 --set on_time_bp=55.00
+manifestline --db demo.db entity transition dunning_letter dunning_letter-000001 sent
+manifestline --db demo.db entity transition credit_limit_review credit_limit_review-000001 analysed
+manifestline --db demo.db report run credit-exposure
+manifestline --db demo.db report run dunning-outcomes
+manifestline --db demo.db report run collections-position
+```
+
+## 26. Treasury and foreign exchange
+
+Book FX deals against currency positions, revalue at period end, and
+forecast cash by currency before payment runs go out.
+
+```bash
+manifestline --db demo.db entity create fx_deal --set reference=FX-1 --set deal_kind=forward --set buy_currency=EUR --set sell_currency=USD --set buy_cents=10000.00 --set sell_cents=10800.00 --set rate_bp=108.00 --set value_on=2027-03-01 --set counterparty_name="Example Bank"
+manifestline --db demo.db entity create currency_position --set code=POS-EUR --set currency=EUR --set position_cents=7500.00 --set receivable_cents=9000.00 --set payable_cents=1500.00 --set as_of_on=2027-01-31 --set hedge_bp=60.00
+manifestline --db demo.db entity create fx_revaluation --set reference=REV-FX-1 --set currency_position=currency_position-000001 --set period_label=2027-01 --set gain_cents=-420.00 --set rate_movement_bp=1.80 --set valued_on=2027-01-31
+manifestline --db demo.db entity create bank_account_record --set code=BANK-USD-1 --set bank_name="Example Bank" --set currency=USD --set balance_cents=42000.00 --set opened_on=2026-01-05 --set signatories_count=3
+manifestline --db demo.db entity create payment_run --set reference=PAY-1 --set bank_account_record=bank_account_record-000001 --set currency=USD --set total_cents=12500.00 --set payments_count=18 --set scheduled_on=2027-02-05
+manifestline --db demo.db entity create fx_rate_table --set code=FXT-2027-01-31 --set base_currency=USD --set quote_currency=EUR --set rate_bp=92.60 --set effective_on=2027-01-31 --set source_name="Example Bank" --set pairs_count=12
+manifestline --db demo.db entity create hedging_contract --set reference=HDG-1 --set fx_deal=fx_deal-000001 --set currency_position=currency_position-000001 --set hedge_kind=collar --set notional_cents=7500.00 --set premium_cents=90.00 --set cover_bp=80.00 --set matures_on=2027-06-30
+manifestline --db demo.db entity create treasury_cash_forecast --set reference=FCST-2027-02 --set period_label=2027-02 --set currency=USD --set inflow_cents=30000.00 --set outflow_cents=24000.00 --set opening_balance_cents=42000.00 --set forecast_on=2027-02-01 --set confidence_bp=75.00
+manifestline --db demo.db entity transition fx_deal fx_deal-000001 booked
+manifestline --db demo.db entity transition payment_run payment_run-000001 approved
+manifestline --db demo.db report run fx-deal-book
+manifestline --db demo.db report run currency-exposure
+manifestline --db demo.db report run treasury-liquidity
+```
+
+## 27. Round-two services, analytics and calculators
+
+```bash
+manifestline --db demo.db service reefer-excursion-position reefer_booking-000001
+manifestline --db demo.db service audit-recovery-position audit_case-000001
+manifestline --db demo.db service onboarding-readiness onboarding_case-000001
+manifestline --db demo.db analytics modal-mix
+manifestline --db demo.db analytics onboarding-funnel
+manifestline --db demo.db calc run air-chargeable-grams --set actual_grams=140000 --set length_mm=1200 --set width_mm=1000 --set height_mm=800
+manifestline --db demo.db calc run credit-exposure --set outstanding_cents=800000 --set committed_cents=300000 --set limit_cents=1000000
+manifestline --db demo.db report run area-reefer
+manifestline --db demo.db check run reefer-alarms-escalated --today 2027-03-15
+```

@@ -218,11 +218,28 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def group_count(self, entity: Entity, field_name: str) -> dict[str, int]:
+    def group_count(
+        self,
+        entity: Entity,
+        field_name: str,
+        *,
+        exclude_states: Sequence[str] = (),
+        include_states: Sequence[str] = (),
+    ) -> dict[str, int]:
         if field_name != "state" and not entity.has_field(field_name):
             raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        clauses, params = [], []
+        if exclude_states:
+            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(exclude_states)))
+        if include_states:
+            clauses.append("state IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(include_states)))
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
         rows = self.conn.execute(
-            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name} GROUP BY {field_name}"
+            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name}{where} "
+            f"GROUP BY {field_name}",
+            params,
         ).fetchall()
         return {str(row["k"]): int(row["n"]) for row in rows}
 
@@ -236,13 +253,107 @@ class Store:
         ).fetchone()
         return int(row["total"]), int(row["known"])
 
-    def rows_due(self, entity: Entity, date_field: str, on_or_before: str) -> list[Row]:
+    def _checked(self, entity: Entity, field_name: str) -> str:
+        if field_name not in {"id", "state"} and not entity.has_field(field_name):
+            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
+        return field_name
+
+    def group_totals(
+        self,
+        entity: Entity,
+        group_field: str,
+        sum_field: str,
+        *,
+        exclude_states: Sequence[str] = (),
+        include_states: Sequence[str] = (),
+    ) -> dict[str, int]:
+        """SUM(sum_field) grouped by group_field, aggregated in SQL."""
+        self._checked(entity, group_field)
+        self._checked(entity, sum_field)
+        clauses, params = [], []
+        if exclude_states:
+            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(exclude_states)))
+        if include_states:
+            clauses.append("state IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(include_states)))
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = self.conn.execute(
+            f"SELECT {group_field} AS k, COALESCE(SUM({sum_field}), 0) AS total "
+            f"FROM {entity.name}{where} GROUP BY {group_field}",
+            params,
+        ).fetchall()
+        return {str(row["k"]): int(row["total"]) for row in rows}
+
+    def field_totals(
+        self,
+        entity: Entity,
+        sum_fields: Sequence[str],
+        *,
+        include_states: Sequence[str] = (),
+    ) -> dict[str, int]:
+        """SUM of each named integer field in one SQL pass."""
+        for name in sum_fields:
+            self._checked(entity, name)
+        selects = ", ".join(f"COALESCE(SUM({name}), 0) AS {name}" for name in sum_fields)
+        where, params = "", []
+        if include_states:
+            where = " WHERE state IN (SELECT value FROM json_each(?))"
+            params.append(json.dumps(list(include_states)))
+        row = self.conn.execute(f"SELECT {selects} FROM {entity.name}{where}", params).fetchone()
+        return {name: int(row[name]) for name in sum_fields}
+
+    def project(
+        self, entity: Entity, columns: Sequence[str], filters: Row | None = None
+    ) -> list[Row]:
+        """Selected columns only, for scans that need a narrow slice."""
+        for name in columns:
+            self._checked(entity, name)
+        clauses, params = [], []
+        for name, value in (filters or {}).items():
+            self._checked(entity, name)
+            if value is None:
+                clauses.append(f"{name} IS NULL")
+            else:
+                clauses.append(f"{name} = ?")
+                params.append(value)
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = self.conn.execute(
+            f"SELECT {', '.join(columns)} FROM {entity.name}{where} ORDER BY id",
+            params,
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def ref_set(self, entity: Entity, field_name: str, *, state: str | None = None) -> set[str]:
+        """Distinct non-null values of a reference field, in SQL."""
+        self._checked(entity, field_name)
+        where = " AND state = ?" if state is not None else ""
+        params = (state,) if state is not None else ()
+        rows = self.conn.execute(
+            f"SELECT DISTINCT {field_name} AS k FROM {entity.name} "
+            f"WHERE {field_name} IS NOT NULL{where}",
+            params,
+        ).fetchall()
+        return {str(row["k"]) for row in rows}
+
+    def rows_due(
+        self,
+        entity: Entity,
+        date_field: str,
+        on_or_before: str,
+        *,
+        state: str | None = None,
+        exclusive: bool = False,
+    ) -> list[Row]:
         if not entity.has_field(date_field):
             raise refuse("unknown_field", f"{entity.name} has no field {date_field!r}")
+        operator = "<" if exclusive else "<="
+        state_clause = " AND state = ?" if state is not None else ""
+        params: tuple[str, ...] = (on_or_before, state) if state is not None else (on_or_before,)
         rows = self.conn.execute(
             f"SELECT * FROM {entity.name} WHERE {date_field} IS NOT NULL "
-            f"AND {date_field} <= ? ORDER BY {date_field}, id",
-            (on_or_before,),
+            f"AND {date_field} {operator} ?{state_clause} ORDER BY {date_field}, id",
+            params,
         ).fetchall()
         return [dict(row) for row in rows]
 

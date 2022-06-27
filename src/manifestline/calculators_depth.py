@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from manifestline.calculators import Calculator, _calc
+from manifestline.calc_common import Calculator
+from manifestline.calc_common import calc as _calc
 from manifestline.errors import refuse
 from manifestline.validation import apply_bp, ratio_bp
 from manifestline.validation import positive as _positive

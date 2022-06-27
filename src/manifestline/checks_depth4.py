@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline.checks import _finding
+from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
 
@@ -18,14 +18,16 @@ def containers_discharged(engine: Engine, actor: str, today: date) -> list[dict[
             row["id"],
             f"container {row['number']} discharged, not returned",
         )
-        for row in engine.list_rows(actor, "container", {"state": "discharged"})
+        for row in engine.project(actor, "container", ("id", "number"), {"state": "discharged"})
     ]
 
 
 def invoices_final_notice(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Invoices more than 45 days overdue with money outstanding."""
     findings = []
-    for invoice in engine.list_rows(actor, "invoice"):
+    for invoice in engine.project(
+        actor, "invoice", ("id", "state", "due_on", "total_cents", "paid_cents")
+    ):
         if invoice["state"] not in {"issued", "part_paid", "overdue"}:
             continue
         due = invoice.get("due_on")
@@ -45,7 +47,7 @@ def invoices_final_notice(engine: Engine, actor: str, today: date) -> list[dict[
 def milestones_missed(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("milestones-missed", "milestone", row["id"], f"{row['kind']} milestone missed")
-        for row in engine.list_rows(actor, "milestone", {"state": "missed"})
+        for row in engine.project(actor, "milestone", ("id", "kind"), {"state": "missed"})
     ]
 
 
@@ -58,7 +60,9 @@ def declarations_unreleased(engine: Engine, actor: str, today: date) -> list[dic
             row["id"],
             f"declaration {row['reference']} accepted, not released",
         )
-        for row in engine.list_rows(actor, "customs_declaration", {"state": "accepted"})
+        for row in engine.project(
+            actor, "customs_declaration", ("id", "reference"), {"state": "accepted"}
+        )
     ]
 
 

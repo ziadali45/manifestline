@@ -11,43 +11,41 @@ from manifestline.validation import ratio_bp
 
 def quote_funnel_by_mode(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Quote counts and win rate per transport mode."""
-    by_mode: dict[str, dict[str, int]] = {}
-    for quote in engine.list_rows(actor, "rate_quote"):
-        mode = str(quote.get("mode") or "unknown")
-        entry = by_mode.setdefault(
-            mode, {"quotes": 0, "accepted": 0, "decided": 0, "value_cents": 0}
-        )
-        entry["quotes"] += 1
-        entry["value_cents"] += int(quote["total_cents"] or 0)
-        if quote["state"] == "accepted":
-            entry["accepted"] += 1
-        if quote["state"] in {"accepted", "expired", "rejected"}:
-            entry["decided"] += 1
-    rows: list[dict[str, Any]] = []
-    for mode in sorted(by_mode):
-        entry = by_mode[mode]
-        rows.append(
-            {
-                "mode": mode,
-                **entry,
-                "win_rate_bp": ratio_bp(entry["accepted"], entry["decided"]),
-            }
-        )
-    return rows
+    quotes = engine.group_count(actor, "rate_quote", "mode")
+    values = engine.group_totals(actor, "rate_quote", "mode", "total_cents")
+    accepted = engine.group_count(actor, "rate_quote", "mode", include_states=("accepted",))
+    decided = engine.group_count(
+        actor, "rate_quote", "mode", include_states=("accepted", "expired", "rejected")
+    )
+    return [
+        {
+            "mode": mode,
+            "quotes": quotes[mode],
+            "accepted": accepted.get(mode, 0),
+            "decided": decided.get(mode, 0),
+            "value_cents": values.get(mode, 0),
+            "win_rate_bp": ratio_bp(accepted.get(mode, 0), decided.get(mode, 0)),
+        }
+        for mode in sorted(quotes)
+    ]
 
 
 def container_payload_safety(engine: Engine, actor: str) -> dict[str, Any]:
     """Containers whose shipment gross weight exceeds max payload."""
-    shipments = {str(s["id"]): s for s in engine.list_rows(actor, "shipment")}
+    gross_by_id = {
+        str(row["id"]): row["gross_grams"]
+        for row in engine.project(actor, "shipment", ("id", "gross_grams"))
+    }
     overloaded = []
     checked = 0
-    for container in engine.list_rows(actor, "container"):
-        shipment = shipments.get(str(container.get("shipment")))
+    for container in engine.project(
+        actor, "container", ("id", "number", "shipment", "max_payload_grams")
+    ):
         payload = container.get("max_payload_grams")
-        if shipment is None or payload is None:
+        if str(container.get("shipment")) not in gross_by_id or payload is None:
             continue
         checked += 1
-        gross = int(shipment["gross_grams"] or 0)
+        gross = int(gross_by_id[str(container["shipment"])] or 0)
         if gross > int(payload):
             overloaded.append(
                 {
@@ -63,12 +61,13 @@ def container_payload_safety(engine: Engine, actor: str) -> dict[str, Any]:
 
 def duty_variance(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Declared customs value versus summed declaration lines, per declaration."""
-    line_totals: dict[str, int] = {}
-    for line in engine.list_rows(actor, "declaration_line"):
-        key = str(line["customs_declaration"])
-        line_totals[key] = line_totals.get(key, 0) + int(line["value_cents"] or 0)
+    line_totals = engine.group_totals(
+        actor, "declaration_line", "customs_declaration", "value_cents"
+    )
     rows: list[dict[str, Any]] = []
-    for declaration in engine.list_rows(actor, "customs_declaration"):
+    for declaration in engine.project(
+        actor, "customs_declaration", ("id", "reference", "customs_value_cents")
+    ):
         declared = declaration.get("customs_value_cents")
         lines_total = line_totals.get(str(declaration["id"]), 0)
         rows.append(
@@ -85,8 +84,8 @@ def duty_variance(engine: Engine, actor: str) -> list[dict[str, Any]]:
 
 def booking_lead_times(engine: Engine, actor: str) -> dict[str, Any]:
     """Days between booking readiness and shipment ETD, where both known."""
-    shipments = engine.list_rows(actor, "shipment")
-    bookings = {str(b["id"]): b for b in engine.list_rows(actor, "booking")}
+    shipments = engine.project(actor, "shipment", ("booking", "etd"))
+    bookings = {str(row["id"]): row for row in engine.project(actor, "booking", ("id", "ready_on"))}
     leads: list[int] = []
     for shipment in shipments:
         booking = bookings.get(str(shipment.get("booking")))
@@ -109,26 +108,19 @@ def booking_lead_times(engine: Engine, actor: str) -> dict[str, Any]:
 
 def charge_mix(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Charge amount and cost by kind, excluding waived charges."""
-    by_kind: dict[str, dict[str, int]] = {}
-    for charge in engine.list_rows(actor, "charge"):
-        if charge["state"] == "waived":
-            continue
-        kind = str(charge.get("kind") or "unknown")
-        entry = by_kind.setdefault(kind, {"charges": 0, "amount_cents": 0, "cost_cents": 0})
-        entry["charges"] += 1
-        entry["amount_cents"] += int(charge["amount_cents"] or 0)
-        entry["cost_cents"] += int(charge["cost_cents"] or 0)
-    rows: list[dict[str, Any]] = []
-    for kind in sorted(by_kind):
-        entry = by_kind[kind]
-        rows.append(
-            {
-                "kind": kind,
-                **entry,
-                "margin_cents": entry["amount_cents"] - entry["cost_cents"],
-                "margin_bp": ratio_bp(
-                    entry["amount_cents"] - entry["cost_cents"], entry["amount_cents"]
-                ),
-            }
-        )
-    return rows
+    counts = engine.group_count(actor, "charge", "kind", exclude_states=("waived",))
+    amounts = engine.group_totals(
+        actor, "charge", "kind", "amount_cents", exclude_states=("waived",)
+    )
+    costs = engine.group_totals(actor, "charge", "kind", "cost_cents", exclude_states=("waived",))
+    return [
+        {
+            "kind": kind,
+            "charges": counts[kind],
+            "amount_cents": amounts.get(kind, 0),
+            "cost_cents": costs.get(kind, 0),
+            "margin_cents": amounts.get(kind, 0) - costs.get(kind, 0),
+            "margin_bp": ratio_bp(amounts.get(kind, 0) - costs.get(kind, 0), amounts.get(kind, 0)),
+        }
+        for kind in sorted(counts)
+    ]
