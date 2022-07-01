@@ -3,7 +3,7 @@
 import pytest
 
 from manifestline import catalog
-from manifestline.declarations import Entity, Field, cents, enum, flow, ref, text
+from manifestline.declarations import Entity, Field, cents, declare, enum, flow, ref, text
 from manifestline.errors import DomainError
 
 
@@ -68,3 +68,22 @@ def test_unknown_field_refused() -> None:
     assert caught.value.code == "unknown_field"
     assert entity.has_field("code")
     assert not entity.has_field("nope")
+
+
+def test_declare_transition_spec_string() -> None:
+    entity = declare(
+        "demo",
+        "demo_thing",
+        "open,held,closed,cancelled",
+        "code:text:r amount_cents:cents",
+        transitions="open>held open>cancelled held>closed held>cancelled",
+    )
+    assert entity.transitions == (
+        ("open", "held"),
+        ("open", "cancelled"),
+        ("held", "closed"),
+        ("held", "cancelled"),
+    )
+    assert entity.terminal_states == frozenset({"closed", "cancelled"})
+    with pytest.raises(ValueError):
+        declare("demo", "bad_thing", "open,closed", "code:text:r", transitions="open-closed")
