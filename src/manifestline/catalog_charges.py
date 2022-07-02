@@ -9,12 +9,7 @@ CHARGE = declare(
     "shipment:ref:shipment:r "
     "kind:enum:freight|handling|customs|haulage|documentation|insurance|other:r "
     "amount_cents:cents:r cost_cents:cents",
-    transitions=(
-        ("draft", "approved"),
-        ("draft", "waived"),
-        ("approved", "invoiced"),
-        ("approved", "waived"),
-    ),
+    transitions="draft>approved draft>waived approved>invoiced approved>waived",
 )
 CHARGE_LINE = declare(
     "charges",
@@ -29,16 +24,8 @@ INVOICE = declare(
     "number:text:r client_account:ref:client_account:r issued_on:date due_on:date "
     "total_cents:cents paid_cents:cents",
     transitions=(
-        ("draft", "issued"),
-        ("draft", "void"),
-        ("issued", "part_paid"),
-        ("issued", "paid"),
-        ("issued", "overdue"),
-        ("issued", "void"),
-        ("part_paid", "paid"),
-        ("part_paid", "overdue"),
-        ("overdue", "part_paid"),
-        ("overdue", "paid"),
+        "draft>issued draft>void issued>part_paid issued>paid issued>overdue "
+        "issued>void part_paid>paid part_paid>overdue overdue>part_paid overdue>paid"
     ),
 )
 INVOICE_LINE = declare(
