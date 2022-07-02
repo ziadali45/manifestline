@@ -11,6 +11,28 @@ from collections.abc import Callable
 from typing import Any
 
 from manifestline import catalog
+from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_container_leasing as _container_leasing
+from manifestline import reports_credit_control as _credit_control
+from manifestline import reports_customer_onboarding as _customer_onboarding
+from manifestline import reports_demurrage as _demurrage
+from manifestline import reports_depth as _depth
+from manifestline import reports_depth2 as _depth2
+from manifestline import reports_depth3 as _depth3
+from manifestline import reports_depth4 as _depth4
+from manifestline import reports_electronic_bl as _electronic_bl
+from manifestline import reports_equipment_control as _equipment_control
+from manifestline import reports_export_controls as _export_controls
+from manifestline import reports_freight_audit as _freight_audit
+from manifestline import reports_fumigation as _fumigation
+from manifestline import reports_overseas_agents as _overseas_agents
+from manifestline import reports_packaging as _packaging
+from manifestline import reports_port_operations as _port_operations
+from manifestline import reports_rail_freight as _rail_freight
+from manifestline import reports_reefer as _reefer
+from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_survey_inspection as _survey_inspection
+from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -50,15 +72,17 @@ def bookings_by_mode(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
-    invoices = engine.list_rows(actor, "invoice")
-    buckets = {"draft": 0, "issued": 0, "part_paid": 0, "overdue": 0, "paid": 0}
-    outstanding = 0
-    for invoice in invoices:
-        state = str(invoice["state"])
-        if state in buckets:
-            buckets[state] += 1
-        if state in {"issued", "part_paid", "overdue"}:
-            outstanding += int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
+    counts = engine.group_count(actor, "invoice", "state")
+    buckets = {
+        state: counts.get(state, 0) for state in ("draft", "issued", "part_paid", "overdue", "paid")
+    }
+    totals = engine.field_totals(
+        actor,
+        "invoice",
+        ("total_cents", "paid_cents"),
+        include_states=("issued", "part_paid", "overdue"),
+    )
+    outstanding = totals["total_cents"] - totals["paid_cents"]
     return {
         "buckets": buckets,
         "outstanding": format_cents(outstanding),
@@ -67,14 +91,9 @@ def invoice_ageing(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def charge_mix(engine: Engine, actor: str) -> dict[str, Any]:
-    charges = engine.list_rows(actor, "charge")
-    by_kind: dict[str, int] = {}
-    for charge in charges:
-        if charge["state"] == "waived":
-            continue
-        by_kind[str(charge["kind"])] = by_kind.get(str(charge["kind"]), 0) + int(
-            charge["amount_cents"]
-        )
+    by_kind = engine.group_totals(
+        actor, "charge", "kind", "amount_cents", exclude_states=("waived",)
+    )
     return {"by_kind_cents": by_kind, "total": format_cents(sum(by_kind.values()))}
 
 
@@ -159,16 +178,28 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
     return func(engine, actor)
 
 
-from manifestline import reports_depth as _depth
-from manifestline import reports_depth2 as _depth2
-
-REGISTRY.update(_depth.REGISTRY)
-REGISTRY.update(_depth2.REGISTRY)
-
-from manifestline import reports_depth3 as _depth3
-
-REGISTRY.update(_depth3.REGISTRY)
-
-from manifestline import reports_depth4 as _depth4
-
-REGISTRY.update(_depth4.REGISTRY)
+for _module in (
+    _depth,
+    _depth2,
+    _depth3,
+    _depth4,
+    _reefer,
+    _air_cargo,
+    _rail_freight,
+    _road_freight,
+    _port_operations,
+    _container_leasing,
+    _freight_audit,
+    _overseas_agents,
+    _export_controls,
+    _packaging,
+    _fumigation,
+    _survey_inspection,
+    _demurrage,
+    _equipment_control,
+    _electronic_bl,
+    _customer_onboarding,
+    _credit_control,
+    _treasury_fx,
+):
+    REGISTRY.update(_module.REGISTRY)

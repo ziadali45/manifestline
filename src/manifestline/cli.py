@@ -12,20 +12,18 @@ from typing import Any
 
 from manifestline import (
     analytics,
+    analytics_round2,
     backup,
     calculators,
     catalog,
     checks,
+    cli_services,
     diary,
     observability,
     portal,
     porting,
     reports,
     search,
-    services,
-    services_depth,
-    services_depth2,
-    services_depth3,
     sweeps,
 )
 from manifestline.config import Config
@@ -181,6 +179,16 @@ def build_parser() -> argparse.ArgumentParser:
     forecast = service_sub.add_parser("milestone-forecast")
     forecast.add_argument("--today")
     forecast.add_argument("--horizon-days", type=int, default=14)
+    for name in (
+        "reefer-excursion-position",
+        "audit-recovery-position",
+        "onboarding-readiness",
+    ):
+        item = service_sub.add_parser(name)
+        item.add_argument("id")
+    exposure = service_sub.add_parser("credit-exposure-position")
+    exposure.add_argument("id")
+    exposure.add_argument("--today")
 
     diary_cmd = sub.add_parser("diary", help="dated obligations")
     diary_cmd.add_argument("--today")
@@ -212,7 +220,17 @@ def build_parser() -> argparse.ArgumentParser:
     analytics_cmd = sub.add_parser("analytics", help="freight analytics")
     analytics_cmd.add_argument(
         "name",
-        choices=["lane-performance", "client-profitability", "carrier-scorecard", "quote-win-rate"],
+        choices=[
+            "lane-performance",
+            "client-profitability",
+            "carrier-scorecard",
+            "quote-win-rate",
+            "modal-mix",
+            "audit-recovery-by-scope",
+            "onboarding-funnel",
+            "credit-hold-exposure",
+            "lease-portfolio",
+        ],
     )
     audit = sub.add_parser("audit", help="audit trail")
     audit.add_argument("--limit", type=int, default=100)
@@ -288,7 +306,7 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
         _emit(args, {"calculator": args.name, "result": calc_result}, str(calc_result))
         return 0
     if command == "service":
-        return _service(args, engine, actor)
+        return cli_services.dispatch_service(args, engine, actor, emit=_emit, today=_today)
     if command == "diary":
         entries = diary.diary(
             engine, actor, today=_today(args.today), horizon_days=args.horizon_days
@@ -338,6 +356,11 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "client-profitability": analytics.client_profitability,
             "carrier-scorecard": analytics.carrier_scorecard,
             "quote-win-rate": analytics.quote_win_rate,
+            "modal-mix": analytics_round2.modal_mix,
+            "audit-recovery-by-scope": analytics_round2.audit_recovery_by_scope,
+            "onboarding-funnel": analytics_round2.onboarding_funnel,
+            "credit-hold-exposure": analytics_round2.credit_hold_exposure,
+            "lease-portfolio": analytics_round2.lease_portfolio,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
@@ -382,90 +405,6 @@ def _entity(args: argparse.Namespace, engine: Engine, actor: str) -> int:
         _emit(args, row, render_record(row))
         return 0
     raise refuse("bad_value", f"unknown entity command {sub!r}")
-
-
-def _service(args: argparse.Namespace, engine: Engine, actor: str) -> int:
-    sub: str = args.service_command
-    if sub == "confirm-booking":
-        row = services.confirm_booking(engine, actor, args.id)
-    elif sub == "accept-quote":
-        row = services.accept_quote(engine, actor, args.id, today=_today(args.today))
-    elif sub == "assess-duty":
-        row = services.assess_duty(engine, actor, args.id)
-    elif sub == "issue-invoice":
-        row = services.issue_invoice(engine, actor, args.id)
-    elif sub == "close-consolidation":
-        row = services.close_consolidation(engine, actor, args.id)
-    elif sub == "record-payment":
-        row = services.record_payment(
-            engine,
-            actor,
-            args.id,
-            parse_cents(args.amount),
-            paid_on=args.paid_on,
-            method=args.method,
-        )
-    elif sub == "screen-party":
-        row = services.screen_party(engine, actor, args.party_name, today=_today(args.today))
-    elif sub == "advance-milestone":
-        row = services.advance_milestone(engine, actor, args.id, reached_on=args.reached_on)
-    elif sub == "file-claim":
-        row = services_depth.file_claim(
-            engine,
-            actor,
-            args.id,
-            parse_cents(args.amount),
-            incident=args.incident,
-            reported_on=args.reported_on,
-        )
-    elif sub == "approve-claim":
-        row = services_depth.approve_claim(engine, actor, args.id)
-    elif sub == "draw-letter-of-credit":
-        row = services_depth.draw_letter_of_credit(engine, actor, args.id, today=_today(args.today))
-    elif sub == "record-emissions":
-        row = services_depth.record_emissions(
-            engine, actor, args.id, args.co2_grams, method=args.method, recorded_on=args.recorded_on
-        )
-    elif sub == "approve-heavy-lift":
-        row = services_depth2.approve_heavy_lift(engine, actor, args.id)
-    elif sub == "post-accrual":
-        row = services_depth2.post_accrual(engine, actor, args.id)
-    elif sub == "approve-write-off":
-        row = services_depth2.approve_write_off(engine, actor, args.id)
-    elif sub == "close-nonconformance":
-        row = services_depth2.close_nonconformance(engine, actor, args.id)
-    elif sub == "record-sync-run":
-        row = services_depth2.record_sync_run(
-            engine, actor, args.id, args.records, args.errors, started_on=args.started_on
-        )
-    elif sub == "detention-position":
-        payload = services_depth3.detention_position(
-            engine, actor, args.id, today=_today(args.today), free_days=args.free_days
-        )
-        _emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "landed-cost":
-        payload = services_depth3.landed_cost(engine, actor, args.id)
-        _emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "dunning-ladder":
-        payload = services_depth3.dunning_ladder(engine, actor, today=_today(args.today))
-        _emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "milestone-forecast":
-        payload = services_depth3.milestone_forecast(
-            engine, actor, today=_today(args.today), horizon_days=args.horizon_days
-        )
-        _emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "credit-position":
-        payload = services.credit_position(engine, actor, args.id)
-        _emit(args, payload, render_record(payload))
-        return 0
-    else:
-        raise refuse("bad_value", f"unknown service {sub!r}")
-    _emit(args, row, render_record(row))
-    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -42,10 +42,10 @@ options:
 
 ```text
 usage: manifestline analytics [-h]
-                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate}
+                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio}
 
 positional arguments:
-  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate}
+  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio}
 
 options:
   -h, --help            show this help message and exit
@@ -231,11 +231,11 @@ options:
 
 ```text
 usage: manifestline service [-h]
-                            {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
+                            {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast,reefer-excursion-position,audit-recovery-position,onboarding-readiness,credit-exposure-position}
                             ...
 
 positional arguments:
-  {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast}
+  {confirm-booking,accept-quote,assess-duty,issue-invoice,close-consolidation,record-payment,screen-party,advance-milestone,credit-position,file-claim,approve-claim,draw-letter-of-credit,record-emissions,approve-heavy-lift,post-accrual,approve-write-off,close-nonconformance,record-sync-run,detention-position,landed-cost,dunning-ladder,milestone-forecast,reefer-excursion-position,audit-recovery-position,onboarding-readiness,credit-exposure-position}
 
 options:
   -h, --help            show this help message and exit

@@ -57,3 +57,18 @@ def test_command_reference_matches_parser() -> None:
         "catalog",
     ):
         assert command in text, command
+
+
+def test_command_reference_matches_parser_help() -> None:
+    import argparse
+
+    from manifestline.cli import build_parser
+
+    text = (ROOT / "docs/command-reference.md").read_text(encoding="utf-8")
+    parser = build_parser()
+    assert parser.format_help().rstrip() in text
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for name, sub in sorted(action.choices.items()):
+                assert f"## {name}" in text
+                assert sub.format_help().rstrip() in text, name
