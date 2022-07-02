@@ -10,11 +10,7 @@ CUSTOMS_DECLARATION = declare(
     "regime:enum:import|export|transit|bonded:r submitted_on:date "
     "customs_value_cents:cents",
     transitions=(
-        ("draft", "submitted"),
-        ("submitted", "accepted"),
-        ("submitted", "rejected"),
-        ("accepted", "released"),
-        ("accepted", "rejected"),
+        "draft>submitted submitted>accepted submitted>rejected accepted>released accepted>rejected"
     ),
 )
 DECLARATION_LINE = declare(
