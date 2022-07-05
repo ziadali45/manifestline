@@ -10,11 +10,8 @@ AUDIT_CASE = declare(
     "scope:enum:ocean|air|road|parcel:r period_start:date:r period_end:date "
     "invoices_in_scope:count potential_saving_cents:cents auditor:text",
     transitions=(
-        ("opened", "in_review"),
-        ("opened", "abandoned"),
-        ("in_review", "findings_issued"),
-        ("in_review", "abandoned"),
-        ("findings_issued", "closed"),
+        "opened>in_review opened>abandoned in_review>findings_issued "
+        "in_review>abandoned findings_issued>closed"
     ),
 )
 RATE_DISCREPANCY = declare(
@@ -26,12 +23,8 @@ RATE_DISCREPANCY = declare(
     "billed_cents:cents:r contracted_cents:cents:r variance_bp:bp "
     "detected_on:date",
     transitions=(
-        ("detected", "confirmed"),
-        ("detected", "written_off"),
-        ("confirmed", "disputed"),
-        ("confirmed", "resolved"),
-        ("disputed", "resolved"),
-        ("disputed", "written_off"),
+        "detected>confirmed detected>written_off confirmed>disputed confirmed>resolved "
+        "disputed>resolved disputed>written_off"
     ),
 )
 OVERCHARGE_CLAIM = declare(
@@ -43,11 +36,7 @@ OVERCHARGE_CLAIM = declare(
     "response_due_on:date "
     "claim_basis:enum:contract_rate|tariff|duplicate_billing|wrong_currency:r",
     transitions=(
-        ("drafted", "filed"),
-        ("filed", "acknowledged"),
-        ("filed", "rejected"),
-        ("acknowledged", "settled"),
-        ("acknowledged", "rejected"),
+        "drafted>filed filed>acknowledged filed>rejected acknowledged>settled acknowledged>rejected"
     ),
 )
 AUDIT_SAVING = declare(
@@ -57,12 +46,7 @@ AUDIT_SAVING = declare(
     "reference:text:r audit_case:ref:audit_case:r "
     "saving_kind:enum:refund|rate_correction|waiver|credit_note:r "
     "amount_cents:cents:r verified_on:date recurring:bool",
-    transitions=(
-        ("identified", "verified"),
-        ("identified", "expired"),
-        ("verified", "realised"),
-        ("verified", "expired"),
-    ),
+    transitions="identified>verified identified>expired verified>realised verified>expired",
 )
 CARRIER_INVOICE_CHECK = declare(
     "freight_audit",
@@ -73,12 +57,8 @@ CARRIER_INVOICE_CHECK = declare(
     "checked_on:date "
     "result:enum:exact|within_tolerance|overbilled|underbilled",
     transitions=(
-        ("queued", "checking"),
-        ("checking", "matched"),
-        ("checking", "exception"),
-        ("exception", "checking"),
-        ("exception", "cleared"),
-        ("matched", "cleared"),
+        "queued>checking checking>matched checking>exception exception>checking "
+        "exception>cleared matched>cleared"
     ),
 )
 TARIFF_REFERENCE = declare(
@@ -88,12 +68,7 @@ TARIFF_REFERENCE = declare(
     "code:text:r carrier:ref:carrier lane:text:r "
     "charge_kind:enum:ocean_freight|bunker|terminal|documentation|demurrage:r "
     "rate_cents:cents:r effective_from:date:r effective_to:date currency:text",
-    transitions=(
-        ("draft", "active"),
-        ("draft", "withdrawn"),
-        ("active", "superseded"),
-        ("active", "withdrawn"),
-    ),
+    transitions="draft>active draft>withdrawn active>superseded active>withdrawn",
 )
 AUDIT_RULE = declare(
     "freight_audit",
@@ -104,12 +79,8 @@ AUDIT_RULE = declare(
     "threshold_bp:bp:r max_variance_cents:cents "
     "applies_to:enum:ocean|air|road|all:r",
     transitions=(
-        ("draft", "active"),
-        ("draft", "retired"),
-        ("active", "suspended"),
-        ("suspended", "active"),
-        ("active", "retired"),
-        ("suspended", "retired"),
+        "draft>active draft>retired active>suspended suspended>active active>retired "
+        "suspended>retired"
     ),
 )
 RECOVERY_PAYMENT = declare(
@@ -120,12 +91,8 @@ RECOVERY_PAYMENT = declare(
     "amount_cents:cents:r received_on:date "
     "method:enum:bank_transfer|credit_note|offset:r bank_reference:text",
     transitions=(
-        ("expected", "received"),
-        ("expected", "waived"),
-        ("received", "allocated"),
-        ("received", "short_paid"),
-        ("short_paid", "allocated"),
-        ("short_paid", "waived"),
+        "expected>received expected>waived received>allocated received>short_paid "
+        "short_paid>allocated short_paid>waived"
     ),
 )
 

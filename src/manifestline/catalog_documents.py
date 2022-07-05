@@ -9,12 +9,7 @@ DOCUMENT = declare(
     "reference:text:r shipment:ref:shipment "
     "doc_type:enum:bill_of_lading|air_waybill|packing_list|commercial_invoice|certificate|permit:r "
     "issued_on:date file_name:text",
-    transitions=(
-        ("draft", "issued"),
-        ("draft", "void"),
-        ("issued", "superseded"),
-        ("issued", "void"),
-    ),
+    transitions="draft>issued draft>void issued>superseded issued>void",
 )
 DOCUMENT_CHECK = declare(
     "documents",
