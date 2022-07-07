@@ -15,12 +15,7 @@ INSURANCE_CLAIM = declare(
     "reported,assessed,approved,paid,rejected",
     "reference:text:r insurance_policy:ref:insurance_policy:r "
     "claimed_cents:cents:r reported_on:date incident:text",
-    transitions=(
-        ("reported", "assessed"),
-        ("assessed", "approved"),
-        ("assessed", "rejected"),
-        ("approved", "paid"),
-    ),
+    transitions="reported>assessed assessed>approved assessed>rejected approved>paid",
 )
 CLAIM_ASSESSMENT = declare(
     "insurance",

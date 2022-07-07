@@ -14,12 +14,7 @@ HEAVY_LIFT = declare(
     "planned,approved,lifted,completed,cancelled",
     "project_cargo:ref:project_cargo:r description:text:r weight_grams:grams:r "
     "crane_capacity_grams:grams",
-    transitions=(
-        ("planned", "approved"),
-        ("planned", "cancelled"),
-        ("approved", "lifted"),
-        ("lifted", "completed"),
-    ),
+    transitions="planned>approved planned>cancelled approved>lifted lifted>completed",
 )
 CHARTER = declare(
     "projects",
