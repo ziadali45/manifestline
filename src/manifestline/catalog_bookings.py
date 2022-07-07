@@ -9,12 +9,7 @@ BOOKING = declare(
     "reference:text:r shipper:ref:shipper:r consignee:ref:consignee "
     "mode:enum:sea|air|road|rail:r origin:text:r destination:text:r ready_on:date "
     "pieces:count gross_grams:grams",
-    transitions=(
-        ("draft", "confirmed"),
-        ("draft", "cancelled"),
-        ("confirmed", "completed"),
-        ("confirmed", "cancelled"),
-    ),
+    transitions="draft>confirmed draft>cancelled confirmed>completed confirmed>cancelled",
 )
 BOOKING_LEG = declare(
     "bookings",
@@ -37,12 +32,7 @@ RATE_QUOTE = declare(
     "reference:text:r shipper:ref:shipper:r origin:text:r destination:text:r "
     "mode:enum:sea|air|road|rail:r total_cents:cents valid_until:date "
     "margin_bp:bp",
-    transitions=(
-        ("draft", "sent"),
-        ("sent", "accepted"),
-        ("sent", "expired"),
-        ("sent", "rejected"),
-    ),
+    transitions="draft>sent sent>accepted sent>expired sent>rejected",
 )
 QUOTE_LINE = declare(
     "bookings",

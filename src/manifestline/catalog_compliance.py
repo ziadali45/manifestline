@@ -7,12 +7,7 @@ SCREENING_CHECK = declare(
     "screening_check",
     "pending,clear,hit,escalated",
     "party_name:text:r checked_on:date list_name:text:r result_notes:text",
-    transitions=(
-        ("pending", "clear"),
-        ("pending", "hit"),
-        ("pending", "escalated"),
-        ("hit", "escalated"),
-    ),
+    transitions="pending>clear pending>hit pending>escalated hit>escalated",
 )
 SANCTION_HIT = declare(
     "compliance",
