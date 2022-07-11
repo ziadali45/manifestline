@@ -9,12 +9,7 @@ SHIPMENT = declare(
     "reference:text:r booking:ref:booking shipper:ref:shipper:r "
     "consignee:ref:consignee:r mode:enum:sea|air|road|rail:r origin:text:r "
     "destination:text:r etd:date eta:date gross_grams:grams volume_mm3:count",
-    transitions=(
-        ("booked", "in_transit"),
-        ("in_transit", "arrived"),
-        ("arrived", "delivered"),
-        ("delivered", "closed"),
-    ),
+    transitions="booked>in_transit in_transit>arrived arrived>delivered delivered>closed",
 )
 SHIPMENT_LEG = declare(
     "shipments",
@@ -56,11 +51,8 @@ CONTAINER = declare(
     "number:text:r equipment_type:enum:20gp|40gp|40hc|reefer|flat_rack:r "
     "shipment:ref:shipment tare_grams:grams max_payload_grams:grams",
     transitions=(
-        ("available", "loaded"),
-        ("loaded", "in_transit"),
-        ("in_transit", "discharged"),
-        ("discharged", "returned"),
-        ("returned", "available"),
+        "available>loaded loaded>in_transit in_transit>discharged discharged>returned "
+        "returned>available"
     ),
 )
 SEAL_RECORD = declare(

@@ -9,12 +9,7 @@ HAULAGE_ORDER = declare(
     "reference:text:r booking:ref:booking shipper:ref:shipper "
     "pickup_place:text:r delivery_place:text:r pallets:count "
     "gross_grams:grams haulage_cents:cents collect_on:date",
-    transitions=(
-        ("booked", "dispatched"),
-        ("booked", "cancelled"),
-        ("dispatched", "in_transit"),
-        ("in_transit", "delivered"),
-    ),
+    transitions="booked>dispatched booked>cancelled dispatched>in_transit in_transit>delivered",
 )
 TRUCK_ASSIGNMENT = declare(
     "road_freight",
@@ -23,12 +18,7 @@ TRUCK_ASSIGNMENT = declare(
     "haulage_order:ref:haulage_order:r registration:text:r driver_name:text "
     "trailer_type:enum:curtain|box|reefer|flatbed|tanker:r "
     "capacity_grams:grams day_rate_cents:cents assigned_on:date",
-    transitions=(
-        ("assigned", "en_route"),
-        ("assigned", "cancelled"),
-        ("en_route", "loaded"),
-        ("loaded", "completed"),
-    ),
+    transitions="assigned>en_route assigned>cancelled en_route>loaded loaded>completed",
 )
 DRIVER_RECORD = declare(
     "road_freight",
@@ -36,12 +26,7 @@ DRIVER_RECORD = declare(
     "applied,active,suspended,expired",
     "code:text:r full_name:text:r licence_number:text:r licence_expiry:date "
     "weekly_hours:count wage_cents:cents",
-    transitions=(
-        ("applied", "active"),
-        ("active", "suspended"),
-        ("active", "expired"),
-        ("suspended", "active"),
-    ),
+    transitions="applied>active active>suspended active>expired suspended>active",
 )
 CMR_NOTE = declare(
     "road_freight",
@@ -50,12 +35,7 @@ CMR_NOTE = declare(
     "haulage_order:ref:haulage_order:r number:text:r consignor:text:r "
     "consignee_name:text:r packages:count gross_grams:grams "
     "declared_value_cents:cents issued_on:date",
-    transitions=(
-        ("issued", "signed"),
-        ("signed", "in_transit"),
-        ("in_transit", "delivered"),
-        ("delivered", "disputed"),
-    ),
+    transitions="issued>signed signed>in_transit in_transit>delivered delivered>disputed",
 )
 ROAD_TOLL = declare(
     "road_freight",
@@ -63,12 +43,7 @@ ROAD_TOLL = declare(
     "incurred,invoiced,paid,disputed",
     "haulage_order:ref:haulage_order:r reference:text:r toll_road:text:r "
     "country:text:r amount_cents:cents:r distance_km:count tolled_on:date",
-    transitions=(
-        ("incurred", "invoiced"),
-        ("invoiced", "paid"),
-        ("invoiced", "disputed"),
-        ("disputed", "paid"),
-    ),
+    transitions="incurred>invoiced invoiced>paid invoiced>disputed disputed>paid",
 )
 ROAD_DELIVERY_APPOINTMENT = declare(
     "road_freight",
@@ -78,11 +53,7 @@ ROAD_DELIVERY_APPOINTMENT = declare(
     "window_on:date:r bay_number:text waiting_minutes:count "
     "detention_cents:cents",
     transitions=(
-        ("requested", "confirmed"),
-        ("requested", "missed"),
-        ("confirmed", "arrived"),
-        ("confirmed", "missed"),
-        ("arrived", "completed"),
+        "requested>confirmed requested>missed confirmed>arrived confirmed>missed arrived>completed"
     ),
 )
 VEHICLE_INSPECTION = declare(
@@ -91,12 +62,7 @@ VEHICLE_INSPECTION = declare(
     "scheduled,passed,failed,rectified",
     "code:text:r registration:text:r inspected_on:date:r inspector:text "
     "odometer_km:count defect_count:count fee_cents:cents",
-    transitions=(
-        ("scheduled", "passed"),
-        ("scheduled", "failed"),
-        ("failed", "rectified"),
-        ("rectified", "passed"),
-    ),
+    transitions="scheduled>passed scheduled>failed failed>rectified rectified>passed",
 )
 SUBCONTRACTOR_RATE = declare(
     "road_freight",
@@ -105,11 +71,7 @@ SUBCONTRACTOR_RATE = declare(
     "code:text:r carrier:ref:carrier lane_from:text:r lane_to:text:r "
     "rate_cents:cents:r fuel_surcharge_bp:bp min_pallets:count "
     "valid_until:date",
-    transitions=(
-        ("draft", "agreed"),
-        ("agreed", "active"),
-        ("active", "expired"),
-    ),
+    transitions="draft>agreed agreed>active active>expired",
 )
 
 ENTITIES = (
