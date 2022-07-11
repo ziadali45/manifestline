@@ -7,12 +7,7 @@ STAFF_MEMBER = declare(
     "staff_member",
     "active,suspended,left",
     "code:text:r name:text:r role:enum:admin|operator|viewer:r email:text team:text",
-    transitions=(
-        ("active", "suspended"),
-        ("active", "left"),
-        ("suspended", "active"),
-        ("suspended", "left"),
-    ),
+    transitions="active>suspended active>left suspended>active suspended>left",
 )
 TEAM = declare(
     "staffing",
