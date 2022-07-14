@@ -1,48 +1,52 @@
 """Reports: rail_freight, registered into the report registry."""
 
-from __future__ import annotations
+from manifestline.report_specs import spec_registry
 
-from typing import Any
-
-from manifestline.engine import Engine
-
-
-def rail_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "consignments_by_state": engine.group_count(actor, "rail_consignment", "state"),
-        "delays_by_cause": engine.group_count(actor, "rail_delay", "cause"),
-        "slots_by_state": engine.group_count(actor, "train_slot", "state"),
-    }
-
-
-def rail_freight_by_origin(engine: Engine, actor: str) -> dict[str, Any]:
-    total, known = engine.money_totals(actor, "rail_consignment", "freight_cents")
-    return {
-        "freight_cents_by_origin": engine.group_totals(
-            actor,
-            "rail_consignment",
-            "origin_station",
-            "freight_cents",
-            exclude_states=("cancelled",),
+SPECS = (
+    (
+        "rail-pipeline",
+        (
+            ("consignments_by_state", "count", "rail_consignment", "state"),
+            ("delays_by_cause", "count", "rail_delay", "cause"),
+            ("slots_by_state", "count", "train_slot", "state"),
         ),
-        "freight_total_cents": total,
-        "freight_known": known,
-    }
-
-
-def rail_delay_costs(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "compensation_cents_by_cause": engine.group_totals(
-            actor, "rail_delay", "cause", "compensation_cents"
+    ),
+    (
+        "rail-freight-by-origin",
+        (
+            (
+                "freight_cents_by_origin",
+                "totals",
+                "rail_consignment",
+                "origin_station",
+                "freight_cents",
+                ("cancelled",),
+            ),
+            ("freight_total_cents", "money", "rail_consignment", "freight_cents", "freight_known"),
         ),
-        "delay_totals": engine.field_totals(
-            actor, "rail_delay", ("delay_minutes", "compensation_cents")
+    ),
+    (
+        "rail-delay-costs",
+        (
+            (
+                "compensation_cents_by_cause",
+                "totals",
+                "rail_delay",
+                "cause",
+                "compensation_cents",
+                (),
+            ),
+            (
+                "delay_totals",
+                "field_totals",
+                "rail_delay",
+                ("delay_minutes", "compensation_cents"),
+                (),
+            ),
         ),
-    }
-
-
-REGISTRY: dict[str, Any] = {
-    "rail-pipeline": rail_pipeline,
-    "rail-freight-by-origin": rail_freight_by_origin,
-    "rail-delay-costs": rail_delay_costs,
-}
+    ),
+)
+REGISTRY = spec_registry(SPECS)
+rail_pipeline = REGISTRY["rail-pipeline"]
+rail_freight_by_origin = REGISTRY["rail-freight-by-origin"]
+rail_delay_costs = REGISTRY["rail-delay-costs"]
