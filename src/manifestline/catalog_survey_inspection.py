@@ -10,11 +10,8 @@ CARGO_SURVEY = declare(
     "survey_kind:enum:pre_shipment|loading|discharge|damage:r location:text:r "
     "instructed_on:date fee_cents:cents:r",
     transitions=(
-        ("instructed", "scheduled"),
-        ("instructed", "cancelled"),
-        ("scheduled", "attended"),
-        ("scheduled", "cancelled"),
-        ("attended", "reported"),
+        "instructed>scheduled instructed>cancelled scheduled>attended "
+        "scheduled>cancelled attended>reported"
     ),
 )
 SURVEY_INSTRUCTION = declare(
@@ -23,12 +20,7 @@ SURVEY_INSTRUCTION = declare(
     "drafted,sent,acknowledged,completed,withdrawn",
     "reference:text:r cargo_survey:ref:cargo_survey:r instructions:text:r "
     "sent_on:date attend_by_on:date contact:text",
-    transitions=(
-        ("drafted", "sent"),
-        ("drafted", "withdrawn"),
-        ("sent", "acknowledged"),
-        ("acknowledged", "completed"),
-    ),
+    transitions="drafted>sent drafted>withdrawn sent>acknowledged acknowledged>completed",
 )
 CARGO_SURVEY_REPORT = declare(
     "survey_inspection",
@@ -38,11 +30,7 @@ CARGO_SURVEY_REPORT = declare(
     "findings_count:count:r "
     "recommendation:enum:accept|accept_with_remarks|reject|further_inspection:r",
     transitions=(
-        ("drafted", "in_review"),
-        ("in_review", "issued"),
-        ("in_review", "drafted"),
-        ("issued", "amended"),
-        ("issued", "withdrawn"),
+        "drafted>in_review in_review>issued in_review>drafted issued>amended issued>withdrawn"
     ),
 )
 DAMAGE_PHOTO = declare(
@@ -52,11 +40,7 @@ DAMAGE_PHOTO = declare(
     "reference:text:r cargo_survey:ref:cargo_survey:r "
     "damage_kind:enum:wet|crushed|torn|rust|leakage:r file_name:text:r "
     "captured_on:date severity_bp:bp",
-    transitions=(
-        ("captured", "reviewed"),
-        ("reviewed", "attached"),
-        ("reviewed", "rejected"),
-    ),
+    transitions="captured>reviewed reviewed>attached reviewed>rejected",
 )
 QUANTITY_SURVEY = declare(
     "survey_inspection",
@@ -65,12 +49,7 @@ QUANTITY_SURVEY = declare(
     "reference:text:r cargo_survey:ref:cargo_survey:r expected_count:count:r "
     "counted_count:count shortfall_count:count "
     "unit:enum:pieces|cartons|bags|tonnes:r",
-    transitions=(
-        ("instructed", "counting"),
-        ("counting", "completed"),
-        ("counting", "disputed"),
-        ("disputed", "counting"),
-    ),
+    transitions="instructed>counting counting>completed counting>disputed disputed>counting",
 )
 DRAFT_SURVEY = declare(
     "survey_inspection",
@@ -80,10 +59,8 @@ DRAFT_SURVEY = declare(
     "initial_displacement_grams:grams final_displacement_grams:grams "
     "cargo_grams:grams surveyed_on:date fee_cents:cents",
     transitions=(
-        ("instructed", "initial_reading"),
-        ("initial_reading", "final_reading"),
-        ("final_reading", "calculated"),
-        ("calculated", "issued"),
+        "instructed>initial_reading initial_reading>final_reading "
+        "final_reading>calculated calculated>issued"
     ),
 )
 SURVEY_FEE = declare(
@@ -93,13 +70,7 @@ SURVEY_FEE = declare(
     "reference:text:r cargo_survey:ref:cargo_survey:r "
     "basis:enum:fixed|hourly|per_tonne:r amount_cents:cents:r "
     "hours_count:count travel_cents:cents",
-    transitions=(
-        ("quoted", "agreed"),
-        ("quoted", "waived"),
-        ("agreed", "invoiced"),
-        ("invoiced", "paid"),
-        ("invoiced", "waived"),
-    ),
+    transitions="quoted>agreed quoted>waived agreed>invoiced invoiced>paid invoiced>waived",
 )
 CONDITION_REPORT = declare(
     "survey_inspection",
@@ -108,12 +79,7 @@ CONDITION_REPORT = declare(
     "reference:text:r container:ref:container cargo_survey:ref:cargo_survey "
     "condition:enum:sound|worn|damaged|unfit:r defects_count:count:r "
     "reported_on:date repair_estimate_cents:cents",
-    transitions=(
-        ("drafted", "issued"),
-        ("issued", "acknowledged"),
-        ("issued", "disputed"),
-        ("disputed", "issued"),
-    ),
+    transitions="drafted>issued issued>acknowledged issued>disputed disputed>issued",
 )
 
 ENTITIES = (
