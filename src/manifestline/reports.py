@@ -16,10 +16,10 @@ from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
-from manifestline import reports_depth as _depth
-from manifestline import reports_depth2 as _depth2
-from manifestline import reports_depth3 as _depth3
-from manifestline import reports_depth4 as _depth4
+from manifestline import reports_depth as _operations
+from manifestline import reports_depth2 as _trade
+from manifestline import reports_depth3 as _quality
+from manifestline import reports_depth4 as _exceptions
 from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_export_controls as _export_controls
@@ -179,10 +179,10 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
 
 
 for _module in (
-    _depth,
-    _depth2,
-    _depth3,
-    _depth4,
+    _operations,
+    _trade,
+    _quality,
+    _exceptions,
     _reefer,
     _air_cargo,
     _rail_freight,
