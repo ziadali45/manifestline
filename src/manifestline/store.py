@@ -33,7 +33,7 @@ class Store:
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
-        self._operations = 0
+        self._txn_depth = 0
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -57,20 +57,20 @@ class Store:
         self.conn.close()
         self.conn = other.conn
         self.path = other.path
-        self._operations = 0
+        self._txn_depth = 0
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
         """One transaction boundary; nested calls join the outer one."""
-        if self._operations:
-            self._operations += 1
+        if self._txn_depth:
+            self._txn_depth += 1
             try:
                 yield
             finally:
-                self._operations -= 1
+                self._txn_depth -= 1
             return
         self.conn.execute("BEGIN IMMEDIATE")
-        self._operations = 1
+        self._txn_depth = 1
         try:
             yield
         except BaseException:
@@ -79,7 +79,7 @@ class Store:
         else:
             self.conn.execute("COMMIT")
         finally:
-            self._operations = 0
+            self._txn_depth = 0
             self._tighten_permissions()
 
     @contextmanager
