@@ -1,44 +1,52 @@
 """Reports: reefer, registered into the report registry."""
 
-from __future__ import annotations
+from manifestline.report_specs import spec_registry
 
-from typing import Any
-
-from manifestline.engine import Engine
-
-
-def reefer_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "bookings_by_state": engine.group_count(actor, "reefer_booking", "state"),
-        "alarms_by_severity": engine.group_count(actor, "reefer_alarm", "severity"),
-        "breaches_by_state": engine.group_count(actor, "cold_chain_breach", "state"),
-    }
-
-
-def reefer_freight_by_commodity(engine: Engine, actor: str) -> dict[str, Any]:
-    total, known = engine.money_totals(actor, "reefer_booking", "freight_cents")
-    return {
-        "freight_cents_by_commodity": engine.group_totals(
-            actor, "reefer_booking", "commodity", "freight_cents", exclude_states=("cancelled",)
+SPECS = (
+    (
+        "reefer-pipeline",
+        (
+            ("bookings_by_state", "count", "reefer_booking", "state"),
+            ("alarms_by_severity", "count", "reefer_alarm", "severity"),
+            ("breaches_by_state", "count", "cold_chain_breach", "state"),
         ),
-        "freight_total_cents": total,
-        "freight_known": known,
-    }
-
-
-def reefer_incident_costs(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "cleared_alarm_totals": engine.field_totals(
-            actor, "reefer_alarm", ("repair_cents", "response_minutes"), include_states=("cleared",)
+    ),
+    (
+        "reefer-freight-by-commodity",
+        (
+            (
+                "freight_cents_by_commodity",
+                "totals",
+                "reefer_booking",
+                "commodity",
+                "freight_cents",
+                ("cancelled",),
+            ),
+            ("freight_total_cents", "money", "reefer_booking", "freight_cents", "freight_known"),
         ),
-        "breach_value_cents_by_state": engine.group_totals(
-            actor, "cold_chain_breach", "state", "cargo_value_cents"
+    ),
+    (
+        "reefer-incident-costs",
+        (
+            (
+                "cleared_alarm_totals",
+                "field_totals",
+                "reefer_alarm",
+                ("repair_cents", "response_minutes"),
+                ("cleared",),
+            ),
+            (
+                "breach_value_cents_by_state",
+                "totals",
+                "cold_chain_breach",
+                "state",
+                "cargo_value_cents",
+                (),
+            ),
         ),
-    }
-
-
-REGISTRY: dict[str, Any] = {
-    "reefer-pipeline": reefer_pipeline,
-    "reefer-freight-by-commodity": reefer_freight_by_commodity,
-    "reefer-incident-costs": reefer_incident_costs,
-}
+    ),
+)
+REGISTRY = spec_registry(SPECS)
+reefer_pipeline = REGISTRY["reefer-pipeline"]
+reefer_freight_by_commodity = REGISTRY["reefer-freight-by-commodity"]
+reefer_incident_costs = REGISTRY["reefer-incident-costs"]

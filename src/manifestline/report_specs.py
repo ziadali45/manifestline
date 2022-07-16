@@ -5,8 +5,9 @@ Each report is a name plus entries of one of four shapes:
 - ``(key, "count", entity, field)`` — row counts grouped by ``field``
 - ``(key, "totals", entity, group_field, money_field, exclude_states)``
 - ``(key, "field_totals", entity, (field, ...), include_states)``
-- ``(key, "money", entity, money_field)`` — emits ``key`` as the total
-  cents and ``key_known`` as the count of rows carrying a value
+- ``(key, "money", entity, money_field[, known_key])`` — emits ``key``
+  as the total cents and ``known_key`` (default ``key_known``) as the
+  count of rows carrying a value
 
 All aggregation happens in SQL through the engine primitives; the spec
 table is the single home for what each named book contains.
@@ -43,7 +44,7 @@ def _entry_value(engine: Engine, actor: str, entry: Entry) -> dict[str, Any]:
         }
     if kind == "money":
         total, known = engine.money_totals(actor, entry[2], entry[3])
-        return {key: total, f"{key}_known": known}
+        return {key: total, entry[4] if len(entry) > 4 else f"{key}_known": known}
     raise refuse("bad_value", f"unknown report entry kind: {kind!r}")
 
 
