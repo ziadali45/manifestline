@@ -16,22 +16,22 @@ from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
-from manifestline import reports_depth as _operations
-from manifestline import reports_depth2 as _trade
-from manifestline import reports_depth3 as _quality
-from manifestline import reports_depth4 as _exceptions
 from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_equipment_control as _equipment_control
+from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fumigation as _fumigation
+from manifestline import reports_operations as _operations
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
 from manifestline import reports_port_operations as _port_operations
+from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_survey_inspection as _survey_inspection
+from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline.engine import Engine
 from manifestline.errors import refuse
