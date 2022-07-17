@@ -10,11 +10,11 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from manifestline import checks_operations as _operations
-from manifestline import checks_trade as _trade
-from manifestline import checks_quality as _quality
 from manifestline import checks_exceptions as _exceptions
+from manifestline import checks_operations as _operations
 from manifestline import checks_practice as _practice
+from manifestline import checks_quality as _quality
+from manifestline import checks_trade as _trade
 from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 from manifestline.errors import refuse
