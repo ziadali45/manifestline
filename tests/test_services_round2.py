@@ -3,7 +3,7 @@
 from datetime import date
 
 from conftest import ACTOR, make, make_invoice
-from manifestline import services, services_round2
+from manifestline import services, services_practice
 from manifestline.engine import Engine
 
 
@@ -33,7 +33,7 @@ def test_reefer_excursion_position(engine: Engine) -> None:
         reference="CCB-S1",
         cargo_value_cents=1250000,
     )
-    position = services_round2.reefer_excursion_position(engine, ACTOR, booking["id"])
+    position = services_practice.reefer_excursion_position(engine, ACTOR, booking["id"])
     assert position["logs"] == 2
     assert position["flagged_logs"] == 1
     assert position["max_deviation_tenths"] == 21
@@ -60,7 +60,7 @@ def test_audit_recovery_position(engine: Engine) -> None:
     )
     for target in ("filed", "acknowledged", "settled"):
         engine.transition(ACTOR, "overcharge_claim", claim["id"], target)
-    position = services_round2.audit_recovery_position(engine, ACTOR, case["id"])
+    position = services_practice.audit_recovery_position(engine, ACTOR, case["id"])
     assert position["overcharged_cents"] == 32000
     assert position["recovered_cents"] == 24000
     assert position["recovery_bp"] == 7500
@@ -70,14 +70,14 @@ def test_onboarding_readiness(engine: Engine) -> None:
     case = make(engine, "onboarding_case", reference="OB-S1", opened_on="2027-03-01")
     item = make(engine, "onboarding_checklist_item", reference="CI-S1", onboarding_case=case["id"])
     document = make(engine, "kyc_document", reference="KYC-S1", onboarding_case=case["id"])
-    position = services_round2.onboarding_readiness(engine, ACTOR, case["id"])
+    position = services_practice.onboarding_readiness(engine, ACTOR, case["id"])
     assert position["ready"] is False
     assert position["readiness_bp"] == 0
     engine.transition(ACTOR, "onboarding_checklist_item", item["id"], "in_progress")
     engine.transition(ACTOR, "onboarding_checklist_item", item["id"], "done")
     engine.transition(ACTOR, "kyc_document", document["id"], "received")
     engine.transition(ACTOR, "kyc_document", document["id"], "verified")
-    position = services_round2.onboarding_readiness(engine, ACTOR, case["id"])
+    position = services_practice.onboarding_readiness(engine, ACTOR, case["id"])
     assert position["ready"] is True
     assert position["readiness_bp"] == 10000
 
@@ -94,7 +94,7 @@ def test_credit_exposure_position(engine: Engine) -> None:
         held_cents=900000,
         review_on="2027-03-01",
     )
-    position = services_round2.credit_exposure_position(
+    position = services_practice.credit_exposure_position(
         engine, ACTOR, account_id, today=date(2027, 3, 15)
     )
     assert position["outstanding_cents"] == 240000

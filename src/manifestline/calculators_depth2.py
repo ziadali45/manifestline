@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from manifestline import services_depth3
+from manifestline import services_operations
 from manifestline.errors import refuse
 from manifestline.validation import apply_bp
 from manifestline.validation import positive as _positive
@@ -12,7 +12,7 @@ from manifestline.validation import positive as _positive
 
 def demurrage_cents(days_used: int, free_days: int, containers: int) -> int:
     _positive("containers", containers)
-    per_box = services_depth3.free_time_charge(days_used, free_days)
+    per_box = services_operations.free_time_charge(days_used, free_days)
     return per_box["charge_cents"] * containers
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from manifestline import analytics, analytics_depth, services_depth3
+from manifestline import analytics, analytics_operations, services_operations
 from manifestline.engine import Engine
 from manifestline.validation import format_cents
 
@@ -19,7 +19,7 @@ def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> 
             continue
         eta = shipment.get("eta")
         if eta and date.fromisoformat(str(eta)) < today:
-            position = services_depth3.detention_position(
+            position = services_operations.detention_position(
                 engine, actor, str(shipment["id"]), today=today
             )
             exposed.append(position)
@@ -33,7 +33,7 @@ def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> 
 
 
 def dunning_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
-    ladder = services_depth3.dunning_ladder(engine, actor, today=today or date.today())
+    ladder = services_operations.dunning_ladder(engine, actor, today=today or date.today())
     stages = ladder["stages"]
     total = sum(int(stage["outstanding_cents"]) for stage in stages.values())
     return {
@@ -63,7 +63,7 @@ def carrier_book(engine: Engine, actor: str) -> dict[str, Any]:
 
 
 def milestone_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
-    forecast = services_depth3.milestone_forecast(engine, actor, today=today or date.today())
+    forecast = services_operations.milestone_forecast(engine, actor, today=today or date.today())
     return {
         "by_state": engine.group_count(actor, "milestone", "state"),
         "by_kind": engine.group_count(actor, "milestone", "kind"),
@@ -72,20 +72,20 @@ def milestone_book(engine: Engine, actor: str, *, today: date | None = None) -> 
 
 
 def quote_funnel_book(engine: Engine, actor: str) -> dict[str, Any]:
-    return {"by_mode": analytics_depth.quote_funnel_by_mode(engine, actor)}
+    return {"by_mode": analytics_operations.quote_funnel_by_mode(engine, actor)}
 
 
 def payload_safety_book(engine: Engine, actor: str) -> dict[str, Any]:
-    return analytics_depth.container_payload_safety(engine, actor)
+    return analytics_operations.container_payload_safety(engine, actor)
 
 
 def duty_variance_book(engine: Engine, actor: str) -> dict[str, Any]:
-    rows = analytics_depth.duty_variance(engine, actor)
+    rows = analytics_operations.duty_variance(engine, actor)
     return {"declarations": rows, "declaration_count": len(rows)}
 
 
 def charge_mix_book(engine: Engine, actor: str) -> dict[str, Any]:
-    rows = analytics_depth.charge_mix(engine, actor)
+    rows = analytics_operations.charge_mix(engine, actor)
     return {"by_kind": rows, "kind_count": len(rows)}
 
 
