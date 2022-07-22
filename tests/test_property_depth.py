@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from manifestline import calculators_depth2, services_depth3
+from manifestline import calculators_depth2, services_operations
 from manifestline.validation import apply_bp, ratio_bp
 
 
@@ -13,8 +13,8 @@ def test_demurrage_monotonic_in_days() -> None:
     for _ in range(200):
         free = rng.randint(0, 14)
         days = rng.randint(0, 60)
-        charge = services_depth3.free_time_charge(days, free)["charge_cents"]
-        later = services_depth3.free_time_charge(days + 1, free)["charge_cents"]
+        charge = services_operations.free_time_charge(days, free)["charge_cents"]
+        later = services_operations.free_time_charge(days + 1, free)["charge_cents"]
         assert later >= charge
         if days < free:
             assert charge == 0
