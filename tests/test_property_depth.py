@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from manifestline import calculators_depth2, services_operations
+from manifestline import calculators_services, services_operations
 from manifestline.validation import apply_bp, ratio_bp
 
 
@@ -26,8 +26,8 @@ def test_demurrage_scales_with_containers() -> None:
         days = rng.randint(0, 40)
         free = rng.randint(0, 10)
         boxes = rng.randint(1, 12)
-        single = calculators_depth2.demurrage_cents(days, free, 1)
-        assert calculators_depth2.demurrage_cents(days, free, boxes) == single * boxes
+        single = calculators_services.demurrage_cents(days, free, 1)
+        assert calculators_services.demurrage_cents(days, free, boxes) == single * boxes
 
 
 def test_landed_cost_at_least_value_plus_freight() -> None:
@@ -36,7 +36,7 @@ def test_landed_cost_at_least_value_plus_freight() -> None:
         value = rng.randint(0, 5_000_000)
         duty_bp = rng.randint(0, 3_000)
         freight = rng.randint(0, 500_000)
-        landed = calculators_depth2.landed_cost_cents(value, duty_bp, freight)
+        landed = calculators_services.landed_cost_cents(value, duty_bp, freight)
         assert landed == value + apply_bp(value, duty_bp) + freight
         assert landed >= value + freight
 
@@ -47,10 +47,10 @@ def test_late_interest_monotonic_and_zero_at_zero() -> None:
         outstanding = rng.randint(0, 2_000_000)
         annual_bp = rng.randint(0, 2_000)
         days = rng.randint(0, 365)
-        interest = calculators_depth2.late_interest_cents(outstanding, annual_bp, days)
+        interest = calculators_services.late_interest_cents(outstanding, annual_bp, days)
         assert interest >= 0
-        assert calculators_depth2.late_interest_cents(outstanding, annual_bp, 0) == 0
-        later = calculators_depth2.late_interest_cents(outstanding, annual_bp, days + 30)
+        assert calculators_services.late_interest_cents(outstanding, annual_bp, 0) == 0
+        later = calculators_services.late_interest_cents(outstanding, annual_bp, days + 30)
         assert later >= interest
 
 
@@ -71,4 +71,4 @@ def test_storage_linear() -> None:
         pallets = rng.randint(0, 100)
         days = rng.randint(0, 90)
         rate = rng.randint(0, 1_000)
-        assert calculators_depth2.storage_cents(pallets, days, rate) == pallets * days * rate
+        assert calculators_services.storage_cents(pallets, days, rate) == pallets * days * rate
