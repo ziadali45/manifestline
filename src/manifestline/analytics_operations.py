@@ -1,4 +1,4 @@
-"""Depth analytics: quote funnel, payload safety, duty variance."""
+"""Operations analytics: quote funnel, payload safety, duty variance."""
 
 from __future__ import annotations
 

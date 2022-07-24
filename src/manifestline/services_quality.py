@@ -1,4 +1,4 @@
-"""Depth services: projects, quality, digital integrations, finance ops."""
+"""Quality services: projects, quality, digital integrations, finance ops."""
 
 from __future__ import annotations
 

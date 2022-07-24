@@ -1,4 +1,4 @@
-"""Round-two freight calculators: modal, audit, agent and treasury maths.
+"""Practice-area freight calculators: modal, audit, agent and treasury maths.
 
 Every helper is wired into the CLI calculator registry; money is
 integer cents, rates basis points, mass grams, length millimetres.
