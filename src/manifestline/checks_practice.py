@@ -1,4 +1,4 @@
-"""Round-two reconciliation checks over the new practice areas."""
+"""Practice-area reconciliation checks."""
 
 from __future__ import annotations
 

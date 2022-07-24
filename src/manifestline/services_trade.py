@@ -1,4 +1,4 @@
-"""Depth services: insurance, trade finance, sustainability, pricing."""
+"""Trade services: insurance, trade finance, sustainability, pricing."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Round-two analytics: modal mix, audit recovery, onboarding funnel."""
+"""Practice-area analytics: modal mix, audit recovery, onboarding funnel."""
 
 from __future__ import annotations
 
