@@ -7,9 +7,9 @@ guard test fails if a helper is added without wiring.
 
 from __future__ import annotations
 
-from manifestline import calculators_depth as _operations
-from manifestline import calculators_depth2 as _trade
-from manifestline import calculators_round2 as _practice
+from manifestline import calculators_freight as _operations
+from manifestline import calculators_practice as _practice
+from manifestline import calculators_services as _trade
 from manifestline.calc_common import Calculator
 from manifestline.calc_common import calc as _calc
 from manifestline.errors import refuse
