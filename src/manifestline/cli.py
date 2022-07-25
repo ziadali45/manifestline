@@ -12,7 +12,7 @@ from typing import Any
 
 from manifestline import (
     analytics,
-    analytics_round2,
+    analytics_practice,
     backup,
     calculators,
     catalog,
@@ -356,11 +356,11 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "client-profitability": analytics.client_profitability,
             "carrier-scorecard": analytics.carrier_scorecard,
             "quote-win-rate": analytics.quote_win_rate,
-            "modal-mix": analytics_round2.modal_mix,
-            "audit-recovery-by-scope": analytics_round2.audit_recovery_by_scope,
-            "onboarding-funnel": analytics_round2.onboarding_funnel,
-            "credit-hold-exposure": analytics_round2.credit_hold_exposure,
-            "lease-portfolio": analytics_round2.lease_portfolio,
+            "modal-mix": analytics_practice.modal_mix,
+            "audit-recovery-by-scope": analytics_practice.audit_recovery_by_scope,
+            "onboarding-funnel": analytics_practice.onboarding_funnel,
+            "credit-hold-exposure": analytics_practice.credit_hold_exposure,
+            "lease-portfolio": analytics_practice.lease_portfolio,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
