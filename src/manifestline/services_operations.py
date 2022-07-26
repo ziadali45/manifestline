@@ -1,4 +1,4 @@
-"""Depth services: free time, landed cost, consolidation, dunning."""
+"""Operations services: free time, landed cost, consolidation, dunning."""
 
 from __future__ import annotations
 

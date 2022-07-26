@@ -1,4 +1,4 @@
-"""Round-two cross-record services: cold chain, audit, onboarding, credit."""
+"""Practice-area cross-record services: cold chain, audit, onboarding, credit."""
 
 from __future__ import annotations
 
