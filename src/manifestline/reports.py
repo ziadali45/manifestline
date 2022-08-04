@@ -12,6 +12,7 @@ from typing import Any
 
 from manifestline import catalog
 from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_customer_onboarding as _customer_onboarding
@@ -201,5 +202,6 @@ for _module in (
     _customer_onboarding,
     _credit_control,
     _treasury_fx,
+    _breakbulk,
 ):
     REGISTRY.update(_module.REGISTRY)
