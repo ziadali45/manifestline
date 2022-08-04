@@ -17,14 +17,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import date, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from manifestline.engine import Engine
 from manifestline.errors import refuse
 
-if TYPE_CHECKING:
-    from manifestline.engine import Engine
-
-CheckFunc = Callable[["Engine", str, date], list[dict[str, Any]]]
+CheckFunc = Callable[[Engine, str, date], list[dict[str, Any]]]
 Spec = tuple[Any, ...]
 
 

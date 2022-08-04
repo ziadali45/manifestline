@@ -28,6 +28,7 @@ CODES = frozenset(
         "bad_value",
         "database_error",
         "forbidden",
+        "internal_error",
         "invalid_transition",
         "missing_field",
         "not_found",
