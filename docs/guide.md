@@ -454,3 +454,18 @@ manifestline --db demo.db calc run credit-exposure --set outstanding_cents=80000
 manifestline --db demo.db report run area-reefer
 manifestline --db demo.db check run reefer-alarms-escalated --today 2027-03-15
 ```
+
+## 28. Breakbulk general cargo (breakbulk)
+
+Worked breakbulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create breakbulk_booking --set reference=BB-100 --set commodity="steel coils" --set pieces=48 --set weight_grams=960000000 --set load_port=EGALY --set discharge_port=DEHAM --set freight_cents=8500.00 --set load_on=2027-03-10
+manifestline --db demo.db entity create stowage_plan --set breakbulk_booking=breakbulk_booking-000001 --set code=STW-3 --set hold_name="hold 2" --set planned_pieces=48 --set utilisation_bp=8200 --set prepared_on=2027-03-08
+manifestline --db demo.db entity create lift_plan --set breakbulk_booking=breakbulk_booking-000001 --set code=LFT-9 --set piece_description="transformer unit" --set weight_grams=42000000 --set rigging_type=spreader --set lift_on=2027-03-10 --set cost_cents=1800.00
+manifestline --db demo.db entity create breakbulk_tally --set breakbulk_booking=breakbulk_booking-000001 --set code=TLY-6 --set tally_clerk="S. Mansour" --set counted_pieces=120 --set damaged_pieces=2 --set tally_on=2027-03-12
+manifestline --db demo.db entity transition breakbulk_booking breakbulk_booking-000001 confirmed
+manifestline --db demo.db report run breakbulk-pipeline
+manifestline --db demo.db report run breakbulk-freight-by-commodity
+```
