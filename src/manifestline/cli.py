@@ -413,6 +413,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = Config.from_env()
         observability.configure_logging(config)
+        observability.init_error_tracking(config)
         db_path = Path(args.db) if args.db else config.db_path
         engine = Engine(Store(db_path))
         try:
@@ -424,6 +425,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except BrokenPipeError:
         return 1
+    except Exception as exc:  # unexpected: report, then surface as unusable
+        observability.capture_error(exc)
+        print(json.dumps({"error": "internal_error", "message": str(exc)}), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

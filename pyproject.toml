@@ -13,6 +13,7 @@ authors = [{ name = "Manifestline contributors" }]
 dependencies = [
     "jsonschema>=4.23",
     "prometheus-client>=0.21",
+    "sentry-sdk>=3.1.0",
     "structlog>=26.1.0",
 ]
 

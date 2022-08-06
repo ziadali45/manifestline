@@ -11,6 +11,7 @@ import logging
 import sys
 from typing import Any
 
+import sentry_sdk
 import structlog
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
@@ -34,6 +35,19 @@ def configure_logging(config: Config) -> structlog.stdlib.BoundLogger:
     )
     logger: structlog.stdlib.BoundLogger = structlog.get_logger("manifestline")
     return logger
+
+
+def init_error_tracking(config: Config) -> bool:
+    """Initialise Sentry when a DSN is configured; unset means disabled."""
+    if not config.sentry_dsn:
+        return False
+    sentry_sdk.init(dsn=config.sentry_dsn, traces_sample_rate=0.0)
+    return True
+
+
+def capture_error(exc: BaseException) -> None:
+    """Report an unexpected failure to the configured error tracker."""
+    sentry_sdk.capture_exception(exc)
 
 
 def health(engine: Engine) -> dict[str, Any]:
