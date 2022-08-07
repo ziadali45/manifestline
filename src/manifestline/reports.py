@@ -21,6 +21,7 @@ from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_export_controls as _export_controls
+from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_operations as _operations
@@ -203,5 +204,6 @@ for _module in (
     _credit_control,
     _treasury_fx,
     _breakbulk,
+    _feeder_services,
 ):
     REGISTRY.update(_module.REGISTRY)
