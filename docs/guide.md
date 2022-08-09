@@ -469,3 +469,18 @@ manifestline --db demo.db entity transition breakbulk_booking breakbulk_booking-
 manifestline --db demo.db report run breakbulk-pipeline
 manifestline --db demo.db report run breakbulk-freight-by-commodity
 ```
+
+## 29. Feeder services and transhipment (feeder_services)
+
+Worked feeder records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create feeder_service --set code=FDR-BAL --set name="Baltic Loop" --set rotation=DEHAM-PLGDN-SESTO --set frequency=weekly --set capacity_teu=850 --set start_on=2027-04-05
+manifestline --db demo.db entity create feeder_voyage --set feeder_service=feeder_service-000001 --set reference=FV-114 --set vessel_name="MV Kestrel" --set voyage_number=114N --set etd_on=2027-04-06 --set eta_on=2027-04-09 --set teu_loaded=640 --set teu_discharged=512
+manifestline --db demo.db entity create transhipment_connection --set feeder_voyage=feeder_voyage-000001 --set hub_port=DEHAM --set priority=guaranteed --set dwell_hours=36 --set cost_cents=420.00
+manifestline --db demo.db entity create feeder_slot_allocation --set feeder_service=feeder_service-000001 --set code=SLOT-8 --set partner="Nordic Feeders" --set allocated_teu=120 --set used_teu=96 --set slot_rate_cents=185.00 --set valid_from=2027-04-01
+manifestline --db demo.db entity transition feeder_service feeder_service-000001 active
+manifestline --db demo.db report run feeder-pipeline
+manifestline --db demo.db report run feeder-slot-revenue
+```
