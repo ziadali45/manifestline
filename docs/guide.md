@@ -484,3 +484,18 @@ manifestline --db demo.db entity transition feeder_service feeder_service-000001
 manifestline --db demo.db report run feeder-pipeline
 manifestline --db demo.db report run feeder-slot-revenue
 ```
+
+## 30. Cross-trade and switch bills (cross_trade)
+
+Worked cross-trade records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cross_trade_booking --set reference=XT-100 --set origin_country=CN --set destination_country=BR --set commodity="solar panels" --set freight_cents=6200.00 --set load_on=2027-05-03
+manifestline --db demo.db entity create switch_bill_request --set cross_trade_booking=cross_trade_booking-000001 --set reference=SWB-7 --set original_shipper="Shenzhen Solar Ltd" --set new_shipper="Meridian Trading FZE" --set reason=resale --set fee_cents=150.00 --set requested_on=2027-05-04
+manifestline --db demo.db entity create triangular_trade_leg --set cross_trade_booking=cross_trade_booking-000001 --set code=TTL-2 --set leg_role=intermediate_sale --set seller="Meridian Trading FZE" --set buyer="Sao Paulo Energia SA" --set invoice_value_cents=14500.00 --set margin_bp=640
+manifestline --db demo.db entity create cross_trade_settlement --set cross_trade_booking=cross_trade_booking-000001 --set reference=XTS-19 --set settlement_currency=USD --set amount_cents=6200.00 --set due_on=2027-06-02
+manifestline --db demo.db entity transition cross_trade_booking cross_trade_booking-000001 confirmed
+manifestline --db demo.db report run cross-trade-pipeline
+manifestline --db demo.db report run cross-trade-freight-by-origin
+```
