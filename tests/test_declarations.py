@@ -9,8 +9,8 @@ from manifestline.errors import DomainError
 
 def test_catalogue_is_valid_and_complete() -> None:
     assert catalog.validate_catalog() == []
-    assert len(catalog.ENTITIES) == 320
-    assert len(catalog.AREAS) == 40
+    assert len(catalog.ENTITIES) == 328
+    assert len(catalog.AREAS) == 41
     for area in catalog.AREAS:
         assert len(catalog.by_area(area)) == 8
 
