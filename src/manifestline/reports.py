@@ -15,6 +15,7 @@ from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
+from manifestline import reports_cross_trade as _cross_trade
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_electronic_bl as _electronic_bl
@@ -205,5 +206,6 @@ for _module in (
     _treasury_fx,
     _breakbulk,
     _feeder_services,
+    _cross_trade,
 ):
     REGISTRY.update(_module.REGISTRY)
