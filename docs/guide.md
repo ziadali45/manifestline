@@ -499,3 +499,18 @@ manifestline --db demo.db entity transition cross_trade_booking cross_trade_book
 manifestline --db demo.db report run cross-trade-pipeline
 manifestline --db demo.db report run cross-trade-freight-by-origin
 ```
+
+## 31. Bonded warehouse operations (bonded_operations)
+
+Worked bonded records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bonded_warehouse --set code=BW-HAM1 --set name="Harbour Bond Store 1" --set location="DEHAM freeport" --set capacity_pallets=4200 --set licence_ref=LIC-2027-88 --set opened_on=2027-01-15
+manifestline --db demo.db entity create bonded_stock_lot --set bonded_warehouse=bonded_warehouse-000001 --set reference=BSL-100 --set commodity="whisky casks" --set quantity=480 --set duty_suspended_cents=3400.00 --set received_on=2027-02-01
+manifestline --db demo.db entity create bond_guarantee_record --set bonded_warehouse=bonded_warehouse-000001 --set reference=BGR-9 --set guarantor="Harbour Bank" --set guarantee_cents=20000.00 --set expiry_on=2028-01-31
+manifestline --db demo.db entity create bonded_release_order --set bonded_stock_lot=bonded_stock_lot-000001 --set reference=BRO-31 --set release_quantity=120 --set duty_paid_cents=850.00 --set release_on=2027-02-10
+manifestline --db demo.db entity transition bonded_stock_lot bonded_stock_lot-000001 in_bond
+manifestline --db demo.db report run bonded-pipeline
+manifestline --db demo.db report run bonded-duty-by-commodity
+```
