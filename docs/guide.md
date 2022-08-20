@@ -514,3 +514,23 @@ manifestline --db demo.db entity transition bonded_stock_lot bonded_stock_lot-00
 manifestline --db demo.db report run bonded-pipeline
 manifestline --db demo.db report run bonded-duty-by-commodity
 ```
+
+## 32. Tariff classification (tariff_classification)
+
+Classify the goods first, then record the binding ruling, broker
+opinion, line assessment, relief claim and any appeal against the case.
+
+```bash
+manifestline --db demo.db entity create hs_classification_case --set reference=HSC-100 --set product_description="roasted coffee beans" --set proposed_hs_code=0901.21 --set chapter=9 --set duty_bp=5.00 --set customs_value_cents=10000.00 --set requested_on=2027-03-01
+manifestline --db demo.db entity create binding_tariff_ruling --set hs_classification_case=hs_classification_case-000001 --set reference=BTR-21 --set ruling_code=EG-BTI-2027-021 --set authority="Customs Authority" --set duty_bp=5.00 --set covered_lines=4 --set fee_cents=350.00 --set valid_from=2027-04-01 --set valid_until=2030-03-31
+manifestline --db demo.db entity create classification_opinion --set hs_classification_case=hs_classification_case-000001 --set reference=OPN-8 --set adviser="Broker Co" --set opinion_kind=broker --set confidence_bp=90.00 --set fee_cents=250.00 --set issued_on=2027-03-05
+manifestline --db demo.db entity create tariff_line_assessment --set hs_classification_case=hs_classification_case-000001 --set reference=TLA-31 --set hs_code=0901.21 --set description="roasted coffee, not decaffeinated" --set quantity=500 --set unit_value_cents=20.00 --set duty_bp=5.00 --set assessed_duty_cents=500.00
+manifestline --db demo.db entity create duty_relief_claim --set tariff_line_assessment=tariff_line_assessment-000001 --set reference=DRC-14 --set relief_kind=preference --set claimed_cents=450.00 --set approved_cents=400.00 --set claimed_on=2027-03-08
+manifestline --db demo.db entity create classification_appeal --set hs_classification_case=hs_classification_case-000001 --set reference=APP-6 --set grounds=heading --set disputed_duty_cents=600.00 --set filed_on=2027-03-10 --set hearing_on=2027-05-12
+manifestline --db demo.db entity create commodity_code_mapping --set code=MAP-COFFEE-01 --set internal_sku=SKU-881 --set hs_code=0901.21 --set description="roasted coffee beans 1 kg" --set duty_bp=5.00 --set review_cents=120.00 --set effective_from=2027-01-01
+manifestline --db demo.db entity create tariff_schedule_update --set reference=TSU-2027-01 --set jurisdiction=EG --set schedule_kind=mfn --set lines_changed=120 --set implementation_cents=800.00 --set effective_on=2027-07-01
+manifestline --db demo.db entity transition hs_classification_case hs_classification_case-000001 under_review
+manifestline --db demo.db report run tariff-classification-pipeline
+manifestline --db demo.db report run tariff-duty-assessed
+manifestline --db demo.db report run tariff-rulings-and-schedules
+```
