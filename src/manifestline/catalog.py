@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from manifestline import (
     catalog_air_cargo,
+    catalog_bonded_operations,
     catalog_bookings,
     catalog_breakbulk,
     catalog_carriers,
@@ -90,6 +91,7 @@ _MODULES = (
     catalog_breakbulk,
     catalog_feeder_services,
     catalog_cross_trade,
+    catalog_bonded_operations,
 )
 
 ENTITIES: tuple[Entity, ...] = tuple(entity for module in _MODULES for entity in module.ENTITIES)
