@@ -554,3 +554,23 @@ manifestline --db demo.db report run origin-certification-pipeline
 manifestline --db demo.db report run origin-preference-value
 manifestline --db demo.db report run origin-verification-costs
 ```
+
+## 34. Plant health (plant_health)
+
+Apply for the phytosanitary certificate, inspect and treat the
+consignment, and register the growing site and wood packaging mark.
+
+```bash
+manifestline --db demo.db entity create plant_health_certificate_application --set reference=PHC-100 --set commodity="fresh oranges" --set botanical_name="Citrus sinensis" --set origin_country=EG --set destination_country=DE --set quantity_grams=24000000 --set fee_cents=120.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create phytosanitary_inspection --set plant_health_certificate_application=plant_health_certificate_application-000001 --set code=PHI-31 --set inspector="M. Haddad" --set inspected_on=2027-03-03 --set sample_count=60 --set pest_count=0 --set fee_cents=180.00
+manifestline --db demo.db entity create pest_interception_record --set phytosanitary_inspection=phytosanitary_inspection-000001 --set reference=PIR-7 --set pest_name="Ceratitis capitata" --set life_stage=larva --set specimens=3 --set treatment_cents=250.00 --set intercepted_on=2027-03-03
+manifestline --db demo.db entity create plant_treatment_record --set plant_health_certificate_application=plant_health_certificate_application-000001 --set reference=PTR-18 --set treatment_kind=cold --set duration_minutes=2880 --set dose_grams=0 --set cost_cents=420.00 --set treated_on=2027-03-04
+manifestline --db demo.db entity create growing_site_registration --set code=GSR-EG-009 --set site_name="Delta Citrus Farm" --set country=EG --set crop=oranges --set hectares_count=85 --set audit_fee_cents=550.00 --set registered_on=2027-01-15
+manifestline --db demo.db entity create plant_passport_issuance --set growing_site_registration=growing_site_registration-000001 --set number=PP-EG-5501 --set species="Citrus sinensis" --set quantity=1200 --set fee_cents=60.00 --set issued_on=2027-03-02
+manifestline --db demo.db entity create wood_packaging_mark --set code=WPM-EG-118 --set producer_name="Delta Timber Co" --set treatment_kind=heat --set stamp_code=EG-118-HT --set pallets_count=500 --set licence_fee_cents=300.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create plant_health_noncompliance --set plant_health_certificate_application=plant_health_certificate_application-000001 --set reference=PHN-5 --set notice_kind=pest_finding --set penalty_cents=500.00 --set corrective_days=14 --set issued_on=2027-03-06
+manifestline --db demo.db entity transition plant_health_certificate_application plant_health_certificate_application-000001 submitted
+manifestline --db demo.db report run plant-health-pipeline
+manifestline --db demo.db report run plant-health-inspection-outcomes
+manifestline --db demo.db report run plant-health-registration
+```
