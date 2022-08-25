@@ -9,18 +9,16 @@ def test_animal_health_certificate_application_behaviour(engine: Engine) -> None
     assert_behaviour(
         engine,
         "animal_health_certificate_application",
-        {
-            "reference": "AHC-100",
-            "species": "cattle",
-            "animal_count": 40,
-            "origin_country": "EG",
-            "destination_country": "SA",
-            "fee_cents": 25000,
-            "applied_on": "2027-03-01",
-        },
-        invalid="certified",
-        valid="submitted",
-        duplicate=True,
+        "certified",
+        "submitted",
+        True,
+        reference="AHC-100",
+        species="cattle",
+        animal_count=40,
+        origin_country="EG",
+        destination_country="SA",
+        fee_cents=25000,
+        applied_on="2027-03-01",
     )
 
 
@@ -28,17 +26,15 @@ def test_veterinary_inspection_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "veterinary_inspection",
-        {
-            "code": "VET-31",
-            "veterinarian": "Dr. L. Farouk",
-            "inspected_on": "2027-03-03",
-            "animals_examined": 40,
-            "findings_count": 0,
-            "fee_cents": 32000,
-        },
-        invalid="passed",
-        valid="examining",
-        duplicate=True,
+        "passed",
+        "examining",
+        True,
+        code="VET-31",
+        veterinarian="Dr. L. Farouk",
+        inspected_on="2027-03-03",
+        animals_examined=40,
+        findings_count=0,
+        fee_cents=32000,
     )
 
 
@@ -46,17 +42,15 @@ def test_animal_quarantine_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "animal_quarantine_record",
-        {
-            "reference": "AQR-9",
-            "facility_name": "Alexandria Quarantine Station",
-            "admitted_on": "2027-03-04",
-            "quarantine_days": 21,
-            "daily_rate_cents": 6000,
-            "total_cents": 126000,
-        },
-        invalid="in_quarantine",
-        valid="admitted",
-        duplicate=True,
+        "in_quarantine",
+        "admitted",
+        True,
+        reference="AQR-9",
+        facility_name="Alexandria Quarantine Station",
+        admitted_on="2027-03-04",
+        quarantine_days=21,
+        daily_rate_cents=6000,
+        total_cents=126000,
     )
 
 
@@ -64,17 +58,15 @@ def test_disease_test_result_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "disease_test_result",
-        {
-            "reference": "DTR-44",
-            "disease": "brucellosis",
-            "sample_count": 40,
-            "positive_count": 0,
-            "lab_fee_cents": 28000,
-            "tested_on": "2027-03-03",
-        },
-        invalid="reported",
-        valid="at_lab",
-        duplicate=True,
+        "reported",
+        "at_lab",
+        True,
+        reference="DTR-44",
+        disease="brucellosis",
+        sample_count=40,
+        positive_count=0,
+        lab_fee_cents=28000,
+        tested_on="2027-03-03",
     )
 
 
@@ -82,18 +74,16 @@ def test_vaccination_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "vaccination_record",
-        {
-            "reference": "VAC-17",
-            "vaccine_name": "FMD vaccine, O strain",
-            "batch_code": "FMD-2027-08",
-            "animals_vaccinated": 40,
-            "cost_cents": 16000,
-            "vaccinated_on": "2027-02-20",
-            "booster_due_on": "2027-08-20",
-        },
-        invalid="certified",
-        valid="administered",
-        duplicate=True,
+        "certified",
+        "administered",
+        True,
+        reference="VAC-17",
+        vaccine_name="FMD vaccine, O strain",
+        batch_code="FMD-2027-08",
+        animals_vaccinated=40,
+        cost_cents=16000,
+        vaccinated_on="2027-02-20",
+        booster_due_on="2027-08-20",
     )
 
 
@@ -101,19 +91,17 @@ def test_livestock_movement_permit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "livestock_movement_permit",
-        {
-            "reference": "LMP-2027-061",
-            "species": "cattle",
-            "head_count": 40,
-            "from_place": "Beheira farm",
-            "to_place": "Alexandria port",
-            "permit_fee_cents": 9000,
-            "valid_from": "2027-03-05",
-            "valid_until": "2027-03-12",
-        },
-        invalid="active",
-        valid="approved",
-        duplicate=True,
+        "active",
+        "approved",
+        True,
+        reference="LMP-2027-061",
+        species="cattle",
+        head_count=40,
+        from_place="Beheira farm",
+        to_place="Alexandria port",
+        permit_fee_cents=9000,
+        valid_from="2027-03-05",
+        valid_until="2027-03-12",
     )
 
 
@@ -121,18 +109,16 @@ def test_animal_welfare_check_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "animal_welfare_check",
-        {
-            "code": "AWC-12",
-            "checker": "R. Adel",
-            "checked_on": "2027-03-05",
-            "journey_hours": 9,
-            "rest_stops": 2,
-            "score_bp": 9200,
-            "fee_cents": 14000,
-        },
-        invalid="passed",
-        valid="checking",
-        duplicate=True,
+        "passed",
+        "checking",
+        True,
+        code="AWC-12",
+        checker="R. Adel",
+        checked_on="2027-03-05",
+        journey_hours=9,
+        rest_stops=2,
+        score_bp=9200,
+        fee_cents=14000,
     )
 
 
@@ -140,18 +126,16 @@ def test_disease_outbreak_notification_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "disease_outbreak_notification",
-        {
-            "reference": "DON-3",
-            "disease": "lumpy_skin",
-            "region": "Beheira",
-            "authority": "Veterinary Authority",
-            "affected_count": 6,
-            "response_cents": 95000,
-            "notified_on": "2027-03-06",
-        },
-        invalid="under_control",
-        valid="notified",
-        duplicate=True,
+        "under_control",
+        "notified",
+        True,
+        reference="DON-3",
+        disease="lumpy_skin",
+        region="Beheira",
+        authority="Veterinary Authority",
+        affected_count=6,
+        response_cents=95000,
+        notified_on="2027-03-06",
     )
 
 

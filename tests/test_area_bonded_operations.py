@@ -9,18 +9,16 @@ def test_bonded_warehouse_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_warehouse",
-        {
-            "code": "BW-HAM1",
-            "name": "Harbour Bond Store 1",
-            "location": "DEHAM freeport",
-            "capacity_pallets": 4200,
-            "licence_ref": "LIC-2027-88",
-            "customs_approved": True,
-            "opened_on": "2027-01-15",
-        },
-        invalid="active",
-        valid="licensed",
-        duplicate=True,
+        "active",
+        "licensed",
+        True,
+        code="BW-HAM1",
+        name="Harbour Bond Store 1",
+        location="DEHAM freeport",
+        capacity_pallets=4200,
+        licence_ref="LIC-2027-88",
+        customs_approved=True,
+        opened_on="2027-01-15",
     )
 
 
@@ -28,17 +26,15 @@ def test_bonded_stock_lot_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_stock_lot",
-        {
-            "reference": "BSL-100",
-            "commodity": "whisky casks",
-            "quantity": 480,
-            "weight_grams": 96000000,
-            "duty_suspended_cents": 340000,
-            "received_on": "2027-02-01",
-        },
-        invalid="released",
-        valid="in_bond",
-        duplicate=True,
+        "released",
+        "in_bond",
+        True,
+        reference="BSL-100",
+        commodity="whisky casks",
+        quantity=480,
+        weight_grams=96000000,
+        duty_suspended_cents=340000,
+        received_on="2027-02-01",
     )
 
 
@@ -46,15 +42,13 @@ def test_bonded_release_order_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_release_order",
-        {
-            "reference": "BRO-31",
-            "release_quantity": 120,
-            "duty_paid_cents": 85000,
-            "release_on": "2027-02-10",
-        },
-        invalid="released",
-        valid="approved",
-        duplicate=True,
+        "released",
+        "approved",
+        True,
+        reference="BRO-31",
+        release_quantity=120,
+        duty_paid_cents=85000,
+        release_on="2027-02-10",
     )
 
 
@@ -62,15 +56,13 @@ def test_bond_guarantee_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bond_guarantee_record",
-        {
-            "reference": "BGR-9",
-            "guarantor": "Harbour Bank",
-            "guarantee_cents": 2000000,
-            "expiry_on": "2028-01-31",
-        },
-        invalid="called",
-        valid="active",
-        duplicate=True,
+        "called",
+        "active",
+        True,
+        reference="BGR-9",
+        guarantor="Harbour Bank",
+        guarantee_cents=2000000,
+        expiry_on="2028-01-31",
     )
 
 
@@ -78,17 +70,15 @@ def test_bonded_stock_count_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_stock_count",
-        {
-            "code": "BSC-Q1",
-            "counted_on": "2027-03-31",
-            "counter": "J. Lindqvist",
-            "counted_pallets": 4188,
-            "variance_pallets": 12,
-            "fee_cents": 31000,
-        },
-        invalid="reconciled",
-        valid="counting",
-        duplicate=True,
+        "reconciled",
+        "counting",
+        True,
+        code="BSC-Q1",
+        counted_on="2027-03-31",
+        counter="J. Lindqvist",
+        counted_pallets=4188,
+        variance_pallets=12,
+        fee_cents=31000,
     )
 
 
@@ -96,15 +86,13 @@ def test_duty_suspension_entry_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "duty_suspension_entry",
-        {
-            "reference": "DSE-44",
-            "entry_type": "warehousing",
-            "suspended_cents": 340000,
-            "declared_on": "2027-02-01",
-        },
-        invalid="acquitted",
-        valid="accepted",
-        duplicate=True,
+        "acquitted",
+        "accepted",
+        True,
+        reference="DSE-44",
+        entry_type="warehousing",
+        suspended_cents=340000,
+        declared_on="2027-02-01",
     )
 
 
@@ -112,15 +100,13 @@ def test_bonded_transfer_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_transfer",
-        {
-            "reference": "BT-12",
-            "quantity": 200,
-            "transfer_cents": 47500,
-            "moved_on": "2027-02-15",
-        },
-        invalid="in_transit",
-        valid="approved",
-        duplicate=True,
+        "in_transit",
+        "approved",
+        True,
+        reference="BT-12",
+        quantity=200,
+        transfer_cents=47500,
+        moved_on="2027-02-15",
     )
 
 
@@ -128,16 +114,14 @@ def test_bonded_compliance_audit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bonded_compliance_audit",
-        {
-            "code": "BCA-2027",
-            "auditor": "customs audit team 4",
-            "finding_count": 2,
-            "penalty_cents": 12500,
-            "audited_on": "2027-04-02",
-        },
-        invalid="findings_raised",
-        valid="in_progress",
-        duplicate=True,
+        "findings_raised",
+        "in_progress",
+        True,
+        code="BCA-2027",
+        auditor="customs audit team 4",
+        finding_count=2,
+        penalty_cents=12500,
+        audited_on="2027-04-02",
     )
 
 

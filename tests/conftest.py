@@ -174,11 +174,10 @@ CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country=
 def assert_behaviour(
     engine: Engine,
     entity_name: str,
-    overrides: dict[str, Any],
-    *,
     invalid: str,
     valid: str,
     duplicate: bool = False,
+    **overrides: Any,
 ) -> dict[str, Any]:
     """Distinct-value behaviour: fields, refused moves, unique, valid move."""
     import pytest
