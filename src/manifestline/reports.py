@@ -27,6 +27,7 @@ from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_operations as _operations
+from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
 from manifestline import reports_port_operations as _port_operations
@@ -211,5 +212,6 @@ for _module in (
     _cross_trade,
     _bonded_operations,
     _tariff_classification,
+    _origin_certification,
 ):
     REGISTRY.update(_module.REGISTRY)
