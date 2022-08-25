@@ -534,3 +534,23 @@ manifestline --db demo.db report run tariff-classification-pipeline
 manifestline --db demo.db report run tariff-duty-assessed
 manifestline --db demo.db report run tariff-rulings-and-schedules
 ```
+
+## 33. Origin certification (origin_certification)
+
+Apply for the certificate, evidence the preferential claim and rules
+of origin, then issue, amend and audit from the same application.
+
+```bash
+manifestline --db demo.db entity create origin_certificate_application --set reference=OCA-100 --set exporter_name="Acme Exports" --set destination_country=DE --set goods_description="cotton t-shirts" --set certificate_kind=preferential --set invoice_value_cents=24000.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create preferential_origin_claim --set origin_certificate_application=origin_certificate_application-000001 --set reference=POC-21 --set agreement_code=EU-EG --set origin_criterion=value_added --set local_content_bp=62.00 --set duty_saved_cents=1200.00 --set claimed_on=2027-03-03
+manifestline --db demo.db entity create supplier_origin_declaration --set code=SOD-EG-441 --set supplier_name="Nile Textiles" --set product_code=FAB-COT-180 --set declaration_kind=long_term --set admin_cents=90.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31
+manifestline --db demo.db entity create origin_verification_visit --set origin_certificate_application=origin_certificate_application-000001 --set reference=OVV-9 --set factory_name="Nile Textiles Plant" --set inspector="S. Nasser" --set visited_on=2027-03-06 --set findings_count=2 --set travel_cents=650.00
+manifestline --db demo.db entity create origin_certificate_issuance --set origin_certificate_application=origin_certificate_application-000001 --set number=COO-EG-88120 --set issuing_chamber="Alexandria Chamber" --set issued_on=2027-03-07 --set copies=3 --set fee_cents=45.00
+manifestline --db demo.db entity create origin_audit_case --set reference=OAC-4 --set origin_certificate_application=origin_certificate_application-000001 --set audit_kind=customs --set exposure_cents=1800.00 --set documents_count=17 --set opened_on=2027-03-09
+manifestline --db demo.db entity create rules_of_origin_assessment --set origin_certificate_application=origin_certificate_application-000001 --set reference=ROO-12 --set product_code=TSHIRT-COT-M --set ex_works_price_cents=20000.00 --set non_originating_cents=7000.00 --set value_added_bp=65.00 --set assessed_on=2027-03-02
+manifestline --db demo.db entity create origin_certificate_amendment --set origin_certificate_issuance=origin_certificate_issuance-000001 --set reference=OAM-3 --set field_name=consignee_name --set old_value="Buyer GmbH" --set new_value="Buyer Holding GmbH" --set copies_reissued=3 --set amendment_fee_cents=15.00 --set requested_on=2027-03-11
+manifestline --db demo.db entity transition origin_certificate_application origin_certificate_application-000001 submitted
+manifestline --db demo.db report run origin-certification-pipeline
+manifestline --db demo.db report run origin-preference-value
+manifestline --db demo.db report run origin-verification-costs
+```
