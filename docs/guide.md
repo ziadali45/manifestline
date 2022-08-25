@@ -574,3 +574,23 @@ manifestline --db demo.db report run plant-health-pipeline
 manifestline --db demo.db report run plant-health-inspection-outcomes
 manifestline --db demo.db report run plant-health-registration
 ```
+
+## 35. Animal health (animal_health)
+
+Apply for the animal health certificate, then record the veterinary
+inspection, quarantine, disease tests, vaccination and movement permit.
+
+```bash
+manifestline --db demo.db entity create animal_health_certificate_application --set reference=AHC-100 --set species=cattle --set animal_count=40 --set origin_country=EG --set destination_country=SA --set fee_cents=250.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create veterinary_inspection --set animal_health_certificate_application=animal_health_certificate_application-000001 --set code=VET-31 --set veterinarian="Dr. L. Farouk" --set inspected_on=2027-03-03 --set animals_examined=40 --set findings_count=0 --set fee_cents=320.00
+manifestline --db demo.db entity create animal_quarantine_record --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=AQR-9 --set facility_name="Alexandria Quarantine Station" --set admitted_on=2027-03-04 --set quarantine_days=21 --set daily_rate_cents=60.00 --set total_cents=1260.00
+manifestline --db demo.db entity create disease_test_result --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=DTR-44 --set disease=brucellosis --set sample_count=40 --set positive_count=0 --set lab_fee_cents=280.00 --set tested_on=2027-03-03
+manifestline --db demo.db entity create vaccination_record --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=VAC-17 --set vaccine_name="FMD vaccine, O strain" --set batch_code=FMD-2027-08 --set animals_vaccinated=40 --set cost_cents=160.00 --set vaccinated_on=2027-02-20 --set booster_due_on=2027-08-20
+manifestline --db demo.db entity create livestock_movement_permit --set reference=LMP-2027-061 --set species=cattle --set head_count=40 --set from_place="Beheira farm" --set to_place="Alexandria port" --set permit_fee_cents=90.00 --set valid_from=2027-03-05 --set valid_until=2027-03-12
+manifestline --db demo.db entity create animal_welfare_check --set animal_health_certificate_application=animal_health_certificate_application-000001 --set code=AWC-12 --set checker="R. Adel" --set checked_on=2027-03-05 --set journey_hours=9 --set rest_stops=2 --set score_bp=92.00 --set fee_cents=140.00
+manifestline --db demo.db entity create disease_outbreak_notification --set reference=DON-3 --set disease=lumpy_skin --set region=Beheira --set authority="Veterinary Authority" --set affected_count=6 --set response_cents=950.00 --set notified_on=2027-03-06
+manifestline --db demo.db entity transition animal_health_certificate_application animal_health_certificate_application-000001 submitted
+manifestline --db demo.db report run animal-health-pipeline
+manifestline --db demo.db report run animal-health-testing
+manifestline --db demo.db report run animal-health-movement
+```
