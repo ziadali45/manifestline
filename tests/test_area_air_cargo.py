@@ -13,18 +13,16 @@ def test_air_waybill_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "air_waybill",
-        {
-            "number": "157-12345675",
-            "origin_airport": "CAI",
-            "destination_airport": "FRA",
-            "pieces": 40,
-            "chargeable_grams": 850000,
-            "freight_cents": 255000,
-            "issued_on": "2027-03-01",
-        },
-        invalid="delivered",
-        valid="in_transit",
-        duplicate=True,
+        "delivered",
+        "in_transit",
+        True,
+        number="157-12345675",
+        origin_airport="CAI",
+        destination_airport="FRA",
+        pieces=40,
+        chargeable_grams=850000,
+        freight_cents=255000,
+        issued_on="2027-03-01",
     )
 
 
@@ -32,17 +30,15 @@ def test_flight_booking_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "flight_booking",
-        {
-            "reference": "FB-21",
-            "flight_number": "MS785",
-            "departs_on": "2027-03-02",
-            "allocated_grams": 900000,
-            "allotment_pieces": 40,
-            "rate_cents": 310,
-        },
-        invalid="flown",
-        valid="confirmed",
-        duplicate=True,
+        "flown",
+        "confirmed",
+        True,
+        reference="FB-21",
+        flight_number="MS785",
+        departs_on="2027-03-02",
+        allocated_grams=900000,
+        allotment_pieces=40,
+        rate_cents=310,
     )
 
 
@@ -50,17 +46,15 @@ def test_uld_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "uld",
-        {
-            "code": "AKE12345MS",
-            "uld_type": "ake",
-            "station": "CAI",
-            "tare_grams": 100000,
-            "max_gross_grams": 1588000,
-            "lease_cents": 18000,
-        },
-        invalid="returned",
-        valid="built_up",
-        duplicate=True,
+        "returned",
+        "built_up",
+        True,
+        code="AKE12345MS",
+        uld_type="ake",
+        station="CAI",
+        tare_grams=100000,
+        max_gross_grams=1588000,
+        lease_cents=18000,
     )
 
 
@@ -68,17 +62,15 @@ def test_air_screening_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "air_screening",
-        {
-            "reference": "SCR-8",
-            "method": "xray",
-            "screener": "S. Nasser",
-            "screened_on": "2027-03-01",
-            "pieces_screened": 40,
-            "fee_cents": 12000,
-        },
-        invalid="held",
-        valid="screened",
-        duplicate=True,
+        "held",
+        "screened",
+        True,
+        reference="SCR-8",
+        method="xray",
+        screener="S. Nasser",
+        screened_on="2027-03-01",
+        pieces_screened=40,
+        fee_cents=12000,
     )
 
 
@@ -86,17 +78,15 @@ def test_known_shipper_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "known_shipper",
-        {
-            "code": "KS-EG-441",
-            "legal_name": "Acme Exports Ltd",
-            "validated_on": "2027-01-10",
-            "expires_on": "2028-01-09",
-            "sites_count": 2,
-            "audit_fee_cents": 75000,
-        },
-        invalid="expired",
-        valid="validated",
-        duplicate=True,
+        "expired",
+        "validated",
+        True,
+        code="KS-EG-441",
+        legal_name="Acme Exports Ltd",
+        validated_on="2027-01-10",
+        expires_on="2028-01-09",
+        sites_count=2,
+        audit_fee_cents=75000,
     )
 
 
@@ -104,18 +94,16 @@ def test_air_capacity_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "air_capacity",
-        {
-            "reference": "CAP-03",
-            "origin_airport": "CAI",
-            "destination_airport": "FRA",
-            "flight_on": "2027-03-02",
-            "capacity_grams": 12000000,
-            "booked_grams": 850000,
-            "price_cents": 295,
-        },
-        invalid="closed",
-        valid="part_sold",
-        duplicate=True,
+        "closed",
+        "part_sold",
+        True,
+        reference="CAP-03",
+        origin_airport="CAI",
+        destination_airport="FRA",
+        flight_on="2027-03-02",
+        capacity_grams=12000000,
+        booked_grams=850000,
+        price_cents=295,
     )
 
 
@@ -123,18 +111,16 @@ def test_dim_weight_check_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "dim_weight_check",
-        {
-            "reference": "DIM-6",
-            "length_mm": 1200,
-            "width_mm": 1000,
-            "height_mm": 800,
-            "volumetric_grams": 160000,
-            "actual_grams": 140000,
-            "adjustment_cents": 6200,
-        },
-        invalid="adjusted",
-        valid="accepted",
-        duplicate=True,
+        "adjusted",
+        "accepted",
+        True,
+        reference="DIM-6",
+        length_mm=1200,
+        width_mm=1000,
+        height_mm=800,
+        volumetric_grams=160000,
+        actual_grams=140000,
+        adjustment_cents=6200,
     )
 
 
@@ -142,16 +128,14 @@ def test_airline_claim_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "airline_claim",
-        {
-            "reference": "ACL-17",
-            "claim_type": "damage",
-            "claimed_cents": 48000,
-            "pieces_affected": 3,
-            "filed_on": "2027-03-09",
-        },
-        invalid="rejected",
-        valid="under_review",
-        duplicate=True,
+        "rejected",
+        "under_review",
+        True,
+        reference="ACL-17",
+        claim_type="damage",
+        claimed_cents=48000,
+        pieces_affected=3,
+        filed_on="2027-03-09",
     )
 
 
