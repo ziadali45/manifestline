@@ -9,17 +9,15 @@ def test_cross_trade_booking_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cross_trade_booking",
-        {
-            "reference": "XT-100",
-            "origin_country": "CN",
-            "destination_country": "BR",
-            "commodity": "solar panels",
-            "freight_cents": 620000,
-            "load_on": "2027-05-03",
-        },
-        invalid="in_transit",
-        valid="confirmed",
-        duplicate=True,
+        "in_transit",
+        "confirmed",
+        True,
+        reference="XT-100",
+        origin_country="CN",
+        destination_country="BR",
+        commodity="solar panels",
+        freight_cents=620000,
+        load_on="2027-05-03",
     )
 
 
@@ -27,17 +25,15 @@ def test_switch_bill_request_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "switch_bill_request",
-        {
-            "reference": "SWB-7",
-            "original_shipper": "Shenzhen Solar Ltd",
-            "new_shipper": "Meridian Trading FZE",
-            "reason": "resale",
-            "fee_cents": 15000,
-            "requested_on": "2027-05-04",
-        },
-        invalid="issued",
-        valid="approved",
-        duplicate=True,
+        "issued",
+        "approved",
+        True,
+        reference="SWB-7",
+        original_shipper="Shenzhen Solar Ltd",
+        new_shipper="Meridian Trading FZE",
+        reason="resale",
+        fee_cents=15000,
+        requested_on="2027-05-04",
     )
 
 
@@ -45,17 +41,15 @@ def test_triangular_trade_leg_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "triangular_trade_leg",
-        {
-            "code": "TTL-2",
-            "leg_role": "intermediate_sale",
-            "seller": "Meridian Trading FZE",
-            "buyer": "Sao Paulo Energia SA",
-            "invoice_value_cents": 1450000,
-            "margin_bp": 640,
-        },
-        invalid="paid",
-        valid="invoiced",
-        duplicate=True,
+        "paid",
+        "invoiced",
+        True,
+        code="TTL-2",
+        leg_role="intermediate_sale",
+        seller="Meridian Trading FZE",
+        buyer="Sao Paulo Energia SA",
+        invoice_value_cents=1450000,
+        margin_bp=640,
     )
 
 
@@ -63,16 +57,14 @@ def test_cross_trade_document_pack_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cross_trade_document_pack",
-        {
-            "code": "XDP-11",
-            "document_type": "certificate_origin",
-            "copies": 3,
-            "issued_on": "2027-05-05",
-            "courier_cents": 8400,
-        },
-        invalid="dispatched",
-        valid="checked",
-        duplicate=True,
+        "dispatched",
+        "checked",
+        True,
+        code="XDP-11",
+        document_type="certificate_origin",
+        copies=3,
+        issued_on="2027-05-05",
+        courier_cents=8400,
     )
 
 
@@ -80,16 +72,14 @@ def test_confidentiality_instruction_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "confidentiality_instruction",
-        {
-            "reference": "CONF-4",
-            "masked_fields": "shipper name and origin port",
-            "instruction_type": "hide_shipper",
-            "approved_by": "trade desk lead",
-            "handling_cents": 6000,
-        },
-        invalid="applied",
-        valid="approved",
-        duplicate=True,
+        "applied",
+        "approved",
+        True,
+        reference="CONF-4",
+        masked_fields="shipper name and origin port",
+        instruction_type="hide_shipper",
+        approved_by="trade desk lead",
+        handling_cents=6000,
     )
 
 
@@ -97,16 +87,14 @@ def test_cross_trade_settlement_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cross_trade_settlement",
-        {
-            "reference": "XTS-19",
-            "settlement_currency": "USD",
-            "amount_cents": 620000,
-            "exchange_bp": 10000,
-            "due_on": "2027-06-02",
-        },
-        invalid="written_off",
-        valid="part_paid",
-        duplicate=True,
+        "written_off",
+        "part_paid",
+        True,
+        reference="XTS-19",
+        settlement_currency="USD",
+        amount_cents=620000,
+        exchange_bp=10000,
+        due_on="2027-06-02",
     )
 
 
@@ -114,17 +102,15 @@ def test_third_country_inspection_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "third_country_inspection",
-        {
-            "code": "TCI-6",
-            "inspection_port": "SGSIN",
-            "inspector": "A. Rahman",
-            "defect_count": 1,
-            "fee_cents": 22000,
-            "inspected_on": "2027-05-06",
-        },
-        invalid="rectified",
-        valid="passed",
-        duplicate=True,
+        "rectified",
+        "passed",
+        True,
+        code="TCI-6",
+        inspection_port="SGSIN",
+        inspector="A. Rahman",
+        defect_count=1,
+        fee_cents=22000,
+        inspected_on="2027-05-06",
     )
 
 
@@ -132,17 +118,15 @@ def test_cross_trade_agent_appointment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cross_trade_agent_appointment",
-        {
-            "code": "XTA-3",
-            "agent_name": "Pacific Rim Agencies",
-            "country": "SG",
-            "commission_bp": 250,
-            "retainer_cents": 90000,
-            "appointed_on": "2027-05-01",
-        },
-        invalid="active",
-        valid="contracted",
-        duplicate=True,
+        "active",
+        "contracted",
+        True,
+        code="XTA-3",
+        agent_name="Pacific Rim Agencies",
+        country="SG",
+        commission_bp=250,
+        retainer_cents=90000,
+        appointed_on="2027-05-01",
     )
 
 
