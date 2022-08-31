@@ -13,18 +13,16 @@ def test_audit_case_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "audit_case",
-        {
-            "reference": "AUD-2027-014",
-            "scope": "ocean",
-            "period_start": "2026-07-01",
-            "period_end": "2026-12-31",
-            "invoices_in_scope": 342,
-            "potential_saving_cents": 1845000,
-            "auditor": "M. Haddad",
-        },
-        invalid="findings_issued",
-        valid="in_review",
-        duplicate=True,
+        "findings_issued",
+        "in_review",
+        True,
+        reference="AUD-2027-014",
+        scope="ocean",
+        period_start="2026-07-01",
+        period_end="2026-12-31",
+        invoices_in_scope=342,
+        potential_saving_cents=1845000,
+        auditor="M. Haddad",
     )
 
 
@@ -32,17 +30,15 @@ def test_rate_discrepancy_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "rate_discrepancy",
-        {
-            "reference": "RD-881",
-            "charge_kind": "bunker",
-            "billed_cents": 412000,
-            "contracted_cents": 365000,
-            "variance_bp": 1288,
-            "detected_on": "2027-01-12",
-        },
-        invalid="disputed",
-        valid="confirmed",
-        duplicate=True,
+        "disputed",
+        "confirmed",
+        True,
+        reference="RD-881",
+        charge_kind="bunker",
+        billed_cents=412000,
+        contracted_cents=365000,
+        variance_bp=1288,
+        detected_on="2027-01-12",
     )
 
 
@@ -50,16 +46,14 @@ def test_overcharge_claim_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "overcharge_claim",
-        {
-            "reference": "CLM-204",
-            "claimed_cents": 47000,
-            "filed_on": "2027-01-20",
-            "response_due_on": "2027-02-19",
-            "claim_basis": "contract_rate",
-        },
-        invalid="acknowledged",
-        valid="filed",
-        duplicate=True,
+        "acknowledged",
+        "filed",
+        True,
+        reference="CLM-204",
+        claimed_cents=47000,
+        filed_on="2027-01-20",
+        response_due_on="2027-02-19",
+        claim_basis="contract_rate",
     )
 
 
@@ -67,15 +61,13 @@ def test_audit_saving_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "audit_saving",
-        {
-            "reference": "SAV-077",
-            "saving_kind": "rate_correction",
-            "amount_cents": 129000,
-            "verified_on": "2027-02-02",
-        },
-        invalid="realised",
-        valid="verified",
-        duplicate=True,
+        "realised",
+        "verified",
+        True,
+        reference="SAV-077",
+        saving_kind="rate_correction",
+        amount_cents=129000,
+        verified_on="2027-02-02",
     )
 
 
@@ -83,17 +75,15 @@ def test_carrier_invoice_check_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "carrier_invoice_check",
-        {
-            "reference": "CHK-5520",
-            "checked_cents": 986400,
-            "tolerance_bp": 50,
-            "lines_checked": 18,
-            "checked_on": "2027-01-15",
-            "result": "overbilled",
-        },
-        invalid="matched",
-        valid="checking",
-        duplicate=True,
+        "matched",
+        "checking",
+        True,
+        reference="CHK-5520",
+        checked_cents=986400,
+        tolerance_bp=50,
+        lines_checked=18,
+        checked_on="2027-01-15",
+        result="overbilled",
     )
 
 
@@ -101,18 +91,16 @@ def test_tariff_reference_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "tariff_reference",
-        {
-            "code": "EGALY-DEHAM-BAF",
-            "lane": "EGALY-DEHAM",
-            "charge_kind": "bunker",
-            "rate_cents": 18500,
-            "effective_from": "2027-01-01",
-            "effective_to": "2027-03-31",
-            "currency": "USD",
-        },
-        invalid="superseded",
-        valid="active",
-        duplicate=True,
+        "superseded",
+        "active",
+        True,
+        code="EGALY-DEHAM-BAF",
+        lane="EGALY-DEHAM",
+        charge_kind="bunker",
+        rate_cents=18500,
+        effective_from="2027-01-01",
+        effective_to="2027-03-31",
+        currency="USD",
     )
 
 
@@ -120,16 +108,14 @@ def test_audit_rule_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "audit_rule",
-        {
-            "code": "RULE-BAF-2PCT",
-            "rule_kind": "rate_match",
-            "threshold_bp": 200,
-            "max_variance_cents": 25000,
-            "applies_to": "ocean",
-        },
-        invalid="suspended",
-        valid="active",
-        duplicate=True,
+        "suspended",
+        "active",
+        True,
+        code="RULE-BAF-2PCT",
+        rule_kind="rate_match",
+        threshold_bp=200,
+        max_variance_cents=25000,
+        applies_to="ocean",
     )
 
 
@@ -137,16 +123,14 @@ def test_recovery_payment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "recovery_payment",
-        {
-            "reference": "REC-331",
-            "amount_cents": 47000,
-            "received_on": "2027-03-04",
-            "method": "credit_note",
-            "bank_reference": "CN-9917",
-        },
-        invalid="allocated",
-        valid="received",
-        duplicate=True,
+        "allocated",
+        "received",
+        True,
+        reference="REC-331",
+        amount_cents=47000,
+        received_on="2027-03-04",
+        method="credit_note",
+        bank_reference="CN-9917",
     )
 
 
