@@ -9,19 +9,17 @@ def test_plant_health_certificate_application_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "plant_health_certificate_application",
-        {
-            "reference": "PHC-100",
-            "commodity": "fresh oranges",
-            "botanical_name": "Citrus sinensis",
-            "origin_country": "EG",
-            "destination_country": "DE",
-            "quantity_grams": 24000000,
-            "fee_cents": 12000,
-            "applied_on": "2027-03-01",
-        },
-        invalid="certified",
-        valid="submitted",
-        duplicate=True,
+        "certified",
+        "submitted",
+        True,
+        reference="PHC-100",
+        commodity="fresh oranges",
+        botanical_name="Citrus sinensis",
+        origin_country="EG",
+        destination_country="DE",
+        quantity_grams=24000000,
+        fee_cents=12000,
+        applied_on="2027-03-01",
     )
 
 
@@ -29,17 +27,15 @@ def test_phytosanitary_inspection_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "phytosanitary_inspection",
-        {
-            "code": "PHI-31",
-            "inspector": "M. Haddad",
-            "inspected_on": "2027-03-03",
-            "sample_count": 60,
-            "pest_count": 0,
-            "fee_cents": 18000,
-        },
-        invalid="passed",
-        valid="inspecting",
-        duplicate=True,
+        "passed",
+        "inspecting",
+        True,
+        code="PHI-31",
+        inspector="M. Haddad",
+        inspected_on="2027-03-03",
+        sample_count=60,
+        pest_count=0,
+        fee_cents=18000,
     )
 
 
@@ -47,17 +43,15 @@ def test_pest_interception_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "pest_interception_record",
-        {
-            "reference": "PIR-7",
-            "pest_name": "Ceratitis capitata",
-            "life_stage": "larva",
-            "specimens": 3,
-            "treatment_cents": 25000,
-            "intercepted_on": "2027-03-03",
-        },
-        invalid="treated",
-        valid="identified",
-        duplicate=True,
+        "treated",
+        "identified",
+        True,
+        reference="PIR-7",
+        pest_name="Ceratitis capitata",
+        life_stage="larva",
+        specimens=3,
+        treatment_cents=25000,
+        intercepted_on="2027-03-03",
     )
 
 
@@ -65,17 +59,15 @@ def test_plant_treatment_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "plant_treatment_record",
-        {
-            "reference": "PTR-18",
-            "treatment_kind": "cold",
-            "duration_minutes": 2880,
-            "dose_grams": 0,
-            "cost_cents": 42000,
-            "treated_on": "2027-03-04",
-        },
-        invalid="completed",
-        valid="in_progress",
-        duplicate=True,
+        "completed",
+        "in_progress",
+        True,
+        reference="PTR-18",
+        treatment_kind="cold",
+        duration_minutes=2880,
+        dose_grams=0,
+        cost_cents=42000,
+        treated_on="2027-03-04",
     )
 
 
@@ -83,18 +75,16 @@ def test_growing_site_registration_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "growing_site_registration",
-        {
-            "code": "GSR-EG-009",
-            "site_name": "Delta Citrus Farm",
-            "country": "EG",
-            "crop": "oranges",
-            "hectares_count": 85,
-            "audit_fee_cents": 55000,
-            "registered_on": "2027-01-15",
-        },
-        invalid="registered",
-        valid="under_audit",
-        duplicate=True,
+        "registered",
+        "under_audit",
+        True,
+        code="GSR-EG-009",
+        site_name="Delta Citrus Farm",
+        country="EG",
+        crop="oranges",
+        hectares_count=85,
+        audit_fee_cents=55000,
+        registered_on="2027-01-15",
     )
 
 
@@ -102,16 +92,14 @@ def test_plant_passport_issuance_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "plant_passport_issuance",
-        {
-            "number": "PP-EG-5501",
-            "species": "Citrus sinensis",
-            "quantity": 1200,
-            "fee_cents": 6000,
-            "issued_on": "2027-03-02",
-        },
-        invalid="used",
-        valid="issued",
-        duplicate=True,
+        "used",
+        "issued",
+        True,
+        number="PP-EG-5501",
+        species="Citrus sinensis",
+        quantity=1200,
+        fee_cents=6000,
+        issued_on="2027-03-02",
     )
 
 
@@ -119,18 +107,16 @@ def test_wood_packaging_mark_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "wood_packaging_mark",
-        {
-            "code": "WPM-EG-118",
-            "producer_name": "Delta Timber Co",
-            "treatment_kind": "heat",
-            "stamp_code": "EG-118-HT",
-            "pallets_count": 500,
-            "licence_fee_cents": 30000,
-            "valid_until": "2027-12-31",
-        },
-        invalid="active",
-        valid="approved",
-        duplicate=True,
+        "active",
+        "approved",
+        True,
+        code="WPM-EG-118",
+        producer_name="Delta Timber Co",
+        treatment_kind="heat",
+        stamp_code="EG-118-HT",
+        pallets_count=500,
+        licence_fee_cents=30000,
+        valid_until="2027-12-31",
     )
 
 
@@ -138,16 +124,14 @@ def test_plant_health_noncompliance_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "plant_health_noncompliance",
-        {
-            "reference": "PHN-5",
-            "notice_kind": "pest_finding",
-            "penalty_cents": 50000,
-            "corrective_days": 14,
-            "issued_on": "2027-03-06",
-        },
-        invalid="corrected",
-        valid="responding",
-        duplicate=True,
+        "corrected",
+        "responding",
+        True,
+        reference="PHN-5",
+        notice_kind="pest_finding",
+        penalty_cents=50000,
+        corrective_days=14,
+        issued_on="2027-03-06",
     )
 
 
