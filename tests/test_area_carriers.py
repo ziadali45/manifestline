@@ -8,9 +8,7 @@ def test_carrier_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "carrier",
-        "closed",
-        "suspended",
-        True,
+        "closed>suspended",
         code="CARRIER-D1",
         name="carrier name",
         mode="sea",
@@ -23,9 +21,7 @@ def test_service_route_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "service_route",
-        "closed",
-        "suspended",
-        True,
+        "closed>suspended",
         code="SERVICE_ROUTE-D1",
         origin="service_route origin",
         destination="service_route destination",
@@ -38,8 +34,7 @@ def test_vessel_voyage_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "vessel_voyage",
-        "berthed",
-        "sailing",
+        "berthed>sailing",
         vessel_name="vessel_voyage vessel_name",
         voyage_no="vessel_voyage voyage_no",
         origin="vessel_voyage origin",
@@ -53,8 +48,7 @@ def test_flight_schedule_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "flight_schedule",
-        "landed",
-        "departed",
+        "landed>departed",
         flight_no="flight_schedule flight_no",
         origin="flight_schedule origin",
         destination="flight_schedule destination",
@@ -67,9 +61,7 @@ def test_haulage_job_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "haulage_job",
-        "in_transit",
-        "collected",
-        True,
+        "in_transit>collected",
         reference="HAULAGE_JOB-D1",
         pickup_on="2027-04-05",
         delivery_on="2027-04-05",
@@ -81,8 +73,7 @@ def test_carrier_rate_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "carrier_rate",
-        "expired",
-        "active",
+        "expired>active",
         origin="carrier_rate origin",
         destination="carrier_rate destination",
         amount_cents=182200,
@@ -93,12 +84,7 @@ def test_carrier_rate_behaviour(engine: Engine) -> None:
 
 def test_capacity_allocation_behaviour(engine: Engine) -> None:
     assert_behaviour(
-        engine,
-        "capacity_allocation",
-        "released",
-        "confirmed",
-        containers=10,
-        week_start="2027-04-07",
+        engine, "capacity_allocation", "released>confirmed", containers=10, week_start="2027-04-07"
     )
 
 
@@ -106,8 +92,7 @@ def test_equipment_pool_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "equipment_pool",
-        "active",
-        "closed",
+        "active>closed",
         depot="equipment_pool depot",
         equipment_type="20gp",
         available=11,

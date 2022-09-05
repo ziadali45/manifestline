@@ -172,14 +172,15 @@ CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country=
 
 
 def assert_behaviour(
-    engine: Engine,
-    entity_name: str,
-    invalid: str,
-    valid: str,
-    duplicate: bool = False,
-    **overrides: Any,
+    engine: Engine, entity_name: str, moves: str, **overrides: Any
 ) -> dict[str, Any]:
-    """Distinct-value behaviour: fields, refused moves, unique, valid move."""
+    """Distinct-value behaviour: fields, refused moves, unique, valid move.
+
+    ``moves`` is ``invalid>valid``; the duplicate check runs when the
+    overrides carry a unique field (code/reference/number/email).
+    """
+    invalid, _, valid = moves.partition(">")
+    duplicate = bool({"code", "reference", "number", "email"} & overrides.keys())
     import pytest
 
     from manifestline.errors import DomainError
