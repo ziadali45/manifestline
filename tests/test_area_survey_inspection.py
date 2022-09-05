@@ -9,16 +9,14 @@ def test_cargo_survey_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cargo_survey",
-        {
-            "reference": "SUR-1044",
-            "survey_kind": "loading",
-            "location": "Alexandria port, berth 42",
-            "instructed_on": "2027-02-18",
-            "fee_cents": 95000,
-        },
-        invalid="attended",
-        valid="scheduled",
-        duplicate=True,
+        "attended",
+        "scheduled",
+        True,
+        reference="SUR-1044",
+        survey_kind="loading",
+        location="Alexandria port, berth 42",
+        instructed_on="2027-02-18",
+        fee_cents=95000,
     )
 
 
@@ -26,16 +24,14 @@ def test_survey_instruction_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "survey_instruction",
-        {
-            "reference": "INS-1044-A",
-            "instructions": "Tally all bags; photograph hold before loading",
-            "sent_on": "2027-02-18",
-            "attend_by_on": "2027-02-20",
-            "contact": "Duty surveyor",
-        },
-        invalid="acknowledged",
-        valid="sent",
-        duplicate=True,
+        "acknowledged",
+        "sent",
+        True,
+        reference="INS-1044-A",
+        instructions="Tally all bags; photograph hold before loading",
+        sent_on="2027-02-18",
+        attend_by_on="2027-02-20",
+        contact="Duty surveyor",
     )
 
 
@@ -43,15 +39,13 @@ def test_cargo_survey_report_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cargo_survey_report",
-        {
-            "number": "SRPT-1044",
-            "issued_on": "2027-02-24",
-            "findings_count": 4,
-            "recommendation": "accept_with_remarks",
-        },
-        invalid="issued",
-        valid="in_review",
-        duplicate=True,
+        "issued",
+        "in_review",
+        True,
+        number="SRPT-1044",
+        issued_on="2027-02-24",
+        findings_count=4,
+        recommendation="accept_with_remarks",
     )
 
 
@@ -59,16 +53,14 @@ def test_damage_photo_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "damage_photo",
-        {
-            "reference": "DPH-7712",
-            "damage_kind": "torn",
-            "file_name": "sur1044-torn-bags-02.jpg",
-            "captured_on": "2027-02-20",
-            "severity_bp": 1200,
-        },
-        invalid="attached",
-        valid="reviewed",
-        duplicate=True,
+        "attached",
+        "reviewed",
+        True,
+        reference="DPH-7712",
+        damage_kind="torn",
+        file_name="sur1044-torn-bags-02.jpg",
+        captured_on="2027-02-20",
+        severity_bp=1200,
     )
 
 
@@ -76,16 +68,14 @@ def test_quantity_survey_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "quantity_survey",
-        {
-            "reference": "QTY-1044",
-            "expected_count": 1200,
-            "counted_count": 1194,
-            "shortfall_count": 6,
-            "unit": "bags",
-        },
-        invalid="completed",
-        valid="counting",
-        duplicate=True,
+        "completed",
+        "counting",
+        True,
+        reference="QTY-1044",
+        expected_count=1200,
+        counted_count=1194,
+        shortfall_count=6,
+        unit="bags",
     )
 
 
@@ -93,18 +83,16 @@ def test_draft_survey_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "draft_survey",
-        {
-            "reference": "DRS-208",
-            "vessel_name": "MV Example Star",
-            "initial_displacement_grams": 12500000000,
-            "final_displacement_grams": 18340000000,
-            "cargo_grams": 5840000000,
-            "surveyed_on": "2027-02-21",
-            "fee_cents": 140000,
-        },
-        invalid="final_reading",
-        valid="initial_reading",
-        duplicate=True,
+        "final_reading",
+        "initial_reading",
+        True,
+        reference="DRS-208",
+        vessel_name="MV Example Star",
+        initial_displacement_grams=12500000000,
+        final_displacement_grams=18340000000,
+        cargo_grams=5840000000,
+        surveyed_on="2027-02-21",
+        fee_cents=140000,
     )
 
 
@@ -112,16 +100,14 @@ def test_survey_fee_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "survey_fee",
-        {
-            "reference": "FEE-1044",
-            "basis": "fixed",
-            "amount_cents": 95000,
-            "hours_count": 11,
-            "travel_cents": 8000,
-        },
-        invalid="invoiced",
-        valid="agreed",
-        duplicate=True,
+        "invoiced",
+        "agreed",
+        True,
+        reference="FEE-1044",
+        basis="fixed",
+        amount_cents=95000,
+        hours_count=11,
+        travel_cents=8000,
     )
 
 
@@ -129,16 +115,14 @@ def test_condition_report_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "condition_report",
-        {
-            "reference": "CR-5519",
-            "condition": "worn",
-            "defects_count": 2,
-            "reported_on": "2027-02-20",
-            "repair_estimate_cents": 22000,
-        },
-        invalid="acknowledged",
-        valid="issued",
-        duplicate=True,
+        "acknowledged",
+        "issued",
+        True,
+        reference="CR-5519",
+        condition="worn",
+        defects_count=2,
+        reported_on="2027-02-20",
+        repair_estimate_cents=22000,
     )
 
 
