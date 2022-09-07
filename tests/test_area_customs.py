@@ -8,9 +8,7 @@ def test_customs_declaration_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "customs_declaration",
-        "accepted",
-        "submitted",
-        True,
+        "accepted>submitted",
         reference="CUSTOMS_DECLARATION-D1",
         regime="import",
         submitted_on="2027-04-01",
@@ -22,8 +20,7 @@ def test_declaration_line_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "declaration_line",
-        "open",
-        "closed",
+        "open>closed",
         tariff_code="declaration_line tariff_code",
         description="declaration_line description",
         quantity=5,
@@ -36,9 +33,7 @@ def test_tariff_code_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "tariff_code",
-        "active",
-        "retired",
-        True,
+        "active>retired",
         code="TARIFF_CODE-D1",
         description="tariff_code description",
         duty_bp=211,
@@ -51,8 +46,7 @@ def test_duty_assessment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "duty_assessment",
-        "disputed",
-        "paid",
+        "disputed>paid",
         duty_cents=154800,
         vat_cents=154800,
         assessed_on="2027-04-04",
@@ -64,8 +58,7 @@ def test_customs_exam_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "customs_exam",
-        "cleared",
-        "in_progress",
+        "cleared>in_progress",
         exam_type="documentary",
         ordered_on="2027-04-05",
         cleared_on="2027-04-05",
@@ -77,9 +70,7 @@ def test_permit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "permit",
-        "expired",
-        "granted",
-        True,
+        "expired>granted",
         reference="PERMIT-D1",
         permit_type="permit permit_type",
         issued_on="2027-04-06",
@@ -91,9 +82,7 @@ def test_licence_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "licence",
-        "expired",
-        "granted",
-        True,
+        "expired>granted",
         reference="LICENCE-D1",
         holder="licence holder",
         scope="licence scope",
@@ -106,8 +95,7 @@ def test_clearance_instruction_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "clearance_instruction",
-        "acknowledged",
-        "sent",
+        "acknowledged>sent",
         instruction="clearance_instruction instruction",
         due_on="2027-04-08",
     )
