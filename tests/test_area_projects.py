@@ -8,9 +8,7 @@ def test_project_cargo_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "project_cargo",
-        "in_transit",
-        "mobilised",
-        True,
+        "in_transit>mobilised",
         reference="PROJECT_CARGO-D1",
         client="project_cargo client",
         origin="project_cargo origin",
@@ -23,8 +21,7 @@ def test_heavy_lift_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "heavy_lift",
-        "lifted",
-        "approved",
+        "lifted>approved",
         description="heavy_lift description",
         weight_grams=5226,
         crane_capacity_grams=5226,
@@ -35,9 +32,7 @@ def test_charter_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "charter",
-        "fixed",
-        "quoted",
-        True,
+        "fixed>quoted",
         reference="CHARTER-D1",
         vessel_name="charter vessel_name",
         charterer="charter charterer",
@@ -50,8 +45,7 @@ def test_rigging_plan_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "rigging_plan",
-        "executed",
-        "approved",
+        "executed>approved",
         engineer="rigging_plan engineer",
         approved_on="2027-04-04",
     )
@@ -61,8 +55,7 @@ def test_route_survey_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "route_survey",
-        "reported",
-        "in_progress",
+        "reported>in_progress",
         surveyor_name="route_survey surveyor_name",
         surveyed_on="2027-04-05",
     )
@@ -72,8 +65,7 @@ def test_lifting_permit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "lifting_permit",
-        "expired",
-        "granted",
+        "expired>granted",
         authority="lifting_permit authority",
         expires_on="2027-04-06",
     )
@@ -83,8 +75,7 @@ def test_project_milestone_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "project_milestone",
-        "missed",
-        "reached",
+        "missed>reached",
         label="project_milestone label",
         expected_on="2027-04-07",
         reached_on="2027-04-07",
@@ -93,5 +84,5 @@ def test_project_milestone_behaviour(engine: Engine) -> None:
 
 def test_project_cost_behaviour(engine: Engine) -> None:
     assert_behaviour(
-        engine, "project_cost", "invoiced", "approved", kind="freight", amount_cents=209600
+        engine, "project_cost", "invoiced>approved", kind="freight", amount_cents=209600
     )
