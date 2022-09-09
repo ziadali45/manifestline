@@ -13,19 +13,17 @@ def test_agent_agreement_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "agent_agreement",
-        {
-            "code": "AGT-DE-01",
-            "agent_name": "Hanseatic Forwarding GmbH",
-            "country": "DE",
-            "territory": "Northern Germany",
-            "commission_bp": 250,
-            "profit_share_bp": 5000,
-            "signed_on": "2027-01-10",
-            "expires_on": "2028-01-09",
-        },
-        invalid="active",
-        valid="signed",
-        duplicate=True,
+        "active",
+        "signed",
+        True,
+        code="AGT-DE-01",
+        agent_name="Hanseatic Forwarding GmbH",
+        country="DE",
+        territory="Northern Germany",
+        commission_bp=250,
+        profit_share_bp=5000,
+        signed_on="2027-01-10",
+        expires_on="2028-01-09",
     )
 
 
@@ -33,16 +31,14 @@ def test_agent_commission_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "agent_commission",
-        {
-            "reference": "COM-4102",
-            "basis_cents": 240000,
-            "rate_bp": 250,
-            "amount_cents": 6000,
-            "earned_on": "2027-01-25",
-        },
-        invalid="payable",
-        valid="statemented",
-        duplicate=True,
+        "payable",
+        "statemented",
+        True,
+        reference="COM-4102",
+        basis_cents=240000,
+        rate_bp=250,
+        amount_cents=6000,
+        earned_on="2027-01-25",
     )
 
 
@@ -50,17 +46,15 @@ def test_profit_share_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "profit_share",
-        {
-            "reference": "PS-2027-01",
-            "period": "2027-01",
-            "gross_profit_cents": 980000,
-            "share_bp": 5000,
-            "share_cents": 490000,
-            "shipments_count": 41,
-        },
-        invalid="invoiced",
-        valid="agreed",
-        duplicate=True,
+        "invoiced",
+        "agreed",
+        True,
+        reference="PS-2027-01",
+        period="2027-01",
+        gross_profit_cents=980000,
+        share_bp=5000,
+        share_cents=490000,
+        shipments_count=41,
     )
 
 
@@ -68,17 +62,15 @@ def test_agent_statement_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "agent_statement",
-        {
-            "number": "AST-2027-01",
-            "period": "2027-01",
-            "opening_cents": 125000,
-            "closing_cents": 621000,
-            "due_on": "2027-02-28",
-            "lines_count": 43,
-        },
-        invalid="acknowledged",
-        valid="issued",
-        duplicate=True,
+        "acknowledged",
+        "issued",
+        True,
+        number="AST-2027-01",
+        period="2027-01",
+        opening_cents=125000,
+        closing_cents=621000,
+        due_on="2027-02-28",
+        lines_count=43,
     )
 
 
@@ -86,17 +78,15 @@ def test_agent_visit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "agent_visit",
-        {
-            "reference": "VIS-118",
-            "visited_on": "2027-03-08",
-            "visitor": "S. Nasser",
-            "purpose": "audit",
-            "travel_cost_cents": 84500,
-            "findings_count": 3,
-        },
-        invalid="reported",
-        valid="completed",
-        duplicate=True,
+        "reported",
+        "completed",
+        True,
+        reference="VIS-118",
+        visited_on="2027-03-08",
+        visitor="S. Nasser",
+        purpose="audit",
+        travel_cost_cents=84500,
+        findings_count=3,
     )
 
 
@@ -104,17 +94,15 @@ def test_service_level_review_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "service_level_review",
-        {
-            "reference": "SLR-2027-Q1",
-            "period": "2027-Q1",
-            "on_time_bp": 9400,
-            "documentation_bp": 9750,
-            "response_hours": 6,
-            "score_bp": 9575,
-        },
-        invalid="passed",
-        valid="in_review",
-        duplicate=True,
+        "passed",
+        "in_review",
+        True,
+        reference="SLR-2027-Q1",
+        period="2027-Q1",
+        on_time_bp=9400,
+        documentation_bp=9750,
+        response_hours=6,
+        score_bp=9575,
     )
 
 
@@ -122,15 +110,13 @@ def test_agent_dispute_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "agent_dispute",
-        {
-            "reference": "DSP-064",
-            "dispute_kind": "profit_share",
-            "amount_cents": 73500,
-            "raised_on": "2027-02-14",
-        },
-        invalid="escalated",
-        valid="negotiating",
-        duplicate=True,
+        "escalated",
+        "negotiating",
+        True,
+        reference="DSP-064",
+        dispute_kind="profit_share",
+        amount_cents=73500,
+        raised_on="2027-02-14",
     )
 
 
@@ -138,17 +124,15 @@ def test_remittance_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "remittance",
-        {
-            "reference": "REM-9021",
-            "amount_cents": 621000,
-            "currency": "EUR",
-            "fx_rate_bp": 10825,
-            "sent_on": "2027-02-25",
-            "bank_charges_cents": 1800,
-        },
-        invalid="received",
-        valid="sent",
-        duplicate=True,
+        "received",
+        "sent",
+        True,
+        reference="REM-9021",
+        amount_cents=621000,
+        currency="EUR",
+        fx_rate_bp=10825,
+        sent_on="2027-02-25",
+        bank_charges_cents=1800,
     )
 
 
