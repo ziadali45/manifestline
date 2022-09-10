@@ -8,9 +8,7 @@ def test_shipment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "shipment",
-        "arrived",
-        "in_transit",
-        True,
+        "arrived>in_transit",
         reference="SHIPMENT-D1",
         mode="sea",
         origin="shipment origin",
@@ -26,8 +24,7 @@ def test_shipment_leg_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "shipment_leg",
-        "arrived",
-        "departed",
+        "arrived>departed",
         origin="shipment_leg origin",
         destination="shipment_leg destination",
         departs_on="2027-04-02",
@@ -39,9 +36,7 @@ def test_house_bill_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "house_bill",
-        "surrendered",
-        "issued",
-        True,
+        "surrendered>issued",
         number="HOUSE_BILL-D1",
         issued_on="2027-04-03",
         freight_terms="prepaid",
@@ -52,9 +47,7 @@ def test_master_bill_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "master_bill",
-        "surrendered",
-        "issued",
-        True,
+        "surrendered>issued",
         number="MASTER_BILL-D1",
         origin="master_bill origin",
         destination="master_bill destination",
@@ -66,9 +59,7 @@ def test_consolidation_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "consolidation",
-        "departed",
-        "closed",
-        True,
+        "departed>closed",
         reference="CONSOLIDATION-D1",
         origin="consolidation origin",
         destination="consolidation destination",
@@ -78,7 +69,7 @@ def test_consolidation_behaviour(engine: Engine) -> None:
 
 def test_consolidation_member_behaviour(engine: Engine) -> None:
     assert_behaviour(
-        engine, "consolidation_member", "delivered", "loaded", gross_grams=7678, volume_mm3=9
+        engine, "consolidation_member", "delivered>loaded", gross_grams=7678, volume_mm3=9
     )
 
 
@@ -86,9 +77,7 @@ def test_container_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "container",
-        "in_transit",
-        "loaded",
-        True,
+        "in_transit>loaded",
         number="CONTAINER-D1",
         equipment_type="20gp",
         tare_grams=8291,
@@ -100,8 +89,7 @@ def test_seal_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "seal_record",
-        "broken",
-        "verified",
+        "broken>verified",
         seal_number="seal_record seal_number",
         applied_on="2027-04-08",
         verified_by="seal_record verified_by",

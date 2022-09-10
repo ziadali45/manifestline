@@ -8,9 +8,7 @@ def test_letter_of_credit_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "letter_of_credit",
-        "amended",
-        "issued",
-        True,
+        "amended>issued",
         number="LETTER_OF_CREDIT-D1",
         applicant="letter_of_credit applicant",
         beneficiary="letter_of_credit beneficiary",
@@ -22,12 +20,7 @@ def test_letter_of_credit_behaviour(engine: Engine) -> None:
 
 def test_lc_amendment_behaviour(engine: Engine) -> None:
     assert_behaviour(
-        engine,
-        "lc_amendment",
-        "rejected",
-        "accepted",
-        change="lc_amendment change",
-        fee_cents=127400,
+        engine, "lc_amendment", "rejected>accepted", change="lc_amendment change", fee_cents=127400
     )
 
 
@@ -35,9 +28,7 @@ def test_bill_of_exchange_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bill_of_exchange",
-        "paid",
-        "accepted",
-        True,
+        "paid>accepted",
         number="BILL_OF_EXCHANGE-D1",
         drawer="bill_of_exchange drawer",
         drawee="bill_of_exchange drawee",
@@ -50,9 +41,7 @@ def test_documentary_collection_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "documentary_collection",
-        "paid",
-        "presented",
-        True,
+        "paid>presented",
         reference="DOCUMENTARY_COLLECTION-D1",
         amount_cents=154800,
         presented_on="2027-04-04",
@@ -63,9 +52,7 @@ def test_trade_loan_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "trade_loan",
-        "disbursed",
-        "approved",
-        True,
+        "disbursed>approved",
         reference="TRADE_LOAN-D1",
         borrower="trade_loan borrower",
         principal_cents=168500,
@@ -78,9 +65,7 @@ def test_bank_guarantee_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "bank_guarantee",
-        "called",
-        "issued",
-        True,
+        "called>issued",
         number="BANK_GUARANTEE-D1",
         beneficiary="bank_guarantee beneficiary",
         amount_cents=182200,
@@ -92,9 +77,7 @@ def test_escrow_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "escrow_record",
-        "released",
-        "funded",
-        True,
+        "released>funded",
         reference="ESCROW_RECORD-D1",
         amount_cents=195900,
         holder="escrow_record holder",
@@ -106,9 +89,7 @@ def test_payment_term_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "payment_term",
-        "active",
-        "retired",
-        True,
+        "active>retired",
         code="PAYMENT_TERM-D1",
         label="payment_term label",
         days=11,
