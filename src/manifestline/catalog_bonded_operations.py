@@ -8,10 +8,8 @@ BONDED_WAREHOUSE = declare(
     "applying,licensed,active,suspended,closed",
     "code:text:r name:text:r location:text:r capacity_pallets:count "
     "licence_ref:text customs_approved:bool opened_on:date",
-    transitions=(
-        "applying>licensed applying>closed licensed>active active>suspended "
-        "suspended>active active>closed"
-    ),
+    transitions="applying>licensed applying>closed licensed>active active>suspended "
+    "suspended>active active>closed",
 )
 BONDED_STOCK_LOT = declare(
     "bonded_operations",
@@ -20,10 +18,8 @@ BONDED_STOCK_LOT = declare(
     "bonded_warehouse:ref:bonded_warehouse:r shipment:ref:shipment "
     "reference:text:r commodity:text:r quantity:count:r weight_grams:grams "
     "duty_suspended_cents:cents received_on:date",
-    transitions=(
-        "received>in_bond received>seized in_bond>part_released "
-        "in_bond>released in_bond>seized part_released>released"
-    ),
+    transitions="received>in_bond received>seized in_bond>part_released in_bond>released "
+    "in_bond>seized part_released>released",
 )
 BONDED_RELEASE_ORDER = declare(
     "bonded_operations",
@@ -49,10 +45,8 @@ BONDED_STOCK_COUNT = declare(
     "bonded_warehouse:ref:bonded_warehouse:r code:text:r counted_on:date:r "
     "counter:text:r counted_pallets:count variance_pallets:count "
     "fee_cents:cents",
-    transitions=(
-        "scheduled>counting scheduled>closed counting>reconciled "
-        "counting>disputed reconciled>closed disputed>closed"
-    ),
+    transitions="scheduled>counting scheduled>closed counting>reconciled "
+    "counting>disputed reconciled>closed disputed>closed",
 )
 DUTY_SUSPENSION_ENTRY = declare(
     "bonded_operations",
@@ -78,9 +72,8 @@ BONDED_COMPLIANCE_AUDIT = declare(
     "scheduled,in_progress,findings_raised,closed",
     "bonded_warehouse:ref:bonded_warehouse:r code:text:r auditor:text:r "
     "finding_count:count penalty_cents:cents audited_on:date",
-    transitions=(
-        "scheduled>in_progress scheduled>closed in_progress>findings_raised findings_raised>closed"
-    ),
+    transitions="scheduled>in_progress scheduled>closed in_progress>findings_raised "
+    "findings_raised>closed",
 )
 
 ENTITIES = (

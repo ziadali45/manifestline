@@ -9,10 +9,8 @@ ANIMAL_HEALTH_CERTIFICATE_APPLICATION = declare(
     "reference:text:r shipment:ref:shipment species:text:r animal_count:count "
     "origin_country:text:r destination_country:text:r fee_cents:cents "
     "applied_on:date",
-    transitions=(
-        "draft>submitted submitted>examination_booked submitted>rejected "
-        "examination_booked>certified examination_booked>rejected"
-    ),
+    transitions="draft>submitted submitted>examination_booked submitted>rejected "
+    "examination_booked>certified examination_booked>rejected",
 )
 VETERINARY_INSPECTION = declare(
     "animal_health",
@@ -22,10 +20,8 @@ VETERINARY_INSPECTION = declare(
     "ref:animal_health_certificate_application:r code:text:r "
     "veterinarian:text:r inspected_on:date:r animals_examined:count "
     "findings_count:count fee_cents:cents",
-    transitions=(
-        "scheduled>examining examining>passed examining>failed "
-        "failed>retest retest>passed retest>failed"
-    ),
+    transitions="scheduled>examining examining>passed examining>failed failed>retest "
+    "retest>passed retest>failed",
 )
 ANIMAL_QUARANTINE_RECORD = declare(
     "animal_health",
@@ -63,10 +59,8 @@ LIVESTOCK_MOVEMENT_PERMIT = declare(
     "applied,approved,active,expired,revoked",
     "reference:text:r species:text:r head_count:count from_place:text:r "
     "to_place:text:r permit_fee_cents:cents valid_from:date valid_until:date",
-    transitions=(
-        "applied>approved applied>revoked approved>active approved>revoked "
-        "active>expired active>revoked"
-    ),
+    transitions="applied>approved applied>revoked approved>active approved>revoked "
+    "active>expired active>revoked",
 )
 ANIMAL_WELFARE_CHECK = declare(
     "animal_health",
@@ -76,9 +70,8 @@ ANIMAL_WELFARE_CHECK = declare(
     "ref:animal_health_certificate_application:r code:text:r checker:text:r "
     "checked_on:date journey_hours:count rest_stops:count score_bp:bp "
     "fee_cents:cents",
-    transitions=(
-        "scheduled>checking checking>passed checking>failed failed>corrected corrected>passed"
-    ),
+    transitions="scheduled>checking checking>passed checking>failed failed>corrected "
+    "corrected>passed",
 )
 DISEASE_OUTBREAK_NOTIFICATION = declare(
     "animal_health",

@@ -9,10 +9,8 @@ BREAKBULK_BOOKING = declare(
     "reference:text:r shipment:ref:shipment carrier:ref:carrier "
     "commodity:text:r pieces:count:r weight_grams:grams "
     "load_port:text:r discharge_port:text:r freight_cents:cents load_on:date",
-    transitions=(
-        "requested>confirmed requested>cancelled confirmed>loaded "
-        "confirmed>cancelled loaded>sailed sailed>discharged"
-    ),
+    transitions="requested>confirmed requested>cancelled confirmed>loaded "
+    "confirmed>cancelled loaded>sailed sailed>discharged",
 )
 STOWAGE_PLAN = declare(
     "breakbulk",
@@ -66,9 +64,8 @@ HOLD_CLEANING_ORDER = declare(
     "breakbulk_booking:ref:breakbulk_booking code:text:r hold_name:text:r "
     "cleaning_type:enum:sweep|wash|fumigate|degas:r cost_cents:cents "
     "scheduled_on:date",
-    transitions=(
-        "scheduled>in_progress scheduled>cancelled in_progress>inspected inspected>completed"
-    ),
+    transitions="scheduled>in_progress scheduled>cancelled in_progress>inspected "
+    "inspected>completed",
 )
 BREAKBULK_CLAIM = declare(
     "breakbulk",
