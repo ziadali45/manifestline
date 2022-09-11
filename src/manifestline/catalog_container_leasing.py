@@ -18,9 +18,8 @@ CONTAINER_LEASE_UNIT = declare(
     "lease_agreement:ref:lease_agreement:r container:ref:container "
     "code:text:r equipment_type:enum:20gp|40gp|40hc|reefer|open_top:r "
     "daily_rate_cents:cents on_hire_on:date",
-    transitions=(
-        "reserved>on_hire on_hire>off_hire on_hire>damaged off_hire>returned damaged>returned"
-    ),
+    transitions="reserved>on_hire on_hire>off_hire on_hire>damaged off_hire>returned "
+    "damaged>returned",
 )
 LEASE_INVOICE_RUN = declare(
     "container_leasing",
@@ -53,10 +52,8 @@ OFFHIRE_NOTICE = declare(
     "issued,acknowledged,inspected,closed,disputed",
     "container_lease_unit:ref:container_lease_unit:r reference:text:r "
     "depot:text:r notice_on:date:r notice_days:count offhire_cents:cents",
-    transitions=(
-        "issued>acknowledged acknowledged>inspected inspected>closed inspected>disputed "
-        "disputed>closed"
-    ),
+    transitions="issued>acknowledged acknowledged>inspected inspected>closed "
+    "inspected>disputed disputed>closed",
 )
 INTERCHANGE_RECEIPT = declare(
     "container_leasing",

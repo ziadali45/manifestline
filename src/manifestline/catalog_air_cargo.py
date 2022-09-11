@@ -26,10 +26,8 @@ ULD = declare(
     "available,built_up,loaded,returned,unserviceable",
     "code:text:r uld_type:enum:ake|pmc|pag|alp:r station:text "
     "tare_grams:grams max_gross_grams:grams lease_cents:cents",
-    transitions=(
-        "available>built_up available>unserviceable built_up>loaded loaded>returned "
-        "returned>available unserviceable>available"
-    ),
+    transitions="available>built_up available>unserviceable built_up>loaded "
+    "loaded>returned returned>available unserviceable>available",
 )
 AIR_SCREENING = declare(
     "air_cargo",

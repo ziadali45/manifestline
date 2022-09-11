@@ -9,10 +9,8 @@ CROSS_TRADE_BOOKING = declare(
     "reference:text:r shipper:ref:shipper consignee:ref:consignee "
     "origin_country:text:r destination_country:text:r commodity:text:r "
     "freight_cents:cents load_on:date",
-    transitions=(
-        "requested>confirmed requested>cancelled confirmed>in_transit "
-        "confirmed>cancelled in_transit>delivered"
-    ),
+    transitions="requested>confirmed requested>cancelled confirmed>in_transit "
+    "confirmed>cancelled in_transit>delivered",
 )
 SWITCH_BILL_REQUEST = declare(
     "cross_trade",
@@ -59,10 +57,8 @@ CROSS_TRADE_SETTLEMENT = declare(
     "cross_trade_booking:ref:cross_trade_booking:r invoice:ref:invoice "
     "reference:text:r settlement_currency:text:r amount_cents:cents:r "
     "exchange_bp:bp due_on:date",
-    transitions=(
-        "pending>part_paid pending>settled pending>overdue part_paid>settled "
-        "overdue>settled overdue>written_off"
-    ),
+    transitions="pending>part_paid pending>settled pending>overdue part_paid>settled "
+    "overdue>settled overdue>written_off",
 )
 THIRD_COUNTRY_INSPECTION = declare(
     "cross_trade",

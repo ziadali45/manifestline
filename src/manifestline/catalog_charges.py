@@ -23,10 +23,9 @@ INVOICE = declare(
     "draft,issued,part_paid,paid,overdue,void",
     "number:text:r client_account:ref:client_account:r issued_on:date due_on:date "
     "total_cents:cents paid_cents:cents",
-    transitions=(
-        "draft>issued draft>void issued>part_paid issued>paid issued>overdue "
-        "issued>void part_paid>paid part_paid>overdue overdue>part_paid overdue>paid"
-    ),
+    transitions="draft>issued draft>void issued>part_paid issued>paid issued>overdue "
+    "issued>void part_paid>paid part_paid>overdue overdue>part_paid "
+    "overdue>paid",
 )
 INVOICE_LINE = declare(
     "charges",
