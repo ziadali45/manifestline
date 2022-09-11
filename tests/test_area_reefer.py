@@ -13,18 +13,16 @@ def test_reefer_booking_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "reefer_booking",
-        {
-            "reference": "RB-100",
-            "commodity": "frozen peas",
-            "setpoint_celsius": "-18.0",
-            "ventilation_cbm_per_hour": 0,
-            "humidity_bp": 8500,
-            "freight_cents": 420000,
-            "load_on": "2027-03-01",
-        },
-        invalid="delivered",
-        valid="confirmed",
-        duplicate=True,
+        "delivered",
+        "confirmed",
+        True,
+        reference="RB-100",
+        commodity="frozen peas",
+        setpoint_celsius="-18.0",
+        ventilation_cbm_per_hour=0,
+        humidity_bp=8500,
+        freight_cents=420000,
+        load_on="2027-03-01",
     )
 
 
@@ -32,15 +30,13 @@ def test_temperature_log_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "temperature_log",
-        {
-            "recorded_on": "2027-03-02",
-            "supply_celsius": "-18.4",
-            "return_celsius": "-17.9",
-            "deviation_tenths": 4,
-            "probe_count": 3,
-        },
-        invalid="closed",
-        valid="reviewed",
+        "closed",
+        "reviewed",
+        recorded_on="2027-03-02",
+        supply_celsius="-18.4",
+        return_celsius="-17.9",
+        deviation_tenths=4,
+        probe_count=3,
     )
 
 
@@ -48,17 +44,15 @@ def test_precool_record_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "precool_record",
-        {
-            "code": "PC-7",
-            "target_celsius": "-20.0",
-            "started_on": "2027-02-28",
-            "duration_minutes": 180,
-            "energy_kwh": 96,
-            "cost_cents": 14500,
-        },
-        invalid="failed",
-        valid="cooling",
-        duplicate=True,
+        "failed",
+        "cooling",
+        True,
+        code="PC-7",
+        target_celsius="-20.0",
+        started_on="2027-02-28",
+        duration_minutes=180,
+        energy_kwh=96,
+        cost_cents=14500,
     )
 
 
@@ -66,17 +60,15 @@ def test_reefer_alarm_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "reefer_alarm",
-        {
-            "code": "AL-31",
-            "alarm_type": "high_temp",
-            "severity": "major",
-            "raised_on": "2027-03-03",
-            "response_minutes": 42,
-            "repair_cents": 38000,
-        },
-        invalid="cleared",
-        valid="acknowledged",
-        duplicate=True,
+        "cleared",
+        "acknowledged",
+        True,
+        code="AL-31",
+        alarm_type="high_temp",
+        severity="major",
+        raised_on="2027-03-03",
+        response_minutes=42,
+        repair_cents=38000,
     )
 
 
@@ -84,17 +76,15 @@ def test_setpoint_change_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "setpoint_change",
-        {
-            "reference": "SPC-9",
-            "old_setpoint_celsius": "-18.0",
-            "new_setpoint_celsius": "-16.0",
-            "reason": "customer instruction",
-            "requested_on": "2027-03-04",
-            "handling_cents": 2500,
-        },
-        invalid="applied",
-        valid="approved",
-        duplicate=True,
+        "applied",
+        "approved",
+        True,
+        reference="SPC-9",
+        old_setpoint_celsius="-18.0",
+        new_setpoint_celsius="-16.0",
+        reason="customer instruction",
+        requested_on="2027-03-04",
+        handling_cents=2500,
     )
 
 
@@ -102,17 +92,15 @@ def test_cold_chain_breach_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cold_chain_breach",
-        {
-            "reference": "CCB-4",
-            "excursion_minutes": 95,
-            "max_deviation_tenths": 38,
-            "affected_pallets": 6,
-            "cargo_value_cents": 1250000,
-            "detected_on": "2027-03-05",
-        },
-        invalid="closed",
-        valid="investigating",
-        duplicate=True,
+        "closed",
+        "investigating",
+        True,
+        reference="CCB-4",
+        excursion_minutes=95,
+        max_deviation_tenths=38,
+        affected_pallets=6,
+        cargo_value_cents=1250000,
+        detected_on="2027-03-05",
     )
 
 
@@ -120,17 +108,15 @@ def test_reefer_inspection_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "reefer_inspection",
-        {
-            "code": "RI-12",
-            "inspected_on": "2027-02-25",
-            "inspector": "M. Haddad",
-            "defect_count": 0,
-            "fee_cents": 9000,
-            "next_due_on": "2027-08-25",
-        },
-        invalid="rectified",
-        valid="passed",
-        duplicate=True,
+        "rectified",
+        "passed",
+        True,
+        code="RI-12",
+        inspected_on="2027-02-25",
+        inspector="M. Haddad",
+        defect_count=0,
+        fee_cents=9000,
+        next_due_on="2027-08-25",
     )
 
 
@@ -138,16 +124,14 @@ def test_genset_assignment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "genset_assignment",
-        {
-            "code": "GS-55",
-            "genset_serial": "GEN-8841",
-            "fuel_litres": 320,
-            "hire_cents": 65000,
-            "mounted_on": "2027-03-01",
-        },
-        invalid="returned",
-        valid="mounted",
-        duplicate=True,
+        "returned",
+        "mounted",
+        True,
+        code="GS-55",
+        genset_serial="GEN-8841",
+        fuel_litres=320,
+        hire_cents=65000,
+        mounted_on="2027-03-01",
     )
 
 
