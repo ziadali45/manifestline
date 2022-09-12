@@ -8,9 +8,8 @@ LICENCE_APPLICATION = declare(
     "draft,submitted,queried,approved,refused",
     "reference:text:r applicant:text:r goods_description:text:r "
     "value_cents:cents:r submitted_on:date authority:text",
-    transitions=(
-        "draft>submitted submitted>queried submitted>approved submitted>refused queried>submitted"
-    ),
+    transitions="draft>submitted submitted>queried submitted>approved submitted>refused "
+    "queried>submitted",
 )
 EXPORT_LICENCE = declare(
     "export_controls",
@@ -37,9 +36,8 @@ CONTROLLED_GOODS = declare(
     "identified,classified,held,cleared,rejected",
     "code:text:r shipment:ref:shipment description:text:r control_code:text:r "
     "quantity:count gross_grams:grams value_cents:cents",
-    transitions=(
-        "identified>classified classified>held classified>cleared held>cleared held>rejected"
-    ),
+    transitions="identified>classified classified>held classified>cleared held>cleared "
+    "held>rejected",
 )
 END_USE_STATEMENT = declare(
     "export_controls",
@@ -48,9 +46,8 @@ END_USE_STATEMENT = declare(
     "reference:text:r consignee:ref:consignee "
     "export_licence:ref:export_licence stated_use:text:r signed_on:date "
     "signatory:text military_use:bool",
-    transitions=(
-        "requested>received requested>expired received>verified received>rejected verified>expired"
-    ),
+    transitions="requested>received requested>expired received>verified received>rejected "
+    "verified>expired",
 )
 SCREENING_OVERRIDE = declare(
     "export_controls",
@@ -68,9 +65,8 @@ RESTRICTED_PARTY_RECORD = declare(
     "code:text:r party_name:text:r country:text "
     "list_source:enum:sanctions|denied_persons|entity_list|debarred:r "
     "listed_on:date aliases_count:count",
-    transitions=(
-        "listed>under_review under_review>delisted under_review>confirmed confirmed>under_review"
-    ),
+    transitions="listed>under_review under_review>delisted under_review>confirmed "
+    "confirmed>under_review",
 )
 CONTROL_CLASSIFICATION = declare(
     "export_controls",
@@ -80,10 +76,8 @@ CONTROL_CLASSIFICATION = declare(
     "classification_code:text:r "
     "regime:enum:wassenaar|dual_use|military|nuclear:r licence_required:bool "
     "classified_on:date review_fee_cents:cents",
-    transitions=(
-        "draft>classified classified>challenged classified>confirmed "
-        "challenged>confirmed confirmed>superseded"
-    ),
+    transitions="draft>classified classified>challenged classified>confirmed "
+    "challenged>confirmed confirmed>superseded",
 )
 
 ENTITIES = (

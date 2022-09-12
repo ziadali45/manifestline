@@ -32,10 +32,8 @@ EMPTY_REPOSITION = declare(
     "equipment_type:enum:20gp|40gp|40hc|reefer|flat_rack:r quantity:count:r "
     "origin_code:text:r destination_code:text:r needed_on:date "
     "estimated_cost_cents:cents",
-    transitions=(
-        "requested>approved requested>cancelled approved>in_transit approved>cancelled "
-        "in_transit>arrived"
-    ),
+    transitions="requested>approved requested>cancelled approved>in_transit "
+    "approved>cancelled in_transit>arrived",
 )
 EQUIPMENT_HOLD = declare(
     "equipment_control",
@@ -72,10 +70,8 @@ MAINTENANCE_ORDER = declare(
     "reference:text:r container:ref:container container_number:text:r "
     "work_kind:enum:structural|reefer_service|cleaning|painting|floor_repair:r "
     "estimated_cents:cents:r actual_cents:cents workshop_code:text due_on:date",
-    transitions=(
-        "raised>approved raised>cancelled approved>in_workshop approved>cancelled "
-        "in_workshop>completed"
-    ),
+    transitions="raised>approved raised>cancelled approved>in_workshop approved>cancelled "
+    "in_workshop>completed",
 )
 EQUIPMENT_RELEASE = declare(
     "equipment_control",
@@ -85,10 +81,8 @@ EQUIPMENT_RELEASE = declare(
     "depot_equipment_pool:ref:depot_equipment_pool "
     "equipment_type:enum:20gp|40gp|40hc|reefer|flat_rack:r quantity:count:r "
     "pickup_code:text valid_until:date deposit_cents:cents",
-    transitions=(
-        "requested>authorised requested>cancelled authorised>collected "
-        "authorised>expired authorised>cancelled"
-    ),
+    transitions="requested>authorised requested>cancelled authorised>collected "
+    "authorised>expired authorised>cancelled",
 )
 
 ENTITIES = (
