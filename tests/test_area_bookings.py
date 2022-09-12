@@ -8,9 +8,7 @@ def test_booking_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "booking",
-        "completed",
-        "confirmed",
-        True,
+        "completed>confirmed",
         reference="BOOKING-D1",
         mode="sea",
         origin="booking origin",
@@ -25,8 +23,7 @@ def test_booking_leg_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "booking_leg",
-        "departed",
-        "booked",
+        "departed>booked",
         origin="booking_leg origin",
         destination="booking_leg destination",
         departs_on="2027-04-02",
@@ -38,8 +35,7 @@ def test_space_request_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "space_request",
-        "waitlisted",
-        "granted",
+        "waitlisted>granted",
         containers=6,
         requested_on="2027-04-03",
         response_on="2027-04-03",
@@ -50,9 +46,7 @@ def test_rate_quote_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "rate_quote",
-        "accepted",
-        "sent",
-        True,
+        "accepted>sent",
         reference="RATE_QUOTE-D1",
         origin="rate_quote origin",
         destination="rate_quote destination",
@@ -67,8 +61,7 @@ def test_quote_line_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "quote_line",
-        "open",
-        "closed",
+        "open>closed",
         description="quote_line description",
         amount_cents=168500,
         quantity=8,
@@ -79,8 +72,7 @@ def test_booking_amendment_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "booking_amendment",
-        "rejected",
-        "approved",
+        "rejected>approved",
         field_name="booking_amendment field_name",
         old_value="booking_amendment old_value",
         new_value="booking_amendment new_value",
@@ -92,8 +84,7 @@ def test_equipment_request_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "equipment_request",
-        "rejected",
-        "allocated",
+        "rejected>allocated",
         equipment_type="20gp",
         quantity=10,
         needed_on="2027-04-07",
@@ -104,8 +95,7 @@ def test_cut_off_behaviour(engine: Engine) -> None:
     assert_behaviour(
         engine,
         "cut_off",
-        "waived",
-        "passed",
+        "waived>passed",
         kind="documentation",
         due_on="2027-04-08",
         met_on="2027-04-08",
