@@ -36,10 +36,8 @@ BORDER_TRANSHIPMENT = declare(
     "rail_consignment:ref:rail_consignment:r reference:text:r "
     "border_station:text:r gauge_from_mm:mm gauge_to_mm:mm dwell_hours:count "
     "handling_cents:cents arrived_on:date",
-    transitions=(
-        "arrived_at_border>inspecting inspecting>transhipped inspecting>held "
-        "held>inspecting transhipped>released"
-    ),
+    transitions="arrived_at_border>inspecting inspecting>transhipped inspecting>held "
+    "held>inspecting transhipped>released",
 )
 RAIL_TARIFF = declare(
     "rail_freight",
@@ -65,10 +63,8 @@ RAIL_DELAY = declare(
     "rail_consignment:ref:rail_consignment:r reference:text:r "
     "cause:enum:congestion|locomotive|weather|border|infrastructure:r "
     "delay_minutes:count:r compensation_cents:cents reported_on:date",
-    transitions=(
-        "reported>investigating reported>dismissed investigating>compensated "
-        "investigating>closed compensated>closed"
-    ),
+    transitions="reported>investigating reported>dismissed investigating>compensated "
+    "investigating>closed compensated>closed",
 )
 INTERMODAL_TRANSFER = declare(
     "rail_freight",
