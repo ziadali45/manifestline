@@ -10,10 +10,8 @@ ORIGIN_CERTIFICATE_APPLICATION = declare(
     "destination_country:text:r goods_description:text:r "
     "certificate_kind:enum:non_preferential|preferential|form_a|eur1:r "
     "invoice_value_cents:cents applied_on:date",
-    transitions=(
-        "draft>submitted submitted>under_review submitted>rejected "
-        "under_review>approved under_review>rejected"
-    ),
+    transitions="draft>submitted submitted>under_review submitted>rejected "
+    "under_review>approved under_review>rejected",
 )
 PREFERENTIAL_ORIGIN_CLAIM = declare(
     "origin_certification",
@@ -33,9 +31,8 @@ SUPPLIER_ORIGIN_DECLARATION = declare(
     "code:text:r shipper:ref:shipper supplier_name:text:r product_code:text:r "
     "declaration_kind:enum:long_term|single_shipment|annual:r "
     "admin_cents:cents valid_from:date valid_until:date",
-    transitions=(
-        "requested>received requested>rejected received>verified received>rejected verified>expired"
-    ),
+    transitions="requested>received requested>rejected received>verified "
+    "received>rejected verified>expired",
 )
 ORIGIN_VERIFICATION_VISIT = declare(
     "origin_certification",
@@ -63,10 +60,8 @@ ORIGIN_AUDIT_CASE = declare(
     "origin_certificate_application:ref:origin_certificate_application "
     "audit_kind:enum:customs|chamber|internal:r exposure_cents:cents "
     "documents_count:count opened_on:date",
-    transitions=(
-        "opened>evidence_gathering opened>escalated evidence_gathering>responded "
-        "responded>closed responded>escalated escalated>closed"
-    ),
+    transitions="opened>evidence_gathering opened>escalated evidence_gathering>responded "
+    "responded>closed responded>escalated escalated>closed",
 )
 RULES_OF_ORIGIN_ASSESSMENT = declare(
     "origin_certification",

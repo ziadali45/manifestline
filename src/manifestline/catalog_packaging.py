@@ -19,10 +19,8 @@ CRATING_ORDER = declare(
     "reference:text:r shipment:ref:shipment packing_spec:ref:packing_spec "
     "crate_count:count:r timber_mm:mm quoted_cents:cents:r needed_on:date "
     "crate_style:enum:closed|open|palletised|skid:r",
-    transitions=(
-        "requested>quoted requested>cancelled quoted>in_production quoted>cancelled "
-        "in_production>completed"
-    ),
+    transitions="requested>quoted requested>cancelled quoted>in_production "
+    "quoted>cancelled in_production>completed",
 )
 TIMBER_TREATMENT = declare(
     "packaging",
@@ -66,10 +64,8 @@ PACKAGING_MATERIAL = declare(
     "in_stock,low_stock,reordered,discontinued",
     "code:text:r material_name:text:r unit:enum:sheet|roll|kg|piece:r "
     "stock_count:count:r reorder_level:count unit_cost_cents:cents:r",
-    transitions=(
-        "in_stock>low_stock in_stock>discontinued low_stock>reordered "
-        "low_stock>discontinued reordered>in_stock"
-    ),
+    transitions="in_stock>low_stock in_stock>discontinued low_stock>reordered "
+    "low_stock>discontinued reordered>in_stock",
 )
 PACK_INSPECTION = declare(
     "packaging",
@@ -77,9 +73,8 @@ PACK_INSPECTION = declare(
     "scheduled,inspected,passed,failed,rework",
     "reference:text:r crating_order:ref:crating_order:r inspected_on:date:r "
     "inspector:text:r defects_count:count drop_test_mm:mm result_note:text",
-    transitions=(
-        "scheduled>inspected inspected>passed inspected>failed failed>rework rework>inspected"
-    ),
+    transitions="scheduled>inspected inspected>passed inspected>failed failed>rework "
+    "rework>inspected",
 )
 
 ENTITIES = (
