@@ -9,10 +9,8 @@ AUDIT_CASE = declare(
     "reference:text:r client_account:ref:client_account carrier:ref:carrier "
     "scope:enum:ocean|air|road|parcel:r period_start:date:r period_end:date "
     "invoices_in_scope:count potential_saving_cents:cents auditor:text",
-    transitions=(
-        "opened>in_review opened>abandoned in_review>findings_issued "
-        "in_review>abandoned findings_issued>closed"
-    ),
+    transitions="opened>in_review opened>abandoned in_review>findings_issued "
+    "in_review>abandoned findings_issued>closed",
 )
 RATE_DISCREPANCY = declare(
     "freight_audit",
@@ -22,10 +20,8 @@ RATE_DISCREPANCY = declare(
     "charge_kind:enum:ocean_freight|bunker|terminal|documentation|demurrage:r "
     "billed_cents:cents:r contracted_cents:cents:r variance_bp:bp "
     "detected_on:date",
-    transitions=(
-        "detected>confirmed detected>written_off confirmed>disputed confirmed>resolved "
-        "disputed>resolved disputed>written_off"
-    ),
+    transitions="detected>confirmed detected>written_off confirmed>disputed "
+    "confirmed>resolved disputed>resolved disputed>written_off",
 )
 OVERCHARGE_CLAIM = declare(
     "freight_audit",
@@ -35,9 +31,8 @@ OVERCHARGE_CLAIM = declare(
     "carrier:ref:carrier claimed_cents:cents:r filed_on:date "
     "response_due_on:date "
     "claim_basis:enum:contract_rate|tariff|duplicate_billing|wrong_currency:r",
-    transitions=(
-        "drafted>filed filed>acknowledged filed>rejected acknowledged>settled acknowledged>rejected"
-    ),
+    transitions="drafted>filed filed>acknowledged filed>rejected acknowledged>settled "
+    "acknowledged>rejected",
 )
 AUDIT_SAVING = declare(
     "freight_audit",
@@ -56,10 +51,8 @@ CARRIER_INVOICE_CHECK = declare(
     "checked_cents:cents:r tolerance_bp:bp lines_checked:count "
     "checked_on:date "
     "result:enum:exact|within_tolerance|overbilled|underbilled",
-    transitions=(
-        "queued>checking checking>matched checking>exception exception>checking "
-        "exception>cleared matched>cleared"
-    ),
+    transitions="queued>checking checking>matched checking>exception exception>checking "
+    "exception>cleared matched>cleared",
 )
 TARIFF_REFERENCE = declare(
     "freight_audit",
@@ -78,10 +71,8 @@ AUDIT_RULE = declare(
     "rule_kind:enum:rate_match|duplicate|accessorial_cap|fx_variance:r "
     "threshold_bp:bp:r max_variance_cents:cents "
     "applies_to:enum:ocean|air|road|all:r",
-    transitions=(
-        "draft>active draft>retired active>suspended suspended>active active>retired "
-        "suspended>retired"
-    ),
+    transitions="draft>active draft>retired active>suspended suspended>active "
+    "active>retired suspended>retired",
 )
 RECOVERY_PAYMENT = declare(
     "freight_audit",
@@ -90,10 +81,8 @@ RECOVERY_PAYMENT = declare(
     "reference:text:r overcharge_claim:ref:overcharge_claim:r "
     "amount_cents:cents:r received_on:date "
     "method:enum:bank_transfer|credit_note|offset:r bank_reference:text",
-    transitions=(
-        "expected>received expected>waived received>allocated received>short_paid "
-        "short_paid>allocated short_paid>waived"
-    ),
+    transitions="expected>received expected>waived received>allocated received>short_paid "
+    "short_paid>allocated short_paid>waived",
 )
 
 ENTITIES = (
