@@ -17,9 +17,8 @@ CURRENCY_POSITION = declare(
     "open,revalued,hedged,closed",
     "code:text:r currency:text:r position_cents:cents:r receivable_cents:cents "
     "payable_cents:cents as_of_on:date:r hedge_bp:bp",
-    transitions=(
-        "open>revalued open>hedged open>closed revalued>hedged revalued>closed hedged>closed"
-    ),
+    transitions="open>revalued open>hedged open>closed revalued>hedged revalued>closed "
+    "hedged>closed",
 )
 FX_REVALUATION = declare(
     "treasury_fx",
@@ -27,9 +26,8 @@ FX_REVALUATION = declare(
     "drafted,calculated,posted,reversed",
     "reference:text:r currency_position:ref:currency_position "
     "period_label:text:r gain_cents:cents:r rate_movement_bp:bp valued_on:date",
-    transitions=(
-        "drafted>calculated drafted>reversed calculated>posted calculated>reversed posted>reversed"
-    ),
+    transitions="drafted>calculated drafted>reversed calculated>posted "
+    "calculated>reversed posted>reversed",
 )
 BANK_ACCOUNT_RECORD = declare(
     "treasury_fx",
@@ -37,10 +35,8 @@ BANK_ACCOUNT_RECORD = declare(
     "active,dormant,frozen,closed",
     "code:text:r bank_name:text:r currency:text:r balance_cents:cents:r "
     "opened_on:date signatories_count:count",
-    transitions=(
-        "active>dormant active>frozen active>closed dormant>active dormant>closed "
-        "frozen>active frozen>closed"
-    ),
+    transitions="active>dormant active>frozen active>closed dormant>active dormant>closed "
+    "frozen>active frozen>closed",
 )
 PAYMENT_RUN = declare(
     "treasury_fx",
@@ -48,10 +44,8 @@ PAYMENT_RUN = declare(
     "drafted,approved,executed,failed,cancelled",
     "reference:text:r bank_account_record:ref:bank_account_record:r "
     "currency:text:r total_cents:cents:r payments_count:count:r scheduled_on:date",
-    transitions=(
-        "drafted>approved drafted>cancelled approved>executed approved>failed "
-        "approved>cancelled failed>drafted"
-    ),
+    transitions="drafted>approved drafted>cancelled approved>executed approved>failed "
+    "approved>cancelled failed>drafted",
 )
 FX_RATE_TABLE = declare(
     "treasury_fx",

@@ -9,10 +9,8 @@ CARGO_SURVEY = declare(
     "reference:text:r shipment:ref:shipment "
     "survey_kind:enum:pre_shipment|loading|discharge|damage:r location:text:r "
     "instructed_on:date fee_cents:cents:r",
-    transitions=(
-        "instructed>scheduled instructed>cancelled scheduled>attended "
-        "scheduled>cancelled attended>reported"
-    ),
+    transitions="instructed>scheduled instructed>cancelled scheduled>attended "
+    "scheduled>cancelled attended>reported",
 )
 SURVEY_INSTRUCTION = declare(
     "survey_inspection",
@@ -29,9 +27,8 @@ CARGO_SURVEY_REPORT = declare(
     "number:text:r cargo_survey:ref:cargo_survey:r issued_on:date "
     "findings_count:count:r "
     "recommendation:enum:accept|accept_with_remarks|reject|further_inspection:r",
-    transitions=(
-        "drafted>in_review in_review>issued in_review>drafted issued>amended issued>withdrawn"
-    ),
+    transitions="drafted>in_review in_review>issued in_review>drafted issued>amended "
+    "issued>withdrawn",
 )
 DAMAGE_PHOTO = declare(
     "survey_inspection",
@@ -58,10 +55,8 @@ DRAFT_SURVEY = declare(
     "reference:text:r shipment:ref:shipment vessel_name:text:r "
     "initial_displacement_grams:grams final_displacement_grams:grams "
     "cargo_grams:grams surveyed_on:date fee_cents:cents",
-    transitions=(
-        "instructed>initial_reading initial_reading>final_reading "
-        "final_reading>calculated calculated>issued"
-    ),
+    transitions="instructed>initial_reading initial_reading>final_reading "
+    "final_reading>calculated calculated>issued",
 )
 SURVEY_FEE = declare(
     "survey_inspection",
