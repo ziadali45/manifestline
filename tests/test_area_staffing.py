@@ -1,10 +1,7 @@
 """Outcome tests for the staffing catalogue area."""
 
-import pytest
-
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, assert_behaviour, make, refuses
 from manifestline.engine import Engine
-from manifestline.errors import DomainError
 
 
 def test_staff_member_behaviour(engine: Engine) -> None:
@@ -18,9 +15,8 @@ def test_staff_member_behaviour(engine: Engine) -> None:
     )
     assert row["state"] == "active"
     assert row["role"] == "admin"
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, "staff_member", row["id"], "active")
-    assert caught.value.code == "invalid_transition"
     moved = engine.transition(ACTOR, "staff_member", row["id"], "suspended")
     assert moved["state"] == "suspended"
 
