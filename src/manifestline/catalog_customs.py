@@ -9,9 +9,8 @@ CUSTOMS_DECLARATION = declare(
     "reference:text:r shipment:ref:shipment:r broker:ref:customs_broker "
     "regime:enum:import|export|transit|bonded:r submitted_on:date "
     "customs_value_cents:cents",
-    transitions=(
-        "draft>submitted submitted>accepted submitted>rejected accepted>released accepted>rejected"
-    ),
+    transitions="draft>submitted submitted>accepted submitted>rejected accepted>released "
+    "accepted>rejected",
 )
 DECLARATION_LINE = declare(
     "customs",

@@ -10,10 +10,8 @@ DEMURRAGE_CASE = declare(
     "container_number:text port_code:text:r "
     "charge_kind:enum:demurrage|detention|storage:r free_days:count "
     "chargeable_days:count accrued_cents:cents opened_on:date",
-    transitions=(
-        "open>accruing open>settled accruing>invoiced accruing>disputed "
-        "invoiced>disputed invoiced>settled disputed>accruing disputed>settled"
-    ),
+    transitions="open>accruing open>settled accruing>invoiced accruing>disputed "
+    "invoiced>disputed invoiced>settled disputed>accruing disputed>settled",
 )
 FREE_TIME_AGREEMENT = declare(
     "demurrage",
@@ -39,10 +37,8 @@ WAIVER_REQUEST = declare(
     "reference:text:r demurrage_case:ref:demurrage_case:r "
     "reason:enum:port_congestion|customs_hold|carrier_delay|force_majeure|commercial:r "
     "days_requested:count:r amount_cents:cents requested_on:date",
-    transitions=(
-        "requested>under_review requested>rejected under_review>approved "
-        "under_review>rejected approved>applied"
-    ),
+    transitions="requested>under_review requested>rejected under_review>approved "
+    "under_review>rejected approved>applied",
 )
 TARIFF_CLOCK = declare(
     "demurrage",
@@ -60,10 +56,8 @@ STORAGE_CHARGE = declare(
     "reference:text:r demurrage_case:ref:demurrage_case container:ref:container "
     "location_code:text:r days_stored:count:r daily_rate_cents:cents:r "
     "total_cents:cents stored_from:date",
-    transitions=(
-        "estimated>accruing estimated>waived accruing>invoiced accruing>waived "
-        "invoiced>settled invoiced>waived"
-    ),
+    transitions="estimated>accruing estimated>waived accruing>invoiced accruing>waived "
+    "invoiced>settled invoiced>waived",
 )
 DEMURRAGE_DISPUTE = declare(
     "demurrage",
@@ -72,10 +66,8 @@ DEMURRAGE_DISPUTE = declare(
     "reference:text:r demurrage_case:ref:demurrage_case:r "
     "grounds:enum:free_time_miscount|wrong_tariff|container_unavailable|duplicate_charge:r "
     "disputed_cents:cents:r raised_on:date evidence_count:count",
-    transitions=(
-        "raised>evidence_review raised>withdrawn evidence_review>upheld "
-        "evidence_review>rejected evidence_review>withdrawn"
-    ),
+    transitions="raised>evidence_review raised>withdrawn evidence_review>upheld "
+    "evidence_review>rejected evidence_review>withdrawn",
 )
 CLOCK_PAUSE = declare(
     "demurrage",
