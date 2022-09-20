@@ -2,16 +2,15 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, make, refuses
 from manifestline import reports_demurrage
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
 def test_demurrage_case_accrues_then_settles_after_dispute(engine: Engine) -> None:
@@ -34,9 +33,8 @@ def test_demurrage_case_accrues_then_settles_after_dispute(engine: Engine) -> No
     engine.transition(ACTOR, "demurrage_case", case["id"], "disputed")
     settled = engine.transition(ACTOR, "demurrage_case", case["id"], "settled")
     assert settled["state"] == "settled"
-    with pytest.raises(DomainError) as caught:
+    with refuses("unique_violation"):
         make(engine, "demurrage_case", reference="DEM-1")
-    assert caught.value.code == "unique_violation"
 
 
 def test_free_time_agreement_terminates_from_draft(engine: Engine) -> None:

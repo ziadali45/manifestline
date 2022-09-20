@@ -2,16 +2,15 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, make, refuses
 from manifestline import reports_equipment_control
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
 def test_depot_pool_fills_then_reopens(engine: Engine) -> None:
@@ -31,9 +30,8 @@ def test_depot_pool_fills_then_reopens(engine: Engine) -> None:
     engine.transition(ACTOR, "depot_equipment_pool", pool["id"], "full")
     reopened = engine.transition(ACTOR, "depot_equipment_pool", pool["id"], "active")
     assert reopened["state"] == "active"
-    with pytest.raises(DomainError) as caught:
+    with refuses("unique_violation"):
         make(engine, "depot_equipment_pool", code="ALY-40HC")
-    assert caught.value.code == "unique_violation"
 
 
 def test_equipment_move_completes_gate_out(engine: Engine) -> None:

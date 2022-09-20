@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import itertools
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -157,6 +159,18 @@ def assert_requires_fields(engine: Engine, entity_name: str) -> None:
 
     with pytest.raises(DomainError):
         engine.create(ACTOR, entity_name, {})
+
+
+@contextmanager
+def refuses(code: str) -> Iterator[None]:
+    """Assert a DomainError with exactly this stable code is raised."""
+    import pytest
+
+    from manifestline.errors import DomainError
+
+    with pytest.raises(DomainError) as caught:
+        yield
+    assert caught.value.code == code
 
 
 def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:

@@ -54,12 +54,10 @@ def test_registry_run_and_errors() -> None:
     assert calculators.run("duty", {"customs_value_cents": 1000, "duty_bp": 500}) == 50
     with pytest.raises(DomainError):
         calculators.run("nope", {})
-    with pytest.raises(DomainError) as caught:
+    with refuses("missing_field"):
         calculators.run("duty", {"customs_value_cents": 1000})
-    assert caught.value.code == "missing_field"
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_field"):
         calculators.run("duty", {"customs_value_cents": 1, "duty_bp": 1, "x": 1})
-    assert caught.value.code == "unknown_field"
 
 
 def test_every_math_helper_is_wired() -> None:
