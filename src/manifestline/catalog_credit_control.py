@@ -9,9 +9,8 @@ CREDIT_LIMIT_REVIEW = declare(
     "reference:text:r client_account:ref:client_account "
     "current_limit_cents:cents:r proposed_limit_cents:cents:r "
     "utilisation_bp:bp requested_on:date",
-    transitions=(
-        "requested>analysed requested>rejected analysed>approved analysed>rejected approved>applied"
-    ),
+    transitions="requested>analysed requested>rejected analysed>approved "
+    "analysed>rejected approved>applied",
 )
 DUNNING_LETTER = declare(
     "credit_control",
@@ -20,10 +19,8 @@ DUNNING_LETTER = declare(
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
     "stage:enum:reminder|first_notice|final_notice|legal_warning:r "
     "amount_cents:cents:r sent_on:date due_on:date",
-    transitions=(
-        "drafted>sent drafted>closed sent>responded sent>escalated responded>closed "
-        "escalated>closed"
-    ),
+    transitions="drafted>sent drafted>closed sent>responded sent>escalated "
+    "responded>closed escalated>closed",
 )
 PAYMENT_PROMISE = declare(
     "credit_control",
@@ -32,10 +29,8 @@ PAYMENT_PROMISE = declare(
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
     "promised_cents:cents:r promised_on:date:r contact_name:text "
     "instalments_count:count",
-    transitions=(
-        "promised>kept promised>broken promised>renegotiated promised>cancelled "
-        "renegotiated>kept renegotiated>broken"
-    ),
+    transitions="promised>kept promised>broken promised>renegotiated promised>cancelled "
+    "renegotiated>kept renegotiated>broken",
 )
 CREDIT_HOLD = declare(
     "credit_control",
@@ -44,10 +39,8 @@ CREDIT_HOLD = declare(
     "reference:text:r client_account:ref:client_account "
     "reason:enum:overdue_balance|limit_exceeded|dispute|insolvency_risk:r "
     "held_cents:cents:r placed_on:date review_on:date",
-    transitions=(
-        "placed>under_review placed>released under_review>released "
-        "under_review>escalated escalated>released"
-    ),
+    transitions="placed>under_review placed>released under_review>released "
+    "under_review>escalated escalated>released",
 )
 COLLECTION_CASE = declare(
     "credit_control",
@@ -55,11 +48,9 @@ COLLECTION_CASE = declare(
     "opened,negotiating,legal_action,settled,written_off",
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
     "claim_cents:cents:r recovered_cents:cents agency_name:text opened_on:date",
-    transitions=(
-        "opened>negotiating opened>legal_action negotiating>settled "
-        "negotiating>legal_action negotiating>written_off legal_action>settled "
-        "legal_action>written_off"
-    ),
+    transitions="opened>negotiating opened>legal_action negotiating>settled "
+    "negotiating>legal_action negotiating>written_off legal_action>settled "
+    "legal_action>written_off",
 )
 BAD_DEBT_PROVISION = declare(
     "credit_control",
@@ -84,10 +75,8 @@ PAYMENT_BEHAVIOUR = declare(
     "code:text:r client_account:ref:client_account period_label:text:r "
     "invoices_count:count:r paid_on_time_count:count average_days_late:count "
     "on_time_bp:bp",
-    transitions=(
-        "observed>scored scored>watchlisted scored>improved watchlisted>improved "
-        "watchlisted>closed improved>closed"
-    ),
+    transitions="observed>scored scored>watchlisted scored>improved watchlisted>improved "
+    "watchlisted>closed improved>closed",
 )
 
 ENTITIES = (
