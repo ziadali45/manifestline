@@ -58,9 +58,8 @@ DISCHARGE_LIST = declare(
     "draft,confirmed,discharging,completed,short_landed",
     "terminal_call:ref:terminal_call:r reference:text:r containers:count:r "
     "gross_grams:grams handling_cents:cents discharge_on:date",
-    transitions=(
-        "draft>confirmed confirmed>discharging discharging>completed discharging>short_landed"
-    ),
+    transitions="draft>confirmed confirmed>discharging discharging>completed "
+    "discharging>short_landed",
 )
 LOAD_LIST = declare(
     "port_operations",
@@ -68,9 +67,8 @@ LOAD_LIST = declare(
     "draft,confirmed,loading,completed,rolled",
     "terminal_call:ref:terminal_call:r reference:text:r containers:count:r "
     "gross_grams:grams handling_cents:cents rolled_count:count load_on:date",
-    transitions=(
-        "draft>confirmed confirmed>loading loading>completed loading>rolled rolled>confirmed"
-    ),
+    transitions="draft>confirmed confirmed>loading loading>completed loading>rolled "
+    "rolled>confirmed",
 )
 
 ENTITIES = (

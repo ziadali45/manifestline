@@ -9,10 +9,8 @@ REEFER_BOOKING = declare(
     "reference:text:r booking:ref:booking container:ref:container "
     "commodity:text:r setpoint_celsius:text:r ventilation_cbm_per_hour:count "
     "humidity_bp:bp freight_cents:cents load_on:date",
-    transitions=(
-        "requested>confirmed requested>cancelled confirmed>in_transit "
-        "confirmed>cancelled in_transit>delivered"
-    ),
+    transitions="requested>confirmed requested>cancelled confirmed>in_transit "
+    "confirmed>cancelled in_transit>delivered",
 )
 TEMPERATURE_LOG = declare(
     "reefer",
@@ -57,10 +55,8 @@ COLD_CHAIN_BREACH = declare(
     "reefer_booking:ref:reefer_booking:r reference:text:r "
     "excursion_minutes:count:r max_deviation_tenths:count "
     "affected_pallets:count cargo_value_cents:cents detected_on:date",
-    transitions=(
-        "detected>investigating detected>dismissed investigating>claim_raised "
-        "investigating>closed claim_raised>closed"
-    ),
+    transitions="detected>investigating detected>dismissed investigating>claim_raised "
+    "investigating>closed claim_raised>closed",
 )
 REEFER_INSPECTION = declare(
     "reefer",
