@@ -8,10 +8,8 @@ TREATMENT_PROVIDER = declare(
     "applied,accredited,suspended,withdrawn",
     "code:text:r provider_name:text:r country:text:r accreditation_no:text "
     "licence_expires_on:date crew_count:count day_rate_cents:cents",
-    transitions=(
-        "applied>accredited applied>withdrawn accredited>suspended suspended>accredited "
-        "accredited>withdrawn"
-    ),
+    transitions="applied>accredited applied>withdrawn accredited>suspended "
+    "suspended>accredited accredited>withdrawn",
 )
 FUMIGATION_ORDER = declare(
     "fumigation",
@@ -21,10 +19,8 @@ FUMIGATION_ORDER = declare(
     "treatment_provider:ref:treatment_provider commodity:text:r "
     "fumigant:enum:methyl_bromide|phosphine|sulfuryl_fluoride|heat:r "
     "dose_grams:grams quoted_cents:cents:r treatment_on:date",
-    transitions=(
-        "booked>scheduled booked>cancelled scheduled>in_treatment scheduled>cancelled "
-        "in_treatment>completed"
-    ),
+    transitions="booked>scheduled booked>cancelled scheduled>in_treatment "
+    "scheduled>cancelled in_treatment>completed",
 )
 TREATMENT_CERTIFICATE = declare(
     "fumigation",
@@ -76,9 +72,8 @@ FUMIGATION_INVOICE = declare(
     "number:text:r fumigation_order:ref:fumigation_order:r "
     "invoice:ref:invoice amount_cents:cents:r due_on:date "
     "gas_cost_cents:cents labour_cents:cents",
-    transitions=(
-        "draft>issued draft>voided issued>paid issued>disputed disputed>paid disputed>voided"
-    ),
+    transitions="draft>issued draft>voided issued>paid issued>disputed disputed>paid "
+    "disputed>voided",
 )
 
 ENTITIES = (
