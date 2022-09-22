@@ -50,10 +50,8 @@ CONTAINER = declare(
     "available,loaded,in_transit,discharged,returned",
     "number:text:r equipment_type:enum:20gp|40gp|40hc|reefer|flat_rack:r "
     "shipment:ref:shipment tare_grams:grams max_payload_grams:grams",
-    transitions=(
-        "available>loaded loaded>in_transit in_transit>discharged discharged>returned "
-        "returned>available"
-    ),
+    transitions="available>loaded loaded>in_transit in_transit>discharged "
+    "discharged>returned returned>available",
 )
 SEAL_RECORD = declare(
     "shipments",

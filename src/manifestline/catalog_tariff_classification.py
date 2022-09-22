@@ -9,11 +9,9 @@ HS_CLASSIFICATION_CASE = declare(
     "reference:text:r shipment:ref:shipment product_description:text:r "
     "proposed_hs_code:text:r chapter:count duty_bp:bp "
     "customs_value_cents:cents requested_on:date",
-    transitions=(
-        "draft>under_review draft>closed under_review>classified "
-        "under_review>challenged classified>challenged classified>closed "
-        "challenged>under_review challenged>closed"
-    ),
+    transitions="draft>under_review draft>closed under_review>classified "
+    "under_review>challenged classified>challenged classified>closed "
+    "challenged>under_review challenged>closed",
 )
 BINDING_TARIFF_RULING = declare(
     "tariff_classification",
@@ -22,10 +20,8 @@ BINDING_TARIFF_RULING = declare(
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
     "ruling_code:text:r authority:text:r duty_bp:bp covered_lines:count "
     "fee_cents:cents valid_from:date valid_until:date",
-    transitions=(
-        "applied>pending_authority applied>revoked pending_authority>issued "
-        "pending_authority>revoked issued>expired issued>revoked"
-    ),
+    transitions="applied>pending_authority applied>revoked pending_authority>issued "
+    "pending_authority>revoked issued>expired issued>revoked",
 )
 CLASSIFICATION_OPINION = declare(
     "tariff_classification",
@@ -43,9 +39,8 @@ TARIFF_LINE_ASSESSMENT = declare(
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
     "hs_code:text:r description:text:r quantity:count unit_value_cents:cents "
     "duty_bp:bp assessed_duty_cents:cents",
-    transitions=(
-        "draft>assessed assessed>disputed assessed>finalised disputed>assessed disputed>finalised"
-    ),
+    transitions="draft>assessed assessed>disputed assessed>finalised disputed>assessed "
+    "disputed>finalised",
 )
 DUTY_RELIEF_CLAIM = declare(
     "tariff_classification",
@@ -71,10 +66,8 @@ COMMODITY_CODE_MAPPING = declare(
     "draft,active,under_review,retired",
     "code:text:r internal_sku:text:r hs_code:text:r description:text "
     "duty_bp:bp review_cents:cents effective_from:date",
-    transitions=(
-        "draft>active draft>retired active>under_review active>retired "
-        "under_review>active under_review>retired"
-    ),
+    transitions="draft>active draft>retired active>under_review active>retired "
+    "under_review>active under_review>retired",
 )
 TARIFF_SCHEDULE_UPDATE = declare(
     "tariff_classification",
@@ -83,10 +76,8 @@ TARIFF_SCHEDULE_UPDATE = declare(
     "reference:text:r jurisdiction:text:r "
     "schedule_kind:enum:mfn|preferential|seasonal|quota:r lines_changed:count "
     "implementation_cents:cents effective_on:date",
-    transitions=(
-        "announced>reviewing announced>withdrawn reviewing>adopted "
-        "reviewing>withdrawn adopted>effective"
-    ),
+    transitions="announced>reviewing announced>withdrawn reviewing>adopted "
+    "reviewing>withdrawn adopted>effective",
 )
 
 ENTITIES = (

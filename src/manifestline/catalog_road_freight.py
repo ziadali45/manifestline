@@ -52,9 +52,8 @@ ROAD_DELIVERY_APPOINTMENT = declare(
     "haulage_order:ref:haulage_order:r reference:text:r warehouse:text:r "
     "window_on:date:r bay_number:text waiting_minutes:count "
     "detention_cents:cents",
-    transitions=(
-        "requested>confirmed requested>missed confirmed>arrived confirmed>missed arrived>completed"
-    ),
+    transitions="requested>confirmed requested>missed confirmed>arrived confirmed>missed "
+    "arrived>completed",
 )
 VEHICLE_INSPECTION = declare(
     "road_freight",

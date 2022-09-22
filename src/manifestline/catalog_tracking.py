@@ -24,9 +24,8 @@ EXCEPTION_CASE = declare(
     "shipment:ref:shipment:r "
     "kind:enum:delay|damage|shortage|documentation|customs_hold:r opened_on:date "
     "owner:text cost_cents:cents",
-    transitions=(
-        "open>investigating open>resolved open>closed investigating>resolved investigating>closed"
-    ),
+    transitions="open>investigating open>resolved open>closed investigating>resolved "
+    "investigating>closed",
 )
 ARRIVAL_NOTICE = declare(
     "tracking",
