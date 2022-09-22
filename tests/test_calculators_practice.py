@@ -2,6 +2,7 @@
 
 import pytest
 
+from conftest import refuses
 from manifestline import calculators
 from manifestline.errors import DomainError
 
@@ -118,8 +119,7 @@ def test_onboarding_risk() -> None:
 
 
 def test_negative_inputs_refused() -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("bad_value"):
         calculators.run("lease-total", {"daily_cents": -1, "days": 1, "damage_cents": 0})
-    assert caught.value.code == "bad_value"
     with pytest.raises(DomainError):
         calculators.run("road-cost-per-km", {"total_cents": 1, "distance_km": 0})

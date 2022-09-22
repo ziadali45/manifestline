@@ -2,9 +2,9 @@
 
 import pytest
 
+from conftest import refuses
 from manifestline import catalog
 from manifestline.declarations import Entity, Field, cents, declare, enum, flow, ref, text
-from manifestline.errors import DomainError
 
 
 def test_catalogue_is_valid_and_complete() -> None:
@@ -16,9 +16,8 @@ def test_catalogue_is_valid_and_complete() -> None:
 
 
 def test_unknown_entity_refused() -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_entity"):
         catalog.entity("warehouse")
-    assert caught.value.code == "unknown_entity"
 
 
 def test_field_validation() -> None:
@@ -63,9 +62,8 @@ def test_flow_and_terminal_states() -> None:
 
 def test_unknown_field_refused() -> None:
     entity = catalog.entity("shipper")
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_field"):
         entity.field("nope")
-    assert caught.value.code == "unknown_field"
     assert entity.has_field("code")
     assert not entity.has_field("nope")
 

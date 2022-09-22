@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ACTOR, make_shipment, make_shipper
+from conftest import ACTOR, make_shipment, make_shipper, refuses
 from manifestline import backup, diary, portal, porting
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -37,9 +37,8 @@ def test_export_and_parse_import_text(engine: Engine) -> None:
     assert len(rows) == 1
     with pytest.raises(DomainError):
         porting.parse_import_text("not json", max_bytes=10_000)
-    with pytest.raises(DomainError) as caught:
+    with refuses("too_large"):
         porting.parse_import_text("x" * 100, max_bytes=10)
-    assert caught.value.code == "too_large"
 
 
 def test_backup_restore_round_trip(engine: Engine, tmp_path: Path) -> None:
@@ -64,9 +63,8 @@ def test_backup_restore_round_trip(engine: Engine, tmp_path: Path) -> None:
 def test_backup_requires_permission(engine: Engine, tmp_path: Path) -> None:
     engine.create(ACTOR, "staff_member", {"code": "boss", "name": "Boss", "role": "admin"})
     engine.create("boss", "staff_member", {"code": "op1", "name": "Op", "role": "operator"})
-    with pytest.raises(DomainError) as caught:
+    with refuses("forbidden"):
         backup.create_backup(engine, "op1", tmp_path / "b.db")
-    assert caught.value.code == "forbidden"
     with pytest.raises(DomainError):
         backup.restore_backup(engine, "boss", tmp_path / "missing.db")
 
@@ -113,9 +111,8 @@ def test_share_document_scope_guard(engine: Engine) -> None:
     )
     shared = portal.share_document(engine, ACTOR, own_doc["id"], user["id"], shared_on="2027-01-10")
     assert shared["state"] == "shared"
-    with pytest.raises(DomainError) as caught:
+    with refuses("forbidden"):
         portal.share_document(engine, ACTOR, other_doc["id"], user["id"], shared_on="2027-01-10")
-    assert caught.value.code == "forbidden"
 
 
 def test_diary_entries_and_summary(engine: Engine) -> None:
