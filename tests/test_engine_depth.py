@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, make_invoice, make_shipper
+from conftest import ACTOR, make, make_invoice, make_shipper, refuses
 from manifestline import services
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -45,7 +45,7 @@ def test_failed_service_rolls_back(engine: Engine) -> None:
 
 def test_enum_and_minimum_validation(engine: Engine) -> None:
     shipper = make_shipper(engine)
-    with pytest.raises(DomainError) as caught:
+    with refuses("bad_value"):
         engine.create(
             ACTOR,
             "booking",
@@ -57,7 +57,6 @@ def test_enum_and_minimum_validation(engine: Engine) -> None:
                 "destination": "B",
             },
         )
-    assert caught.value.code == "bad_value"
     with pytest.raises(DomainError):
         engine.create(
             ACTOR,
@@ -80,7 +79,6 @@ def test_date_validation(engine: Engine) -> None:
 
 def test_all_rows_passes_read_seat(engine: Engine) -> None:
     engine.create(ACTOR, "staff_member", {"code": "boss", "name": "Boss", "role": "admin"})
-    with pytest.raises(DomainError) as caught:
+    with refuses("forbidden"):
         engine.all_rows("stranger", "shipper")
-    assert caught.value.code == "forbidden"
     assert engine.all_rows("boss", "shipper") == []
