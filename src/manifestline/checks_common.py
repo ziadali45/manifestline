@@ -7,8 +7,9 @@ Simple reconciliation checks are declared as spec rows:
 - ``("stale", name, entity, states, date_field, detail, fields, age_days)``
   — rows in ``states`` whose ``date_field`` is more than ``age_days``
   before today (``0`` means the date has passed)
-- ``("missing_ref", name, entity, states, ref_entity, ref_field, detail)``
-  — rows in ``states`` that no ``ref_entity`` row points at
+- ``("missing_ref", name, entity, states, ref_entity, ref_field, detail
+  [, ref_state])`` — rows in ``states`` that no ``ref_entity`` row
+  (optionally only those in ``ref_state``) points at
 
 Checks with genuine cross-record arithmetic stay as functions.
 """
@@ -65,10 +66,11 @@ def _stale_check(spec: Spec) -> CheckFunc:
 
 
 def _missing_ref_check(spec: Spec) -> CheckFunc:
-    _kind, name, entity, states, ref_entity, ref_field, detail = spec
+    _kind, name, entity, states, ref_entity, ref_field, detail = spec[:7]
+    ref_state = spec[7] if len(spec) > 7 else None
 
     def run(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-        referenced = engine.ref_set(actor, ref_entity, ref_field)
+        referenced = engine.ref_set(actor, ref_entity, ref_field, state=ref_state)
         return [
             finding(name, entity, row["id"], _detail(detail, row, state))
             for state in states
