@@ -2,16 +2,15 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, make, refuses
 from manifestline import reports_credit_control
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
 def test_credit_limit_review_applied_after_approval(engine: Engine) -> None:
@@ -29,9 +28,8 @@ def test_credit_limit_review_applied_after_approval(engine: Engine) -> None:
     engine.transition(ACTOR, "credit_limit_review", review["id"], "approved")
     applied = engine.transition(ACTOR, "credit_limit_review", review["id"], "applied")
     assert applied["utilisation_bp"] == 8_200
-    with pytest.raises(DomainError) as caught:
+    with refuses("unique_violation"):
         make(engine, "credit_limit_review", reference="CLR-1")
-    assert caught.value.code == "unique_violation"
 
 
 def test_dunning_letter_escalates_after_sending(engine: Engine) -> None:

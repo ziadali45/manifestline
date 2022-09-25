@@ -2,16 +2,15 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, make, refuses
 from manifestline import reports_customer_onboarding
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
 def test_onboarding_case_approved_after_documents(engine: Engine) -> None:
@@ -30,9 +29,8 @@ def test_onboarding_case_approved_after_documents(engine: Engine) -> None:
     engine.transition(ACTOR, "onboarding_case", case["id"], "under_review")
     approved = engine.transition(ACTOR, "onboarding_case", case["id"], "approved")
     assert approved["expected_monthly_cents"] == 900_000
-    with pytest.raises(DomainError) as caught:
+    with refuses("unique_violation"):
         make(engine, "onboarding_case", reference="ONB-1")
-    assert caught.value.code == "unique_violation"
 
 
 def test_kyc_document_verified_then_expires(engine: Engine) -> None:
