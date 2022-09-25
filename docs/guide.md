@@ -594,3 +594,23 @@ manifestline --db demo.db report run animal-health-pipeline
 manifestline --db demo.db report run animal-health-testing
 manifestline --db demo.db report run animal-health-movement
 ```
+
+## 36. Pharmaceutical GDP (pharma_gdp)
+
+Worked pharmaceutical gdp records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pharma_shipment --set reference=PH-100 --set product_name="insulin glargine" --set batch_number=B-4471 --set storage_class=chilled --set pallet_count=12 --set freight_cents=6850.00 --set dispatch_on=2027-04-01 --set expiry_on=2028-01-31
+manifestline --db demo.db entity create gdp_qualification --set pharma_shipment=pharma_shipment-000001 --set code=GQ-7 --set lane="Cairo to Frankfurt" --set protocol="WHO TRS 961 annex 5" --set qualified_on=2027-03-15 --set valid_until=2028-03-14 --set fee_cents=2400.00
+manifestline --db demo.db entity create temperature_mapping --set code=TM-3 --set facility="North cold store" --set sensor_count=48 --set warmest_celsius=7.8 --set coldest_celsius=2.3 --set cost_cents=1750.00 --set mapped_on=2027-03-10
+manifestline --db demo.db entity create excursion_assessment --set pharma_shipment=pharma_shipment-000001 --set reference=EX-21 --set excursion_minutes=140 --set peak_celsius=11.6 --set assessor="L. Mansour" --set cargo_value_cents=42000.00 --set raised_on=2027-04-03
+manifestline --db demo.db entity create batch_release --set pharma_shipment=pharma_shipment-000001 --set code=BR-9 --set batch_number=B-4471 --set quantity_units=96000 --set value_cents=42000.00 --set released_on=2027-04-05
+manifestline --db demo.db entity create validation_study --set code=VS-2 --set origin=EGCAI --set destination=DEFRA --set run_count=3 --set success_bp=10000 --set cost_cents=3100.00 --set started_on=2027-02-01
+manifestline --db demo.db entity create stability_budget --set pharma_shipment=pharma_shipment-000001 --set code=SB-5 --set allowed_hours=72 --set consumed_hours=19 --set remaining_bp=7361 --set opened_on=2027-04-01
+manifestline --db demo.db entity create gdp_audit --set code=GA-11 --set site_name="Alexandria depot" --set auditor="S. Farouk" --set finding_count=4 --set fee_cents=1500.00 --set audited_on=2027-03-20 --set next_due_on=2028-03-20
+manifestline --db demo.db entity transition pharma_shipment pharma_shipment-000001 qualified
+manifestline --db demo.db report run pharma-gdp-pipeline
+manifestline --db demo.db report run pharma-freight-by-storage-class
+manifestline --db demo.db report run pharma-excursion-costs
+```
