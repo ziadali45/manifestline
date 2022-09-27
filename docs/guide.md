@@ -614,3 +614,23 @@ manifestline --db demo.db report run pharma-gdp-pipeline
 manifestline --db demo.db report run pharma-freight-by-storage-class
 manifestline --db demo.db report run pharma-excursion-costs
 ```
+
+## 37. Automotive logistics (automotive_logistics)
+
+Worked automotive logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create vehicle_shipment --set reference=VS-200 --set manufacturer="Nile Motors" --set model_range="Sedan and SUV" --set vehicle_count=240 --set freight_cents=96000.00 --set origin_port=EGALY --set destination_port=DEHAM --set load_on=2027-05-01
+manifestline --db demo.db entity create vehicle_unit --set vehicle_shipment=vehicle_shipment-000001 --set code=WVWZZZ1KZAW000001 --set make_name=Nile --set model_name="Sedan LX" --set colour="pearl white" --set weight_grams=1420000 --set value_cents=18500.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create vehicle_damage_report --set vehicle_unit=vehicle_unit-000001 --set reference=VD-31 --set damage_type=dent --set severity=major --set labour_minutes=240 --set repair_cents=1450.00 --set reported_on=2027-05-03
+manifestline --db demo.db entity create car_carrier_voyage --set code=CCV-8 --set vessel_name="MV Carrier Star" --set capacity_vehicles=4200 --set loaded_vehicles=3980 --set freight_cents=125000.00 --set sail_on=2027-05-02
+manifestline --db demo.db entity create compound_storage --set vehicle_shipment=vehicle_shipment-000001 --set code=CS-14 --set compound_name="Port compound B" --set bay_count=260 --set storage_cents=3900.00 --set stored_on=2027-04-25 --set release_on=2027-05-01
+manifestline --db demo.db entity create pdi_inspection --set vehicle_unit=vehicle_unit-000001 --set code=PDI-6 --set inspector="K. Adel" --set defect_count=2 --set fee_cents=85.00 --set inspected_on=2027-04-29
+manifestline --db demo.db entity create parts_shipment --set reference=PS-77 --set supplier_name="Delta Components" --set part_number=BRK-220 --set crate_count=18 --set weight_grams=640000 --set freight_cents=2100.00 --set dispatch_on=2027-05-04
+manifestline --db demo.db entity create battery_transport_record --set vehicle_shipment=vehicle_shipment-000001 --set code=BTR-4 --set chemistry=lfp --set charge_bp=3000 --set pack_count=96 --set handling_cents=4800.00 --set declared_on=2027-04-30
+manifestline --db demo.db entity transition vehicle_shipment vehicle_shipment-000001 loaded
+manifestline --db demo.db report run automotive-pipeline
+manifestline --db demo.db report run automotive-freight-by-manufacturer
+manifestline --db demo.db report run automotive-damage-costs
+```
