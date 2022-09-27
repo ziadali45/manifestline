@@ -4,6 +4,7 @@ import inspect
 
 import pytest
 
+from conftest import refuses
 from manifestline import calculators
 from manifestline.errors import DomainError
 
