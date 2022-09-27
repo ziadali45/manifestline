@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from conftest import ACTOR, make, make_shipment
+from conftest import ACTOR, make, make_shipment, refuses
 from manifestline import services_trade
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -37,11 +37,10 @@ def test_file_and_approve_claim(engine: Engine) -> None:
 
 def test_claim_exceeds_declared_refused(engine: Engine) -> None:
     policy = _active_policy(engine)
-    with pytest.raises(DomainError) as caught:
+    with refuses("state_conflict"):
         services_trade.file_claim(
             engine, ACTOR, policy["id"], 2_000_000, incident="Loss", reported_on="2027-01-10"
         )
-    assert caught.value.code == "state_conflict"
     with pytest.raises(DomainError):
         services_trade.file_claim(
             engine, ACTOR, policy["id"], 0, incident="Loss", reported_on="2027-01-10"

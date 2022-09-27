@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from conftest import ACTOR, make, make_invoice
+from conftest import ACTOR, make, make_invoice, refuses
 from manifestline import services, services_quality
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -17,9 +17,8 @@ def test_approve_heavy_lift_guards(engine: Engine) -> None:
     )
     permit = engine.list_rows(ACTOR, "lifting_permit")[0]
     engine.transition(ACTOR, "lifting_permit", permit["id"], "granted")
-    with pytest.raises(DomainError) as caught:
+    with refuses("state_conflict"):
         services_quality.approve_heavy_lift(engine, ACTOR, lift["id"])
-    assert caught.value.code == "state_conflict"
     engine.update(ACTOR, "heavy_lift", lift["id"], {"crane_capacity_grams": 60_000_000})
     approved = services_quality.approve_heavy_lift(engine, ACTOR, lift["id"])
     assert approved["state"] == "approved"

@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, make_shipper
+from conftest import ACTOR, make, make_shipper, refuses
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
@@ -19,12 +19,10 @@ def test_create_get_list_round_trip(engine: Engine) -> None:
 
 
 def test_create_missing_and_unknown_fields(engine: Engine) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("missing_field"):
         engine.create(ACTOR, "shipper", {"code": "X"})
-    assert caught.value.code == "missing_field"
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_field"):
         engine.create(ACTOR, "shipper", {"code": "X", "name": "N", "country": "EG", "nope": 1})
-    assert caught.value.code == "unknown_field"
 
 
 def test_create_bad_values(engine: Engine) -> None:
@@ -49,9 +47,8 @@ def test_create_bad_values(engine: Engine) -> None:
 
 def test_unique_violation_is_typed(engine: Engine) -> None:
     make_shipper(engine, code="DUP")
-    with pytest.raises(DomainError) as caught:
+    with refuses("unique_violation"):
         make_shipper(engine, code="DUP")
-    assert caught.value.code == "unique_violation"
 
 
 def test_update_and_terminal_guard(engine: Engine) -> None:
@@ -60,27 +57,23 @@ def test_update_and_terminal_guard(engine: Engine) -> None:
     assert updated["city"] == "Alexandria"
     engine.transition(ACTOR, "shipper", shipper["id"], "suspended")
     engine.transition(ACTOR, "shipper", shipper["id"], "closed")
-    with pytest.raises(DomainError) as caught:
+    with refuses("state_conflict"):
         engine.update(ACTOR, "shipper", shipper["id"], {"city": "Cairo"})
-    assert caught.value.code == "state_conflict"
 
 
 def test_transition_rules(engine: Engine) -> None:
     booking = make(engine, "booking")
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, "booking", booking["id"], "completed")
-    assert caught.value.code == "invalid_transition"
     with pytest.raises(DomainError):
         engine.transition(ACTOR, "booking", booking["id"], "flying")
-    with pytest.raises(DomainError) as caught:
+    with refuses("not_found"):
         engine.transition(ACTOR, "booking", "booking-999999", "confirmed")
-    assert caught.value.code == "not_found"
 
 
 def test_get_not_found(engine: Engine) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("not_found"):
         engine.get(ACTOR, "shipper", "shipper-999999")
-    assert caught.value.code == "not_found"
 
 
 def test_audit_trail_records_mutations(engine: Engine) -> None:
@@ -108,8 +101,7 @@ def test_find_in_and_aggregates(engine: Engine) -> None:
 
 
 def test_actor_required(engine: Engine) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("actor_required"):
         engine.create("", "shipper", {"code": "X", "name": "N", "country": "EG"})
-    assert caught.value.code == "actor_required"
     with pytest.raises(DomainError):
         engine.list_rows("  ", "shipper")
