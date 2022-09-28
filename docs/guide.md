@@ -634,3 +634,23 @@ manifestline --db demo.db report run automotive-pipeline
 manifestline --db demo.db report run automotive-freight-by-manufacturer
 manifestline --db demo.db report run automotive-damage-costs
 ```
+
+## 38. Tank containers (tank_containers)
+
+Worked tank containers records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tank_unit --set code=TCLU-1001 --set capacity_litres=26000 --set lining=stainless --set tare_grams=3850000 --set purchase_cents=42000.00 --set built_on=2024-06-15
+manifestline --db demo.db entity create tank_booking --set reference=TB-300 --set tank_unit=tank_unit-000001 --set cargo_name="caustic soda solution" --set hazard_class=8 --set freight_cents=5400.00 --set load_on=2027-06-01
+manifestline --db demo.db entity create tank_cleaning_record --set tank_unit=tank_unit-000001 --set code=TC-18 --set previous_cargo="palm oil" --set wash_type=steam --set residue_ppm=12 --set cost_cents=950.00 --set cleaned_on=2027-05-28
+manifestline --db demo.db entity create tank_heating_record --set tank_booking=tank_booking-000001 --set code=TH-9 --set target_celsius=60.0 --set steam_hours=14 --set heating_cents=720.00 --set started_on=2027-06-02
+manifestline --db demo.db entity create tank_periodic_test --set tank_unit=tank_unit-000001 --set code=TPT-5 --set test_type=hydraulic --set pressure_bar=6 --set fee_cents=1100.00 --set tested_on=2027-05-20 --set next_due_on=2032-05-20
+manifestline --db demo.db entity create tank_repair_order --set tank_unit=tank_unit-000001 --set reference=TRO-12 --set defect="valve seat corrosion" --set labour_minutes=360 --set repair_cents=2300.00 --set raised_on=2027-05-22
+manifestline --db demo.db entity create tank_lease --set tank_unit=tank_unit-000001 --set reference=TL-40 --set lessee_name="Chembulk Trading" --set daily_rate_cents=18.50 --set deposit_cents=5000.00 --set start_on=2027-06-01 --set end_on=2028-05-31
+manifestline --db demo.db entity create cargo_residue_disposal --set tank_cleaning_record=tank_cleaning_record-000001 --set code=CRD-3 --set waste_type=oily_water --set quantity_grams=820000 --set disposal_cents=640.00 --set disposed_on=2027-05-29
+manifestline --db demo.db entity transition tank_unit tank_unit-000001 leased
+manifestline --db demo.db report run tank-pipeline
+manifestline --db demo.db report run tank-freight-by-cargo
+manifestline --db demo.db report run tank-maintenance-costs
+```
