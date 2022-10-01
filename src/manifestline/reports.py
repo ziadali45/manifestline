@@ -39,6 +39,7 @@ from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
 from manifestline import reports_tariff_classification as _tariff_classification
@@ -223,5 +224,6 @@ for _module in (
     _pharma_gdp,
     _automotive_logistics,
     _tank_containers,
+    _steel_products,
 ):
     REGISTRY.update(_module.REGISTRY)
