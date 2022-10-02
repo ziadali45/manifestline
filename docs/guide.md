@@ -654,3 +654,23 @@ manifestline --db demo.db report run tank-pipeline
 manifestline --db demo.db report run tank-freight-by-cargo
 manifestline --db demo.db report run tank-maintenance-costs
 ```
+
+## 39. Steel products (steel_products)
+
+Worked steel products records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create steel_shipment --set reference=ST-400 --set product_form=coil --set grade_name=S355JR --set weight_grams=2400000000 --set freight_cents=72000.00 --set load_on=2027-07-01
+manifestline --db demo.db entity create steel_coil --set steel_shipment=steel_shipment-000001 --set code=COIL-8801 --set width_mm=1500 --set thickness_mm=6 --set weight_grams=18500000 --set value_cents=14200.00 --set received_on=2027-06-28
+manifestline --db demo.db entity create mill_certificate --set steel_shipment=steel_shipment-000001 --set reference=MC-61 --set mill_name="Delta Steelworks" --set heat_number=H-99213 --set tensile_mpa=510 --set handling_cents=120.00 --set issued_on=2027-06-27
+manifestline --db demo.db entity create steel_bundle --set steel_shipment=steel_shipment-000001 --set code=BND-22 --set piece_count=48 --set length_mm=12000 --set weight_grams=9600000 --set packing_cents=850.00
+manifestline --db demo.db entity create rust_damage_claim --set steel_shipment=steel_shipment-000001 --set reference=RDC-7 --set affected_coils=5 --set corrosion_bp=1800 --set claim_cents=6400.00 --set reported_on=2027-07-06
+manifestline --db demo.db entity create steel_storage_lot --set steel_shipment=steel_shipment-000001 --set code=SSL-15 --set warehouse_name="Harbour shed 4" --set bay_count=30 --set storage_cents=2750.00 --set stored_on=2027-06-29
+manifestline --db demo.db entity create steel_quality_test --set steel_coil=steel_coil-000001 --set code=SQT-10 --set test_type=ultrasonic --set sample_count=12 --set fee_cents=460.00 --set tested_on=2027-06-30
+manifestline --db demo.db entity create steel_cutting_order --set steel_coil=steel_coil-000001 --set reference=SCO-33 --set target_width_mm=750 --set pieces_produced=2 --set scrap_grams=180000 --set cutting_cents=390.00 --set requested_on=2027-07-02
+manifestline --db demo.db entity transition steel_shipment steel_shipment-000001 loaded
+manifestline --db demo.db report run steel-pipeline
+manifestline --db demo.db report run steel-freight-by-product-form
+manifestline --db demo.db report run steel-claim-costs
+```
