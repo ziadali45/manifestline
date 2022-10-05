@@ -674,3 +674,23 @@ manifestline --db demo.db report run steel-pipeline
 manifestline --db demo.db report run steel-freight-by-product-form
 manifestline --db demo.db report run steel-claim-costs
 ```
+
+## 40. Timber and forest products (timber_forest)
+
+Worked timber and forest products records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create timber_shipment --set reference=TS-100 --set species=pine --set origin_forest="Karelia concession 4" --set log_count=840 --set freight_cents=4200.00 --set load_on=2027-03-01
+manifestline --db demo.db entity create harvest_permit --set timber_shipment=timber_shipment-000001 --set reference=HP-21 --set issuing_authority="Regional Forestry Office" --set concession_code=KAR-04 --set concession_area_hectares=240 --set valid_from=2027-01-01 --set valid_until=2027-12-31 --set fee_cents=150.00
+manifestline --db demo.db entity create log_scaling_record --set timber_shipment=timber_shipment-000001 --set code=LS-7 --set scaler="J. Novak" --set log_count=840 --set gross_volume_centi=61250 --set defect_bp=450 --set scaling_cents=280.00 --set scaled_on=2027-02-20
+manifestline --db demo.db entity create forest_health_certificate --set timber_shipment=timber_shipment-000001 --set reference=FHC-3 --set treatment=heat --set inspector="A. Lindqvist" --set issued_on=2027-02-22 --set expires_on=2027-05-22 --set fee_cents=95.00
+manifestline --db demo.db entity create chain_of_custody_record --set timber_shipment=timber_shipment-000001 --set reference=COC-9 --set scheme=fsc --set custodian="North Timber Oy" --set transfer_on=2027-02-24 --set audit_cents=320.00
+manifestline --db demo.db entity create kiln_drying_batch --set timber_shipment=timber_shipment-000001 --set code=KD-12 --set target_moisture_bp=1200 --set starting_moisture_bp=3800 --set duration_hours=96 --set drying_cents=540.00 --set started_on=2027-02-10
+manifestline --db demo.db entity create timber_grading_report --set timber_shipment=timber_shipment-000001 --set code=TG-5 --set grade=a --set grader="P. Saarinen" --set board_count=3200 --set rejected_count=47 --set fee_cents=90.00 --set graded_on=2027-02-18
+manifestline --db demo.db entity create log_yard_receipt --set timber_shipment=timber_shipment-000001 --set reference=LYR-31 --set yard_name="Portside Log Yard" --set received_log_count=838 --set moisture_bp=2100 --set received_on=2027-02-27 --set storage_cents=175.00
+manifestline --db demo.db entity transition timber_shipment timber_shipment-000001 confirmed
+manifestline --db demo.db report run timber-forest-pipeline
+manifestline --db demo.db report run timber-freight-by-species
+manifestline --db demo.db report run timber-compliance-costs
+```
