@@ -694,3 +694,23 @@ manifestline --db demo.db report run timber-forest-pipeline
 manifestline --db demo.db report run timber-freight-by-species
 manifestline --db demo.db report run timber-compliance-costs
 ```
+
+## 41. Fresh produce (fresh_produce)
+
+Worked fresh produce records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create produce_shipment --set reference=PS-100 --set commodity=mango --set variety=Keitt --set harvest_on=2027-03-01 --set freight_cents=3800.00 --set load_on=2027-03-03
+manifestline --db demo.db entity create produce_harvest_lot --set produce_shipment=produce_shipment-000001 --set code=PHL-7 --set grower_name="Nile Valley Farms" --set field_code=NV-14 --set harvested_on=2027-03-01 --set crate_count=1200 --set net_grams=6000000
+manifestline --db demo.db entity create packhouse_grading_record --set produce_shipment=produce_shipment-000001 --set code=PGR-4 --set grader="S. Otieno" --set grade=premium --set sampled_count=400 --set rejected_count=18 --set fee_cents=110.00 --set graded_on=2027-03-02
+manifestline --db demo.db entity create produce_precooling_record --set produce_shipment=produce_shipment-000001 --set code=PPC-2 --set target_celsius=12.0 --set started_on=2027-03-02 --set duration_minutes=240 --set energy_kwh=130 --set cost_cents=195.00
+manifestline --db demo.db entity create shelf_life_assessment --set produce_shipment=produce_shipment-000001 --set reference=SLA-6 --set assessor="R. Costa" --set remaining_days=21 --set ripeness_bp=4200 --set assessed_on=2027-03-02 --set assessment_cents=85.00
+manifestline --db demo.db entity create produce_quality_claim --set produce_shipment=produce_shipment-000001 --set reference=PQC-3 --set defect=bruising --set affected_crates=12 --set claim_cents=750.00 --set detected_on=2027-03-10
+manifestline --db demo.db entity create ethylene_control_record --set produce_shipment=produce_shipment-000001 --set code=ECR-8 --set method=scrubber --set ethylene_ppm_tenths=35 --set replaced_on=2027-03-03 --set cost_cents=62.00
+manifestline --db demo.db entity create produce_dispatch_note --set produce_shipment=produce_shipment-000001 --set reference=PDN-19 --set vehicle_plate=TRK-4821 --set dispatched_on=2027-03-03 --set crate_count=1180 --set seal_number=SEAL-9917 --set dispatch_cents=460.00
+manifestline --db demo.db entity transition produce_shipment produce_shipment-000001 confirmed
+manifestline --db demo.db report run fresh-produce-pipeline
+manifestline --db demo.db report run fresh-produce-freight-by-commodity
+manifestline --db demo.db report run fresh-produce-quality-costs
+```
