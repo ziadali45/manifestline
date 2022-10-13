@@ -24,6 +24,7 @@ from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
+from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_freight_audit as _freight_audit
@@ -229,5 +230,6 @@ for _module in (
     _steel_products,
     _timber_forest,
     _fresh_produce,
+    _exhibition_freight,
 ):
     REGISTRY.update(_module.REGISTRY)
