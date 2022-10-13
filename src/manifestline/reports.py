@@ -43,6 +43,7 @@ from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
 from manifestline import reports_tariff_classification as _tariff_classification
+from manifestline import reports_timber_forest as _timber_forest
 from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline.engine import Engine
@@ -225,5 +226,6 @@ for _module in (
     _automotive_logistics,
     _tank_containers,
     _steel_products,
+    _timber_forest,
 ):
     REGISTRY.update(_module.REGISTRY)
