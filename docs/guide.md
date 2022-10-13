@@ -714,3 +714,23 @@ manifestline --db demo.db report run fresh-produce-pipeline
 manifestline --db demo.db report run fresh-produce-freight-by-commodity
 manifestline --db demo.db report run fresh-produce-quality-costs
 ```
+
+## 42. Exhibition freight (exhibition_freight)
+
+Worked exhibition freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create exhibition_shipment --set reference=EXS-100 --set exhibitor_name="Atlas Machinery" --set fair_name="Hannover Messe" --set venue_city=Hanover --set freight_cents=6400.00 --set load_on=2027-04-10
+manifestline --db demo.db entity create exhibition_stand_plan --set exhibition_shipment=exhibition_shipment-000001 --set code=ESP-4 --set hall_name="Hall 9" --set stand_number=B-214 --set floor_area_centi=4800 --set build_on=2027-04-14 --set dismantle_on=2027-04-24 --set plan_cents=880.00
+manifestline --db demo.db entity create exhibit_crate_record --set exhibition_shipment=exhibition_shipment-000001 --set code=ECR-11 --set crate_label=ATLAS-01 --set contents_summary="demo press unit" --set gross_grams=1250000 --set length_mm=2400 --set width_mm=1200 --set value_cents=85000.00
+manifestline --db demo.db entity create exhibition_customs_entry --set exhibition_shipment=exhibition_shipment-000001 --set reference=ECE-7 --set entry_kind=ata_carnet --set broker_name="Fair Customs GmbH" --set lodged_on=2027-04-08 --set duty_cents=0.00 --set reexport_due_on=2027-10-08
+manifestline --db demo.db entity create venue_delivery_slot --set exhibition_shipment=exhibition_shipment-000001 --set code=VDS-22 --set venue_name=Messegelande --set slot_on=2027-04-14 --set slot_start="08:30" --set dock_number=D-6 --set slot_fee_cents=140.00
+manifestline --db demo.db entity create exhibit_condition_report --set exhibition_shipment=exhibition_shipment-000001 --set exhibit_crate_record=exhibit_crate_record-000001 --set code=ECND-3 --set inspector="K. Weber" --set condition=scuffed --set photo_count=14 --set reported_on=2027-04-16 --set fee_cents=75.00
+manifestline --db demo.db entity create exhibition_insurance_cover --set exhibition_shipment=exhibition_shipment-000001 --set reference=EIC-5 --set insurer_name="Meridian Marine" --set insured_value_cents=85000.00 --set premium_cents=1275.00 --set cover_from=2027-04-10 --set cover_until=2027-05-10
+manifestline --db demo.db entity create stand_installation_order --set exhibition_shipment=exhibition_shipment-000001 --set reference=SIO-16 --set contractor_name="Standbau Nord" --set install_on=2027-04-14 --set crew_count=6 --set installation_cents=2100.00
+manifestline --db demo.db entity transition exhibition_shipment exhibition_shipment-000001 confirmed
+manifestline --db demo.db report run exhibition-freight-pipeline
+manifestline --db demo.db report run exhibition-freight-by-fair
+manifestline --db demo.db report run exhibition-cover-costs
+```
