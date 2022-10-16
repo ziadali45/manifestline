@@ -22,6 +22,7 @@ from manifestline import reports_cross_trade as _cross_trade
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_electronic_bl as _electronic_bl
+from manifestline import reports_energy_projects as _energy_projects
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_exhibition_freight as _exhibition_freight
@@ -233,5 +234,6 @@ for _module in (
     _fresh_produce,
     _exhibition_freight,
     _humanitarian_relief,
+    _energy_projects,
 ):
     REGISTRY.update(_module.REGISTRY)
