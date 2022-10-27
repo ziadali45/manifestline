@@ -27,6 +27,7 @@ from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_freight_audit as _freight_audit
+from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_operations as _operations
 from manifestline import reports_origin_certification as _origin_certification
@@ -227,5 +228,6 @@ for _module in (
     _tank_containers,
     _steel_products,
     _timber_forest,
+    _fresh_produce,
 ):
     REGISTRY.update(_module.REGISTRY)
