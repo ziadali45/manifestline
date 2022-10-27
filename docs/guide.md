@@ -774,3 +774,23 @@ manifestline --db demo.db report run energy-project-pipeline
 manifestline --db demo.db report run energy-freight-by-sector
 manifestline --db demo.db report run energy-lift-and-loadout-costs
 ```
+
+## 45. Mining logistics (mining_logistics)
+
+Worked mining logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create mining_freight_programme --set code=MFP-1 --set mine_name="Eastern Desert gold mine" --set commodity=gold --set annual_tonnes=420000 --set contract_cents=3850000.00 --set starts_on=2027-01-15 --set ends_on=2029-12-31
+manifestline --db demo.db entity create ore_export_shipment --set mining_freight_programme=mining_freight_programme-000001 --set reference=ORE-100 --set load_port=Safaga --set discharge_port=Rotterdam --set tonnes=55000 --set moisture_bp=840 --set freight_cents=1980000.00 --set load_on=2027-04-12
+manifestline --db demo.db entity create concentrate_lot --set mining_freight_programme=mining_freight_programme-000001 --set code=CL-44 --set grade_bp=2850 --set moisture_bp=900 --set weight_grams=24000000000 --set value_cents=2640000.00 --set sampled_on=2027-04-02
+manifestline --db demo.db entity create mining_equipment_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=MED-12 --set equipment_name="large wheel loader" --set unit_count=3 --set weight_grams=580000000 --set freight_cents=146000.00 --set eta_on=2027-05-19
+manifestline --db demo.db entity create reagent_supply_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=RSD-8 --set reagent_name="sodium cyanide briquettes" --set drum_count=720 --set hazmat_class="UN1689 class 6.1" --set freight_cents=63500.00 --set deliver_on=2027-04-25
+manifestline --db demo.db entity create mine_fuel_delivery --set mining_freight_programme=mining_freight_programme-000001 --set reference=MFD-63 --set fuel_type=diesel --set litres=180000 --set tanker_count=6 --set cost_cents=162000.00 --set deliver_on=2027-04-08
+manifestline --db demo.db entity create assay_sample_consignment --set mining_freight_programme=mining_freight_programme-000001 --set code=ASC-27 --set sample_count=480 --set lab_name="Alexandria assay laboratory" --set weight_grams=960000 --set courier_cents=2850.00 --set dispatched_on=2027-04-05
+manifestline --db demo.db entity create camp_supply_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=CSD-15 --set ration_days=30 --set headcount=850 --set pallet_count=64 --set freight_cents=49700.00 --set deliver_on=2027-04-18
+manifestline --db demo.db entity transition mining_freight_programme mining_freight_programme-000001 active
+manifestline --db demo.db report run mining-logistics-pipeline
+manifestline --db demo.db report run mining-freight-by-commodity
+manifestline --db demo.db report run mining-cargo-values
+```
