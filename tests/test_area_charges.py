@@ -1,12 +1,11 @@
 """Outcome tests for the charges catalogue area."""
 
-from conftest import assert_behaviour
+from conftest import 
 from manifestline.engine import Engine
 
 
-def test_charge_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_charge_behaviour(behaviour) -> None:
+    behaviour(
         "charge",
         "invoiced>approved",
         kind="freight",
@@ -15,9 +14,8 @@ def test_charge_behaviour(engine: Engine) -> None:
     )
 
 
-def test_charge_line_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_charge_line_behaviour(behaviour) -> None:
+    behaviour(
         "charge_line",
         "open>closed",
         description="charge_line description",
@@ -26,9 +24,8 @@ def test_charge_line_behaviour(engine: Engine) -> None:
     )
 
 
-def test_invoice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_invoice_behaviour(behaviour) -> None:
+    behaviour(
         "invoice",
         "part_paid>issued",
         number="INVOICE-D1",
@@ -39,9 +36,8 @@ def test_invoice_behaviour(engine: Engine) -> None:
     )
 
 
-def test_invoice_line_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_invoice_line_behaviour(behaviour) -> None:
+    behaviour(
         "invoice_line",
         "open>closed",
         description="invoice_line description",
@@ -49,9 +45,8 @@ def test_invoice_line_behaviour(engine: Engine) -> None:
     )
 
 
-def test_payment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_payment_behaviour(behaviour) -> None:
+    behaviour(
         "payment",
         "bounced>cleared",
         amount_cents=168500,
@@ -61,9 +56,8 @@ def test_payment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_credit_note_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_credit_note_behaviour(behaviour) -> None:
+    behaviour(
         "credit_note",
         "applied>issued",
         number="CREDIT_NOTE-D1",
@@ -73,9 +67,8 @@ def test_credit_note_behaviour(engine: Engine) -> None:
     )
 
 
-def test_disbursement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_disbursement_behaviour(behaviour) -> None:
+    behaviour(
         "disbursement",
         "recovered>paid",
         payee="disbursement payee",
@@ -84,9 +77,8 @@ def test_disbursement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exchange_rate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exchange_rate_behaviour(behaviour) -> None:
+    behaviour(
         "exchange_rate",
         "active>superseded",
         currency="exchange_rate currency",

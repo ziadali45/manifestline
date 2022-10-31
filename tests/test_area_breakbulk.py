@@ -1,13 +1,12 @@
 """Outcome tests for the breakbulk catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_breakbulk import REGISTRY
 
 
-def test_breakbulk_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_breakbulk_booking_behaviour(behaviour) -> None:
+    behaviour(
         "breakbulk_booking",
         "loaded>confirmed",
         reference="BB-100",
@@ -21,9 +20,8 @@ def test_breakbulk_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_stowage_plan_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_stowage_plan_behaviour(behaviour) -> None:
+    behaviour(
         "stowage_plan",
         "executed>approved",
         code="STW-3",
@@ -35,9 +33,8 @@ def test_stowage_plan_behaviour(engine: Engine) -> None:
     )
 
 
-def test_lift_plan_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lift_plan_behaviour(behaviour) -> None:
+    behaviour(
         "lift_plan",
         "landed>rigged",
         code="LFT-9",
@@ -50,9 +47,8 @@ def test_lift_plan_behaviour(engine: Engine) -> None:
     )
 
 
-def test_dunnage_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_dunnage_record_behaviour(behaviour) -> None:
+    behaviour(
         "dunnage_record",
         "installed>delivered",
         code="DUN-14",
@@ -63,9 +59,8 @@ def test_dunnage_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_lashing_certificate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lashing_certificate_behaviour(behaviour) -> None:
+    behaviour(
         "lashing_certificate",
         "expired>signed",
         reference="LASH-21",
@@ -77,9 +72,8 @@ def test_lashing_certificate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_breakbulk_tally_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_breakbulk_tally_behaviour(behaviour) -> None:
+    behaviour(
         "breakbulk_tally",
         "closed>reconciled",
         code="TLY-6",
@@ -90,9 +84,8 @@ def test_breakbulk_tally_behaviour(engine: Engine) -> None:
     )
 
 
-def test_hold_cleaning_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_hold_cleaning_order_behaviour(behaviour) -> None:
+    behaviour(
         "hold_cleaning_order",
         "inspected>in_progress",
         code="HCO-4",
@@ -103,9 +96,8 @@ def test_hold_cleaning_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_breakbulk_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_breakbulk_claim_behaviour(behaviour) -> None:
+    behaviour(
         "breakbulk_claim",
         "settled>investigating",
         reference="BBC-2",
