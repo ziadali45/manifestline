@@ -1,13 +1,12 @@
 """Outcome tests for the animal_health catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_animal_health import REGISTRY
 
 
-def test_animal_health_certificate_application_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_animal_health_certificate_application_behaviour(behaviour) -> None:
+    behaviour(
         "animal_health_certificate_application",
         "certified>submitted",
         reference="AHC-100",
@@ -20,9 +19,8 @@ def test_animal_health_certificate_application_behaviour(engine: Engine) -> None
     )
 
 
-def test_veterinary_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_veterinary_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "veterinary_inspection",
         "passed>examining",
         code="VET-31",
@@ -34,9 +32,8 @@ def test_veterinary_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_animal_quarantine_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_animal_quarantine_record_behaviour(behaviour) -> None:
+    behaviour(
         "animal_quarantine_record",
         "in_quarantine>admitted",
         reference="AQR-9",
@@ -48,9 +45,8 @@ def test_animal_quarantine_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_disease_test_result_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_disease_test_result_behaviour(behaviour) -> None:
+    behaviour(
         "disease_test_result",
         "reported>at_lab",
         reference="DTR-44",
@@ -62,9 +58,8 @@ def test_disease_test_result_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vaccination_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vaccination_record_behaviour(behaviour) -> None:
+    behaviour(
         "vaccination_record",
         "certified>administered",
         reference="VAC-17",
@@ -77,9 +72,8 @@ def test_vaccination_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_livestock_movement_permit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_livestock_movement_permit_behaviour(behaviour) -> None:
+    behaviour(
         "livestock_movement_permit",
         "active>approved",
         reference="LMP-2027-061",
@@ -93,9 +87,8 @@ def test_livestock_movement_permit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_animal_welfare_check_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_animal_welfare_check_behaviour(behaviour) -> None:
+    behaviour(
         "animal_welfare_check",
         "passed>checking",
         code="AWC-12",
@@ -108,9 +101,8 @@ def test_animal_welfare_check_behaviour(engine: Engine) -> None:
     )
 
 
-def test_disease_outbreak_notification_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_disease_outbreak_notification_behaviour(behaviour) -> None:
+    behaviour(
         "disease_outbreak_notification",
         "under_control>notified",
         reference="DON-3",

@@ -1,13 +1,12 @@
 """Outcome tests for the automotive_logistics catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_automotive_logistics import REGISTRY
 
 
-def test_vehicle_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vehicle_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "vehicle_shipment",
         "delivered>loaded",
         reference="VS-200",
@@ -21,9 +20,8 @@ def test_vehicle_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vehicle_unit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vehicle_unit_behaviour(behaviour) -> None:
+    behaviour(
         "vehicle_unit",
         "delivered>inspected",
         code="WVWZZZ1KZAW000001",
@@ -36,9 +34,8 @@ def test_vehicle_unit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vehicle_damage_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vehicle_damage_report_behaviour(behaviour) -> None:
+    behaviour(
         "vehicle_damage_report",
         "closed>assessed",
         reference="VD-31",
@@ -50,9 +47,8 @@ def test_vehicle_damage_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_car_carrier_voyage_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_car_carrier_voyage_behaviour(behaviour) -> None:
+    behaviour(
         "car_carrier_voyage",
         "completed>loading",
         code="CCV-8",
@@ -64,9 +60,8 @@ def test_car_carrier_voyage_behaviour(engine: Engine) -> None:
     )
 
 
-def test_compound_storage_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_compound_storage_behaviour(behaviour) -> None:
+    behaviour(
         "compound_storage",
         "released>stored",
         code="CS-14",
@@ -78,9 +73,8 @@ def test_compound_storage_behaviour(engine: Engine) -> None:
     )
 
 
-def test_pdi_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pdi_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "pdi_inspection",
         "passed>inspecting",
         code="PDI-6",
@@ -91,9 +85,8 @@ def test_pdi_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_parts_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_parts_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "parts_shipment",
         "delivered>dispatched",
         reference="PS-77",
@@ -106,9 +99,8 @@ def test_parts_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_battery_transport_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_battery_transport_record_behaviour(behaviour) -> None:
+    behaviour(
         "battery_transport_record",
         "delivered>approved",
         code="BTR-4",

@@ -1,13 +1,12 @@
 """Outcome tests for the bonded_operations catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_bonded_operations import REGISTRY
 
 
-def test_bonded_warehouse_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_warehouse_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_warehouse",
         "active>licensed",
         code="BW-HAM1",
@@ -20,9 +19,8 @@ def test_bonded_warehouse_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bonded_stock_lot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_stock_lot_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_stock_lot",
         "released>in_bond",
         reference="BSL-100",
@@ -34,9 +32,8 @@ def test_bonded_stock_lot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bonded_release_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_release_order_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_release_order",
         "released>approved",
         reference="BRO-31",
@@ -46,9 +43,8 @@ def test_bonded_release_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bond_guarantee_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bond_guarantee_record_behaviour(behaviour) -> None:
+    behaviour(
         "bond_guarantee_record",
         "called>active",
         reference="BGR-9",
@@ -58,9 +54,8 @@ def test_bond_guarantee_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bonded_stock_count_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_stock_count_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_stock_count",
         "reconciled>counting",
         code="BSC-Q1",
@@ -72,9 +67,8 @@ def test_bonded_stock_count_behaviour(engine: Engine) -> None:
     )
 
 
-def test_duty_suspension_entry_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_duty_suspension_entry_behaviour(behaviour) -> None:
+    behaviour(
         "duty_suspension_entry",
         "acquitted>accepted",
         reference="DSE-44",
@@ -84,9 +78,8 @@ def test_duty_suspension_entry_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bonded_transfer_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_transfer_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_transfer",
         "in_transit>approved",
         reference="BT-12",
@@ -96,9 +89,8 @@ def test_bonded_transfer_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bonded_compliance_audit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bonded_compliance_audit_behaviour(behaviour) -> None:
+    behaviour(
         "bonded_compliance_audit",
         "findings_raised>in_progress",
         code="BCA-2027",

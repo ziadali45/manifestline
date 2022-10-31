@@ -1,12 +1,11 @@
 """Outcome tests for the bookings catalogue area."""
 
-from conftest import assert_behaviour
+from conftest import 
 from manifestline.engine import Engine
 
 
-def test_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_booking_behaviour(behaviour) -> None:
+    behaviour(
         "booking",
         "completed>confirmed",
         reference="BOOKING-D1",
@@ -19,9 +18,8 @@ def test_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_booking_leg_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_booking_leg_behaviour(behaviour) -> None:
+    behaviour(
         "booking_leg",
         "departed>booked",
         origin="booking_leg origin",
@@ -31,9 +29,8 @@ def test_booking_leg_behaviour(engine: Engine) -> None:
     )
 
 
-def test_space_request_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_space_request_behaviour(behaviour) -> None:
+    behaviour(
         "space_request",
         "waitlisted>granted",
         containers=6,
@@ -42,9 +39,8 @@ def test_space_request_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rate_quote_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rate_quote_behaviour(behaviour) -> None:
+    behaviour(
         "rate_quote",
         "accepted>sent",
         reference="RATE_QUOTE-D1",
@@ -57,9 +53,8 @@ def test_rate_quote_behaviour(engine: Engine) -> None:
     )
 
 
-def test_quote_line_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_quote_line_behaviour(behaviour) -> None:
+    behaviour(
         "quote_line",
         "open>closed",
         description="quote_line description",
@@ -68,9 +63,8 @@ def test_quote_line_behaviour(engine: Engine) -> None:
     )
 
 
-def test_booking_amendment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_booking_amendment_behaviour(behaviour) -> None:
+    behaviour(
         "booking_amendment",
         "rejected>approved",
         field_name="booking_amendment field_name",
@@ -80,9 +74,8 @@ def test_booking_amendment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_equipment_request_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_equipment_request_behaviour(behaviour) -> None:
+    behaviour(
         "equipment_request",
         "rejected>allocated",
         equipment_type="20gp",
@@ -91,9 +84,8 @@ def test_equipment_request_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cut_off_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cut_off_behaviour(behaviour) -> None:
+    behaviour(
         "cut_off",
         "waived>passed",
         kind="documentation",
