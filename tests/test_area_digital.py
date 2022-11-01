@@ -1,12 +1,8 @@
 """Outcome tests for the digital catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_edi_message_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_edi_message_behaviour(behaviour) -> None:
+    behaviour(
         "edi_message",
         "acknowledged>sent",
         reference="EDI_MESSAGE-D1",
@@ -16,9 +12,8 @@ def test_edi_message_behaviour(engine: Engine) -> None:
     )
 
 
-def test_integration_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_integration_behaviour(behaviour) -> None:
+    behaviour(
         "integration",
         "paused>active",
         code="INTEGRATION-D1",
@@ -27,9 +22,8 @@ def test_integration_behaviour(engine: Engine) -> None:
     )
 
 
-def test_data_feed_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_data_feed_behaviour(behaviour) -> None:
+    behaviour(
         "data_feed",
         "closed>paused",
         code="DATA_FEED-D1",
@@ -38,9 +32,8 @@ def test_data_feed_behaviour(engine: Engine) -> None:
     )
 
 
-def test_mapping_rule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_mapping_rule_behaviour(behaviour) -> None:
+    behaviour(
         "mapping_rule",
         "retired>active",
         source_field="mapping_rule source_field",
@@ -48,15 +41,14 @@ def test_mapping_rule_behaviour(engine: Engine) -> None:
     )
 
 
-def test_sync_run_behaviour(engine: Engine) -> None:
+def test_sync_run_behaviour(behaviour) -> None:
     assert_behaviour(
         engine, "sync_run", "running>completed", started_on="2027-04-05", records=8, errors=8
     )
 
 
-def test_api_client_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_api_client_behaviour(behaviour) -> None:
+    behaviour(
         "api_client",
         "closed>suspended",
         code="API_CLIENT-D1",
@@ -65,9 +57,8 @@ def test_api_client_behaviour(engine: Engine) -> None:
     )
 
 
-def test_file_transfer_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_file_transfer_behaviour(behaviour) -> None:
+    behaviour(
         "file_transfer",
         "received>sent",
         partner="file_transfer partner",
@@ -77,9 +68,8 @@ def test_file_transfer_behaviour(engine: Engine) -> None:
     )
 
 
-def test_system_incident_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_system_incident_behaviour(behaviour) -> None:
+    behaviour(
         "system_incident",
         "resolved>investigating",
         title="system_incident title",

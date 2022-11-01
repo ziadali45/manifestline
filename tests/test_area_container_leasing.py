@@ -1,13 +1,12 @@
 """Outcome tests for the container_leasing catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_container_leasing import lease_damage_costs, lease_pipeline, lease_revenue
 
 
-def test_lease_agreement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_agreement_behaviour(behaviour) -> None:
+    behaviour(
         "lease_agreement",
         "expired>signed",
         reference="LA-2027-05",
@@ -20,9 +19,8 @@ def test_lease_agreement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_container_lease_unit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_container_lease_unit_behaviour(behaviour) -> None:
+    behaviour(
         "container_lease_unit",
         "damaged>on_hire",
         code="CLU-1001",
@@ -32,9 +30,8 @@ def test_container_lease_unit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_lease_invoice_run_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_invoice_run_behaviour(behaviour) -> None:
+    behaviour(
         "lease_invoice_run",
         "void>generated",
         number="LIR-2027-03",
@@ -44,9 +41,8 @@ def test_lease_invoice_run_behaviour(engine: Engine) -> None:
     )
 
 
-def test_damage_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_damage_survey_behaviour(behaviour) -> None:
+    behaviour(
         "damage_survey",
         "disputed>surveyed",
         reference="DS-88",
@@ -58,9 +54,8 @@ def test_damage_survey_behaviour(engine: Engine) -> None:
     )
 
 
-def test_repair_estimate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_repair_estimate_behaviour(behaviour) -> None:
+    behaviour(
         "repair_estimate",
         "completed>sent",
         reference="RE-88",
@@ -72,9 +67,8 @@ def test_repair_estimate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_offhire_notice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_offhire_notice_behaviour(behaviour) -> None:
+    behaviour(
         "offhire_notice",
         "disputed>acknowledged",
         reference="OHN-41",
@@ -85,9 +79,8 @@ def test_offhire_notice_behaviour(engine: Engine) -> None:
     )
 
 
-def test_interchange_receipt_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_interchange_receipt_behaviour(behaviour) -> None:
+    behaviour(
         "interchange_receipt",
         "closed>signed",
         number="EIR-5501",
@@ -99,9 +92,8 @@ def test_interchange_receipt_behaviour(engine: Engine) -> None:
     )
 
 
-def test_lease_renewal_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_renewal_behaviour(behaviour) -> None:
+    behaviour(
         "lease_renewal",
         "rejected>negotiating",
         reference="LRN-05",

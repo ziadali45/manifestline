@@ -1,12 +1,8 @@
 """Outcome tests for the documents catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_document_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_document_behaviour(behaviour) -> None:
+    behaviour(
         "document",
         "superseded>issued",
         reference="DOCUMENT-D1",
@@ -16,9 +12,8 @@ def test_document_behaviour(engine: Engine) -> None:
     )
 
 
-def test_document_check_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_document_check_behaviour(behaviour) -> None:
+    behaviour(
         "document_check",
         "failed>passed",
         checker="document_check checker",
@@ -27,15 +22,14 @@ def test_document_check_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bill_of_lading_draft_behaviour(engine: Engine) -> None:
+def test_bill_of_lading_draft_behaviour(behaviour) -> None:
     assert_behaviour(
         engine, "bill_of_lading_draft", "approved>sent", freight_terms="prepaid", originals=6
     )
 
 
-def test_certificate_origin_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_certificate_origin_behaviour(behaviour) -> None:
+    behaviour(
         "certificate_origin",
         "void>issued",
         number="CERTIFICATE_ORIGIN-D1",
@@ -44,15 +38,14 @@ def test_certificate_origin_behaviour(engine: Engine) -> None:
     )
 
 
-def test_packing_list_behaviour(engine: Engine) -> None:
+def test_packing_list_behaviour(behaviour) -> None:
     assert_behaviour(
         engine, "packing_list", "superseded>final", pieces=8, gross_grams=7065, net_grams=7065
     )
 
 
-def test_commercial_invoice_doc_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_commercial_invoice_doc_behaviour(behaviour) -> None:
+    behaviour(
         "commercial_invoice_doc",
         "superseded>final",
         invoice_no="commercial_invoice_doc invoice_no",
@@ -61,9 +54,8 @@ def test_commercial_invoice_doc_behaviour(engine: Engine) -> None:
     )
 
 
-def test_delivery_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_delivery_order_behaviour(behaviour) -> None:
+    behaviour(
         "delivery_order",
         "released>issued",
         number="DELIVERY_ORDER-D1",
@@ -73,9 +65,8 @@ def test_delivery_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_document_amendment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_document_amendment_behaviour(behaviour) -> None:
+    behaviour(
         "document_amendment",
         "rejected>approved",
         field_name="document_amendment field_name",
