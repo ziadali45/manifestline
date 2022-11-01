@@ -42,9 +42,7 @@ def test_mapping_rule_behaviour(behaviour) -> None:
 
 
 def test_sync_run_behaviour(behaviour) -> None:
-    assert_behaviour(
-        engine, "sync_run", "running>completed", started_on="2027-04-05", records=8, errors=8
-    )
+    behaviour("sync_run", "running>completed", started_on="2027-04-05", records=8, errors=8)
 
 
 def test_api_client_behaviour(behaviour) -> None:

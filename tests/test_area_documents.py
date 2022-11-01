@@ -23,9 +23,7 @@ def test_document_check_behaviour(behaviour) -> None:
 
 
 def test_bill_of_lading_draft_behaviour(behaviour) -> None:
-    assert_behaviour(
-        engine, "bill_of_lading_draft", "approved>sent", freight_terms="prepaid", originals=6
-    )
+    behaviour("bill_of_lading_draft", "approved>sent", freight_terms="prepaid", originals=6)
 
 
 def test_certificate_origin_behaviour(behaviour) -> None:
@@ -39,9 +37,7 @@ def test_certificate_origin_behaviour(behaviour) -> None:
 
 
 def test_packing_list_behaviour(behaviour) -> None:
-    assert_behaviour(
-        engine, "packing_list", "superseded>final", pieces=8, gross_grams=7065, net_grams=7065
-    )
+    behaviour("packing_list", "superseded>final", pieces=8, gross_grams=7065, net_grams=7065)
 
 
 def test_commercial_invoice_doc_behaviour(behaviour) -> None:
