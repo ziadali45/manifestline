@@ -1,12 +1,8 @@
 """Outcome tests for the compliance catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_screening_check_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_screening_check_behaviour(behaviour) -> None:
+    behaviour(
         "screening_check",
         "pending>clear",
         party_name="screening_check party_name",
@@ -16,9 +12,8 @@ def test_screening_check_behaviour(engine: Engine) -> None:
     )
 
 
-def test_sanction_hit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_sanction_hit_behaviour(behaviour) -> None:
+    behaviour(
         "sanction_hit",
         "false_positive>confirmed",
         matched_name="sanction_hit matched_name",
@@ -27,9 +22,8 @@ def test_sanction_hit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_restricted_party_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_restricted_party_behaviour(behaviour) -> None:
+    behaviour(
         "restricted_party",
         "active>removed",
         name="restricted_party name",
@@ -39,9 +33,8 @@ def test_restricted_party_behaviour(engine: Engine) -> None:
     )
 
 
-def test_export_control_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_export_control_behaviour(behaviour) -> None:
+    behaviour(
         "export_control",
         "exempt>licensed",
         control_code="export_control control_code",
@@ -50,9 +43,8 @@ def test_export_control_behaviour(engine: Engine) -> None:
     )
 
 
-def test_dangerous_goods_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_dangerous_goods_behaviour(behaviour) -> None:
+    behaviour(
         "dangerous_goods",
         "rejected>approved",
         un_number="dangerous_goods un_number",
@@ -62,9 +54,8 @@ def test_dangerous_goods_behaviour(engine: Engine) -> None:
     )
 
 
-def test_dg_declaration_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_dg_declaration_behaviour(behaviour) -> None:
+    behaviour(
         "dg_declaration",
         "accepted>signed",
         signed_by="dg_declaration signed_by",
@@ -72,9 +63,8 @@ def test_dg_declaration_behaviour(engine: Engine) -> None:
     )
 
 
-def test_compliance_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_compliance_case_behaviour(behaviour) -> None:
+    behaviour(
         "compliance_case",
         "closed>investigating",
         subject="compliance_case subject",
@@ -84,9 +74,8 @@ def test_compliance_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_compliance_finding_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_compliance_finding_behaviour(behaviour) -> None:
+    behaviour(
         "compliance_finding",
         "accepted_risk>remediated",
         finding="compliance_finding finding",

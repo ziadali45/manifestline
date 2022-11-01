@@ -1,13 +1,12 @@
 """Outcome tests for the cross_trade catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_cross_trade import REGISTRY
 
 
-def test_cross_trade_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cross_trade_booking_behaviour(behaviour) -> None:
+    behaviour(
         "cross_trade_booking",
         "in_transit>confirmed",
         reference="XT-100",
@@ -19,9 +18,8 @@ def test_cross_trade_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_switch_bill_request_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_switch_bill_request_behaviour(behaviour) -> None:
+    behaviour(
         "switch_bill_request",
         "issued>approved",
         reference="SWB-7",
@@ -33,9 +31,8 @@ def test_switch_bill_request_behaviour(engine: Engine) -> None:
     )
 
 
-def test_triangular_trade_leg_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_triangular_trade_leg_behaviour(behaviour) -> None:
+    behaviour(
         "triangular_trade_leg",
         "paid>invoiced",
         code="TTL-2",
@@ -47,9 +44,8 @@ def test_triangular_trade_leg_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cross_trade_document_pack_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cross_trade_document_pack_behaviour(behaviour) -> None:
+    behaviour(
         "cross_trade_document_pack",
         "dispatched>checked",
         code="XDP-11",
@@ -60,9 +56,8 @@ def test_cross_trade_document_pack_behaviour(engine: Engine) -> None:
     )
 
 
-def test_confidentiality_instruction_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_confidentiality_instruction_behaviour(behaviour) -> None:
+    behaviour(
         "confidentiality_instruction",
         "applied>approved",
         reference="CONF-4",
@@ -73,9 +68,8 @@ def test_confidentiality_instruction_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cross_trade_settlement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cross_trade_settlement_behaviour(behaviour) -> None:
+    behaviour(
         "cross_trade_settlement",
         "written_off>part_paid",
         reference="XTS-19",
@@ -86,9 +80,8 @@ def test_cross_trade_settlement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_third_country_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_third_country_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "third_country_inspection",
         "rectified>passed",
         code="TCI-6",
@@ -100,9 +93,8 @@ def test_third_country_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cross_trade_agent_appointment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cross_trade_agent_appointment_behaviour(behaviour) -> None:
+    behaviour(
         "cross_trade_agent_appointment",
         "active>contracted",
         code="XTA-3",
