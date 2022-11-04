@@ -1,6 +1,6 @@
 """Outcome tests for the freight_audit catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_freight_audit import (
     audit_findings_mix,
@@ -9,9 +9,8 @@ from manifestline.reports_freight_audit import (
 )
 
 
-def test_audit_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_audit_case_behaviour(behaviour) -> None:
+    behaviour(
         "audit_case",
         "findings_issued>in_review",
         reference="AUD-2027-014",
@@ -24,9 +23,8 @@ def test_audit_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rate_discrepancy_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rate_discrepancy_behaviour(behaviour) -> None:
+    behaviour(
         "rate_discrepancy",
         "disputed>confirmed",
         reference="RD-881",
@@ -38,9 +36,8 @@ def test_rate_discrepancy_behaviour(engine: Engine) -> None:
     )
 
 
-def test_overcharge_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_overcharge_claim_behaviour(behaviour) -> None:
+    behaviour(
         "overcharge_claim",
         "acknowledged>filed",
         reference="CLM-204",
@@ -51,9 +48,8 @@ def test_overcharge_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_audit_saving_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_audit_saving_behaviour(behaviour) -> None:
+    behaviour(
         "audit_saving",
         "realised>verified",
         reference="SAV-077",
@@ -63,9 +59,8 @@ def test_audit_saving_behaviour(engine: Engine) -> None:
     )
 
 
-def test_carrier_invoice_check_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carrier_invoice_check_behaviour(behaviour) -> None:
+    behaviour(
         "carrier_invoice_check",
         "matched>checking",
         reference="CHK-5520",
@@ -77,9 +72,8 @@ def test_carrier_invoice_check_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tariff_reference_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tariff_reference_behaviour(behaviour) -> None:
+    behaviour(
         "tariff_reference",
         "superseded>active",
         code="EGALY-DEHAM-BAF",
@@ -92,9 +86,8 @@ def test_tariff_reference_behaviour(engine: Engine) -> None:
     )
 
 
-def test_audit_rule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_audit_rule_behaviour(behaviour) -> None:
+    behaviour(
         "audit_rule",
         "suspended>active",
         code="RULE-BAF-2PCT",
@@ -105,9 +98,8 @@ def test_audit_rule_behaviour(engine: Engine) -> None:
     )
 
 
-def test_recovery_payment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_recovery_payment_behaviour(behaviour) -> None:
+    behaviour(
         "recovery_payment",
         "allocated>received",
         reference="REC-331",

@@ -1,8 +1,5 @@
 """Outcome tests for the bookings catalogue area."""
 
-from conftest import 
-from manifestline.engine import Engine
-
 
 def test_booking_behaviour(behaviour) -> None:
     behaviour(
