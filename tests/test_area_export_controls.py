@@ -1,6 +1,6 @@
 """Outcome tests for the export_controls catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_export_controls import (
     controlled_goods_exposure,
@@ -9,9 +9,8 @@ from manifestline.reports_export_controls import (
 )
 
 
-def test_licence_application_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_licence_application_behaviour(behaviour) -> None:
+    behaviour(
         "licence_application",
         "queried>submitted",
         reference="APP-771",
@@ -23,9 +22,8 @@ def test_licence_application_behaviour(engine: Engine) -> None:
     )
 
 
-def test_export_licence_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_export_licence_behaviour(behaviour) -> None:
+    behaviour(
         "export_licence",
         "granted>under_review",
         number="EL-2027-0031",
@@ -38,9 +36,8 @@ def test_export_licence_behaviour(engine: Engine) -> None:
     )
 
 
-def test_licence_condition_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_licence_condition_behaviour(behaviour) -> None:
+    behaviour(
         "licence_condition",
         "met>acknowledged",
         code="EL31-C1",
@@ -50,9 +47,8 @@ def test_licence_condition_behaviour(engine: Engine) -> None:
     )
 
 
-def test_controlled_goods_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_controlled_goods_behaviour(behaviour) -> None:
+    behaviour(
         "controlled_goods",
         "held>classified",
         code="CG-220",
@@ -64,9 +60,8 @@ def test_controlled_goods_behaviour(engine: Engine) -> None:
     )
 
 
-def test_end_use_statement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_end_use_statement_behaviour(behaviour) -> None:
+    behaviour(
         "end_use_statement",
         "verified>received",
         reference="EUS-540",
@@ -76,9 +71,8 @@ def test_end_use_statement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_screening_override_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_screening_override_behaviour(behaviour) -> None:
+    behaviour(
         "screening_override",
         "expired>approved",
         reference="OVR-119",
@@ -91,9 +85,8 @@ def test_screening_override_behaviour(engine: Engine) -> None:
     )
 
 
-def test_restricted_party_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_restricted_party_record_behaviour(behaviour) -> None:
+    behaviour(
         "restricted_party_record",
         "delisted>under_review",
         code="RP-6630",
@@ -105,9 +98,8 @@ def test_restricted_party_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_control_classification_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_control_classification_behaviour(behaviour) -> None:
+    behaviour(
         "control_classification",
         "challenged>classified",
         code="CLS-2B001-A",

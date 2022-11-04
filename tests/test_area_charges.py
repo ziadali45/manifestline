@@ -1,8 +1,5 @@
 """Outcome tests for the charges catalogue area."""
 
-from conftest import 
-from manifestline.engine import Engine
-
 
 def test_charge_behaviour(behaviour) -> None:
     behaviour(

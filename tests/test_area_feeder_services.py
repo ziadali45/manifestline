@@ -1,13 +1,12 @@
 """Outcome tests for the feeder_services catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_feeder_services import REGISTRY
 
 
-def test_feeder_service_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_feeder_service_behaviour(behaviour) -> None:
+    behaviour(
         "feeder_service",
         "suspended>active",
         code="FDR-BAL",
@@ -20,9 +19,8 @@ def test_feeder_service_behaviour(engine: Engine) -> None:
     )
 
 
-def test_feeder_voyage_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_feeder_voyage_behaviour(behaviour) -> None:
+    behaviour(
         "feeder_voyage",
         "arrived>departed",
         reference="FV-114",
@@ -35,9 +33,8 @@ def test_feeder_voyage_behaviour(engine: Engine) -> None:
     )
 
 
-def test_transhipment_connection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_transhipment_connection_behaviour(behaviour) -> None:
+    behaviour(
         "transhipment_connection",
         "loaded>confirmed",
         hub_port="DEHAM",
@@ -47,9 +44,8 @@ def test_transhipment_connection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_feeder_slot_allocation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_feeder_slot_allocation_behaviour(behaviour) -> None:
+    behaviour(
         "feeder_slot_allocation",
         "exhausted>confirmed",
         code="SLOT-8",
@@ -62,9 +58,8 @@ def test_feeder_slot_allocation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_hub_dwell_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_hub_dwell_record_behaviour(behaviour) -> None:
+    behaviour(
         "hub_dwell_record",
         "closed>released",
         arrived_on="2027-04-07",
@@ -73,9 +68,8 @@ def test_hub_dwell_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_feeder_rate_agreement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_feeder_rate_agreement_behaviour(behaviour) -> None:
+    behaviour(
         "feeder_rate_agreement",
         "active>agreed",
         reference="FRA-17",
@@ -87,9 +81,8 @@ def test_feeder_rate_agreement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_missed_connection_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_missed_connection_case_behaviour(behaviour) -> None:
+    behaviour(
         "missed_connection_case",
         "compensated>rebooked",
         reference="MCC-5",
@@ -100,9 +93,8 @@ def test_missed_connection_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_feeder_performance_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_feeder_performance_review_behaviour(behaviour) -> None:
+    behaviour(
         "feeder_performance_review",
         "closed>completed",
         code="FPR-Q1",
