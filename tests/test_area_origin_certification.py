@@ -1,13 +1,12 @@
 """Outcome tests for the origin_certification catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_origin_certification import REGISTRY
 
 
-def test_origin_certificate_application_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_origin_certificate_application_behaviour(behaviour) -> None:
+    behaviour(
         "origin_certificate_application",
         "approved>submitted",
         reference="OCA-100",
@@ -20,9 +19,8 @@ def test_origin_certificate_application_behaviour(engine: Engine) -> None:
     )
 
 
-def test_preferential_origin_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_preferential_origin_claim_behaviour(behaviour) -> None:
+    behaviour(
         "preferential_origin_claim",
         "accepted>evidenced",
         reference="POC-21",
@@ -34,9 +32,8 @@ def test_preferential_origin_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_supplier_origin_declaration_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_supplier_origin_declaration_behaviour(behaviour) -> None:
+    behaviour(
         "supplier_origin_declaration",
         "verified>received",
         code="SOD-EG-441",
@@ -49,9 +46,8 @@ def test_supplier_origin_declaration_behaviour(engine: Engine) -> None:
     )
 
 
-def test_origin_verification_visit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_origin_verification_visit_behaviour(behaviour) -> None:
+    behaviour(
         "origin_verification_visit",
         "reported>conducted",
         reference="OVV-9",
@@ -63,9 +59,8 @@ def test_origin_verification_visit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_origin_certificate_issuance_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_origin_certificate_issuance_behaviour(behaviour) -> None:
+    behaviour(
         "origin_certificate_issuance",
         "dispatched>issued",
         number="COO-EG-88120",
@@ -76,9 +71,8 @@ def test_origin_certificate_issuance_behaviour(engine: Engine) -> None:
     )
 
 
-def test_origin_audit_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_origin_audit_case_behaviour(behaviour) -> None:
+    behaviour(
         "origin_audit_case",
         "responded>evidence_gathering",
         reference="OAC-4",
@@ -89,9 +83,8 @@ def test_origin_audit_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rules_of_origin_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rules_of_origin_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "rules_of_origin_assessment",
         "reviewed>calculated",
         reference="ROO-12",
@@ -103,9 +96,8 @@ def test_rules_of_origin_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_origin_certificate_amendment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_origin_certificate_amendment_behaviour(behaviour) -> None:
+    behaviour(
         "origin_certificate_amendment",
         "reissued>approved",
         reference="OAM-3",

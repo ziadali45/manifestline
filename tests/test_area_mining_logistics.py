@@ -1,13 +1,12 @@
 """Outcome tests for the mining_logistics catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_mining_logistics import REGISTRY
 
 
-def test_mining_freight_programme_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_mining_freight_programme_behaviour(behaviour) -> None:
+    behaviour(
         "mining_freight_programme",
         "completed>active",
         code="MFP-1",
@@ -20,9 +19,8 @@ def test_mining_freight_programme_behaviour(engine: Engine) -> None:
     )
 
 
-def test_ore_export_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_ore_export_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "ore_export_shipment",
         "sailed>stockpiled",
         reference="ORE-100",
@@ -35,9 +33,8 @@ def test_ore_export_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_concentrate_lot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_concentrate_lot_behaviour(behaviour) -> None:
+    behaviour(
         "concentrate_lot",
         "shipped>assayed",
         code="CL-44",
@@ -49,9 +46,8 @@ def test_concentrate_lot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_mining_equipment_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_mining_equipment_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "mining_equipment_delivery",
         "delivered>packed",
         code="MED-12",
@@ -63,9 +59,8 @@ def test_mining_equipment_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_reagent_supply_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_reagent_supply_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "reagent_supply_delivery",
         "delivered>approved",
         code="RSD-8",
@@ -77,9 +72,8 @@ def test_reagent_supply_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_mine_fuel_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_mine_fuel_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "mine_fuel_delivery",
         "reconciled>loaded",
         reference="MFD-63",
@@ -91,9 +85,8 @@ def test_mine_fuel_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_assay_sample_consignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_assay_sample_consignment_behaviour(behaviour) -> None:
+    behaviour(
         "assay_sample_consignment",
         "reported>dispatched",
         code="ASC-27",
@@ -105,9 +98,8 @@ def test_assay_sample_consignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_camp_supply_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_camp_supply_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "camp_supply_delivery",
         "delivered>packed",
         code="CSD-15",

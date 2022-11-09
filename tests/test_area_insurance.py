@@ -1,12 +1,8 @@
 """Outcome tests for the insurance catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_insurance_policy_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_insurance_policy_behaviour(behaviour) -> None:
+    behaviour(
         "insurance_policy",
         "expired>active",
         number="INSURANCE_POLICY-D1",
@@ -18,9 +14,8 @@ def test_insurance_policy_behaviour(engine: Engine) -> None:
     )
 
 
-def test_insurance_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_insurance_claim_behaviour(behaviour) -> None:
+    behaviour(
         "insurance_claim",
         "approved>assessed",
         reference="INSURANCE_CLAIM-D1",
@@ -30,9 +25,8 @@ def test_insurance_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_claim_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_claim_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "claim_assessment",
         "disputed>completed",
         assessed_cents=141100,
@@ -41,9 +35,8 @@ def test_claim_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_surveyor_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_surveyor_behaviour(behaviour) -> None:
+    behaviour(
         "surveyor",
         "closed>suspended",
         code="SURVEYOR-D1",
@@ -54,9 +47,8 @@ def test_surveyor_behaviour(engine: Engine) -> None:
     )
 
 
-def test_survey_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_survey_report_behaviour(behaviour) -> None:
+    behaviour(
         "survey_report",
         "superseded>issued",
         reference="SURVEY_REPORT-D1",
@@ -65,9 +57,8 @@ def test_survey_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_subrogation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_subrogation_behaviour(behaviour) -> None:
+    behaviour(
         "subrogation",
         "recovered>pursuing",
         target_party="subrogation target_party",
@@ -76,9 +67,8 @@ def test_subrogation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_coverage_clause_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_coverage_clause_behaviour(behaviour) -> None:
+    behaviour(
         "coverage_clause",
         "active>retired",
         code="COVERAGE_CLAUSE-D1",
@@ -87,5 +77,5 @@ def test_coverage_clause_behaviour(engine: Engine) -> None:
     )
 
 
-def test_deductible_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(engine, "deductible_record", "closed>waived", amount_cents=209600)
+def test_deductible_record_behaviour(behaviour) -> None:
+    behaviour("deductible_record", "closed>waived", amount_cents=209600)
