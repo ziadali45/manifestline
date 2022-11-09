@@ -734,3 +734,23 @@ manifestline --db demo.db report run exhibition-freight-pipeline
 manifestline --db demo.db report run exhibition-freight-by-fair
 manifestline --db demo.db report run exhibition-cover-costs
 ```
+
+## 43. Humanitarian relief (humanitarian_relief)
+
+Worked humanitarian relief records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create relief_shipment --set reference=RS-100 --set aid_programme="winter shelter kits" --set destination_country=SD --set freight_cents=2900.00 --set load_on=2027-05-01
+manifestline --db demo.db entity create relief_supply_lot --set relief_shipment=relief_shipment-000001 --set code=RSL-7 --set commodity="shelter kits" --set donor_name="Nordic Aid Fund" --set unit_count=2000 --set net_grams=18000000 --set expiry_on=2028-05-01 --set value_cents=9600.00
+manifestline --db demo.db entity create relief_distribution_record --set relief_shipment=relief_shipment-000001 --set reference=RDR-4 --set distribution_site="Port Sudan depot" --set beneficiary_count=1500 --set distributed_on=2027-05-20 --set distribution_cents=680.00
+manifestline --db demo.db entity create donor_reporting_record --set relief_shipment=relief_shipment-000001 --set reference=DRR-2 --set donor_name="Nordic Aid Fund" --set report_kind=interim --set due_on=2027-06-15 --set submitted_on=2027-06-10 --set preparation_cents=120.00
+manifestline --db demo.db entity create relief_warehouse_receipt --set relief_shipment=relief_shipment-000001 --set relief_supply_lot=relief_supply_lot-000001 --set code=RWR-9 --set warehouse_name="Port Sudan Central Warehouse" --set received_units=1980 --set received_on=2027-05-18 --set storage_cents=240.00
+manifestline --db demo.db entity create cold_box_assignment --set relief_shipment=relief_shipment-000001 --set code=CBA-13 --set box_serial=CB-4471 --set coolant_packs=24 --set assigned_on=2027-05-02 --set hire_cents=310.00 --set return_due_on=2027-06-02
+manifestline --db demo.db entity create relief_needs_assessment --set relief_shipment=relief_shipment-000001 --set reference=RNA-5 --set assessment_area="Red Sea State" --set household_count=3200 --set priority=critical --set assessed_on=2027-04-20 --set assessment_cents=450.00
+manifestline --db demo.db entity create relief_convoy_escort --set relief_shipment=relief_shipment-000001 --set reference=RCE-6 --set escort_provider="Safe Passage Logistics" --set vehicle_count=4 --set departure_on=2027-05-19 --set escort_cents=920.00
+manifestline --db demo.db entity transition relief_shipment relief_shipment-000001 confirmed
+manifestline --db demo.db report run humanitarian-relief-pipeline
+manifestline --db demo.db report run humanitarian-relief-freight-by-programme
+manifestline --db demo.db report run humanitarian-relief-distribution-costs
+```
