@@ -1,13 +1,12 @@
 """Outcome tests for the humanitarian_relief catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_humanitarian_relief import REGISTRY
 
 
-def test_relief_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "relief_shipment",
         "delivered>confirmed",
         reference="RS-100",
@@ -18,9 +17,8 @@ def test_relief_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_relief_supply_lot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_supply_lot_behaviour(behaviour) -> None:
+    behaviour(
         "relief_supply_lot",
         "allocated>received",
         code="RSL-7",
@@ -33,9 +31,8 @@ def test_relief_supply_lot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_relief_distribution_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_distribution_record_behaviour(behaviour) -> None:
+    behaviour(
         "relief_distribution_record",
         "completed>ongoing",
         reference="RDR-4",
@@ -46,9 +43,8 @@ def test_relief_distribution_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_donor_reporting_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_donor_reporting_record_behaviour(behaviour) -> None:
+    behaviour(
         "donor_reporting_record",
         "accepted>submitted",
         reference="DRR-2",
@@ -60,9 +56,8 @@ def test_donor_reporting_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_relief_warehouse_receipt_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_warehouse_receipt_behaviour(behaviour) -> None:
+    behaviour(
         "relief_warehouse_receipt",
         "released>received",
         code="RWR-9",
@@ -73,9 +68,8 @@ def test_relief_warehouse_receipt_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cold_box_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cold_box_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "cold_box_assignment",
         "returned>packed",
         code="CBA-13",
@@ -87,9 +81,8 @@ def test_cold_box_assignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_relief_needs_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_needs_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "relief_needs_assessment",
         "reported>fieldwork",
         reference="RNA-5",
@@ -101,9 +94,8 @@ def test_relief_needs_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_relief_convoy_escort_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_relief_convoy_escort_behaviour(behaviour) -> None:
+    behaviour(
         "relief_convoy_escort",
         "completed>approved",
         reference="RCE-6",

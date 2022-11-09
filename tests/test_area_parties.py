@@ -1,12 +1,8 @@
 """Outcome tests for the parties catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_shipper_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_shipper_behaviour(behaviour) -> None:
+    behaviour(
         "shipper",
         "closed>suspended",
         code="SHIPPER-D1",
@@ -20,9 +16,8 @@ def test_shipper_behaviour(engine: Engine) -> None:
     )
 
 
-def test_consignee_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_consignee_behaviour(behaviour) -> None:
+    behaviour(
         "consignee",
         "closed>suspended",
         code="CONSIGNEE-D1",
@@ -35,9 +30,8 @@ def test_consignee_behaviour(engine: Engine) -> None:
     )
 
 
-def test_notify_party_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_notify_party_behaviour(behaviour) -> None:
+    behaviour(
         "notify_party",
         "active>closed",
         name="notify_party name",
@@ -48,9 +42,8 @@ def test_notify_party_behaviour(engine: Engine) -> None:
     )
 
 
-def test_overseas_agent_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_overseas_agent_behaviour(behaviour) -> None:
+    behaviour(
         "overseas_agent",
         "closed>suspended",
         code="OVERSEAS_AGENT-D1",
@@ -62,9 +55,8 @@ def test_overseas_agent_behaviour(engine: Engine) -> None:
     )
 
 
-def test_customs_broker_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_customs_broker_behaviour(behaviour) -> None:
+    behaviour(
         "customs_broker",
         "closed>suspended",
         code="CUSTOMS_BROKER-D1",
@@ -76,9 +68,8 @@ def test_customs_broker_behaviour(engine: Engine) -> None:
     )
 
 
-def test_client_account_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_client_account_behaviour(behaviour) -> None:
+    behaviour(
         "client_account",
         "closed>on_hold",
         code="CLIENT_ACCOUNT-D1",
@@ -89,9 +80,8 @@ def test_client_account_behaviour(engine: Engine) -> None:
     )
 
 
-def test_credit_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_credit_review_behaviour(behaviour) -> None:
+    behaviour(
         "credit_review",
         "rejected>approved",
         requested_limit_cents=195900,
@@ -101,9 +91,8 @@ def test_credit_review_behaviour(engine: Engine) -> None:
     )
 
 
-def test_party_address_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_party_address_behaviour(behaviour) -> None:
+    behaviour(
         "party_address",
         "active>closed",
         party_name="party_address party_name",

@@ -1,12 +1,8 @@
 """Outcome tests for the operations catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_job_file_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_job_file_behaviour(behaviour) -> None:
+    behaviour(
         "job_file",
         "closed>in_progress",
         reference="JOB_FILE-D1",
@@ -15,9 +11,8 @@ def test_job_file_behaviour(engine: Engine) -> None:
     )
 
 
-def test_job_note_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_job_note_behaviour(behaviour) -> None:
+    behaviour(
         "job_note",
         "open>closed",
         author="job_note author",
@@ -26,9 +21,8 @@ def test_job_note_behaviour(engine: Engine) -> None:
     )
 
 
-def test_handover_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_handover_behaviour(behaviour) -> None:
+    behaviour(
         "handover",
         "accepted>sent",
         from_user="handover from_user",
@@ -37,9 +31,8 @@ def test_handover_behaviour(engine: Engine) -> None:
     )
 
 
-def test_escalation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_escalation_behaviour(behaviour) -> None:
+    behaviour(
         "escalation",
         "resolved>acknowledged",
         subject="escalation subject",
@@ -49,9 +42,8 @@ def test_escalation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_sla_breach_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_sla_breach_behaviour(behaviour) -> None:
+    behaviour(
         "sla_breach",
         "credited>explained",
         sla_name="sla_breach sla_name",
@@ -60,9 +52,8 @@ def test_sla_breach_behaviour(engine: Engine) -> None:
     )
 
 
-def test_service_incident_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_service_incident_behaviour(behaviour) -> None:
+    behaviour(
         "service_incident",
         "resolved>investigating",
         title="service_incident title",
@@ -72,9 +63,8 @@ def test_service_incident_behaviour(engine: Engine) -> None:
     )
 
 
-def test_corrective_action_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_corrective_action_behaviour(behaviour) -> None:
+    behaviour(
         "corrective_action",
         "done>in_progress",
         action="corrective_action action",
@@ -83,9 +73,8 @@ def test_corrective_action_behaviour(engine: Engine) -> None:
     )
 
 
-def test_operations_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_operations_review_behaviour(behaviour) -> None:
+    behaviour(
         "operations_review",
         "actions_open>held",
         period_label="operations_review period_label",
