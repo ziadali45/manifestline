@@ -1,10 +1,9 @@
 """Outcome tests for the staffing catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make, refuses
-from manifestline.engine import Engine
+from conftest import ACTOR, make, refuses
 
 
-def test_staff_member_behaviour(engine: Engine) -> None:
+def test_staff_member_behaviour(engine) -> None:
     row = make(
         engine,
         "staff_member",
@@ -21,15 +20,12 @@ def test_staff_member_behaviour(engine: Engine) -> None:
     assert moved["state"] == "suspended"
 
 
-def test_team_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "team", "active>closed", code="TEAM-D1", name="team name", lead="team lead"
-    )
+def test_team_behaviour(behaviour) -> None:
+    behaviour("team", "active>closed", code="TEAM-D1", name="team name", lead="team lead")
 
 
-def test_role_grant_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_role_grant_behaviour(behaviour) -> None:
+    behaviour(
         "role_grant",
         "expired>revoked",
         permission="role_grant permission",
@@ -38,9 +34,8 @@ def test_role_grant_behaviour(engine: Engine) -> None:
     )
 
 
-def test_training_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_training_record_behaviour(behaviour) -> None:
+    behaviour(
         "training_record",
         "expired>completed",
         course="training_record course",
@@ -49,9 +44,8 @@ def test_training_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_absence_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_absence_record_behaviour(behaviour) -> None:
+    behaviour(
         "absence_record",
         "rejected>approved",
         starts_on="2027-04-05",
@@ -60,9 +54,8 @@ def test_absence_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_performance_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_performance_review_behaviour(behaviour) -> None:
+    behaviour(
         "performance_review",
         "closed>held",
         period_label="performance_review period_label",
@@ -71,9 +64,8 @@ def test_performance_review_behaviour(engine: Engine) -> None:
     )
 
 
-def test_delegation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_delegation_behaviour(behaviour) -> None:
+    behaviour(
         "delegation",
         "revoked>expired",
         scope="delegation scope",
@@ -82,9 +74,8 @@ def test_delegation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_on_call_rota_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_on_call_rota_behaviour(behaviour) -> None:
+    behaviour(
         "on_call_rota",
         "closed>published",
         period_label="on_call_rota period_label",

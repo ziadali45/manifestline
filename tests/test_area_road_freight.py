@@ -1,6 +1,6 @@
 """Outcome tests for the road_freight catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_road_freight import (
     haulage_pipeline,
@@ -9,9 +9,8 @@ from manifestline.reports_road_freight import (
 )
 
 
-def test_haulage_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_haulage_order_behaviour(behaviour) -> None:
+    behaviour(
         "haulage_order",
         "delivered>dispatched",
         reference="HO-810",
@@ -24,9 +23,8 @@ def test_haulage_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_truck_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_truck_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "truck_assignment",
         "completed>en_route",
         registration="EG-48291",
@@ -38,9 +36,8 @@ def test_truck_assignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_driver_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_driver_record_behaviour(behaviour) -> None:
+    behaviour(
         "driver_record",
         "expired>active",
         code="DRV-114",
@@ -52,9 +49,8 @@ def test_driver_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cmr_note_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cmr_note_behaviour(behaviour) -> None:
+    behaviour(
         "cmr_note",
         "disputed>signed",
         number="CMR-2027-091",
@@ -67,9 +63,8 @@ def test_cmr_note_behaviour(engine: Engine) -> None:
     )
 
 
-def test_road_toll_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_road_toll_behaviour(behaviour) -> None:
+    behaviour(
         "road_toll",
         "disputed>invoiced",
         reference="TOLL-66",
@@ -81,9 +76,8 @@ def test_road_toll_behaviour(engine: Engine) -> None:
     )
 
 
-def test_road_delivery_appointment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_road_delivery_appointment_behaviour(behaviour) -> None:
+    behaviour(
         "road_delivery_appointment",
         "completed>confirmed",
         reference="RDA-18",
@@ -95,9 +89,8 @@ def test_road_delivery_appointment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vehicle_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vehicle_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "vehicle_inspection",
         "rectified>passed",
         code="VI-209",
@@ -110,9 +103,8 @@ def test_vehicle_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_subcontractor_rate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_subcontractor_rate_behaviour(behaviour) -> None:
+    behaviour(
         "subcontractor_rate",
         "expired>agreed",
         code="SCR-ALX-OCT",

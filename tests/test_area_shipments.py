@@ -1,12 +1,8 @@
 """Outcome tests for the shipments catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "shipment",
         "arrived>in_transit",
         reference="SHIPMENT-D1",
@@ -20,9 +16,8 @@ def test_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_shipment_leg_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_shipment_leg_behaviour(behaviour) -> None:
+    behaviour(
         "shipment_leg",
         "arrived>departed",
         origin="shipment_leg origin",
@@ -32,9 +27,8 @@ def test_shipment_leg_behaviour(engine: Engine) -> None:
     )
 
 
-def test_house_bill_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_house_bill_behaviour(behaviour) -> None:
+    behaviour(
         "house_bill",
         "surrendered>issued",
         number="HOUSE_BILL-D1",
@@ -43,9 +37,8 @@ def test_house_bill_behaviour(engine: Engine) -> None:
     )
 
 
-def test_master_bill_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_master_bill_behaviour(behaviour) -> None:
+    behaviour(
         "master_bill",
         "surrendered>issued",
         number="MASTER_BILL-D1",
@@ -55,9 +48,8 @@ def test_master_bill_behaviour(engine: Engine) -> None:
     )
 
 
-def test_consolidation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_consolidation_behaviour(behaviour) -> None:
+    behaviour(
         "consolidation",
         "departed>closed",
         reference="CONSOLIDATION-D1",
@@ -67,15 +59,12 @@ def test_consolidation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_consolidation_member_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "consolidation_member", "delivered>loaded", gross_grams=7678, volume_mm3=9
-    )
+def test_consolidation_member_behaviour(behaviour) -> None:
+    behaviour("consolidation_member", "delivered>loaded", gross_grams=7678, volume_mm3=9)
 
 
-def test_container_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_container_behaviour(behaviour) -> None:
+    behaviour(
         "container",
         "in_transit>loaded",
         number="CONTAINER-D1",
@@ -85,9 +74,8 @@ def test_container_behaviour(engine: Engine) -> None:
     )
 
 
-def test_seal_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_seal_record_behaviour(behaviour) -> None:
+    behaviour(
         "seal_record",
         "broken>verified",
         seal_number="seal_record seal_number",

@@ -1,12 +1,8 @@
 """Outcome tests for the sustainability catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_emission_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_emission_record_behaviour(behaviour) -> None:
+    behaviour(
         "emission_record",
         "corrected>verified",
         co2_grams=4613,
@@ -15,9 +11,8 @@ def test_emission_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_carbon_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carbon_report_behaviour(behaviour) -> None:
+    behaviour(
         "carbon_report",
         "superseded>published",
         period_label="carbon_report period_label",
@@ -26,9 +21,8 @@ def test_carbon_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_fuel_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_fuel_record_behaviour(behaviour) -> None:
+    behaviour(
         "fuel_record",
         "corrected>verified",
         fuel_type="vlsfo",
@@ -37,9 +31,8 @@ def test_fuel_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_offset_purchase_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_offset_purchase_behaviour(behaviour) -> None:
+    behaviour(
         "offset_purchase",
         "cancelled>retired",
         reference="OFFSET_PURCHASE-D1",
@@ -50,9 +43,8 @@ def test_offset_purchase_behaviour(engine: Engine) -> None:
     )
 
 
-def test_efficiency_measure_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_efficiency_measure_behaviour(behaviour) -> None:
+    behaviour(
         "efficiency_measure",
         "measured>adopted",
         title="efficiency_measure title",
@@ -62,9 +54,8 @@ def test_efficiency_measure_behaviour(engine: Engine) -> None:
     )
 
 
-def test_green_corridor_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_green_corridor_behaviour(behaviour) -> None:
+    behaviour(
         "green_corridor",
         "closed>active",
         code="GREEN_CORRIDOR-D1",
@@ -73,9 +64,8 @@ def test_green_corridor_behaviour(engine: Engine) -> None:
     )
 
 
-def test_sustainability_certificate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_sustainability_certificate_behaviour(behaviour) -> None:
+    behaviour(
         "sustainability_certificate",
         "expired>granted",
         reference="SUSTAINABILITY_CERTIFICATE-D1",
@@ -85,7 +75,5 @@ def test_sustainability_certificate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_modal_shift_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "modal_shift", "implemented>approved", from_mode="sea", to_mode="sea", saving_bp=396
-    )
+def test_modal_shift_behaviour(behaviour) -> None:
+    behaviour("modal_shift", "implemented>approved", from_mode="sea", to_mode="sea", saving_bp=396)
