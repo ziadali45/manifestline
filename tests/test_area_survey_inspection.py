@@ -1,13 +1,12 @@
 """Outcome tests for the survey_inspection catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_survey_inspection import survey_damage_mix, survey_fees, survey_pipeline
 
 
-def test_cargo_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cargo_survey_behaviour(behaviour) -> None:
+    behaviour(
         "cargo_survey",
         "attended>scheduled",
         reference="SUR-1044",
@@ -18,9 +17,8 @@ def test_cargo_survey_behaviour(engine: Engine) -> None:
     )
 
 
-def test_survey_instruction_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_survey_instruction_behaviour(behaviour) -> None:
+    behaviour(
         "survey_instruction",
         "acknowledged>sent",
         reference="INS-1044-A",
@@ -31,9 +29,8 @@ def test_survey_instruction_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cargo_survey_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cargo_survey_report_behaviour(behaviour) -> None:
+    behaviour(
         "cargo_survey_report",
         "issued>in_review",
         number="SRPT-1044",
@@ -43,9 +40,8 @@ def test_cargo_survey_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_damage_photo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_damage_photo_behaviour(behaviour) -> None:
+    behaviour(
         "damage_photo",
         "attached>reviewed",
         reference="DPH-7712",
@@ -56,9 +52,8 @@ def test_damage_photo_behaviour(engine: Engine) -> None:
     )
 
 
-def test_quantity_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_quantity_survey_behaviour(behaviour) -> None:
+    behaviour(
         "quantity_survey",
         "completed>counting",
         reference="QTY-1044",
@@ -69,9 +64,8 @@ def test_quantity_survey_behaviour(engine: Engine) -> None:
     )
 
 
-def test_draft_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_draft_survey_behaviour(behaviour) -> None:
+    behaviour(
         "draft_survey",
         "final_reading>initial_reading",
         reference="DRS-208",
@@ -84,9 +78,8 @@ def test_draft_survey_behaviour(engine: Engine) -> None:
     )
 
 
-def test_survey_fee_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_survey_fee_behaviour(behaviour) -> None:
+    behaviour(
         "survey_fee",
         "invoiced>agreed",
         reference="FEE-1044",
@@ -97,9 +90,8 @@ def test_survey_fee_behaviour(engine: Engine) -> None:
     )
 
 
-def test_condition_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_condition_report_behaviour(behaviour) -> None:
+    behaviour(
         "condition_report",
         "acknowledged>issued",
         reference="CR-5519",

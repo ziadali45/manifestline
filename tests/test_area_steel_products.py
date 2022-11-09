@@ -1,13 +1,12 @@
 """Outcome tests for the steel_products catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_steel_products import REGISTRY
 
 
-def test_steel_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "steel_shipment",
         "delivered>loaded",
         reference="ST-400",
@@ -19,9 +18,8 @@ def test_steel_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_steel_coil_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_coil_behaviour(behaviour) -> None:
+    behaviour(
         "steel_coil",
         "delivered>stored",
         code="COIL-8801",
@@ -33,9 +31,8 @@ def test_steel_coil_behaviour(engine: Engine) -> None:
     )
 
 
-def test_mill_certificate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_mill_certificate_behaviour(behaviour) -> None:
+    behaviour(
         "mill_certificate",
         "verified>issued",
         reference="MC-61",
@@ -47,9 +44,8 @@ def test_mill_certificate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_steel_bundle_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_bundle_behaviour(behaviour) -> None:
+    behaviour(
         "steel_bundle",
         "delivered>weighed",
         code="BND-22",
@@ -60,9 +56,8 @@ def test_steel_bundle_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rust_damage_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rust_damage_claim_behaviour(behaviour) -> None:
+    behaviour(
         "rust_damage_claim",
         "settled>surveyed",
         reference="RDC-7",
@@ -73,9 +68,8 @@ def test_rust_damage_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_steel_storage_lot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_storage_lot_behaviour(behaviour) -> None:
+    behaviour(
         "steel_storage_lot",
         "released>stored",
         code="SSL-15",
@@ -86,9 +80,8 @@ def test_steel_storage_lot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_steel_quality_test_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_quality_test_behaviour(behaviour) -> None:
+    behaviour(
         "steel_quality_test",
         "passed>testing",
         code="SQT-10",
@@ -99,9 +92,8 @@ def test_steel_quality_test_behaviour(engine: Engine) -> None:
     )
 
 
-def test_steel_cutting_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_steel_cutting_order_behaviour(behaviour) -> None:
+    behaviour(
         "steel_cutting_order",
         "completed>cutting",
         reference="SCO-33",

@@ -1,6 +1,6 @@
 """Outcome tests for the reefer catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_reefer import (
     reefer_freight_by_commodity,
@@ -9,9 +9,8 @@ from manifestline.reports_reefer import (
 )
 
 
-def test_reefer_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_reefer_booking_behaviour(behaviour) -> None:
+    behaviour(
         "reefer_booking",
         "delivered>confirmed",
         reference="RB-100",
@@ -24,9 +23,8 @@ def test_reefer_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_temperature_log_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_temperature_log_behaviour(behaviour) -> None:
+    behaviour(
         "temperature_log",
         "closed>reviewed",
         recorded_on="2027-03-02",
@@ -37,9 +35,8 @@ def test_temperature_log_behaviour(engine: Engine) -> None:
     )
 
 
-def test_precool_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_precool_record_behaviour(behaviour) -> None:
+    behaviour(
         "precool_record",
         "failed>cooling",
         code="PC-7",
@@ -51,9 +48,8 @@ def test_precool_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_reefer_alarm_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_reefer_alarm_behaviour(behaviour) -> None:
+    behaviour(
         "reefer_alarm",
         "cleared>acknowledged",
         code="AL-31",
@@ -65,9 +61,8 @@ def test_reefer_alarm_behaviour(engine: Engine) -> None:
     )
 
 
-def test_setpoint_change_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_setpoint_change_behaviour(behaviour) -> None:
+    behaviour(
         "setpoint_change",
         "applied>approved",
         reference="SPC-9",
@@ -79,9 +74,8 @@ def test_setpoint_change_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cold_chain_breach_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cold_chain_breach_behaviour(behaviour) -> None:
+    behaviour(
         "cold_chain_breach",
         "closed>investigating",
         reference="CCB-4",
@@ -93,9 +87,8 @@ def test_cold_chain_breach_behaviour(engine: Engine) -> None:
     )
 
 
-def test_reefer_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_reefer_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "reefer_inspection",
         "rectified>passed",
         code="RI-12",
@@ -107,9 +100,8 @@ def test_reefer_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_genset_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_genset_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "genset_assignment",
         "returned>mounted",
         code="GS-55",
