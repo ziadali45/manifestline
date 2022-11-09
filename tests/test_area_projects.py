@@ -1,12 +1,8 @@
 """Outcome tests for the projects catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_project_cargo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_project_cargo_behaviour(behaviour) -> None:
+    behaviour(
         "project_cargo",
         "in_transit>mobilised",
         reference="PROJECT_CARGO-D1",
@@ -17,9 +13,8 @@ def test_project_cargo_behaviour(engine: Engine) -> None:
     )
 
 
-def test_heavy_lift_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_heavy_lift_behaviour(behaviour) -> None:
+    behaviour(
         "heavy_lift",
         "lifted>approved",
         description="heavy_lift description",
@@ -28,9 +23,8 @@ def test_heavy_lift_behaviour(engine: Engine) -> None:
     )
 
 
-def test_charter_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_charter_behaviour(behaviour) -> None:
+    behaviour(
         "charter",
         "fixed>quoted",
         reference="CHARTER-D1",
@@ -41,9 +35,8 @@ def test_charter_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rigging_plan_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rigging_plan_behaviour(behaviour) -> None:
+    behaviour(
         "rigging_plan",
         "executed>approved",
         engineer="rigging_plan engineer",
@@ -51,9 +44,8 @@ def test_rigging_plan_behaviour(engine: Engine) -> None:
     )
 
 
-def test_route_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_route_survey_behaviour(behaviour) -> None:
+    behaviour(
         "route_survey",
         "reported>in_progress",
         surveyor_name="route_survey surveyor_name",
@@ -61,9 +53,8 @@ def test_route_survey_behaviour(engine: Engine) -> None:
     )
 
 
-def test_lifting_permit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lifting_permit_behaviour(behaviour) -> None:
+    behaviour(
         "lifting_permit",
         "expired>granted",
         authority="lifting_permit authority",
@@ -71,9 +62,8 @@ def test_lifting_permit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_project_milestone_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_project_milestone_behaviour(behaviour) -> None:
+    behaviour(
         "project_milestone",
         "missed>reached",
         label="project_milestone label",
@@ -82,7 +72,5 @@ def test_project_milestone_behaviour(engine: Engine) -> None:
     )
 
 
-def test_project_cost_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "project_cost", "invoiced>approved", kind="freight", amount_cents=209600
-    )
+def test_project_cost_behaviour(behaviour) -> None:
+    behaviour("project_cost", "invoiced>approved", kind="freight", amount_cents=209600)

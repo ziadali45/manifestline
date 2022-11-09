@@ -1,12 +1,8 @@
 """Outcome tests for the pricing catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_pricing_contract_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pricing_contract_behaviour(behaviour) -> None:
+    behaviour(
         "pricing_contract",
         "expired>active",
         reference="PRICING_CONTRACT-D1",
@@ -15,9 +11,8 @@ def test_pricing_contract_behaviour(engine: Engine) -> None:
     )
 
 
-def test_surcharge_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_surcharge_behaviour(behaviour) -> None:
+    behaviour(
         "surcharge",
         "expired>active",
         code="SURCHARGE-D1",
@@ -28,9 +23,8 @@ def test_surcharge_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tariff_table_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tariff_table_behaviour(behaviour) -> None:
+    behaviour(
         "tariff_table",
         "superseded>published",
         code="TARIFF_TABLE-D1",
@@ -40,9 +34,8 @@ def test_tariff_table_behaviour(engine: Engine) -> None:
     )
 
 
-def test_discount_agreement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_discount_agreement_behaviour(behaviour) -> None:
+    behaviour(
         "discount_agreement",
         "expired>active",
         discount_bp=248,
@@ -51,21 +44,16 @@ def test_discount_agreement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rebate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "rebate", "paid>approved", amount_cents=168500, period_label="rebate period_label"
-    )
+def test_rebate_behaviour(behaviour) -> None:
+    behaviour("rebate", "paid>approved", amount_cents=168500, period_label="rebate period_label")
 
 
-def test_minimum_charge_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "minimum_charge", "active>retired", kind="freight", amount_cents=182200
-    )
+def test_minimum_charge_behaviour(behaviour) -> None:
+    behaviour("minimum_charge", "active>retired", kind="freight", amount_cents=182200)
 
 
-def test_currency_adjustment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_currency_adjustment_behaviour(behaviour) -> None:
+    behaviour(
         "currency_adjustment",
         "expired>active",
         currency="currency_adjustment currency",
@@ -74,9 +62,8 @@ def test_currency_adjustment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rate_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rate_review_behaviour(behaviour) -> None:
+    behaviour(
         "rate_review",
         "actions_open>held",
         period_label="rate_review period_label",

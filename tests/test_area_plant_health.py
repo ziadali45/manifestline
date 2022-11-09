@@ -1,13 +1,12 @@
 """Outcome tests for the plant_health catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_plant_health import REGISTRY
 
 
-def test_plant_health_certificate_application_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_plant_health_certificate_application_behaviour(behaviour) -> None:
+    behaviour(
         "plant_health_certificate_application",
         "certified>submitted",
         reference="PHC-100",
@@ -21,9 +20,8 @@ def test_plant_health_certificate_application_behaviour(engine: Engine) -> None:
     )
 
 
-def test_phytosanitary_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_phytosanitary_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "phytosanitary_inspection",
         "passed>inspecting",
         code="PHI-31",
@@ -35,9 +33,8 @@ def test_phytosanitary_inspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_pest_interception_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pest_interception_record_behaviour(behaviour) -> None:
+    behaviour(
         "pest_interception_record",
         "treated>identified",
         reference="PIR-7",
@@ -49,9 +46,8 @@ def test_pest_interception_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_plant_treatment_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_plant_treatment_record_behaviour(behaviour) -> None:
+    behaviour(
         "plant_treatment_record",
         "completed>in_progress",
         reference="PTR-18",
@@ -63,9 +59,8 @@ def test_plant_treatment_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_growing_site_registration_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_growing_site_registration_behaviour(behaviour) -> None:
+    behaviour(
         "growing_site_registration",
         "registered>under_audit",
         code="GSR-EG-009",
@@ -78,9 +73,8 @@ def test_growing_site_registration_behaviour(engine: Engine) -> None:
     )
 
 
-def test_plant_passport_issuance_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_plant_passport_issuance_behaviour(behaviour) -> None:
+    behaviour(
         "plant_passport_issuance",
         "used>issued",
         number="PP-EG-5501",
@@ -91,9 +85,8 @@ def test_plant_passport_issuance_behaviour(engine: Engine) -> None:
     )
 
 
-def test_wood_packaging_mark_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_wood_packaging_mark_behaviour(behaviour) -> None:
+    behaviour(
         "wood_packaging_mark",
         "active>approved",
         code="WPM-EG-118",
@@ -106,9 +99,8 @@ def test_wood_packaging_mark_behaviour(engine: Engine) -> None:
     )
 
 
-def test_plant_health_noncompliance_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_plant_health_noncompliance_behaviour(behaviour) -> None:
+    behaviour(
         "plant_health_noncompliance",
         "corrected>responding",
         reference="PHN-5",

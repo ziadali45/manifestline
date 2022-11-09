@@ -1,12 +1,8 @@
 """Outcome tests for the portal catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_portal_user_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_portal_user_behaviour(behaviour) -> None:
+    behaviour(
         "portal_user",
         "suspended>active",
         email="portal_user@example.com",
@@ -14,21 +10,16 @@ def test_portal_user_behaviour(engine: Engine) -> None:
     )
 
 
-def test_portal_access_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "portal_access", "expired>revoked", scope="shipments", granted_on="2027-04-02"
-    )
+def test_portal_access_behaviour(behaviour) -> None:
+    behaviour("portal_access", "expired>revoked", scope="shipments", granted_on="2027-04-02")
 
 
-def test_shared_document_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "shared_document", "revoked>viewed", shared_on="2027-04-03", expires_on="2027-04-03"
-    )
+def test_shared_document_behaviour(behaviour) -> None:
+    behaviour("shared_document", "revoked>viewed", shared_on="2027-04-03", expires_on="2027-04-03")
 
 
-def test_message_thread_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_message_thread_behaviour(behaviour) -> None:
+    behaviour(
         "message_thread",
         "closed>answered",
         subject="message_thread subject",
@@ -36,15 +27,12 @@ def test_message_thread_behaviour(engine: Engine) -> None:
     )
 
 
-def test_notification_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "notification", "failed>sent", subject="notification subject", sent_on="2027-04-05"
-    )
+def test_notification_behaviour(behaviour) -> None:
+    behaviour("notification", "failed>sent", subject="notification subject", sent_on="2027-04-05")
 
 
-def test_subscription_preference_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_subscription_preference_behaviour(behaviour) -> None:
+    behaviour(
         "subscription_preference",
         "active>paused",
         event_kind="subscription_preference event_kind",
@@ -52,9 +40,8 @@ def test_subscription_preference_behaviour(engine: Engine) -> None:
     )
 
 
-def test_api_key_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_api_key_record_behaviour(behaviour) -> None:
+    behaviour(
         "api_key_record",
         "expired>revoked",
         label="api_key_record label",
@@ -63,9 +50,8 @@ def test_api_key_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_webhook_endpoint_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_webhook_endpoint_behaviour(behaviour) -> None:
+    behaviour(
         "webhook_endpoint",
         "closed>paused",
         url="webhook_endpoint url",
