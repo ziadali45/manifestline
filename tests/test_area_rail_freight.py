@@ -1,6 +1,6 @@
 """Outcome tests for the rail_freight catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_rail_freight import (
     rail_delay_costs,
@@ -9,9 +9,8 @@ from manifestline.reports_rail_freight import (
 )
 
 
-def test_rail_consignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_consignment_behaviour(behaviour) -> None:
+    behaviour(
         "rail_consignment",
         "delivered>in_transit",
         reference="RC-700",
@@ -24,9 +23,8 @@ def test_rail_consignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_wagon_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_wagon_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "wagon_assignment",
         "released>coupled",
         number="WGN-55021",
@@ -37,9 +35,8 @@ def test_wagon_assignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rail_schedule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_schedule_behaviour(behaviour) -> None:
+    behaviour(
         "rail_schedule",
         "arrived>confirmed",
         reference="RS-44",
@@ -52,9 +49,8 @@ def test_rail_schedule_behaviour(engine: Engine) -> None:
     )
 
 
-def test_border_transhipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_border_transhipment_behaviour(behaviour) -> None:
+    behaviour(
         "border_transhipment",
         "released>inspecting",
         reference="BT-19",
@@ -67,9 +63,8 @@ def test_border_transhipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rail_tariff_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_tariff_behaviour(behaviour) -> None:
+    behaviour(
         "rail_tariff",
         "withdrawn>published",
         code="RT-ALX-KRT",
@@ -83,9 +78,8 @@ def test_rail_tariff_behaviour(engine: Engine) -> None:
     )
 
 
-def test_train_slot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_train_slot_behaviour(behaviour) -> None:
+    behaviour(
         "train_slot",
         "cancelled>reserved",
         code="SLOT-901-A",
@@ -95,9 +89,8 @@ def test_train_slot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_rail_delay_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_delay_behaviour(behaviour) -> None:
+    behaviour(
         "rail_delay",
         "closed>investigating",
         reference="RD-23",
@@ -108,9 +101,8 @@ def test_rail_delay_behaviour(engine: Engine) -> None:
     )
 
 
-def test_intermodal_transfer_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_intermodal_transfer_behaviour(behaviour) -> None:
+    behaviour(
         "intermodal_transfer",
         "completed>lifted",
         reference="IMT-31",
