@@ -1,12 +1,8 @@
 """Outcome tests for the tracking catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_milestone_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_milestone_behaviour(behaviour) -> None:
+    behaviour(
         "milestone",
         "expected>reached",
         kind="booked",
@@ -15,9 +11,8 @@ def test_milestone_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tracking_event_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tracking_event_behaviour(behaviour) -> None:
+    behaviour(
         "tracking_event",
         "corrected>verified",
         location="tracking_event location",
@@ -26,9 +21,8 @@ def test_tracking_event_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exception_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exception_case_behaviour(behaviour) -> None:
+    behaviour(
         "exception_case",
         "open>investigating",
         kind="delay",
@@ -38,15 +32,12 @@ def test_exception_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_arrival_notice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "arrival_notice", "acknowledged>sent", sent_on="2027-04-04", eta="2027-04-04"
-    )
+def test_arrival_notice_behaviour(behaviour) -> None:
+    behaviour("arrival_notice", "acknowledged>sent", sent_on="2027-04-04", eta="2027-04-04")
 
 
-def test_delivery_appointment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_delivery_appointment_behaviour(behaviour) -> None:
+    behaviour(
         "delivery_appointment",
         "completed>confirmed",
         appointment_on="2027-04-05",
@@ -55,9 +46,8 @@ def test_delivery_appointment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_proof_of_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_proof_of_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "proof_of_delivery",
         "disputed>received",
         received_on="2027-04-06",
@@ -66,9 +56,8 @@ def test_proof_of_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_delay_notice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_delay_notice_behaviour(behaviour) -> None:
+    behaviour(
         "delay_notice",
         "acknowledged>sent",
         reason="delay_notice reason",
@@ -77,9 +66,8 @@ def test_delay_notice_behaviour(engine: Engine) -> None:
     )
 
 
-def test_status_subscription_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_status_subscription_behaviour(behaviour) -> None:
+    behaviour(
         "status_subscription",
         "closed>paused",
         subscriber_email="status_subscription subscriber_email",
