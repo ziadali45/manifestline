@@ -754,3 +754,23 @@ manifestline --db demo.db report run humanitarian-relief-pipeline
 manifestline --db demo.db report run humanitarian-relief-freight-by-programme
 manifestline --db demo.db report run humanitarian-relief-distribution-costs
 ```
+
+## 44. Energy projects (energy_projects)
+
+Worked energy project records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create energy_project_cargo --set reference=EP-100 --set sector=wind --set site_name="Ras Ghareb wind farm" --set component_count=42 --set freight_cents=184500.00 --set dispatch_on=2027-05-03 --set install_on=2027-08-19
+manifestline --db demo.db entity create wind_turbine_lift --set energy_project_cargo=energy_project_cargo-000001 --set code=WTL-7 --set turbine_model="V162-6.2 MW turbine" --set blade_length_mm=81000 --set nacelle_grams=68500000 --set crane_capacity_tonnes=800 --set lift_cents=96500.00 --set lift_on=2027-06-11
+manifestline --db demo.db entity create solar_module_consignment --set energy_project_cargo=energy_project_cargo-000001 --set code=SMC-21 --set panel_count=18432 --set module_wattage=670 --set pallet_count=384 --set breakage_bp=35 --set freight_cents=76200.00 --set eta_on=2027-05-28
+manifestline --db demo.db entity create transformer_move --set energy_project_cargo=energy_project_cargo-000001 --set reference=TRM-4 --set voltage_kv=220 --set weight_grams=148000000 --set escort_required=true --set haulage_cents=124000.00 --set move_on=2027-07-02
+manifestline --db demo.db entity create cable_drum_delivery --set energy_project_cargo=energy_project_cargo-000001 --set code=CDD-18 --set drum_count=26 --set cable_metres=52000 --set drum_diameter_mm=3400 --set freight_cents=29800.00 --set deliver_on=2027-06-24
+manifestline --db demo.db entity create offshore_module_loadout --set energy_project_cargo=energy_project_cargo-000001 --set reference=OML-2 --set module_name="topsides process module" --set deck_area_sqm=1450 --set ballast_tonnes=3200 --set loadout_cents=215000.00 --set window_on=2027-09-06
+manifestline --db demo.db entity create battery_storage_delivery --set energy_project_cargo=energy_project_cargo-000001 --set code=BSD-9 --set rack_count=96 --set capacity_mwh=192 --set charge_bp=3000 --set hazmat_class="UN3480 class 9" --set freight_cents=88400.00 --set eta_on=2027-07-21
+manifestline --db demo.db entity create energy_site_delivery_slot --set energy_project_cargo=energy_project_cargo-000001 --set code=ESD-31 --set gate_name="Gate C laydown" --set vehicle_count=14 --set escort_fee_cents=4200.00 --set slot_on=2027-06-11 --set induction_complete=true
+manifestline --db demo.db entity transition energy_project_cargo energy_project_cargo-000001 booked
+manifestline --db demo.db report run energy-project-pipeline
+manifestline --db demo.db report run energy-freight-by-sector
+manifestline --db demo.db report run energy-lift-and-loadout-costs
+```
