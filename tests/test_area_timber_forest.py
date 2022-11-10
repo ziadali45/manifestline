@@ -1,13 +1,12 @@
 """Outcome tests for the timber_forest catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_timber_forest import REGISTRY
 
 
-def test_timber_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_timber_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "timber_shipment",
         "delivered>confirmed",
         reference="TS-100",
@@ -19,9 +18,8 @@ def test_timber_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_harvest_permit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_harvest_permit_behaviour(behaviour) -> None:
+    behaviour(
         "harvest_permit",
         "expired>approved",
         reference="HP-21",
@@ -34,9 +32,8 @@ def test_harvest_permit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_log_scaling_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_log_scaling_record_behaviour(behaviour) -> None:
+    behaviour(
         "log_scaling_record",
         "closed>reviewed",
         code="LS-7",
@@ -49,9 +46,8 @@ def test_log_scaling_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_forest_health_certificate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_forest_health_certificate_behaviour(behaviour) -> None:
+    behaviour(
         "forest_health_certificate",
         "expired>issued",
         reference="FHC-3",
@@ -63,9 +59,8 @@ def test_forest_health_certificate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_chain_of_custody_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_chain_of_custody_record_behaviour(behaviour) -> None:
+    behaviour(
         "chain_of_custody_record",
         "closed>verified",
         reference="COC-9",
@@ -76,9 +71,8 @@ def test_chain_of_custody_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_kiln_drying_batch_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_kiln_drying_batch_behaviour(behaviour) -> None:
+    behaviour(
         "kiln_drying_batch",
         "failed>drying",
         code="KD-12",
@@ -90,9 +84,8 @@ def test_kiln_drying_batch_behaviour(engine: Engine) -> None:
     )
 
 
-def test_timber_grading_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_timber_grading_report_behaviour(behaviour) -> None:
+    behaviour(
         "timber_grading_report",
         "final>issued",
         code="TG-5",
@@ -105,9 +98,8 @@ def test_timber_grading_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_log_yard_receipt_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_log_yard_receipt_behaviour(behaviour) -> None:
+    behaviour(
         "log_yard_receipt",
         "released>received",
         reference="LYR-31",
