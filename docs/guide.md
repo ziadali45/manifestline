@@ -794,3 +794,23 @@ manifestline --db demo.db report run mining-logistics-pipeline
 manifestline --db demo.db report run mining-freight-by-commodity
 manifestline --db demo.db report run mining-cargo-values
 ```
+
+## 46. Construction logistics (construction_logistics)
+
+Worked construction logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create construction_logistics_plan --set code=CLP-1 --set site_name="New Administrative Capital tower" --set project_type=tower --set budget_cents=920000.00 --set starts_on=2027-02-01 --set ends_on=2028-11-30
+manifestline --db demo.db entity create tower_crane_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=TCD-6 --set crane_model="flat-top tower crane 280" --set jib_length_mm=75000 --set section_count=38 --set haulage_cents=118000.00 --set deliver_on=2027-03-16
+manifestline --db demo.db entity create precast_panel_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=PPD-22 --set panel_count=146 --set heaviest_panel_grams=8400000 --set freight_cents=96400.00 --set deliver_on=2027-04-09
+manifestline --db demo.db entity create structural_steel_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set reference=SSD-37 --set tonnes=2850 --set member_count=4120 --set coating=fireproofed --set freight_cents=173500.00 --set eta_on=2027-04-27
+manifestline --db demo.db entity create ready_mix_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=RMD-91 --set volume_cbm=640 --set truck_count=80 --set slump_mm=120 --set concrete_cents=51200.00 --set pour_on=2027-03-22
+manifestline --db demo.db entity create scaffold_equipment_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=SED-14 --set frame_count=2400 --set board_count=6800 --set hire_cents=38700.00 --set deliver_on=2027-03-08 --set inspected=true
+manifestline --db demo.db entity create site_material_calloff --set construction_logistics_plan=construction_logistics_plan-000001 --set reference=CMO-58 --set material_name="reinforcement bar 16mm" --set tonnes=420 --set order_cents=289000.00 --set needed_on=2027-03-29
+manifestline --db demo.db entity create construction_waste_collection --set construction_logistics_plan=construction_logistics_plan-000001 --set code=CWC-33 --set skip_count=24 --set waste_type=mixed --set tonnes=360 --set disposal_cents=21400.00 --set collect_on=2027-03-25
+manifestline --db demo.db entity transition construction_logistics_plan construction_logistics_plan-000001 active
+manifestline --db demo.db report run construction-logistics-pipeline
+manifestline --db demo.db report run construction-budget-by-project-type
+manifestline --db demo.db report run construction-delivery-costs
+```
