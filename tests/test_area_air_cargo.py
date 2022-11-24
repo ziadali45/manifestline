@@ -1,6 +1,6 @@
 """Outcome tests for the air_cargo catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_air_cargo import (
     air_freight_revenue,
@@ -9,9 +9,8 @@ from manifestline.reports_air_cargo import (
 )
 
 
-def test_air_waybill_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_air_waybill_behaviour(behaviour) -> None:
+    behaviour(
         "air_waybill",
         "delivered>in_transit",
         number="157-12345675",
@@ -24,9 +23,8 @@ def test_air_waybill_behaviour(engine: Engine) -> None:
     )
 
 
-def test_flight_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_flight_booking_behaviour(behaviour) -> None:
+    behaviour(
         "flight_booking",
         "flown>confirmed",
         reference="FB-21",
@@ -38,9 +36,8 @@ def test_flight_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_uld_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_uld_behaviour(behaviour) -> None:
+    behaviour(
         "uld",
         "returned>built_up",
         code="AKE12345MS",
@@ -52,9 +49,8 @@ def test_uld_behaviour(engine: Engine) -> None:
     )
 
 
-def test_air_screening_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_air_screening_behaviour(behaviour) -> None:
+    behaviour(
         "air_screening",
         "held>screened",
         reference="SCR-8",
@@ -66,9 +62,8 @@ def test_air_screening_behaviour(engine: Engine) -> None:
     )
 
 
-def test_known_shipper_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_known_shipper_behaviour(behaviour) -> None:
+    behaviour(
         "known_shipper",
         "expired>validated",
         code="KS-EG-441",
@@ -80,9 +75,8 @@ def test_known_shipper_behaviour(engine: Engine) -> None:
     )
 
 
-def test_air_capacity_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_air_capacity_behaviour(behaviour) -> None:
+    behaviour(
         "air_capacity",
         "closed>part_sold",
         reference="CAP-03",
@@ -95,9 +89,8 @@ def test_air_capacity_behaviour(engine: Engine) -> None:
     )
 
 
-def test_dim_weight_check_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_dim_weight_check_behaviour(behaviour) -> None:
+    behaviour(
         "dim_weight_check",
         "adjusted>accepted",
         reference="DIM-6",
@@ -110,9 +103,8 @@ def test_dim_weight_check_behaviour(engine: Engine) -> None:
     )
 
 
-def test_airline_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_airline_claim_behaviour(behaviour) -> None:
+    behaviour(
         "airline_claim",
         "rejected>under_review",
         reference="ACL-17",

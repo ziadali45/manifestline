@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Iterator
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -162,15 +163,16 @@ def assert_requires_fields(engine: Engine, entity_name: str) -> None:
 
 
 @contextmanager
-def refuses(code: str) -> Iterator[None]:
-    """Assert a DomainError with exactly this stable code is raised."""
+def refuses(code: str | None = None) -> Iterator[None]:
+    """Assert a DomainError, optionally with exactly this stable code."""
     import pytest
 
     from manifestline.errors import DomainError
 
     with pytest.raises(DomainError) as caught:
         yield
-    assert caught.value.code == code
+    if code is not None:
+        assert caught.value.code == code
 
 
 def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:
@@ -183,6 +185,12 @@ def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:
 
 SHIPPER_ARGS = cli_create_args("shipper", code="ACME", name="Acme", country="EG")
 CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country="DE")
+
+
+@pytest.fixture()
+def behaviour(engine: Engine):
+    """assert_behaviour bound to the test engine."""
+    return partial(assert_behaviour, engine)
 
 
 def assert_behaviour(

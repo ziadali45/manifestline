@@ -1,12 +1,11 @@
 """Outcome tests for the carriers catalogue area."""
 
-from conftest import assert_behaviour
+from conftest import 
 from manifestline.engine import Engine
 
 
-def test_carrier_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carrier_behaviour(behaviour) -> None:
+    behaviour(
         "carrier",
         "closed>suspended",
         code="CARRIER-D1",
@@ -17,9 +16,8 @@ def test_carrier_behaviour(engine: Engine) -> None:
     )
 
 
-def test_service_route_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_service_route_behaviour(behaviour) -> None:
+    behaviour(
         "service_route",
         "closed>suspended",
         code="SERVICE_ROUTE-D1",
@@ -30,9 +28,8 @@ def test_service_route_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vessel_voyage_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vessel_voyage_behaviour(behaviour) -> None:
+    behaviour(
         "vessel_voyage",
         "berthed>sailing",
         vessel_name="vessel_voyage vessel_name",
@@ -44,9 +41,8 @@ def test_vessel_voyage_behaviour(engine: Engine) -> None:
     )
 
 
-def test_flight_schedule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_flight_schedule_behaviour(behaviour) -> None:
+    behaviour(
         "flight_schedule",
         "landed>departed",
         flight_no="flight_schedule flight_no",
@@ -57,9 +53,8 @@ def test_flight_schedule_behaviour(engine: Engine) -> None:
     )
 
 
-def test_haulage_job_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_haulage_job_behaviour(behaviour) -> None:
+    behaviour(
         "haulage_job",
         "in_transit>collected",
         reference="HAULAGE_JOB-D1",
@@ -69,9 +64,8 @@ def test_haulage_job_behaviour(engine: Engine) -> None:
     )
 
 
-def test_carrier_rate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carrier_rate_behaviour(behaviour) -> None:
+    behaviour(
         "carrier_rate",
         "expired>active",
         origin="carrier_rate origin",
@@ -82,15 +76,14 @@ def test_carrier_rate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_capacity_allocation_behaviour(engine: Engine) -> None:
+def test_capacity_allocation_behaviour(behaviour) -> None:
     assert_behaviour(
         engine, "capacity_allocation", "released>confirmed", containers=10, week_start="2027-04-07"
     )
 
 
-def test_equipment_pool_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_equipment_pool_behaviour(behaviour) -> None:
+    behaviour(
         "equipment_pool",
         "active>closed",
         depot="equipment_pool depot",
