@@ -814,3 +814,23 @@ manifestline --db demo.db report run construction-logistics-pipeline
 manifestline --db demo.db report run construction-budget-by-project-type
 manifestline --db demo.db report run construction-delivery-costs
 ```
+
+## 47. Cross-border parcels (cross_border_parcels)
+
+Worked cross-border parcel records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cross_border_parcel --set reference=CBP-100 --set origin_country=EG --set destination_country=DE --set service=express --set weight_grams=2400 --set postage_cents=68.50 --set posted_on=2027-04-01
+manifestline --db demo.db entity create parcel_customs_declaration --set cross_border_parcel=cross_border_parcel-000001 --set code=PCD-7 --set contents="cotton garments" --set hs_code=6109.10 --set declared_value_cents=420.00 --set duty_bp=1200 --set declared_on=2027-04-03
+manifestline --db demo.db entity create parcel_duty_payment --set parcel_customs_declaration=parcel_customs_declaration-000001 --set reference=PDP-3 --set payer=recipient --set amount_cents=50.40 --set paid_on=2027-04-06
+manifestline --db demo.db entity create parcel_hub_sort --set cross_border_parcel=cross_border_parcel-000001 --set code=PHS-19 --set hub_name="Cairo gateway hub" --set sort_lane=DE-FRA-04 --set handling_cents=3.40 --set sorted_on=2027-04-02 --set scanned=true
+manifestline --db demo.db entity create parcel_last_mile_attempt --set cross_border_parcel=cross_border_parcel-000001 --set code=PLM-52 --set attempt_count=1 --set courier_name="D. Khalil" --set outcome=pending --set fee_cents=8.90 --set attempted_on=2027-04-08
+manifestline --db demo.db entity create parcel_return_shipment --set cross_border_parcel=cross_border_parcel-000001 --set reference=PRS-11 --set reason=undeliverable --set weight_grams=2350 --set return_freight_cents=59.25 --set returned_on=2027-04-20
+manifestline --db demo.db entity create parcel_locker_drop --set cross_border_parcel=cross_border_parcel-000001 --set code=PLD-28 --set locker_bank="Nasr City locker bank 4" --set compartment_size=medium --set fee_cents=4.50 --set expires_on=2027-04-12 --set pin_issued=true
+manifestline --db demo.db entity create parcel_linehaul_manifest --set code=PLH-5 --set origin_hub="Cairo gateway" --set destination_hub="Frankfurt gateway" --set parcel_count=3840 --set total_grams=9216000 --set linehaul_cents=18400.00 --set departs_on=2027-04-02
+manifestline --db demo.db entity transition cross_border_parcel cross_border_parcel-000001 exported
+manifestline --db demo.db report run cross-border-parcel-pipeline
+manifestline --db demo.db report run parcel-postage-by-service
+manifestline --db demo.db report run parcel-duty-and-returns
+```
