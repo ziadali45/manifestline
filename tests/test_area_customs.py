@@ -1,12 +1,8 @@
 """Outcome tests for the customs catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_customs_declaration_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_customs_declaration_behaviour(behaviour) -> None:
+    behaviour(
         "customs_declaration",
         "accepted>submitted",
         reference="CUSTOMS_DECLARATION-D1",
@@ -16,9 +12,8 @@ def test_customs_declaration_behaviour(engine: Engine) -> None:
     )
 
 
-def test_declaration_line_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_declaration_line_behaviour(behaviour) -> None:
+    behaviour(
         "declaration_line",
         "open>closed",
         tariff_code="declaration_line tariff_code",
@@ -29,9 +24,8 @@ def test_declaration_line_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tariff_code_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tariff_code_behaviour(behaviour) -> None:
+    behaviour(
         "tariff_code",
         "active>retired",
         code="TARIFF_CODE-D1",
@@ -42,9 +36,8 @@ def test_tariff_code_behaviour(engine: Engine) -> None:
     )
 
 
-def test_duty_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_duty_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "duty_assessment",
         "disputed>paid",
         duty_cents=154800,
@@ -54,9 +47,8 @@ def test_duty_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_customs_exam_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_customs_exam_behaviour(behaviour) -> None:
+    behaviour(
         "customs_exam",
         "cleared>in_progress",
         exam_type="documentary",
@@ -66,9 +58,8 @@ def test_customs_exam_behaviour(engine: Engine) -> None:
     )
 
 
-def test_permit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_permit_behaviour(behaviour) -> None:
+    behaviour(
         "permit",
         "expired>granted",
         reference="PERMIT-D1",
@@ -78,9 +69,8 @@ def test_permit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_licence_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_licence_behaviour(behaviour) -> None:
+    behaviour(
         "licence",
         "expired>granted",
         reference="LICENCE-D1",
@@ -91,9 +81,8 @@ def test_licence_behaviour(engine: Engine) -> None:
     )
 
 
-def test_clearance_instruction_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_clearance_instruction_behaviour(behaviour) -> None:
+    behaviour(
         "clearance_instruction",
         "acknowledged>sent",
         instruction="clearance_instruction instruction",

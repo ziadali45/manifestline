@@ -1,13 +1,12 @@
 """Outcome tests for the energy_projects catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_energy_projects import REGISTRY
 
 
-def test_energy_project_cargo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_energy_project_cargo_behaviour(behaviour) -> None:
+    behaviour(
         "energy_project_cargo",
         "delivered>booked",
         reference="EP-100",
@@ -20,9 +19,8 @@ def test_energy_project_cargo_behaviour(engine: Engine) -> None:
     )
 
 
-def test_wind_turbine_lift_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_wind_turbine_lift_behaviour(behaviour) -> None:
+    behaviour(
         "wind_turbine_lift",
         "bolted>rigged",
         code="WTL-7",
@@ -35,9 +33,8 @@ def test_wind_turbine_lift_behaviour(engine: Engine) -> None:
     )
 
 
-def test_solar_module_consignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_solar_module_consignment_behaviour(behaviour) -> None:
+    behaviour(
         "solar_module_consignment",
         "delivered>packed",
         code="SMC-21",
@@ -50,9 +47,8 @@ def test_solar_module_consignment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_transformer_move_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_transformer_move_behaviour(behaviour) -> None:
+    behaviour(
         "transformer_move",
         "delivered>permitted",
         reference="TRM-4",
@@ -64,9 +60,8 @@ def test_transformer_move_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cable_drum_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cable_drum_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "cable_drum_delivery",
         "delivered>loaded",
         code="CDD-18",
@@ -78,9 +73,8 @@ def test_cable_drum_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_offshore_module_loadout_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_offshore_module_loadout_behaviour(behaviour) -> None:
+    behaviour(
         "offshore_module_loadout",
         "sailed>ballasted",
         reference="OML-2",
@@ -92,9 +86,8 @@ def test_offshore_module_loadout_behaviour(engine: Engine) -> None:
     )
 
 
-def test_battery_storage_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_battery_storage_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "battery_storage_delivery",
         "commissioned>prepared",
         code="BSD-9",
@@ -107,9 +100,8 @@ def test_battery_storage_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_energy_site_delivery_slot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_energy_site_delivery_slot_behaviour(behaviour) -> None:
+    behaviour(
         "energy_site_delivery_slot",
         "unloaded>confirmed",
         code="ESD-31",

@@ -1,13 +1,12 @@
 """Outcome tests for the exhibition_freight catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_exhibition_freight import REGISTRY
 
 
-def test_exhibition_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibition_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "exhibition_shipment",
         "delivered>confirmed",
         reference="EXS-100",
@@ -19,9 +18,8 @@ def test_exhibition_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exhibition_stand_plan_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibition_stand_plan_behaviour(behaviour) -> None:
+    behaviour(
         "exhibition_stand_plan",
         "built>approved",
         code="ESP-4",
@@ -34,9 +32,8 @@ def test_exhibition_stand_plan_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exhibit_crate_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibit_crate_record_behaviour(behaviour) -> None:
+    behaviour(
         "exhibit_crate_record",
         "delivered>labelled",
         code="ECR-11",
@@ -49,9 +46,8 @@ def test_exhibit_crate_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exhibition_customs_entry_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibition_customs_entry_behaviour(behaviour) -> None:
+    behaviour(
         "exhibition_customs_entry",
         "cleared>lodged",
         reference="ECE-7",
@@ -63,9 +59,8 @@ def test_exhibition_customs_entry_behaviour(engine: Engine) -> None:
     )
 
 
-def test_venue_delivery_slot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_venue_delivery_slot_behaviour(behaviour) -> None:
+    behaviour(
         "venue_delivery_slot",
         "used>confirmed",
         code="VDS-22",
@@ -77,9 +72,8 @@ def test_venue_delivery_slot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exhibit_condition_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibit_condition_report_behaviour(behaviour) -> None:
+    behaviour(
         "exhibit_condition_report",
         "closed>reviewed",
         code="ECND-3",
@@ -91,9 +85,8 @@ def test_exhibit_condition_report_behaviour(engine: Engine) -> None:
     )
 
 
-def test_exhibition_insurance_cover_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_exhibition_insurance_cover_behaviour(behaviour) -> None:
+    behaviour(
         "exhibition_insurance_cover",
         "expired>bound",
         reference="EIC-5",
@@ -105,9 +98,8 @@ def test_exhibition_insurance_cover_behaviour(engine: Engine) -> None:
     )
 
 
-def test_stand_installation_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_stand_installation_order_behaviour(behaviour) -> None:
+    behaviour(
         "stand_installation_order",
         "installed>scheduled",
         reference="SIO-16",
