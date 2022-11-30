@@ -1,6 +1,6 @@
 """Outcome tests for the fumigation catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_fumigation import (
     fumigation_pipeline,
@@ -9,9 +9,8 @@ from manifestline.reports_fumigation import (
 )
 
 
-def test_treatment_provider_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_treatment_provider_behaviour(behaviour) -> None:
+    behaviour(
         "treatment_provider",
         "suspended>accredited",
         code="FUM-EG-07",
@@ -24,9 +23,8 @@ def test_treatment_provider_behaviour(engine: Engine) -> None:
     )
 
 
-def test_fumigation_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_fumigation_order_behaviour(behaviour) -> None:
+    behaviour(
         "fumigation_order",
         "in_treatment>scheduled",
         reference="FMO-663",
@@ -38,9 +36,8 @@ def test_fumigation_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_treatment_certificate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_treatment_certificate_behaviour(behaviour) -> None:
+    behaviour(
         "treatment_certificate",
         "amended>issued",
         number="TC-2027-091",
@@ -51,9 +48,8 @@ def test_treatment_certificate_behaviour(engine: Engine) -> None:
     )
 
 
-def test_gas_reading_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_gas_reading_behaviour(behaviour) -> None:
+    behaviour(
         "gas_reading",
         "cleared>within_range",
         reference="GAS-3308",
@@ -64,9 +60,8 @@ def test_gas_reading_behaviour(engine: Engine) -> None:
     )
 
 
-def test_ventilation_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_ventilation_record_behaviour(behaviour) -> None:
+    behaviour(
         "ventilation_record",
         "cleared>ventilating",
         reference="VEN-412",
@@ -77,9 +72,8 @@ def test_ventilation_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_phytosanitary_cert_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_phytosanitary_cert_behaviour(behaviour) -> None:
+    behaviour(
         "phytosanitary_cert",
         "issued>inspected",
         number="PC-EG-88120",
@@ -90,9 +84,8 @@ def test_phytosanitary_cert_behaviour(engine: Engine) -> None:
     )
 
 
-def test_reinspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_reinspection_behaviour(behaviour) -> None:
+    behaviour(
         "reinspection",
         "passed>scheduled",
         reference="REI-057",
@@ -103,9 +96,8 @@ def test_reinspection_behaviour(engine: Engine) -> None:
     )
 
 
-def test_fumigation_invoice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_fumigation_invoice_behaviour(behaviour) -> None:
+    behaviour(
         "fumigation_invoice",
         "paid>issued",
         number="FINV-2291",

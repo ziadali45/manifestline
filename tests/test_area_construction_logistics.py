@@ -1,13 +1,12 @@
 """Outcome tests for the construction_logistics catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_construction_logistics import REGISTRY
 
 
-def test_construction_logistics_plan_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_construction_logistics_plan_behaviour(behaviour) -> None:
+    behaviour(
         "construction_logistics_plan",
         "completed>active",
         code="CLP-1",
@@ -19,9 +18,8 @@ def test_construction_logistics_plan_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tower_crane_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tower_crane_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "tower_crane_delivery",
         "erected>permitted",
         code="TCD-6",
@@ -33,9 +31,8 @@ def test_tower_crane_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_precast_panel_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_precast_panel_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "precast_panel_delivery",
         "installed>cast",
         code="PPD-22",
@@ -46,9 +43,8 @@ def test_precast_panel_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_structural_steel_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_structural_steel_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "structural_steel_delivery",
         "delivered>fabricated",
         reference="SSD-37",
@@ -60,9 +56,8 @@ def test_structural_steel_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_ready_mix_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_ready_mix_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "ready_mix_delivery",
         "poured>batched",
         code="RMD-91",
@@ -74,9 +69,8 @@ def test_ready_mix_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_scaffold_equipment_delivery_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_scaffold_equipment_delivery_behaviour(behaviour) -> None:
+    behaviour(
         "scaffold_equipment_delivery",
         "erected>picked",
         code="SED-14",
@@ -88,9 +82,8 @@ def test_scaffold_equipment_delivery_behaviour(engine: Engine) -> None:
     )
 
 
-def test_site_material_calloff_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_site_material_calloff_behaviour(behaviour) -> None:
+    behaviour(
         "site_material_calloff",
         "delivered>approved",
         reference="CMO-58",
@@ -101,9 +94,8 @@ def test_site_material_calloff_behaviour(engine: Engine) -> None:
     )
 
 
-def test_construction_waste_collection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_construction_waste_collection_behaviour(behaviour) -> None:
+    behaviour(
         "construction_waste_collection",
         "disposed>collected",
         code="CWC-33",

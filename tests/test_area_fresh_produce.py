@@ -1,13 +1,12 @@
 """Outcome tests for the fresh_produce catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_fresh_produce import REGISTRY
 
 
-def test_produce_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_produce_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "produce_shipment",
         "delivered>confirmed",
         reference="PS-100",
@@ -19,9 +18,8 @@ def test_produce_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_produce_harvest_lot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_produce_harvest_lot_behaviour(behaviour) -> None:
+    behaviour(
         "produce_harvest_lot",
         "shipped>graded",
         code="PHL-7",
@@ -33,9 +31,8 @@ def test_produce_harvest_lot_behaviour(engine: Engine) -> None:
     )
 
 
-def test_packhouse_grading_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packhouse_grading_record_behaviour(behaviour) -> None:
+    behaviour(
         "packhouse_grading_record",
         "completed>grading",
         code="PGR-4",
@@ -48,9 +45,8 @@ def test_packhouse_grading_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_produce_precooling_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_produce_precooling_record_behaviour(behaviour) -> None:
+    behaviour(
         "produce_precooling_record",
         "failed>cooling",
         code="PPC-2",
@@ -62,9 +58,8 @@ def test_produce_precooling_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_shelf_life_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_shelf_life_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "shelf_life_assessment",
         "closed>assessed",
         reference="SLA-6",
@@ -76,9 +71,8 @@ def test_shelf_life_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_produce_quality_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_produce_quality_claim_behaviour(behaviour) -> None:
+    behaviour(
         "produce_quality_claim",
         "closed>investigating",
         reference="PQC-3",
@@ -89,9 +83,8 @@ def test_produce_quality_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_ethylene_control_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_ethylene_control_record_behaviour(behaviour) -> None:
+    behaviour(
         "ethylene_control_record",
         "removed>installed",
         code="ECR-8",
@@ -102,9 +95,8 @@ def test_ethylene_control_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_produce_dispatch_note_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_produce_dispatch_note_behaviour(behaviour) -> None:
+    behaviour(
         "produce_dispatch_note",
         "closed>dispatched",
         reference="PDN-19",

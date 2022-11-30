@@ -1,12 +1,8 @@
 """Outcome tests for the finance_ops catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_budget_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_budget_behaviour(behaviour) -> None:
+    behaviour(
         "budget",
         "closed>approved",
         period_label="budget period_label",
@@ -15,9 +11,8 @@ def test_budget_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cost_centre_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cost_centre_behaviour(behaviour) -> None:
+    behaviour(
         "cost_centre",
         "active>closed",
         code="COST_CENTRE-D1",
@@ -26,9 +21,8 @@ def test_cost_centre_behaviour(engine: Engine) -> None:
     )
 
 
-def test_accrual_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_accrual_behaviour(behaviour) -> None:
+    behaviour(
         "accrual",
         "reversed>posted",
         reference="ACCRUAL-D1",
@@ -37,9 +31,8 @@ def test_accrual_behaviour(engine: Engine) -> None:
     )
 
 
-def test_provision_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_provision_behaviour(behaviour) -> None:
+    behaviour(
         "provision",
         "released>recognised",
         reference="PROVISION-D1",
@@ -48,15 +41,12 @@ def test_provision_behaviour(engine: Engine) -> None:
     )
 
 
-def test_write_off_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine, "write_off", "posted>approved", amount_cents=168500, reason="write_off reason"
-    )
+def test_write_off_behaviour(behaviour) -> None:
+    behaviour("write_off", "posted>approved", amount_cents=168500, reason="write_off reason")
 
 
-def test_bank_account_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bank_account_behaviour(behaviour) -> None:
+    behaviour(
         "bank_account",
         "active>closed",
         code="BANK_ACCOUNT-D1",
@@ -65,9 +55,8 @@ def test_bank_account_behaviour(engine: Engine) -> None:
     )
 
 
-def test_bank_reconciliation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_bank_reconciliation_behaviour(behaviour) -> None:
+    behaviour(
         "bank_reconciliation",
         "disputed>reconciled",
         period_label="bank_reconciliation period_label",
@@ -75,9 +64,8 @@ def test_bank_reconciliation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cash_forecast_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cash_forecast_behaviour(behaviour) -> None:
+    behaviour(
         "cash_forecast",
         "superseded>published",
         period_label="cash_forecast period_label",

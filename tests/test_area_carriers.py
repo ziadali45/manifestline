@@ -1,8 +1,5 @@
 """Outcome tests for the carriers catalogue area."""
 
-from conftest import 
-from manifestline.engine import Engine
-
 
 def test_carrier_behaviour(behaviour) -> None:
     behaviour(
@@ -77,9 +74,7 @@ def test_carrier_rate_behaviour(behaviour) -> None:
 
 
 def test_capacity_allocation_behaviour(behaviour) -> None:
-    assert_behaviour(
-        engine, "capacity_allocation", "released>confirmed", containers=10, week_start="2027-04-07"
-    )
+    behaviour("capacity_allocation", "released>confirmed", containers=10, week_start="2027-04-07")
 
 
 def test_equipment_pool_behaviour(behaviour) -> None:
