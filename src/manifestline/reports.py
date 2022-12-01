@@ -55,6 +55,7 @@ from manifestline import reports_tariff_classification as _tariff_classification
 from manifestline import reports_timber_forest as _timber_forest
 from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
+from manifestline import reports_valuables as _valuables
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -245,5 +246,6 @@ for _module in (
     _cross_border_parcels,
     _household_goods,
     _fine_art,
+    _valuables,
 ):
     REGISTRY.update(_module.REGISTRY)
