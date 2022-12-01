@@ -1,13 +1,12 @@
 """Outcome tests for the pharma_gdp catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_pharma_gdp import REGISTRY
 
 
-def test_pharma_shipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pharma_shipment_behaviour(behaviour) -> None:
+    behaviour(
         "pharma_shipment",
         "delivered>qualified",
         reference="PH-100",
@@ -21,9 +20,8 @@ def test_pharma_shipment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_gdp_qualification_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_gdp_qualification_behaviour(behaviour) -> None:
+    behaviour(
         "gdp_qualification",
         "qualified>in_progress",
         code="GQ-7",
@@ -35,9 +33,8 @@ def test_gdp_qualification_behaviour(engine: Engine) -> None:
     )
 
 
-def test_temperature_mapping_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_temperature_mapping_behaviour(behaviour) -> None:
+    behaviour(
         "temperature_mapping",
         "approved>mapping",
         code="TM-3",
@@ -50,9 +47,8 @@ def test_temperature_mapping_behaviour(engine: Engine) -> None:
     )
 
 
-def test_excursion_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_excursion_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "excursion_assessment",
         "closed>assessing",
         reference="EX-21",
@@ -64,9 +60,8 @@ def test_excursion_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_batch_release_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_batch_release_behaviour(behaviour) -> None:
+    behaviour(
         "batch_release",
         "released>under_review",
         code="BR-9",
@@ -77,9 +72,8 @@ def test_batch_release_behaviour(engine: Engine) -> None:
     )
 
 
-def test_validation_study_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_validation_study_behaviour(behaviour) -> None:
+    behaviour(
         "validation_study",
         "approved>executing",
         code="VS-2",
@@ -92,9 +86,8 @@ def test_validation_study_behaviour(engine: Engine) -> None:
     )
 
 
-def test_stability_budget_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_stability_budget_behaviour(behaviour) -> None:
+    behaviour(
         "stability_budget",
         "closed>consumed",
         code="SB-5",
@@ -105,9 +98,8 @@ def test_stability_budget_behaviour(engine: Engine) -> None:
     )
 
 
-def test_gdp_audit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_gdp_audit_behaviour(behaviour) -> None:
+    behaviour(
         "gdp_audit",
         "closed>conducted",
         code="GA-11",

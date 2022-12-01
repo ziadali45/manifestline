@@ -1,12 +1,8 @@
 """Outcome tests for the quality catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_quality_audit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_quality_audit_behaviour(behaviour) -> None:
+    behaviour(
         "quality_audit",
         "reported>in_progress",
         reference="QUALITY_AUDIT-D1",
@@ -16,9 +12,8 @@ def test_quality_audit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_nonconformance_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_nonconformance_behaviour(behaviour) -> None:
+    behaviour(
         "nonconformance",
         "corrected>investigating",
         reference="NONCONFORMANCE-D1",
@@ -28,9 +23,8 @@ def test_nonconformance_behaviour(engine: Engine) -> None:
     )
 
 
-def test_supplier_evaluation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_supplier_evaluation_behaviour(behaviour) -> None:
+    behaviour(
         "supplier_evaluation",
         "approved>scored",
         supplier_name="supplier_evaluation supplier_name",
@@ -40,9 +34,8 @@ def test_supplier_evaluation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_process_deviation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_process_deviation_behaviour(behaviour) -> None:
+    behaviour(
         "process_deviation",
         "rejected>approved",
         process_name="process_deviation process_name",
@@ -51,9 +44,8 @@ def test_process_deviation_behaviour(engine: Engine) -> None:
     )
 
 
-def test_calibration_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_calibration_record_behaviour(behaviour) -> None:
+    behaviour(
         "calibration_record",
         "expired>calibrated",
         equipment_label="calibration_record equipment_label",
@@ -62,9 +54,8 @@ def test_calibration_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_document_control_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_document_control_behaviour(behaviour) -> None:
+    behaviour(
         "document_control",
         "effective>approved",
         code="DOCUMENT_CONTROL-D1",
@@ -74,9 +65,8 @@ def test_document_control_behaviour(engine: Engine) -> None:
     )
 
 
-def test_training_need_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_training_need_behaviour(behaviour) -> None:
+    behaviour(
         "training_need",
         "delivered>planned",
         team_name="training_need team_name",
@@ -85,9 +75,8 @@ def test_training_need_behaviour(engine: Engine) -> None:
     )
 
 
-def test_improvement_action_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_improvement_action_behaviour(behaviour) -> None:
+    behaviour(
         "improvement_action",
         "done>in_progress",
         title="improvement_action title",

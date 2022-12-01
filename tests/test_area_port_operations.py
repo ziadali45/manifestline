@@ -1,6 +1,6 @@
 """Outcome tests for the port_operations catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_port_operations import (
     port_moves,
@@ -9,9 +9,8 @@ from manifestline.reports_port_operations import (
 )
 
 
-def test_terminal_call_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_terminal_call_behaviour(behaviour) -> None:
+    behaviour(
         "terminal_call",
         "departed>berthed",
         reference="TC-2027-118",
@@ -24,9 +23,8 @@ def test_terminal_call_behaviour(engine: Engine) -> None:
     )
 
 
-def test_berth_window_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_berth_window_behaviour(behaviour) -> None:
+    behaviour(
         "berth_window",
         "released>allocated",
         code="BW-T1-04",
@@ -37,9 +35,8 @@ def test_berth_window_behaviour(engine: Engine) -> None:
     )
 
 
-def test_stevedore_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_stevedore_order_behaviour(behaviour) -> None:
+    behaviour(
         "stevedore_order",
         "completed>gang_assigned",
         reference="STV-77",
@@ -51,9 +48,8 @@ def test_stevedore_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_terminal_charge_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_terminal_charge_behaviour(behaviour) -> None:
+    behaviour(
         "terminal_charge",
         "disputed>invoiced",
         reference="TCH-301",
@@ -64,9 +60,8 @@ def test_terminal_charge_behaviour(engine: Engine) -> None:
     )
 
 
-def test_gate_pass_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_gate_pass_behaviour(behaviour) -> None:
+    behaviour(
         "gate_pass",
         "issued>used",
         reference="GP-9917",
@@ -78,9 +73,8 @@ def test_gate_pass_behaviour(engine: Engine) -> None:
     )
 
 
-def test_vessel_arrival_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vessel_arrival_behaviour(behaviour) -> None:
+    behaviour(
         "vessel_arrival",
         "departed>arrived",
         reference="VA-118",
@@ -93,9 +87,8 @@ def test_vessel_arrival_behaviour(engine: Engine) -> None:
     )
 
 
-def test_discharge_list_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_discharge_list_behaviour(behaviour) -> None:
+    behaviour(
         "discharge_list",
         "short_landed>confirmed",
         reference="DIS-118",
@@ -106,9 +99,8 @@ def test_discharge_list_behaviour(engine: Engine) -> None:
     )
 
 
-def test_load_list_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_load_list_behaviour(behaviour) -> None:
+    behaviour(
         "load_list",
         "rolled>confirmed",
         reference="LOD-118",
