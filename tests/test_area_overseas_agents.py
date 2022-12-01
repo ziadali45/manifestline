@@ -1,6 +1,6 @@
 """Outcome tests for the overseas_agents catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_overseas_agents import (
     agent_commission_position,
@@ -9,9 +9,8 @@ from manifestline.reports_overseas_agents import (
 )
 
 
-def test_agent_agreement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_agent_agreement_behaviour(behaviour) -> None:
+    behaviour(
         "agent_agreement",
         "active>signed",
         code="AGT-DE-01",
@@ -25,9 +24,8 @@ def test_agent_agreement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_agent_commission_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_agent_commission_behaviour(behaviour) -> None:
+    behaviour(
         "agent_commission",
         "payable>statemented",
         reference="COM-4102",
@@ -38,9 +36,8 @@ def test_agent_commission_behaviour(engine: Engine) -> None:
     )
 
 
-def test_profit_share_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_profit_share_behaviour(behaviour) -> None:
+    behaviour(
         "profit_share",
         "invoiced>agreed",
         reference="PS-2027-01",
@@ -52,9 +49,8 @@ def test_profit_share_behaviour(engine: Engine) -> None:
     )
 
 
-def test_agent_statement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_agent_statement_behaviour(behaviour) -> None:
+    behaviour(
         "agent_statement",
         "acknowledged>issued",
         number="AST-2027-01",
@@ -66,9 +62,8 @@ def test_agent_statement_behaviour(engine: Engine) -> None:
     )
 
 
-def test_agent_visit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_agent_visit_behaviour(behaviour) -> None:
+    behaviour(
         "agent_visit",
         "reported>completed",
         reference="VIS-118",
@@ -80,9 +75,8 @@ def test_agent_visit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_service_level_review_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_service_level_review_behaviour(behaviour) -> None:
+    behaviour(
         "service_level_review",
         "passed>in_review",
         reference="SLR-2027-Q1",
@@ -94,9 +88,8 @@ def test_service_level_review_behaviour(engine: Engine) -> None:
     )
 
 
-def test_agent_dispute_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_agent_dispute_behaviour(behaviour) -> None:
+    behaviour(
         "agent_dispute",
         "escalated>negotiating",
         reference="DSP-064",
@@ -106,9 +99,8 @@ def test_agent_dispute_behaviour(engine: Engine) -> None:
     )
 
 
-def test_remittance_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_remittance_behaviour(behaviour) -> None:
+    behaviour(
         "remittance",
         "received>sent",
         reference="REM-9021",

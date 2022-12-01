@@ -1,13 +1,12 @@
 """Outcome tests for the packaging catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_packaging import crating_pipeline, pack_quality, packaging_material_stock
 
 
-def test_packing_spec_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packing_spec_behaviour(behaviour) -> None:
+    behaviour(
         "packing_spec",
         "in_use>approved",
         code="SPEC-PUMP-40",
@@ -21,9 +20,8 @@ def test_packing_spec_behaviour(engine: Engine) -> None:
     )
 
 
-def test_crating_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_crating_order_behaviour(behaviour) -> None:
+    behaviour(
         "crating_order",
         "in_production>quoted",
         reference="CRT-314",
@@ -35,9 +33,8 @@ def test_crating_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_timber_treatment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_timber_treatment_behaviour(behaviour) -> None:
+    behaviour(
         "timber_treatment",
         "certified>treated",
         reference="TT-902",
@@ -50,9 +47,8 @@ def test_timber_treatment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_packing_photo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packing_photo_behaviour(behaviour) -> None:
+    behaviour(
         "packing_photo",
         "accepted>reviewed",
         reference="PHO-5510",
@@ -63,9 +59,8 @@ def test_packing_photo_behaviour(engine: Engine) -> None:
     )
 
 
-def test_carton_label_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carton_label_behaviour(behaviour) -> None:
+    behaviour(
         "carton_label",
         "applied>printed",
         code="LBL-PUMP-40-H",
@@ -76,9 +71,8 @@ def test_carton_label_behaviour(engine: Engine) -> None:
     )
 
 
-def test_pallet_build_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pallet_build_behaviour(behaviour) -> None:
+    behaviour(
         "pallet_build",
         "built>building",
         reference="PAL-778",
@@ -90,9 +84,8 @@ def test_pallet_build_behaviour(engine: Engine) -> None:
     )
 
 
-def test_packaging_material_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packaging_material_behaviour(behaviour) -> None:
+    behaviour(
         "packaging_material",
         "reordered>low_stock",
         code="MAT-PLY-18",
@@ -104,9 +97,8 @@ def test_packaging_material_behaviour(engine: Engine) -> None:
     )
 
 
-def test_pack_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pack_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "pack_inspection",
         "passed>inspected",
         reference="PIN-207",
