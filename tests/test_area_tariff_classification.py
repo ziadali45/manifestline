@@ -1,13 +1,12 @@
 """Outcome tests for the tariff_classification catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_tariff_classification import REGISTRY
 
 
-def test_hs_classification_case_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_hs_classification_case_behaviour(behaviour) -> None:
+    behaviour(
         "hs_classification_case",
         "classified>under_review",
         reference="HSC-100",
@@ -20,9 +19,8 @@ def test_hs_classification_case_behaviour(engine: Engine) -> None:
     )
 
 
-def test_binding_tariff_ruling_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_binding_tariff_ruling_behaviour(behaviour) -> None:
+    behaviour(
         "binding_tariff_ruling",
         "issued>pending_authority",
         reference="BTR-21",
@@ -36,9 +34,8 @@ def test_binding_tariff_ruling_behaviour(engine: Engine) -> None:
     )
 
 
-def test_classification_opinion_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_classification_opinion_behaviour(behaviour) -> None:
+    behaviour(
         "classification_opinion",
         "issued>drafting",
         reference="OPN-8",
@@ -50,9 +47,8 @@ def test_classification_opinion_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tariff_line_assessment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tariff_line_assessment_behaviour(behaviour) -> None:
+    behaviour(
         "tariff_line_assessment",
         "finalised>assessed",
         reference="TLA-31",
@@ -65,9 +61,8 @@ def test_tariff_line_assessment_behaviour(engine: Engine) -> None:
     )
 
 
-def test_duty_relief_claim_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_duty_relief_claim_behaviour(behaviour) -> None:
+    behaviour(
         "duty_relief_claim",
         "approved>submitted",
         reference="DRC-14",
@@ -78,9 +73,8 @@ def test_duty_relief_claim_behaviour(engine: Engine) -> None:
     )
 
 
-def test_classification_appeal_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_classification_appeal_behaviour(behaviour) -> None:
+    behaviour(
         "classification_appeal",
         "hearing>filed",
         reference="APP-6",
@@ -91,9 +85,8 @@ def test_classification_appeal_behaviour(engine: Engine) -> None:
     )
 
 
-def test_commodity_code_mapping_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_commodity_code_mapping_behaviour(behaviour) -> None:
+    behaviour(
         "commodity_code_mapping",
         "under_review>active",
         code="MAP-COFFEE-01",
@@ -106,9 +99,8 @@ def test_commodity_code_mapping_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tariff_schedule_update_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tariff_schedule_update_behaviour(behaviour) -> None:
+    behaviour(
         "tariff_schedule_update",
         "adopted>reviewing",
         reference="TSU-2027-01",
