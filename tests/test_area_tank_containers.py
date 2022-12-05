@@ -1,13 +1,12 @@
 """Outcome tests for the tank_containers catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR, make
 from manifestline.engine import Engine
 from manifestline.reports_tank_containers import REGISTRY
 
 
-def test_tank_unit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_unit_behaviour(behaviour) -> None:
+    behaviour(
         "tank_unit",
         "in_service>leased",
         code="TCLU-1001",
@@ -19,9 +18,8 @@ def test_tank_unit_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_booking_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_booking_behaviour(behaviour) -> None:
+    behaviour(
         "tank_booking",
         "discharged>confirmed",
         reference="TB-300",
@@ -32,9 +30,8 @@ def test_tank_booking_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_cleaning_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_cleaning_record_behaviour(behaviour) -> None:
+    behaviour(
         "tank_cleaning_record",
         "certified>cleaning",
         code="TC-18",
@@ -46,9 +43,8 @@ def test_tank_cleaning_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_heating_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_heating_record_behaviour(behaviour) -> None:
+    behaviour(
         "tank_heating_record",
         "completed>heating",
         code="TH-9",
@@ -59,9 +55,8 @@ def test_tank_heating_record_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_periodic_test_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_periodic_test_behaviour(behaviour) -> None:
+    behaviour(
         "tank_periodic_test",
         "passed>testing",
         code="TPT-5",
@@ -73,9 +68,8 @@ def test_tank_periodic_test_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_repair_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_repair_order_behaviour(behaviour) -> None:
+    behaviour(
         "tank_repair_order",
         "completed>quoted",
         reference="TRO-12",
@@ -86,9 +80,8 @@ def test_tank_repair_order_behaviour(engine: Engine) -> None:
     )
 
 
-def test_tank_lease_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_tank_lease_behaviour(behaviour) -> None:
+    behaviour(
         "tank_lease",
         "closed>active",
         reference="TL-40",
@@ -100,9 +93,8 @@ def test_tank_lease_behaviour(engine: Engine) -> None:
     )
 
 
-def test_cargo_residue_disposal_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cargo_residue_disposal_behaviour(behaviour) -> None:
+    behaviour(
         "cargo_residue_disposal",
         "certified>manifested",
         code="CRD-3",
