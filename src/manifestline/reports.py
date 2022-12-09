@@ -35,6 +35,7 @@ from manifestline import reports_fine_art as _fine_art
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
+from manifestline import reports_gas_cargo as _gas_cargo
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_mining_logistics as _mining_logistics
@@ -249,5 +250,6 @@ for _module in (
     _fine_art,
     _valuables,
     _dry_bulk,
+    _gas_cargo,
 ):
     REGISTRY.update(_module.REGISTRY)
