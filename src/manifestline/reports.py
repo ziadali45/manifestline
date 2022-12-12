@@ -16,6 +16,7 @@ from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
+from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_construction_logistics as _construction_logistics
 from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
@@ -251,5 +252,6 @@ for _module in (
     _valuables,
     _dry_bulk,
     _gas_cargo,
+    _chemical_logistics,
 ):
     REGISTRY.update(_module.REGISTRY)
