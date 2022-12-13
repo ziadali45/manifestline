@@ -934,3 +934,23 @@ manifestline --db demo.db report run gas-cargo-pipeline
 manifestline --db demo.db report run gas-freight-by-cargo-form
 manifestline --db demo.db report run gas-boil-off-costs
 ```
+
+## 53. Chemical Logistics (chemical_logistics)
+
+Worked chemical logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create chemical_shipment --set reference=CHM-200 --set product_name="sodium hydroxide flakes" --set hazard_division=corrosive --set drum_count=96 --set freight_cents=6400.00 --set dispatch_on=2027-06-01 --set arrival_on=2027-06-08
+manifestline --db demo.db entity create safety_data_sheet_review --set chemical_shipment=chemical_shipment-000001 --set code=SDS-11 --set revision="Rev 6.2" --set language=English --set reviewer="M. Adel" --set fee_cents=320.00 --set reviewed_on=2027-05-25
+manifestline --db demo.db entity create chemical_compatibility_check --set chemical_shipment=chemical_shipment-000001 --set code=CCC-4 --set neighbour_cargo="paint thinners" --set segregation_mm=3000 --set check_count=3 --set fee_cents=280.00 --set checked_on=2027-05-27
+manifestline --db demo.db entity create ibc_reconditioning_order --set code=IBC-31 --set ibc_serial=IBC-4471 --set previous_product="glycol ether" --set wash_count=3 --set cost_cents=1150.00 --set completed_on=2027-05-20
+manifestline --db demo.db entity create chemical_spill_response --set chemical_shipment=chemical_shipment-000001 --set reference=CSR-8 --set spilled_grams=450000 --set recovered_bp=9100 --set cleanup_cents=8900.00 --set occurred_on=2027-06-03
+manifestline --db demo.db entity create restricted_substance_permit --set code=RSP-2 --set substance_name="acetic anhydride" --set authority="Ministry of Industry" --set permitted_grams=20000000 --set fee_cents=950.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31
+manifestline --db demo.db entity create chemical_warehouse_bay --set code=CWB-6 --set site_name="Sokhna chemical park" --set bay_capacity_grams=80000000 --set occupancy_bp=6400 --set monthly_rent_cents=4500.00 --set opened_on=2027-03-01
+manifestline --db demo.db entity create sample_retention_record --set chemical_shipment=chemical_shipment-000001 --set code=SRR-9 --set sample_count=12 --set storage_temp_celsius=20 --set retention_days=365 --set cost_cents=540.00 --set retained_on=2027-06-01
+manifestline --db demo.db entity transition chemical_shipment chemical_shipment-000001 packed
+manifestline --db demo.db report run chemical-logistics-pipeline
+manifestline --db demo.db report run chemical-freight-by-hazard-division
+manifestline --db demo.db report run chemical-spill-costs
+```
