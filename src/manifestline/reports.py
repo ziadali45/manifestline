@@ -33,6 +33,7 @@ from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
+from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_mining_logistics as _mining_logistics
 from manifestline import reports_operations as _operations
@@ -241,5 +242,6 @@ for _module in (
     _mining_logistics,
     _construction_logistics,
     _cross_border_parcels,
+    _household_goods,
 ):
     REGISTRY.update(_module.REGISTRY)
