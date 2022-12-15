@@ -67,6 +67,7 @@ from manifestline import (
     catalog_trade_finance,
     catalog_treasury_fx,
     catalog_valuables,
+    catalog_waste_shipments,
 )
 from manifestline.declarations import Entity
 from manifestline.errors import refuse
@@ -136,6 +137,7 @@ _MODULES = (
     catalog_dry_bulk,
     catalog_gas_cargo,
     catalog_chemical_logistics,
+    catalog_waste_shipments,
 )
 
 ENTITIES: tuple[Entity, ...] = tuple(entity for module in _MODULES for entity in module.ENTITIES)
