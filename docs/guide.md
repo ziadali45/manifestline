@@ -954,3 +954,23 @@ manifestline --db demo.db report run chemical-logistics-pipeline
 manifestline --db demo.db report run chemical-freight-by-hazard-division
 manifestline --db demo.db report run chemical-spill-costs
 ```
+
+## 54. Waste Shipments (waste_shipments)
+
+Worked waste shipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create waste_shipment --set reference=WST-300 --set waste_stream="mixed packaging waste" --set waste_category=industrial --set load_grams=18500000 --set freight_cents=3800.00 --set collected_on=2027-07-01 --set delivered_on=2027-07-04
+manifestline --db demo.db entity create waste_transfer_note --set waste_shipment=waste_shipment-000001 --set code=WTN-14 --set producer_name="Delta Plastics" --set carrier_name="Nile Haulage" --set note_grams=18500000 --set fee_cents=150.00 --set issued_on=2027-07-01
+manifestline --db demo.db entity create hazardous_waste_consignment --set waste_shipment=waste_shipment-000001 --set code=HWC-5 --set hazard_property=ecotoxic --set package_count=36 --set disposal_cents=7200.00 --set manifested_on=2027-07-02
+manifestline --db demo.db entity create recycling_facility_receipt --set waste_shipment=waste_shipment-000001 --set code=RFR-7 --set facility_name="GreenCycle sorting plant" --set accepted_grams=17900000 --set recovery_bp=8600 --set gate_fee_cents=2100.00 --set received_on=2027-07-04
+manifestline --db demo.db entity create waste_broker_registration --set code=WBR-3 --set broker_name="Circular Trade Ltd" --set country=EG --set bond_cents=25000.00 --set registered_on=2027-01-15 --set expires_on=2029-01-14
+manifestline --db demo.db entity create landfill_disposal_ticket --set waste_shipment=waste_shipment-000001 --set code=LDT-8 --set landfill_name="East desert landfill" --set buried_grams=2400000 --set tipping_cents=960.00 --set disposed_on=2027-07-05
+manifestline --db demo.db entity create waste_rejection_notice --set waste_shipment=waste_shipment-000001 --set reference=WRN-2 --set reason="contaminated load" --set returned_grams=600000 --set handling_cents=1350.00 --set issued_on=2027-07-04
+manifestline --db demo.db entity create scrap_metal_lot --set code=SML-10 --set metal_type="copper scrap" --set lot_grams=9200000 --set purity_bp=9400 --set sale_cents=48500.00 --set graded_on=2027-07-03
+manifestline --db demo.db entity transition waste_shipment waste_shipment-000001 collected
+manifestline --db demo.db report run waste-shipments-pipeline
+manifestline --db demo.db report run waste-freight-by-category
+manifestline --db demo.db report run waste-disposal-costs
+```
