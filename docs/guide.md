@@ -834,3 +834,23 @@ manifestline --db demo.db report run cross-border-parcel-pipeline
 manifestline --db demo.db report run parcel-postage-by-service
 manifestline --db demo.db report run parcel-duty-and-returns
 ```
+
+## 48. Household Goods (household_goods)
+
+Worked household goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create household_move --set reference=HH-100 --set origin_city=Cairo --set destination_city=Munich --set service_level=door_to_door --set carton_count=84 --set freight_cents=12400.00 --set survey_on=2027-04-02 --set move_on=2027-04-20
+manifestline --db demo.db entity create household_survey --set household_move=household_move-000001 --set code=HS-7 --set surveyor="M. Adel" --set room_count=6 --set estimated_cartons=84 --set estimated_weight_grams=2100000 --set fee_cents=450.00 --set surveyed_on=2027-04-02
+manifestline --db demo.db entity create household_inventory_item --set household_move=household_move-000001 --set code=HI-31 --set description="oak dining table" --set room=living --set quantity=1 --set declared_value_cents=1800.00
+manifestline --db demo.db entity create household_packing_job --set household_move=household_move-000001 --set code=HP-4 --set crew_lead="S. Nasser" --set crew_size=5 --set carton_count=84 --set material_cost_cents=960.00 --set packed_on=2027-04-18
+manifestline --db demo.db entity create household_storage_booking --set household_move=household_move-000001 --set code=HB-9 --set warehouse="Nasr City store" --set storage_months=3 --set monthly_rate_cents=450.00 --set stored_on=2027-04-21 --set release_on=2027-07-21
+manifestline --db demo.db entity create household_delivery_appointment --set household_move=household_move-000001 --set code=HD-12 --set delivery_address="14 Lindenstrasse, Munich" --set crew_size=4 --set fee_cents=2100.00 --set appointment_on=2027-05-06
+manifestline --db demo.db entity create household_customs_declaration --set household_move=household_move-000001 --set code=HC-3 --set origin_country=EG --set destination_country=DE --set used_goods_bp=9200 --set duty_cents=0.00 --set submitted_on=2027-04-22
+manifestline --db demo.db entity create household_insurance_valuation --set household_move=household_move-000001 --set code=HV-5 --set total_value_cents=85000.00 --set premium_bp=250 --set premium_cents=2125.00 --set valued_on=2027-04-10
+manifestline --db demo.db entity transition household_move household_move-000001 surveyed
+manifestline --db demo.db report run household-goods-pipeline
+manifestline --db demo.db report run household-freight-by-service
+manifestline --db demo.db report run household-storage-and-value
+```
