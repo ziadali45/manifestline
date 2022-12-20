@@ -44,6 +44,7 @@ from manifestline import reports_operations as _operations
 from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
+from manifestline import reports_paper_pulp as _paper_pulp
 from manifestline import reports_pharma_gdp as _pharma_gdp
 from manifestline import reports_plant_health as _plant_health
 from manifestline import reports_port_operations as _port_operations
@@ -255,5 +256,6 @@ for _module in (
     _gas_cargo,
     _chemical_logistics,
     _waste_shipments,
+    _paper_pulp,
 ):
     REGISTRY.update(_module.REGISTRY)
