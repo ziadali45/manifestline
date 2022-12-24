@@ -974,3 +974,23 @@ manifestline --db demo.db report run waste-shipments-pipeline
 manifestline --db demo.db report run waste-freight-by-category
 manifestline --db demo.db report run waste-disposal-costs
 ```
+
+## 55. Paper and Pulp (paper_pulp)
+
+Worked paper and pulp records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pulp_shipment --set reference=PLP-400 --set pulp_grade=bleached_softwood --set bale_count=420 --set freight_cents=5100.00 --set dispatch_on=2027-08-01 --set arrival_on=2027-08-12
+manifestline --db demo.db entity create paper_reel_lot --set pulp_shipment=pulp_shipment-000001 --set code=PRL-12 --set reel_count=64 --set reel_width_mm=1600 --set grammage_gsm=80 --set value_cents=29500.00 --set produced_on=2027-07-25
+manifestline --db demo.db entity create pulp_moisture_test --set pulp_shipment=pulp_shipment-000001 --set code=PMT-6 --set moisture_bp=1020 --set sample_count=20 --set lab_name="Fibre Quality Lab" --set fee_cents=470.00 --set tested_on=2027-07-28
+manifestline --db demo.db entity create paper_mill_order --set code=PMO-9 --set mill_name="Nile Paper Mills" --set paper_grade="offset 80gsm" --set ordered_grams=120000000 --set order_value_cents=98000.00 --set due_on=2027-09-01
+manifestline --db demo.db entity create recycled_fibre_intake --set code=RFI-4 --set supplier_name="City Paper Recovery" --set intake_grams=34000000 --set contamination_bp=350 --set purchase_cents=13600.00 --set received_on=2027-07-20
+manifestline --db demo.db entity create reel_damage_claim --set pulp_shipment=pulp_shipment-000001 --set reference=RDC-3 --set damaged_reels=5 --set claim_cents=2300.00 --set surveyor="H. Nasser" --set raised_on=2027-08-13
+manifestline --db demo.db entity create paper_roll_stock_lot --set code=PRS-7 --set warehouse_name="October paper warehouse" --set roll_count=128 --set stock_grams=96000000 --set storage_cents=1750.00 --set counted_on=2027-08-01
+manifestline --db demo.db entity create pulp_quality_certificate --set pulp_shipment=pulp_shipment-000001 --set code=PQC-5 --set brightness_bp=8900 --set viscosity_count=820 --set issuer="Fibre Quality Lab" --set fee_cents=610.00 --set issued_on=2027-07-29
+manifestline --db demo.db entity transition pulp_shipment pulp_shipment-000001 loaded
+manifestline --db demo.db report run paper-pulp-pipeline
+manifestline --db demo.db report run pulp-freight-by-grade
+manifestline --db demo.db report run paper-damage-costs
+```
