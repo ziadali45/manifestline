@@ -854,3 +854,23 @@ manifestline --db demo.db report run household-goods-pipeline
 manifestline --db demo.db report run household-freight-by-service
 manifestline --db demo.db report run household-storage-and-value
 ```
+
+## 49. Fine Art (fine_art)
+
+Worked fine art records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create fine_art_shipment --set reference=FA-100 --set lender="Cairo Museum" --set borrower="Berlin Gallery" --set piece_count=2 --set freight_cents=8900.00 --set dispatch_on=2027-05-03
+manifestline --db demo.db entity create fine_art_piece --set fine_art_shipment=fine_art_shipment-000001 --set code=FP-21 --set title="Nile at Dusk" --set artist="A. Ragheb" --set medium=oil --set insured_value_cents=500000.00 --set width_mm=1200 --set height_mm=900
+manifestline --db demo.db entity create fine_art_condition_check --set fine_art_piece=fine_art_piece-000001 --set code=FC-8 --set examiner="Dr. L. Weiss" --set finding_count=2 --set fee_cents=1200.00 --set examined_on=2027-04-28
+manifestline --db demo.db entity create fine_art_crate --set fine_art_piece=fine_art_piece-000001 --set code=FK-6 --set crate_material=timber --set internal_width_mm=1400 --set internal_height_mm=1100 --set build_cost_cents=1800.00 --set built_on=2027-04-30
+manifestline --db demo.db entity create fine_art_courier_assignment --set fine_art_shipment=fine_art_shipment-000001 --set code=FU-2 --set courier_name="K. Brandt" --set travel_cost_cents=640.00 --set fee_cents=1500.00 --set departs_on=2027-05-03
+manifestline --db demo.db entity create fine_art_insurance_valuation --set fine_art_shipment=fine_art_shipment-000001 --set code=FV-4 --set total_value_cents=700000.00 --set premium_bp=180 --set premium_cents=12600.00 --set valued_on=2027-04-25 --set valid_until=2027-10-25
+manifestline --db demo.db entity create fine_art_loan_agreement --set fine_art_shipment=fine_art_shipment-000001 --set code=FL-9 --set lender="Cairo Museum" --set borrower="Berlin Gallery" --set loan_fee_cents=7500.00 --set starts_on=2027-05-10 --set ends_on=2027-09-10
+manifestline --db demo.db entity create fine_art_installation_job --set fine_art_piece=fine_art_piece-000001 --set code=FI-3 --set venue="Berlin Gallery hall 2" --set crew_size=4 --set install_fee_cents=2300.00 --set installed_on=2027-05-12
+manifestline --db demo.db entity transition fine_art_shipment fine_art_shipment-000001 condition_checked
+manifestline --db demo.db report run fine-art-pipeline
+manifestline --db demo.db report run fine-art-value-by-medium
+manifestline --db demo.db report run fine-art-crate-and-loan
+```
