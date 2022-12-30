@@ -874,3 +874,23 @@ manifestline --db demo.db report run fine-art-pipeline
 manifestline --db demo.db report run fine-art-value-by-medium
 manifestline --db demo.db report run fine-art-crate-and-loan
 ```
+
+## 50. Valuables (valuables)
+
+Worked valuables records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create valuable_shipment --set reference=VS-100 --set origin_vault="Cairo vault 1" --set destination_vault="Zurich vault 4" --set commodity=bullion --set parcel_count=6 --set freight_cents=9500.00 --set dispatch_on=2027-05-04
+manifestline --db demo.db entity create valuable_parcel --set valuable_shipment=valuable_shipment-000001 --set code=VP-41 --set contents="gold bars" --set weight_grams=12500 --set declared_value_cents=250000.00 --set seal_number=SL-8841
+manifestline --db demo.db entity create vault_deposit_record --set valuable_shipment=valuable_shipment-000001 --set code=VD-7 --set vault_name="Zurich vault 4" --set shelf_code=B-17 --set deposit_value_cents=250000.00 --set received_on=2027-05-06
+manifestline --db demo.db entity create armored_vehicle_run --set valuable_shipment=valuable_shipment-000001 --set code=VR-5 --set vehicle_plate=ZH-4417 --set crew_size=3 --set route_name="airport to vault" --set run_cost_cents=3200.00 --set run_on=2027-05-06
+manifestline --db demo.db entity create valuable_escort_assignment --set valuable_shipment=valuable_shipment-000001 --set code=VE-2 --set escort_name="R. Keller" --set fee_cents=2800.00 --set travel_cost_cents=920.00 --set starts_on=2027-05-04
+manifestline --db demo.db entity create bullion_bar_record --set valuable_parcel=valuable_parcel-000001 --set code=BB-1001 --set metal=gold --set fineness_bp=9999 --set weight_grams=12500 --set value_cents=250000.00 --set assayed_on=2027-05-01
+manifestline --db demo.db entity create valuable_seal_check --set valuable_parcel=valuable_parcel-000001 --set code=VK-9 --set checker="T. Frei" --set seal_number=SL-8841 --set fee_cents=350.00 --set checked_on=2027-05-06
+manifestline --db demo.db entity create valuable_insurance_cover --set valuable_shipment=valuable_shipment-000001 --set code=VC-6 --set insured_value_cents=250000.00 --set premium_bp=95 --set premium_cents=2375.00 --set starts_on=2027-05-04 --set ends_on=2027-06-04
+manifestline --db demo.db entity transition valuable_shipment valuable_shipment-000001 sealed
+manifestline --db demo.db report run valuables-pipeline
+manifestline --db demo.db report run valuables-freight-by-commodity
+manifestline --db demo.db report run valuables-parcel-and-vault
+```
