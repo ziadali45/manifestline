@@ -26,6 +26,7 @@ from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_dry_bulk as _dry_bulk
 from manifestline import reports_electronic_bl as _electronic_bl
+from manifestline import reports_electronics_logistics as _electronics_logistics
 from manifestline import reports_energy_projects as _energy_projects
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
@@ -259,5 +260,6 @@ for _module in (
     _waste_shipments,
     _paper_pulp,
     _textile_garments,
+    _electronics_logistics,
 ):
     REGISTRY.update(_module.REGISTRY)
