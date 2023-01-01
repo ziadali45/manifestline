@@ -25,8 +25,8 @@ def test_every_area_report(engine: Engine, area: str) -> None:
 def test_registries_are_populated() -> None:
     assert len(reports.REGISTRY) >= 30
     assert len(checks.REGISTRY) >= 25
-    assert len(catalog.ENTITIES) == 536
-    assert len(catalog.AREAS) == 67
+    assert len(catalog.ENTITIES) == 544
+    assert len(catalog.AREAS) == 68
 
 
 def test_all_refs_resolve() -> None:
