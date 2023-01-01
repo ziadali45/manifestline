@@ -894,3 +894,23 @@ manifestline --db demo.db report run valuables-pipeline
 manifestline --db demo.db report run valuables-freight-by-commodity
 manifestline --db demo.db report run valuables-parcel-and-vault
 ```
+
+## 51. Dry Bulk (dry_bulk)
+
+Worked dry bulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create dry_bulk_voyage --set reference=DB-100 --set vessel_name="MV Nile Star" --set load_port=EGDAM --set discharge_port=ROCND --set cargo_type=grain --set freight_cents=32000.00 --set laycan_on=2027-05-08
+manifestline --db demo.db entity create dry_bulk_cargo_lot --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DL-31 --set commodity="milling wheat" --set quantity_grams=45000000000 --set moisture_bp=1250 --set value_cents=180000.00
+manifestline --db demo.db entity create dry_bulk_hold_inspection --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DH-4 --set hold_number=3 --set inspector="Capt. R. Aziz" --set finding_count=1 --set fee_cents=850.00 --set inspected_on=2027-05-07
+manifestline --db demo.db entity create dry_bulk_loading_record --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DO-8 --set loader_name="Damietta Grain Terminal" --set berth=B-4 --set loaded_grams=44800000000 --set cost_cents=4100.00 --set loaded_on=2027-05-10
+manifestline --db demo.db entity create dry_bulk_discharge_record --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DD-6 --set receiver="Constanta Silos" --set discharged_grams=44800000000 --set shortage_bp=44 --set cost_cents=2600.00 --set discharged_on=2027-05-18
+manifestline --db demo.db entity create dry_bulk_draft_reading --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DR-2 --set draft_forward_mm=9200 --set draft_aft_mm=9600 --set displacement_grams=52000000000 --set surveyor="Capt. R. Aziz" --set read_on=2027-05-10
+manifestline --db demo.db entity create dry_bulk_stockpile --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DS-11 --set yard_name="Damietta yard 2" --set pile_grams=45000000000 --set stored_on=2027-05-05
+manifestline --db demo.db entity create dry_bulk_sample_analysis --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DA-9 --set laboratory="Alexandria Grain Lab" --set moisture_bp=1250 --set protein_bp=1180 --set fee_cents=620.00 --set sampled_on=2027-05-06
+manifestline --db demo.db entity transition dry_bulk_voyage dry_bulk_voyage-000001 loading
+manifestline --db demo.db report run dry-bulk-pipeline
+manifestline --db demo.db report run dry-bulk-freight-by-cargo
+manifestline --db demo.db report run dry-bulk-discharge-and-lots
+```
