@@ -1014,3 +1014,23 @@ manifestline --db demo.db report run textile-garment-pipeline
 manifestline --db demo.db report run textile-freight-by-garment-type
 manifestline --db demo.db report run textile-rework-costs
 ```
+
+## 57. Electronics logistics (electronics_logistics)
+
+Worked electronics logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create electronics_shipment --set reference=ES-100 --set manufacturer="Nile Devices" --set device_type=phones --set carton_count=260 --set unit_count=5200 --set freight_cents=8900.00 --set dispatch_on=2027-04-02 --set delivery_on=2027-04-20
+manifestline --db demo.db entity create device_serial_register --set electronics_shipment=electronics_shipment-000001 --set code=DSR-7 --set model_name="ND Phone 12" --set serial_count=5200 --set value_cents=1560000.00 --set registered_on=2027-04-01
+manifestline --db demo.db entity create lithium_cell_declaration --set electronics_shipment=electronics_shipment-000001 --set code=LCD-3 --set battery_type=lithium_ion --set cell_count=5200 --set charge_bp=3000 --set fee_cents=640.00 --set declared_on=2027-03-28
+manifestline --db demo.db entity create esd_pack_check --set electronics_shipment=electronics_shipment-000001 --set code=EPC-9 --set checker="R. Samy" --set sample_count=200 --set failed_count=2 --set pass_bp=9900 --set fee_cents=380.00 --set checked_on=2027-03-30
+manifestline --db demo.db entity create device_refurbishment_order --set electronics_shipment=electronics_shipment-000001 --set code=DRO-4 --set device_model="ND Tablet 8" --set unit_count=140 --set repair_cents=4200.00 --set due_on=2027-04-25
+manifestline --db demo.db entity create electronics_security_escort --set electronics_shipment=electronics_shipment-000001 --set code=ESE-2 --set provider_name="SafeRoute Security" --set guard_count=4 --set escort_cents=1800.00 --set escort_on=2027-04-02
+manifestline --db demo.db entity create device_return_authorisation --set electronics_shipment=electronics_shipment-000001 --set code=DRA-5 --set reason="dead on arrival" --set unit_count=38 --set refund_cents=11400.00 --set requested_on=2027-04-22
+manifestline --db demo.db entity create electronics_insurance_cover --set electronics_shipment=electronics_shipment-000001 --set code=EIC-6 --set insurer_name="Delta Marine Insurance" --set insured_value_cents=1560000.00 --set premium_cents=3120.00 --set starts_on=2027-04-02 --set ends_on=2027-05-02
+manifestline --db demo.db entity transition electronics_shipment electronics_shipment-000001 packed
+manifestline --db demo.db report run electronics-pipeline
+manifestline --db demo.db report run electronics-freight-by-device-type
+manifestline --db demo.db report run electronics-refurbishment-costs
+```
