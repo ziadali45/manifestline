@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typing import Any
 
 from manifestline import catalog
+from manifestline import reports_agri_bulk as _agri_bulk
 from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
@@ -261,5 +262,6 @@ for _module in (
     _paper_pulp,
     _textile_garments,
     _electronics_logistics,
+    _agri_bulk,
 ):
     REGISTRY.update(_module.REGISTRY)
