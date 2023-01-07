@@ -64,6 +64,7 @@ from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline import reports_valuables as _valuables
 from manifestline import reports_waste_shipments as _waste_shipments
+from manifestline import reports_wine_spirits as _wine_spirits
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -263,5 +264,6 @@ for _module in (
     _textile_garments,
     _electronics_logistics,
     _agri_bulk,
+    _wine_spirits,
 ):
     REGISTRY.update(_module.REGISTRY)
