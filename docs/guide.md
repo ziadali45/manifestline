@@ -914,3 +914,23 @@ manifestline --db demo.db report run dry-bulk-pipeline
 manifestline --db demo.db report run dry-bulk-freight-by-cargo
 manifestline --db demo.db report run dry-bulk-discharge-and-lots
 ```
+
+## 52. Gas Cargo (gas_cargo)
+
+Worked gas cargo records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create gas_cargo_shipment --set reference=GAS-100 --set gas_name="liquefied petroleum gas" --set cargo_form=lpg --set cylinder_count=240 --set freight_cents=9200.00 --set load_on=2027-05-01 --set discharge_on=2027-05-09
+manifestline --db demo.db entity create gas_cylinder_batch --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GCB-7 --set cylinder_count=240 --set test_pressure_bar=250 --set fill_bp=9200 --set value_cents=36000.00 --set filled_on=2027-04-28
+manifestline --db demo.db entity create gas_purity_assay --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GPA-3 --set methane_bp=9650 --set moisture_ppm=42 --set lab_name="Portside Gas Lab" --set fee_cents=850.00 --set sampled_on=2027-04-29
+manifestline --db demo.db entity create boil_off_record --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=BOR-5 --set loss_grams=1250000 --set loss_bp=180 --set cargo_value_cents=54000.00 --set recorded_on=2027-05-10
+manifestline --db demo.db entity create gas_terminal_slot --set code=GTS-9 --set terminal_name="Alexandria gas terminal" --set berth="Berth 4" --set window_hours=18 --set fee_cents=2750.00 --set slot_on=2027-05-01
+manifestline --db demo.db entity create cryogenic_tank_inspection --set code=CTI-2 --set tank_serial=CRYO-881 --set insulation_mm=120 --set vacuum_bp=9800 --set fee_cents=1400.00 --set inspected_on=2027-04-15 --set next_due_on=2029-04-15
+manifestline --db demo.db entity create gas_odorisation_record --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GOR-4 --set odorant_name="ethyl mercaptan" --set dose_grams=8500 --set cost_cents=460.00 --set dosed_on=2027-04-30
+manifestline --db demo.db entity create gas_supply_nomination --set code=GSN-6 --set nominated_grams=50000000 --set tolerance_bp=500 --set contract_value_cents=72000.00 --set delivery_on=2027-05-20
+manifestline --db demo.db entity transition gas_cargo_shipment gas_cargo_shipment-000001 loaded
+manifestline --db demo.db report run gas-cargo-pipeline
+manifestline --db demo.db report run gas-freight-by-cargo-form
+manifestline --db demo.db report run gas-boil-off-costs
+```
