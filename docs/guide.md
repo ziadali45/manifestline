@@ -1054,3 +1054,23 @@ manifestline --db demo.db report run agri-bulk-pipeline
 manifestline --db demo.db report run agri-freight-by-cargo-type
 manifestline --db demo.db report run agri-discharge-costs
 ```
+
+## 59. Wine and spirits (wine_spirits)
+
+Worked wine and spirits records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create wine_shipment --set reference=WS-100 --set producer_name="Delta Vineyards" --set beverage_type=wine --set case_count=900 --set bottle_count=10800 --set freight_cents=7200.00 --set dispatch_on=2027-04-03 --set delivery_on=2027-04-27
+manifestline --db demo.db entity create wine_case_lot --set wine_shipment=wine_shipment-000001 --set code=WCL-7 --set wine_name="cabernet reserve" --set vintage_year=2021 --set case_count=300 --set bottle_count=3600 --set value_cents=54000.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create spirits_excise_record --set wine_shipment=wine_shipment-000001 --set code=SER-3 --set excise_office="Hamburg excise office" --set duty_cents=16200.00 --set bottle_count=10800 --set submitted_on=2027-04-20
+manifestline --db demo.db entity create wine_cellar_temperature_check --set wine_shipment=wine_shipment-000001 --set code=WCTC-9 --set cellar_name="Hamburg bonded cellar" --set sensor_count=24 --set average_celsius=13.5 --set fee_cents=450.00 --set checked_on=2027-04-29
+manifestline --db demo.db entity create bottle_breakage_claim --set wine_shipment=wine_shipment-000001 --set code=BBC-4 --set broken_count=72 --set claim_cents=1080.00 --set raised_on=2027-04-28
+manifestline --db demo.db entity create wine_label_approval --set wine_shipment=wine_shipment-000001 --set code=WLA-5 --set label_name="cabernet reserve 2021" --set market_country=DE --set fee_cents=600.00 --set submitted_on=2027-03-18 --set valid_until=2028-03-17
+manifestline --db demo.db entity create spirits_duty_stamp_record --set wine_shipment=wine_shipment-000001 --set code=SDSR-2 --set stamp_series=DE-2027-A --set stamp_count=10800 --set cost_cents=540.00 --set ordered_on=2027-04-10
+manifestline --db demo.db entity create wine_distribution_order --set wine_shipment=wine_shipment-000001 --set code=WDO-6 --set customer_name="Hamburg wine merchants" --set case_count=180 --set order_value_cents=32400.00 --set dispatch_on=2027-05-03
+manifestline --db demo.db entity transition wine_shipment wine_shipment-000001 packed
+manifestline --db demo.db report run wine-spirits-pipeline
+manifestline --db demo.db report run wine-freight-by-beverage-type
+manifestline --db demo.db report run wine-breakage-costs
+```
