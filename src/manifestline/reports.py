@@ -41,6 +41,7 @@ from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_gas_cargo as _gas_cargo
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
+from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_mining_logistics as _mining_logistics
 from manifestline import reports_operations as _operations
 from manifestline import reports_origin_certification as _origin_certification
@@ -265,5 +266,6 @@ for _module in (
     _electronics_logistics,
     _agri_bulk,
     _wine_spirits,
+    _luxury_goods,
 ):
     REGISTRY.update(_module.REGISTRY)
