@@ -1094,3 +1094,23 @@ manifestline --db demo.db report run luxury-goods-pipeline
 manifestline --db demo.db report run luxury-freight-by-category
 manifestline --db demo.db report run luxury-valuation-and-returns
 ```
+
+## 61. Coffee and cocoa (coffee_cocoa)
+
+Worked coffee and cocoa records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create coffee_cocoa_shipment --set reference=CC-100 --set commodity=coffee --set origin_country=Ethiopia --set bag_count=320 --set net_weight_grams=19200000 --set freight_cents=7200.00 --set harvest_on=2027-01-20 --set ship_on=2027-04-06
+manifestline --db demo.db entity create coffee_cupping_session --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=CS-7 --set lab_name="Addis cupping lab" --set sample_count=12 --set score_bp=8450 --set fee_cents=950.00 --set cupped_on=2027-03-18
+manifestline --db demo.db entity create cocoa_fermentation_lot --set code=CF-4 --set farm_name="Kumasi estate" --set box_count=40 --set turned_count=6 --set moisture_bp=720 --set cost_cents=1400.00 --set started_on=2027-02-11
+manifestline --db demo.db entity create coffee_bag_marking_job --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=BM-9 --set stencil_text="YIRGACHEFFE G1" --set bag_count=320 --set marking_cents=480.00 --set marked_on=2027-03-25 --set food_safe_ink=true
+manifestline --db demo.db entity create cocoa_quality_claim --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=QC-3 --set defect=mould --set affected_bag_count=18 --set claim_cents=2600.00 --set raised_on=2027-04-14
+manifestline --db demo.db entity create coffee_stock_receipt --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=SR-6 --set warehouse_name="Hamburg coffee store" --set bag_count=320 --set weight_grams=19200000 --set storage_cents=2100.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create bean_moisture_test --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=MT-2 --set lab_name="Djibouti bean lab" --set moisture_bp=1080 --set sample_grams=500 --set fee_cents=350.00 --set tested_on=2027-03-20 --set passed=true
+manifestline --db demo.db entity create export_contract_lot --set code=EC-8 --set buyer_name="Nord Roast GmbH" --set commodity=coffee --set contract_bag_count=640 --set price_cents=96000.00 --set signed_on=2027-02-01 --set shipment_window_on=2027-04-01
+manifestline --db demo.db entity transition coffee_cocoa_shipment coffee_cocoa_shipment-000001 graded
+manifestline --db demo.db report run coffee-cocoa-pipeline
+manifestline --db demo.db report run coffee-freight-by-commodity
+manifestline --db demo.db report run coffee-quality-costs
+```
