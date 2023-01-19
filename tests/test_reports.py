@@ -14,7 +14,7 @@ def test_area_and_catalogue_reports(engine: Engine) -> None:
     assert payload["entities"]["shipment"]["records"] == 1
     assert payload["entities"]["shipment"]["by_state"] == {"booked": 1}
     summary = reports.run_report(engine, ACTOR, "catalogue-summary")
-    assert summary["entities"] == 512
+    assert summary["entities"] == 520
     assert summary["records"] >= 3
 
 
