@@ -55,6 +55,7 @@ from manifestline import reports_plant_health as _plant_health
 from manifestline import reports_port_operations as _port_operations
 from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
+from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_steel_products as _steel_products
@@ -271,5 +272,6 @@ for _module in (
     _luxury_goods,
     _coffee_cocoa,
     _machinery_equipment,
+    _recycling_metals,
 ):
     REGISTRY.update(_module.REGISTRY)
