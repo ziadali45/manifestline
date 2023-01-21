@@ -1114,3 +1114,23 @@ manifestline --db demo.db report run coffee-cocoa-pipeline
 manifestline --db demo.db report run coffee-freight-by-commodity
 manifestline --db demo.db report run coffee-quality-costs
 ```
+
+## 62. Machinery and equipment (machinery_equipment)
+
+Worked machinery and equipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create machinery_shipment --set reference=ME-100 --set machine_type=lathe --set manufacturer="Kessler Werke" --set unit_count=4 --set weight_grams=12800000 --set freight_cents=9800.00 --set dispatch_on=2027-04-06 --set oversize=true
+manifestline --db demo.db entity create machinery_crating_job --set machinery_shipment=machinery_shipment-000001 --set code=CJ-7 --set crate_count=4 --set timber_grade="ISPM-15 pine" --set crating_cents=2600.00 --set crated_on=2027-04-03 --set moisture_barrier=true
+manifestline --db demo.db entity create machinery_installation_job --set machinery_shipment=machinery_shipment-000001 --set code=IJ-12 --set site_name="10th of Ramadan plant" --set engineer_name="M. Adel" --set day_count=9 --set installation_cents=5400.00 --set starts_on=2027-05-03
+manifestline --db demo.db entity create machinery_spare_parts_kit --set machinery_shipment=machinery_shipment-000001 --set code=SP-4 --set kit_name="lathe wear kit" --set part_count=86 --set weight_grams=240000 --set value_cents=3150.00 --set packed_on=2027-04-04
+manifestline --db demo.db entity create machinery_acceptance_test --set machinery_shipment=machinery_shipment-000001 --set code=AT-9 --set test_name="spindle accuracy run" --set run_count=6 --set pass_bp=10000 --set fee_cents=2100.00 --set tested_on=2027-05-12 --set witnessed=true
+manifestline --db demo.db entity create machinery_warranty_claim --set machinery_shipment=machinery_shipment-000001 --set code=WC-3 --set fault=motor --set downtime_hours=31 --set claim_cents=4750.00 --set raised_on=2027-06-02
+manifestline --db demo.db entity create machinery_rigging_job --set machinery_shipment=machinery_shipment-000001 --set code=RJ-6 --set rigger_name="Port Rigging Co" --set sling_count=8 --set crane_capacity_grams=50000000 --set rigging_cents=3300.00 --set rigged_on=2027-04-05
+manifestline --db demo.db entity create machinery_dimension_survey --set machinery_shipment=machinery_shipment-000001 --set code=DS-2 --set length_mm=4200 --set width_mm=2100 --set height_mm=2300 --set survey_fee_cents=750.00 --set surveyed_on=2027-04-01
+manifestline --db demo.db entity transition machinery_shipment machinery_shipment-000001 crated
+manifestline --db demo.db report run machinery-equipment-pipeline
+manifestline --db demo.db report run machinery-freight-by-machine-type
+manifestline --db demo.db report run machinery-test-and-warranty
+```
