@@ -994,3 +994,23 @@ manifestline --db demo.db report run paper-pulp-pipeline
 manifestline --db demo.db report run pulp-freight-by-grade
 manifestline --db demo.db report run paper-damage-costs
 ```
+
+## 56. Textile garments (textile_garments)
+
+Worked textile garments records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create garment_shipment --set reference=GS-100 --set brand="Nile Apparel" --set garment_type=shirts --set carton_count=420 --set piece_count=10080 --set freight_cents=5400.00 --set dispatch_on=2027-04-01 --set delivery_on=2027-04-28
+manifestline --db demo.db entity create fabric_lot --set garment_shipment=garment_shipment-000001 --set code=FL-7 --set fabric_name="cotton poplin" --set composition="100% cotton" --set roll_count=180 --set net_grams=4500000 --set cost_cents=9200.00 --set received_on=2027-03-12
+manifestline --db demo.db entity create garment_inspection --set garment_shipment=garment_shipment-000001 --set code=GI-3 --set inspector="M. Adel" --set sample_count=315 --set defect_count=6 --set pass_bp=9810 --set fee_cents=850.00 --set inspected_on=2027-03-20
+manifestline --db demo.db entity create garment_carton_pack --set garment_shipment=garment_shipment-000001 --set code=GCP-9 --set carton_label=CTN-001 --set piece_count=24 --set gross_grams=18500 --set length_mm=600 --set packing_cents=12.50 --set packed_on=2027-03-25
+manifestline --db demo.db entity create garment_hanger_load --set garment_shipment=garment_shipment-000001 --set code=GHL-2 --set garment_count=2400 --set rail_count=40 --set freight_cents=3100.00 --set load_on=2027-04-01
+manifestline --db demo.db entity create textile_lab_test --set fabric_lot=fabric_lot-000001 --set code=TLT-5 --set test_name="colour fastness" --set lab_name="Delta Textile Lab" --set result_bp=9500 --set fee_cents=420.00 --set tested_on=2027-03-15
+manifestline --db demo.db entity create garment_rework_order --set garment_shipment=garment_shipment-000001 --set code=GRO-4 --set defect_type="loose stitching" --set piece_count=96 --set rework_cents=480.00 --set due_on=2027-03-30
+manifestline --db demo.db entity create garment_distribution_plan --set garment_shipment=garment_shipment-000001 --set code=GDP-6 --set store_name="Hamburg flagship" --set carton_count=120 --set allocation_bp=2857 --set distribution_cents=960.00 --set dispatch_on=2027-05-02
+manifestline --db demo.db entity transition garment_shipment garment_shipment-000001 packed
+manifestline --db demo.db report run textile-garment-pipeline
+manifestline --db demo.db report run textile-freight-by-garment-type
+manifestline --db demo.db report run textile-rework-costs
+```
