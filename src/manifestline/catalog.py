@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from manifestline import (
     catalog_agri_bulk,
     catalog_air_cargo,
@@ -158,7 +160,11 @@ _MODULES = (
     catalog_recycling_metals,
 )
 
-ENTITIES: tuple[Entity, ...] = tuple(entity for module in _MODULES for entity in module.ENTITIES)
+ENTITIES: tuple[Entity, ...] = tuple(
+    replace(entity, area=module.__name__.rsplit("catalog_", 1)[1])
+    for module in _MODULES
+    for entity in module.ENTITIES
+)
 BY_NAME: dict[str, Entity] = {entity.name: entity for entity in ENTITIES}
 AREAS: tuple[str, ...] = tuple(dict.fromkeys(entity.area for entity in ENTITIES))
 
