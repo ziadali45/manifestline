@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 BONDED_WAREHOUSE = declare(
-    "bonded_operations",
     "bonded_warehouse",
     "applying,licensed,active,suspended,closed",
     "code:text:r name:text:r location:text:r capacity_pallets:count "
@@ -12,7 +11,6 @@ BONDED_WAREHOUSE = declare(
     "suspended>active active>closed",
 )
 BONDED_STOCK_LOT = declare(
-    "bonded_operations",
     "bonded_stock_lot",
     "received,in_bond,part_released,released,seized",
     "bonded_warehouse:ref:bonded_warehouse:r shipment:ref:shipment "
@@ -22,7 +20,6 @@ BONDED_STOCK_LOT = declare(
     "in_bond>seized part_released>released",
 )
 BONDED_RELEASE_ORDER = declare(
-    "bonded_operations",
     "bonded_release_order",
     "requested,approved,released,cancelled",
     "bonded_stock_lot:ref:bonded_stock_lot:r consignee:ref:consignee "
@@ -31,7 +28,6 @@ BONDED_RELEASE_ORDER = declare(
     transitions="requested>approved requested>cancelled approved>released",
 )
 BOND_GUARANTEE_RECORD = declare(
-    "bonded_operations",
     "bond_guarantee_record",
     "lodged,active,called,expired,released",
     "bonded_warehouse:ref:bonded_warehouse:r reference:text:r "
@@ -39,7 +35,6 @@ BOND_GUARANTEE_RECORD = declare(
     transitions=("lodged>active lodged>released active>called active>expired active>released"),
 )
 BONDED_STOCK_COUNT = declare(
-    "bonded_operations",
     "bonded_stock_count",
     "scheduled,counting,reconciled,disputed,closed",
     "bonded_warehouse:ref:bonded_warehouse:r code:text:r counted_on:date:r "
@@ -49,7 +44,6 @@ BONDED_STOCK_COUNT = declare(
     "counting>disputed reconciled>closed disputed>closed",
 )
 DUTY_SUSPENSION_ENTRY = declare(
-    "bonded_operations",
     "duty_suspension_entry",
     "lodged,accepted,acquitted,breached",
     "bonded_stock_lot:ref:bonded_stock_lot:r reference:text:r "
@@ -58,7 +52,6 @@ DUTY_SUSPENSION_ENTRY = declare(
     transitions=("lodged>accepted lodged>breached accepted>acquitted accepted>breached"),
 )
 BONDED_TRANSFER = declare(
-    "bonded_operations",
     "bonded_transfer",
     "requested,approved,in_transit,received,cancelled",
     "bonded_stock_lot:ref:bonded_stock_lot:r "
@@ -67,7 +60,6 @@ BONDED_TRANSFER = declare(
     transitions=("requested>approved requested>cancelled approved>in_transit in_transit>received"),
 )
 BONDED_COMPLIANCE_AUDIT = declare(
-    "bonded_operations",
     "bonded_compliance_audit",
     "scheduled,in_progress,findings_raised,closed",
     "bonded_warehouse:ref:bonded_warehouse:r code:text:r auditor:text:r "
