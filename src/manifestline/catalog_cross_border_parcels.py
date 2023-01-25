@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CROSS_BORDER_PARCEL = declare(
-    "cross_border_parcels",
     "cross_border_parcel",
     "accepted,exported,in_transit,customs_hold,out_for_delivery,delivered,returned",
     "reference:text:r shipper:ref:shipper consignee:ref:consignee "
@@ -16,7 +15,6 @@ CROSS_BORDER_PARCEL = declare(
     "out_for_delivery>returned",
 )
 PARCEL_CUSTOMS_DECLARATION = declare(
-    "cross_border_parcels",
     "parcel_customs_declaration",
     "drafted,submitted,assessed,cleared,held",
     "cross_border_parcel:ref:cross_border_parcel:r code:text:r "
@@ -25,7 +23,6 @@ PARCEL_CUSTOMS_DECLARATION = declare(
     transitions="drafted>submitted submitted>assessed assessed>cleared assessed>held held>cleared",
 )
 PARCEL_DUTY_PAYMENT = declare(
-    "cross_border_parcels",
     "parcel_duty_payment",
     "assessed,requested,paid,waived,refunded",
     "parcel_customs_declaration:ref:parcel_customs_declaration:r "
@@ -34,7 +31,6 @@ PARCEL_DUTY_PAYMENT = declare(
     transitions="assessed>requested requested>paid requested>waived paid>refunded",
 )
 PARCEL_HUB_SORT = declare(
-    "cross_border_parcels",
     "parcel_hub_sort",
     "received,sorted,mis_sorted,resorted,dispatched",
     "cross_border_parcel:ref:cross_border_parcel:r code:text:r "
@@ -44,7 +40,6 @@ PARCEL_HUB_SORT = declare(
     "resorted>dispatched",
 )
 PARCEL_LAST_MILE_ATTEMPT = declare(
-    "cross_border_parcels",
     "parcel_last_mile_attempt",
     "scheduled,out_for_delivery,delivered,failed,returned",
     "cross_border_parcel:ref:cross_border_parcel:r code:text:r "
@@ -55,7 +50,6 @@ PARCEL_LAST_MILE_ATTEMPT = declare(
     "out_for_delivery>failed failed>scheduled failed>returned",
 )
 PARCEL_RETURN_SHIPMENT = declare(
-    "cross_border_parcels",
     "parcel_return_shipment",
     "raised,authorised,in_transit,received,restocked,disposed",
     "cross_border_parcel:ref:cross_border_parcel:r reference:text:r "
@@ -65,7 +59,6 @@ PARCEL_RETURN_SHIPMENT = declare(
     "received>restocked received>disposed",
 )
 PARCEL_LOCKER_DROP = declare(
-    "cross_border_parcels",
     "parcel_locker_drop",
     "booked,deposited,collected,expired,returned",
     "cross_border_parcel:ref:cross_border_parcel:r code:text:r "
@@ -74,7 +67,6 @@ PARCEL_LOCKER_DROP = declare(
     transitions="booked>deposited deposited>collected deposited>expired expired>returned",
 )
 PARCEL_LINEHAUL_MANIFEST = declare(
-    "cross_border_parcels",
     "parcel_linehaul_manifest",
     "drafted,loaded,departed,arrived,reconciled,short",
     "carrier:ref:carrier code:text:r origin_hub:text:r destination_hub:text:r "

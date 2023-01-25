@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CONSTRUCTION_LOGISTICS_PLAN = declare(
-    "construction_logistics",
     "construction_logistics_plan",
     "drafted,active,paused,completed,cancelled",
     "code:text:r carrier:ref:carrier site_name:text:r "
@@ -12,7 +11,6 @@ CONSTRUCTION_LOGISTICS_PLAN = declare(
     transitions="drafted>active drafted>cancelled active>paused active>completed paused>active",
 )
 TOWER_CRANE_DELIVERY = declare(
-    "construction_logistics",
     "tower_crane_delivery",
     "planned,permitted,delivered,erected,dismantled",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -21,7 +19,6 @@ TOWER_CRANE_DELIVERY = declare(
     transitions="planned>permitted permitted>delivered delivered>erected erected>dismantled",
 )
 PRECAST_PANEL_DELIVERY = declare(
-    "construction_logistics",
     "precast_panel_delivery",
     "planned,cast,cured,delivered,installed,rejected",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -30,7 +27,6 @@ PRECAST_PANEL_DELIVERY = declare(
     transitions="planned>cast cast>cured cured>delivered delivered>installed delivered>rejected",
 )
 STRUCTURAL_STEEL_DELIVERY = declare(
-    "construction_logistics",
     "structural_steel_delivery",
     "planned,fabricated,shipped,delivered,erected,short",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -41,7 +37,6 @@ STRUCTURAL_STEEL_DELIVERY = declare(
     "delivered>erected short>delivered",
 )
 READY_MIX_DELIVERY = declare(
-    "construction_logistics",
     "ready_mix_delivery",
     "scheduled,batched,in_transit,poured,rejected",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -50,7 +45,6 @@ READY_MIX_DELIVERY = declare(
     transitions="scheduled>batched batched>in_transit in_transit>poured in_transit>rejected",
 )
 SCAFFOLD_EQUIPMENT_DELIVERY = declare(
-    "construction_logistics",
     "scaffold_equipment_delivery",
     "planned,picked,delivered,erected,returned",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -59,7 +53,6 @@ SCAFFOLD_EQUIPMENT_DELIVERY = declare(
     transitions="planned>picked picked>delivered delivered>erected erected>returned",
 )
 SITE_MATERIAL_CALLOFF = declare(
-    "construction_logistics",
     "site_material_calloff",
     "raised,approved,dispatched,delivered,short",
     "construction_logistics_plan:ref:construction_logistics_plan:r "
@@ -69,7 +62,6 @@ SITE_MATERIAL_CALLOFF = declare(
     "dispatched>short short>delivered",
 )
 CONSTRUCTION_WASTE_COLLECTION = declare(
-    "construction_logistics",
     "construction_waste_collection",
     "booked,collected,hauled,disposed,rejected",
     "construction_logistics_plan:ref:construction_logistics_plan:r "

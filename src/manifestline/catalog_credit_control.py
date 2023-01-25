@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CREDIT_LIMIT_REVIEW = declare(
-    "credit_control",
     "credit_limit_review",
     "requested,analysed,approved,rejected,applied",
     "reference:text:r client_account:ref:client_account "
@@ -13,7 +12,6 @@ CREDIT_LIMIT_REVIEW = declare(
     "analysed>rejected approved>applied",
 )
 DUNNING_LETTER = declare(
-    "credit_control",
     "dunning_letter",
     "drafted,sent,responded,escalated,closed",
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
@@ -23,7 +21,6 @@ DUNNING_LETTER = declare(
     "responded>closed escalated>closed",
 )
 PAYMENT_PROMISE = declare(
-    "credit_control",
     "payment_promise",
     "promised,kept,broken,renegotiated,cancelled",
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
@@ -33,7 +30,6 @@ PAYMENT_PROMISE = declare(
     "renegotiated>kept renegotiated>broken",
 )
 CREDIT_HOLD = declare(
-    "credit_control",
     "credit_hold",
     "placed,under_review,released,escalated",
     "reference:text:r client_account:ref:client_account "
@@ -43,7 +39,6 @@ CREDIT_HOLD = declare(
     "under_review>escalated escalated>released",
 )
 COLLECTION_CASE = declare(
-    "credit_control",
     "collection_case",
     "opened,negotiating,legal_action,settled,written_off",
     "reference:text:r client_account:ref:client_account invoice:ref:invoice "
@@ -53,7 +48,6 @@ COLLECTION_CASE = declare(
     "legal_action>written_off",
 )
 BAD_DEBT_PROVISION = declare(
-    "credit_control",
     "bad_debt_provision",
     "proposed,approved,posted,released,reversed",
     "reference:text:r client_account:ref:client_account provision_bp:bp:r "
@@ -61,7 +55,6 @@ BAD_DEBT_PROVISION = declare(
     transitions="proposed>approved approved>posted posted>released posted>reversed",
 )
 CREDIT_INSURANCE_LIMIT = declare(
-    "credit_control",
     "credit_insurance_limit",
     "applied,approved,declined,active,expired",
     "code:text:r client_account:ref:client_account insurer_name:text:r "
@@ -69,7 +62,6 @@ CREDIT_INSURANCE_LIMIT = declare(
     transitions="applied>approved applied>declined approved>active approved>expired active>expired",
 )
 PAYMENT_BEHAVIOUR = declare(
-    "credit_control",
     "payment_behaviour",
     "observed,scored,watchlisted,improved,closed",
     "code:text:r client_account:ref:client_account period_label:text:r "
