@@ -175,17 +175,24 @@ def _parse_field_spec(spec: str) -> Field:
 
 
 def declare(
-    area: str,
-    name: str,
-    states: str,
-    fields: str,
+    *args: str,
     transitions: str | tuple[tuple[str, str], ...] | None = None,
+    area: str = "",
 ) -> Entity:
     """Compact catalogue declaration; unique/diary/money derive from fields.
 
-    Transitions accept a spec string of space-separated ``source>target``
-    pairs, a tuple of pairs, or ``None`` for the linear state order.
+    Called as ``declare(name, states, fields)``; the catalogue registry
+    stamps the area from the declaring module, so area knowledge lives
+    in exactly one place. Transitions accept a spec string of
+    space-separated ``source>target`` pairs, a tuple of pairs, or
+    ``None`` for the linear state order.
     """
+    if len(args) == 4:  # legacy declare(area, name, states, fields)
+        area, name, states, fields = args
+    elif len(args) == 3:
+        name, states, fields = args
+    else:
+        raise ValueError(f"declare takes name, states and fields, got {len(args)} arguments")
     specs = fields.split()
     parsed = tuple(_parse_field_spec(spec) for spec in specs)
     state_tuple = tuple(states.split(","))
