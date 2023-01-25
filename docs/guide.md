@@ -1034,3 +1034,23 @@ manifestline --db demo.db report run electronics-pipeline
 manifestline --db demo.db report run electronics-freight-by-device-type
 manifestline --db demo.db report run electronics-refurbishment-costs
 ```
+
+## 58. Agricultural bulk (agri_bulk)
+
+Worked agricultural bulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create agri_bulk_shipment --set reference=AB-100 --set commodity="milling wheat" --set cargo_type=grain --set quantity_grams=25000000000 --set freight_cents=185000.00 --set load_on=2027-04-05 --set discharge_on=2027-04-24
+manifestline --db demo.db entity create grain_silo_lot --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=GSL-7 --set silo_name="Alexandria silo 4" --set quantity_grams=8000000000 --set moisture_bp=1250 --set storage_cents=6400.00 --set received_on=2027-04-25
+manifestline --db demo.db entity create agri_load_survey --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=ALS-3 --set surveyor="H. Nasser" --set loaded_grams=24950000000 --set draft_mm=11200 --set fee_cents=2200.00 --set surveyed_on=2027-04-06
+manifestline --db demo.db entity create grain_moisture_test --set grain_silo_lot=grain_silo_lot-000001 --set code=GMT-9 --set lab_name="Delta Grain Lab" --set moisture_bp=1250 --set protein_bp=1180 --set fee_cents=350.00 --set tested_on=2027-04-26
+manifestline --db demo.db entity create agri_hold_inspection --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=AHI-2 --set vessel_name="MV Nile Harvest" --set hold_count=5 --set inspector="S. Farouk" --set fee_cents=1500.00 --set inspected_on=2027-04-04
+manifestline --db demo.db entity create fertilizer_bulk_lot --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=FBL-5 --set product_name="urea 46%" --set quantity_grams=5000000000 --set bag_count=100000 --set value_cents=1750000.00 --set received_on=2027-04-25
+manifestline --db demo.db entity create grain_fumigation_record --set grain_silo_lot=grain_silo_lot-000001 --set code=GFR-4 --set treatment_name="phosphine fumigation" --set dose_grams=24000 --set cost_cents=2800.00 --set treated_on=2027-04-27 --set clearance_on=2027-05-04
+manifestline --db demo.db entity create bulk_discharge_record --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=BDR-6 --set terminal_name="Alexandria bulk terminal" --set discharged_grams=24800000000 --set shortfall_bp=80 --set discharge_cents=124000.00 --set discharged_on=2027-04-24
+manifestline --db demo.db entity transition agri_bulk_shipment agri_bulk_shipment-000001 loading
+manifestline --db demo.db report run agri-bulk-pipeline
+manifestline --db demo.db report run agri-freight-by-cargo-type
+manifestline --db demo.db report run agri-discharge-costs
+```
