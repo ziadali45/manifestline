@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 ONBOARDING_CASE = declare(
-    "customer_onboarding",
     "onboarding_case",
     "opened,documents_pending,under_review,approved,rejected",
     "reference:text:r applicant_name:text:r "
@@ -14,7 +13,6 @@ ONBOARDING_CASE = declare(
     "under_review>approved under_review>rejected",
 )
 KYC_DOCUMENT = declare(
-    "customer_onboarding",
     "kyc_document",
     "requested,received,verified,rejected,expired",
     "reference:text:r onboarding_case:ref:onboarding_case:r "
@@ -24,7 +22,6 @@ KYC_DOCUMENT = declare(
     "verified>expired",
 )
 BENEFICIAL_OWNER = declare(
-    "customer_onboarding",
     "beneficial_owner",
     "declared,identity_checked,verified,rejected",
     "code:text:r onboarding_case:ref:onboarding_case owner_name:text:r "
@@ -34,7 +31,6 @@ BENEFICIAL_OWNER = declare(
     "identity_checked>rejected",
 )
 CREDIT_ASSESSMENT = declare(
-    "customer_onboarding",
     "credit_assessment",
     "requested,scored,approved,declined,expired",
     "reference:text:r onboarding_case:ref:onboarding_case "
@@ -44,7 +40,6 @@ CREDIT_ASSESSMENT = declare(
     "approved>expired",
 )
 ONBOARDING_CHECKLIST_ITEM = declare(
-    "customer_onboarding",
     "onboarding_checklist_item",
     "pending,in_progress,done,waived,blocked",
     "reference:text:r onboarding_case:ref:onboarding_case:r "
@@ -54,7 +49,6 @@ ONBOARDING_CHECKLIST_ITEM = declare(
     "in_progress>blocked blocked>in_progress blocked>waived",
 )
 SANCTIONS_CLEARANCE = declare(
-    "customer_onboarding",
     "sanctions_clearance",
     "requested,screened,cleared,hit_confirmed,expired",
     "reference:text:r onboarding_case:ref:onboarding_case screened_name:text:r "
@@ -63,7 +57,6 @@ SANCTIONS_CLEARANCE = declare(
     transitions="requested>screened screened>cleared screened>hit_confirmed cleared>expired",
 )
 ACCOUNT_ACTIVATION = declare(
-    "customer_onboarding",
     "account_activation",
     "prepared,activated,suspended,closed",
     "code:text:r onboarding_case:ref:onboarding_case "
@@ -73,7 +66,6 @@ ACCOUNT_ACTIVATION = declare(
     "suspended>activated suspended>closed",
 )
 PERIODIC_REVIEW = declare(
-    "customer_onboarding",
     "periodic_review",
     "scheduled,in_review,completed,overdue,waived",
     "reference:text:r onboarding_case:ref:onboarding_case "
