@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 ANIMAL_HEALTH_CERTIFICATE_APPLICATION = declare(
-    "animal_health",
     "animal_health_certificate_application",
     "draft,submitted,examination_booked,certified,rejected",
     "reference:text:r shipment:ref:shipment species:text:r animal_count:count "
@@ -13,7 +12,6 @@ ANIMAL_HEALTH_CERTIFICATE_APPLICATION = declare(
     "examination_booked>certified examination_booked>rejected",
 )
 VETERINARY_INSPECTION = declare(
-    "animal_health",
     "veterinary_inspection",
     "scheduled,examining,passed,failed,retest",
     "animal_health_certificate_application:"
@@ -24,7 +22,6 @@ VETERINARY_INSPECTION = declare(
     "retest>passed retest>failed",
 )
 ANIMAL_QUARANTINE_RECORD = declare(
-    "animal_health",
     "animal_quarantine_record",
     "booked,admitted,in_quarantine,released,cancelled",
     "animal_health_certificate_application:"
@@ -34,7 +31,6 @@ ANIMAL_QUARANTINE_RECORD = declare(
     transitions=("booked>admitted booked>cancelled admitted>in_quarantine in_quarantine>released"),
 )
 DISEASE_TEST_RESULT = declare(
-    "animal_health",
     "disease_test_result",
     "sampled,at_lab,reported,confirmed",
     "animal_health_certificate_application:"
@@ -44,7 +40,6 @@ DISEASE_TEST_RESULT = declare(
     transitions="sampled>at_lab at_lab>reported reported>confirmed",
 )
 VACCINATION_RECORD = declare(
-    "animal_health",
     "vaccination_record",
     "planned,administered,certified,expired",
     "animal_health_certificate_application:"
@@ -54,7 +49,6 @@ VACCINATION_RECORD = declare(
     transitions="planned>administered administered>certified certified>expired",
 )
 LIVESTOCK_MOVEMENT_PERMIT = declare(
-    "animal_health",
     "livestock_movement_permit",
     "applied,approved,active,expired,revoked",
     "reference:text:r species:text:r head_count:count from_place:text:r "
@@ -63,7 +57,6 @@ LIVESTOCK_MOVEMENT_PERMIT = declare(
     "active>expired active>revoked",
 )
 ANIMAL_WELFARE_CHECK = declare(
-    "animal_health",
     "animal_welfare_check",
     "scheduled,checking,passed,failed,corrected",
     "animal_health_certificate_application:"
@@ -74,7 +67,6 @@ ANIMAL_WELFARE_CHECK = declare(
     "corrected>passed",
 )
 DISEASE_OUTBREAK_NOTIFICATION = declare(
-    "animal_health",
     "disease_outbreak_notification",
     "suspected,notified,under_control,closed",
     "reference:text:r "

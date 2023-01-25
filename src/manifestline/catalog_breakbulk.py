@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 BREAKBULK_BOOKING = declare(
-    "breakbulk",
     "breakbulk_booking",
     "requested,confirmed,loaded,sailed,discharged,cancelled",
     "reference:text:r shipment:ref:shipment carrier:ref:carrier "
@@ -13,7 +12,6 @@ BREAKBULK_BOOKING = declare(
     "confirmed>cancelled loaded>sailed sailed>discharged",
 )
 STOWAGE_PLAN = declare(
-    "breakbulk",
     "stowage_plan",
     "draft,approved,executed,superseded",
     "breakbulk_booking:ref:breakbulk_booking:r code:text:r hold_name:text:r "
@@ -22,7 +20,6 @@ STOWAGE_PLAN = declare(
     transitions="draft>approved draft>superseded approved>executed approved>superseded",
 )
 LIFT_PLAN = declare(
-    "breakbulk",
     "lift_plan",
     "planned,rigged,lifted,landed,aborted",
     "breakbulk_booking:ref:breakbulk_booking:r code:text:r "
@@ -32,7 +29,6 @@ LIFT_PLAN = declare(
     transitions="planned>rigged planned>aborted rigged>lifted lifted>landed",
 )
 DUNNAGE_RECORD = declare(
-    "breakbulk",
     "dunnage_record",
     "ordered,delivered,installed,removed,cancelled",
     "breakbulk_booking:ref:breakbulk_booking:r code:text:r "
@@ -41,7 +37,6 @@ DUNNAGE_RECORD = declare(
     transitions=("ordered>delivered ordered>cancelled delivered>installed installed>removed"),
 )
 LASHING_CERTIFICATE = declare(
-    "breakbulk",
     "lashing_certificate",
     "drafted,signed,expired,revoked",
     "breakbulk_booking:ref:breakbulk_booking:r reference:text:r "
@@ -50,7 +45,6 @@ LASHING_CERTIFICATE = declare(
     transitions="drafted>signed drafted>revoked signed>expired signed>revoked",
 )
 BREAKBULK_TALLY = declare(
-    "breakbulk",
     "breakbulk_tally",
     "open,reconciled,disputed,closed",
     "breakbulk_booking:ref:breakbulk_booking:r code:text:r tally_clerk:text "
@@ -58,7 +52,6 @@ BREAKBULK_TALLY = declare(
     transitions="open>reconciled open>disputed reconciled>closed disputed>closed",
 )
 HOLD_CLEANING_ORDER = declare(
-    "breakbulk",
     "hold_cleaning_order",
     "scheduled,in_progress,inspected,completed,cancelled",
     "breakbulk_booking:ref:breakbulk_booking code:text:r hold_name:text:r "
@@ -68,7 +61,6 @@ HOLD_CLEANING_ORDER = declare(
     "inspected>completed",
 )
 BREAKBULK_CLAIM = declare(
-    "breakbulk",
     "breakbulk_claim",
     "filed,investigating,settled,rejected",
     "breakbulk_booking:ref:breakbulk_booking:r reference:text:r "

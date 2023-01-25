@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 AIR_WAYBILL = declare(
-    "air_cargo",
     "air_waybill",
     "issued,in_transit,arrived,delivered,cancelled",
     "number:text:r shipper:ref:shipper consignee:ref:consignee "
@@ -12,7 +11,6 @@ AIR_WAYBILL = declare(
     transitions="issued>in_transit issued>cancelled in_transit>arrived arrived>delivered",
 )
 FLIGHT_BOOKING = declare(
-    "air_cargo",
     "flight_booking",
     "requested,confirmed,flown,cancelled",
     "reference:text:r air_waybill:ref:air_waybill carrier:ref:carrier "
@@ -21,7 +19,6 @@ FLIGHT_BOOKING = declare(
     transitions="requested>confirmed requested>cancelled confirmed>flown confirmed>cancelled",
 )
 ULD = declare(
-    "air_cargo",
     "uld",
     "available,built_up,loaded,returned,unserviceable",
     "code:text:r uld_type:enum:ake|pmc|pag|alp:r station:text "
@@ -30,7 +27,6 @@ ULD = declare(
     "loaded>returned returned>available unserviceable>available",
 )
 AIR_SCREENING = declare(
-    "air_cargo",
     "air_screening",
     "pending,screened,cleared,held",
     "air_waybill:ref:air_waybill:r reference:text:r "
@@ -39,7 +35,6 @@ AIR_SCREENING = declare(
     transitions="pending>screened screened>cleared screened>held held>screened",
 )
 KNOWN_SHIPPER = declare(
-    "air_cargo",
     "known_shipper",
     "applied,validated,suspended,expired",
     "code:text:r shipper:ref:shipper legal_name:text:r validated_on:date "
@@ -47,7 +42,6 @@ KNOWN_SHIPPER = declare(
     transitions="applied>validated validated>suspended validated>expired suspended>validated",
 )
 AIR_CAPACITY = declare(
-    "air_cargo",
     "air_capacity",
     "open,part_sold,sold_out,closed",
     "reference:text:r carrier:ref:carrier origin_airport:text:r "
@@ -56,7 +50,6 @@ AIR_CAPACITY = declare(
     transitions="open>part_sold open>sold_out part_sold>sold_out part_sold>closed sold_out>closed",
 )
 DIM_WEIGHT_CHECK = declare(
-    "air_cargo",
     "dim_weight_check",
     "measured,accepted,disputed,adjusted",
     "air_waybill:ref:air_waybill:r reference:text:r length_mm:mm:r "
@@ -65,7 +58,6 @@ DIM_WEIGHT_CHECK = declare(
     transitions="measured>accepted measured>disputed disputed>adjusted adjusted>accepted",
 )
 AIRLINE_CLAIM = declare(
-    "air_cargo",
     "airline_claim",
     "filed,under_review,settled,rejected",
     "air_waybill:ref:air_waybill:r reference:text:r "
