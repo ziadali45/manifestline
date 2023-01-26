@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 DEMURRAGE_CASE = declare(
-    "demurrage",
     "demurrage_case",
     "open,accruing,invoiced,disputed,settled",
     "reference:text:r shipment:ref:shipment container:ref:container "
@@ -14,7 +13,6 @@ DEMURRAGE_CASE = declare(
     "invoiced>disputed invoiced>settled disputed>accruing disputed>settled",
 )
 FREE_TIME_AGREEMENT = declare(
-    "demurrage",
     "free_time_agreement",
     "draft,active,expired,terminated",
     "reference:text:r carrier:ref:carrier client_account:ref:client_account "
@@ -23,7 +21,6 @@ FREE_TIME_AGREEMENT = declare(
     transitions="draft>active draft>terminated active>expired active>terminated",
 )
 DETENTION_INVOICE = declare(
-    "demurrage",
     "detention_invoice",
     "draft,issued,paid,waived,void",
     "number:text:r demurrage_case:ref:demurrage_case:r invoice:ref:invoice "
@@ -31,7 +28,6 @@ DETENTION_INVOICE = declare(
     transitions="draft>issued draft>void issued>paid issued>waived issued>void",
 )
 WAIVER_REQUEST = declare(
-    "demurrage",
     "waiver_request",
     "requested,under_review,approved,rejected,applied",
     "reference:text:r demurrage_case:ref:demurrage_case:r "
@@ -41,7 +37,6 @@ WAIVER_REQUEST = declare(
     "under_review>rejected approved>applied",
 )
 TARIFF_CLOCK = declare(
-    "demurrage",
     "tariff_clock",
     "running,paused,expired,stopped",
     "reference:text:r demurrage_case:ref:demurrage_case:r "
@@ -50,7 +45,6 @@ TARIFF_CLOCK = declare(
     transitions="running>paused running>expired running>stopped paused>running paused>stopped",
 )
 STORAGE_CHARGE = declare(
-    "demurrage",
     "storage_charge",
     "estimated,accruing,invoiced,settled,waived",
     "reference:text:r demurrage_case:ref:demurrage_case container:ref:container "
@@ -60,7 +54,6 @@ STORAGE_CHARGE = declare(
     "invoiced>settled invoiced>waived",
 )
 DEMURRAGE_DISPUTE = declare(
-    "demurrage",
     "demurrage_dispute",
     "raised,evidence_review,upheld,rejected,withdrawn",
     "reference:text:r demurrage_case:ref:demurrage_case:r "
@@ -70,7 +63,6 @@ DEMURRAGE_DISPUTE = declare(
     "evidence_review>rejected evidence_review>withdrawn",
 )
 CLOCK_PAUSE = declare(
-    "demurrage",
     "clock_pause",
     "requested,active,ended,rejected",
     "reference:text:r tariff_clock:ref:tariff_clock:r "

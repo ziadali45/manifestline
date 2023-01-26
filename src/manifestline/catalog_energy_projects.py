@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 ENERGY_PROJECT_CARGO = declare(
-    "energy_projects",
     "energy_project_cargo",
     "planned,booked,in_transit,delivered,installed,cancelled",
     "reference:text:r shipment:ref:shipment "
@@ -14,7 +13,6 @@ ENERGY_PROJECT_CARGO = declare(
     "delivered>installed",
 )
 WIND_TURBINE_LIFT = declare(
-    "energy_projects",
     "wind_turbine_lift",
     "planned,rigged,lifted,bolted,aborted",
     "energy_project_cargo:ref:energy_project_cargo:r code:text:r "
@@ -23,7 +21,6 @@ WIND_TURBINE_LIFT = declare(
     transitions="planned>rigged rigged>lifted rigged>aborted lifted>bolted",
 )
 SOLAR_MODULE_CONSIGNMENT = declare(
-    "energy_projects",
     "solar_module_consignment",
     "planned,packed,shipped,delivered,damaged,rejected",
     "energy_project_cargo:ref:energy_project_cargo:r code:text:r "
@@ -33,7 +30,6 @@ SOLAR_MODULE_CONSIGNMENT = declare(
     "shipped>damaged damaged>delivered damaged>rejected",
 )
 TRANSFORMER_MOVE = declare(
-    "energy_projects",
     "transformer_move",
     "planned,permitted,escorted,delivered,installed,cancelled",
     "energy_project_cargo:ref:energy_project_cargo:r reference:text:r "
@@ -43,7 +39,6 @@ TRANSFORMER_MOVE = declare(
     "escorted>delivered delivered>installed",
 )
 CABLE_DRUM_DELIVERY = declare(
-    "energy_projects",
     "cable_drum_delivery",
     "planned,loaded,in_transit,delivered,returned",
     "energy_project_cargo:ref:energy_project_cargo:r code:text:r "
@@ -52,7 +47,6 @@ CABLE_DRUM_DELIVERY = declare(
     transitions="planned>loaded loaded>in_transit in_transit>delivered in_transit>returned",
 )
 OFFSHORE_MODULE_LOADOUT = declare(
-    "energy_projects",
     "offshore_module_loadout",
     "planned,ballasted,loaded,sailed,installed,aborted",
     "energy_project_cargo:ref:energy_project_cargo:r reference:text:r "
@@ -61,7 +55,6 @@ OFFSHORE_MODULE_LOADOUT = declare(
     transitions="planned>ballasted planned>aborted ballasted>loaded loaded>sailed sailed>installed",
 )
 BATTERY_STORAGE_DELIVERY = declare(
-    "energy_projects",
     "battery_storage_delivery",
     "planned,prepared,shipped,delivered,commissioned,quarantined",
     "energy_project_cargo:ref:energy_project_cargo:r code:text:r "
@@ -71,7 +64,6 @@ BATTERY_STORAGE_DELIVERY = declare(
     "delivered>commissioned quarantined>delivered",
 )
 ENERGY_SITE_DELIVERY_SLOT = declare(
-    "energy_projects",
     "energy_site_delivery_slot",
     "booked,confirmed,arrived,unloaded,missed,cancelled",
     "energy_project_cargo:ref:energy_project_cargo:r code:text:r "

@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 EBL_RECORD = declare(
-    "electronic_bl",
     "ebl_record",
     "draft,issued,transferred,surrendered,void",
     "number:text:r shipment:ref:shipment shipper:ref:shipper "
@@ -13,7 +12,6 @@ EBL_RECORD = declare(
     "issued>void transferred>surrendered transferred>void",
 )
 EBL_TRANSFER = declare(
-    "electronic_bl",
     "ebl_transfer",
     "initiated,endorsed,accepted,rejected,completed",
     "reference:text:r ebl_record:ref:ebl_record:r from_holder:text:r "
@@ -23,7 +21,6 @@ EBL_TRANSFER = declare(
     "endorsed>rejected accepted>completed",
 )
 EBL_SURRENDER = declare(
-    "electronic_bl",
     "ebl_surrender",
     "requested,verified,surrendered,rejected",
     "reference:text:r ebl_record:ref:ebl_record:r surrender_place:text:r "
@@ -32,7 +29,6 @@ EBL_SURRENDER = declare(
     transitions="requested>verified requested>rejected verified>surrendered verified>rejected",
 )
 PLATFORM_ENROLMENT = declare(
-    "electronic_bl",
     "platform_enrolment",
     "applied,identity_checked,active,suspended,closed",
     "code:text:r platform_code:text:r party_name:text:r "
@@ -43,7 +39,6 @@ PLATFORM_ENROLMENT = declare(
     "suspended>closed",
 )
 DIGITAL_SIGNATURE = declare(
-    "electronic_bl",
     "digital_signature",
     "pending,signed,verified,revoked,expired",
     "reference:text:r ebl_record:ref:ebl_record signer_name:text:r "
@@ -53,7 +48,6 @@ DIGITAL_SIGNATURE = declare(
     "verified>revoked verified>expired",
 )
 EBL_AMENDMENT = declare(
-    "electronic_bl",
     "ebl_amendment",
     "requested,approved,rejected,applied",
     "reference:text:r ebl_record:ref:ebl_record:r field_name:text:r "
@@ -62,7 +56,6 @@ EBL_AMENDMENT = declare(
     transitions="requested>approved requested>rejected approved>applied",
 )
 TITLE_HOLDER = declare(
-    "electronic_bl",
     "title_holder",
     "current,pledged,transferred,extinguished",
     "code:text:r ebl_record:ref:ebl_record holder_name:text:r "
@@ -72,7 +65,6 @@ TITLE_HOLDER = declare(
     "pledged>transferred transferred>extinguished",
 )
 EBL_AUDIT_EVENT = declare(
-    "electronic_bl",
     "ebl_audit_event",
     "recorded,reviewed,flagged,cleared",
     "reference:text:r ebl_record:ref:ebl_record "

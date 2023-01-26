@@ -5,7 +5,6 @@ from manifestline.declarations import declare
 # NOTE: "equipment_pool" already exists in catalog_carriers, so the pool
 # entity here is named depot_equipment_pool to avoid a catalogue collision.
 DEPOT_EQUIPMENT_POOL = declare(
-    "equipment_control",
     "depot_equipment_pool",
     "active,full,closed",
     "code:text:r name:text:r location_code:text:r "
@@ -15,7 +14,6 @@ DEPOT_EQUIPMENT_POOL = declare(
     transitions="active>full active>closed full>active full>closed",
 )
 EQUIPMENT_MOVE = declare(
-    "equipment_control",
     "equipment_move",
     "planned,dispatched,completed,cancelled",
     "reference:text:r depot_equipment_pool:ref:depot_equipment_pool "
@@ -25,7 +23,6 @@ EQUIPMENT_MOVE = declare(
     transitions="planned>dispatched planned>cancelled dispatched>completed dispatched>cancelled",
 )
 EMPTY_REPOSITION = declare(
-    "equipment_control",
     "empty_reposition",
     "requested,approved,in_transit,arrived,cancelled",
     "reference:text:r carrier:ref:carrier "
@@ -36,7 +33,6 @@ EMPTY_REPOSITION = declare(
     "approved>cancelled in_transit>arrived",
 )
 EQUIPMENT_HOLD = declare(
-    "equipment_control",
     "equipment_hold",
     "placed,under_review,released,expired",
     "reference:text:r container:ref:container container_number:text:r "
@@ -45,7 +41,6 @@ EQUIPMENT_HOLD = declare(
     transitions="placed>under_review placed>released under_review>released under_review>expired",
 )
 INTERCHANGE_OUT = declare(
-    "equipment_control",
     "interchange_out",
     "drafted,inspected,released,rejected",
     "reference:text:r depot_equipment_pool:ref:depot_equipment_pool "
@@ -55,7 +50,6 @@ INTERCHANGE_OUT = declare(
     transitions="drafted>inspected drafted>rejected inspected>released inspected>rejected",
 )
 EQUIPMENT_COUNT = declare(
-    "equipment_control",
     "equipment_count",
     "scheduled,counted,reconciled,disputed",
     "reference:text:r depot_equipment_pool:ref:depot_equipment_pool:r "
@@ -64,7 +58,6 @@ EQUIPMENT_COUNT = declare(
     transitions="scheduled>counted counted>reconciled counted>disputed disputed>reconciled",
 )
 MAINTENANCE_ORDER = declare(
-    "equipment_control",
     "maintenance_order",
     "raised,approved,in_workshop,completed,cancelled",
     "reference:text:r container:ref:container container_number:text:r "
@@ -74,7 +67,6 @@ MAINTENANCE_ORDER = declare(
     "in_workshop>completed",
 )
 EQUIPMENT_RELEASE = declare(
-    "equipment_control",
     "equipment_release",
     "requested,authorised,collected,expired,cancelled",
     "reference:text:r booking:ref:booking "

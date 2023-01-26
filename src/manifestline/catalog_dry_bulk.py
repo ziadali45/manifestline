@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 DRY_BULK_VOYAGE = declare(
-    "dry_bulk",
     "dry_bulk_voyage",
     "planned,loading,loaded,sailing,discharging,completed,cancelled",
     "reference:text:r carrier:ref:carrier vessel_name:text:r load_port:text:r "
@@ -13,7 +12,6 @@ DRY_BULK_VOYAGE = declare(
     "sailing>discharging discharging>completed",
 )
 DRY_BULK_CARGO_LOT = declare(
-    "dry_bulk",
     "dry_bulk_cargo_lot",
     "booked,stockpiled,loading,loaded,discharged,short_landed",
     "dry_bulk_voyage:ref:dry_bulk_voyage:r code:text:r commodity:text:r "
@@ -22,7 +20,6 @@ DRY_BULK_CARGO_LOT = declare(
     "loaded>short_landed",
 )
 DRY_BULK_HOLD_INSPECTION = declare(
-    "dry_bulk",
     "dry_bulk_hold_inspection",
     "scheduled,inspecting,passed,failed,closed",
     "dry_bulk_voyage:ref:dry_bulk_voyage:r code:text:r hold_number:count:r "
@@ -31,7 +28,6 @@ DRY_BULK_HOLD_INSPECTION = declare(
     "failed>closed",
 )
 DRY_BULK_LOADING_RECORD = declare(
-    "dry_bulk",
     "dry_bulk_loading_record",
     "scheduled,loading,completed,delayed",
     "dry_bulk_cargo_lot:ref:dry_bulk_cargo_lot:r code:text:r "
@@ -40,7 +36,6 @@ DRY_BULK_LOADING_RECORD = declare(
     transitions="scheduled>loading loading>completed loading>delayed delayed>loading",
 )
 DRY_BULK_DISCHARGE_RECORD = declare(
-    "dry_bulk",
     "dry_bulk_discharge_record",
     "scheduled,discharging,completed,delayed",
     "dry_bulk_cargo_lot:ref:dry_bulk_cargo_lot:r code:text:r receiver:text:r "
@@ -50,7 +45,6 @@ DRY_BULK_DISCHARGE_RECORD = declare(
     "delayed>discharging",
 )
 DRY_BULK_DRAFT_READING = declare(
-    "dry_bulk",
     "dry_bulk_draft_reading",
     "recorded,calculated,verified,disputed",
     "dry_bulk_voyage:ref:dry_bulk_voyage:r code:text:r draft_forward_mm:mm:r "
@@ -58,7 +52,6 @@ DRY_BULK_DRAFT_READING = declare(
     transitions="recorded>calculated calculated>verified calculated>disputed disputed>calculated",
 )
 DRY_BULK_STOCKPILE = declare(
-    "dry_bulk",
     "dry_bulk_stockpile",
     "registered,building,ready,loading,depleted",
     "dry_bulk_cargo_lot:ref:dry_bulk_cargo_lot:r code:text:r yard_name:text:r "
@@ -66,7 +59,6 @@ DRY_BULK_STOCKPILE = declare(
     transitions="registered>building building>ready ready>loading loading>depleted",
 )
 DRY_BULK_SAMPLE_ANALYSIS = declare(
-    "dry_bulk",
     "dry_bulk_sample_analysis",
     "sampled,analysing,reported,disputed,closed",
     "dry_bulk_cargo_lot:ref:dry_bulk_cargo_lot:r code:text:r "
