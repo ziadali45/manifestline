@@ -9,8 +9,8 @@ from manifestline.declarations import Entity, Field, cents, declare, enum, flow,
 
 def test_catalogue_is_valid_and_complete() -> None:
     assert catalog.validate_catalog() == []
-    assert len(catalog.ENTITIES) == 552
-    assert len(catalog.AREAS) == 69
+    assert len(catalog.ENTITIES) == 560
+    assert len(catalog.AREAS) == 70
     for area in catalog.AREAS:
         assert len(catalog.by_area(area)) == 8
 
