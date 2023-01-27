@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 AUDIT_CASE = declare(
-    "freight_audit",
     "audit_case",
     "opened,in_review,findings_issued,closed,abandoned",
     "reference:text:r client_account:ref:client_account carrier:ref:carrier "
@@ -13,7 +12,6 @@ AUDIT_CASE = declare(
     "in_review>abandoned findings_issued>closed",
 )
 RATE_DISCREPANCY = declare(
-    "freight_audit",
     "rate_discrepancy",
     "detected,confirmed,disputed,resolved,written_off",
     "reference:text:r audit_case:ref:audit_case:r invoice:ref:invoice "
@@ -24,7 +22,6 @@ RATE_DISCREPANCY = declare(
     "confirmed>resolved disputed>resolved disputed>written_off",
 )
 OVERCHARGE_CLAIM = declare(
-    "freight_audit",
     "overcharge_claim",
     "drafted,filed,acknowledged,settled,rejected",
     "reference:text:r rate_discrepancy:ref:rate_discrepancy:r "
@@ -35,7 +32,6 @@ OVERCHARGE_CLAIM = declare(
     "acknowledged>rejected",
 )
 AUDIT_SAVING = declare(
-    "freight_audit",
     "audit_saving",
     "identified,verified,realised,expired",
     "reference:text:r audit_case:ref:audit_case:r "
@@ -44,7 +40,6 @@ AUDIT_SAVING = declare(
     transitions="identified>verified identified>expired verified>realised verified>expired",
 )
 CARRIER_INVOICE_CHECK = declare(
-    "freight_audit",
     "carrier_invoice_check",
     "queued,checking,matched,exception,cleared",
     "reference:text:r invoice:ref:invoice carrier:ref:carrier "
@@ -55,7 +50,6 @@ CARRIER_INVOICE_CHECK = declare(
     "exception>cleared matched>cleared",
 )
 TARIFF_REFERENCE = declare(
-    "freight_audit",
     "tariff_reference",
     "draft,active,superseded,withdrawn",
     "code:text:r carrier:ref:carrier lane:text:r "
@@ -64,7 +58,6 @@ TARIFF_REFERENCE = declare(
     transitions="draft>active draft>withdrawn active>superseded active>withdrawn",
 )
 AUDIT_RULE = declare(
-    "freight_audit",
     "audit_rule",
     "draft,active,suspended,retired",
     "code:text:r "
@@ -75,7 +68,6 @@ AUDIT_RULE = declare(
     "active>retired suspended>retired",
 )
 RECOVERY_PAYMENT = declare(
-    "freight_audit",
     "recovery_payment",
     "expected,received,allocated,short_paid,waived",
     "reference:text:r overcharge_claim:ref:overcharge_claim:r "
