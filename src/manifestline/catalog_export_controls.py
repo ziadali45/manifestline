@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 LICENCE_APPLICATION = declare(
-    "export_controls",
     "licence_application",
     "draft,submitted,queried,approved,refused",
     "reference:text:r applicant:text:r goods_description:text:r "
@@ -12,7 +11,6 @@ LICENCE_APPLICATION = declare(
     "queried>submitted",
 )
 EXPORT_LICENCE = declare(
-    "export_controls",
     "export_licence",
     "applied,under_review,granted,refused,expired",
     "number:text:r licence_application:ref:licence_application "
@@ -22,7 +20,6 @@ EXPORT_LICENCE = declare(
     transitions="applied>under_review under_review>granted under_review>refused granted>expired",
 )
 LICENCE_CONDITION = declare(
-    "export_controls",
     "licence_condition",
     "imposed,acknowledged,met,breached,waived",
     "code:text:r export_licence:ref:export_licence:r "
@@ -31,7 +28,6 @@ LICENCE_CONDITION = declare(
     transitions="imposed>acknowledged imposed>waived acknowledged>met acknowledged>breached",
 )
 CONTROLLED_GOODS = declare(
-    "export_controls",
     "controlled_goods",
     "identified,classified,held,cleared,rejected",
     "code:text:r shipment:ref:shipment description:text:r control_code:text:r "
@@ -40,7 +36,6 @@ CONTROLLED_GOODS = declare(
     "held>rejected",
 )
 END_USE_STATEMENT = declare(
-    "export_controls",
     "end_use_statement",
     "requested,received,verified,rejected,expired",
     "reference:text:r consignee:ref:consignee "
@@ -50,7 +45,6 @@ END_USE_STATEMENT = declare(
     "verified>expired",
 )
 SCREENING_OVERRIDE = declare(
-    "export_controls",
     "screening_override",
     "requested,approved,rejected,expired",
     "reference:text:r shipment:ref:shipment party_name:text:r "
@@ -59,7 +53,6 @@ SCREENING_OVERRIDE = declare(
     transitions="requested>approved requested>rejected approved>expired",
 )
 RESTRICTED_PARTY_RECORD = declare(
-    "export_controls",
     "restricted_party_record",
     "listed,under_review,delisted,confirmed",
     "code:text:r party_name:text:r country:text "
@@ -69,7 +62,6 @@ RESTRICTED_PARTY_RECORD = declare(
     "confirmed>under_review",
 )
 CONTROL_CLASSIFICATION = declare(
-    "export_controls",
     "control_classification",
     "draft,classified,challenged,confirmed,superseded",
     "code:text:r controlled_goods:ref:controlled_goods:r "

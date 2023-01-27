@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 TREATMENT_PROVIDER = declare(
-    "fumigation",
     "treatment_provider",
     "applied,accredited,suspended,withdrawn",
     "code:text:r provider_name:text:r country:text:r accreditation_no:text "
@@ -12,7 +11,6 @@ TREATMENT_PROVIDER = declare(
     "suspended>accredited accredited>withdrawn",
 )
 FUMIGATION_ORDER = declare(
-    "fumigation",
     "fumigation_order",
     "booked,scheduled,in_treatment,completed,cancelled",
     "reference:text:r shipment:ref:shipment container:ref:container "
@@ -23,7 +21,6 @@ FUMIGATION_ORDER = declare(
     "scheduled>cancelled in_treatment>completed",
 )
 TREATMENT_CERTIFICATE = declare(
-    "fumigation",
     "treatment_certificate",
     "draft,issued,amended,revoked",
     "number:text:r fumigation_order:ref:fumigation_order:r issued_on:date:r "
@@ -32,7 +29,6 @@ TREATMENT_CERTIFICATE = declare(
     transitions="draft>issued issued>amended issued>revoked amended>revoked",
 )
 GAS_READING = declare(
-    "fumigation",
     "gas_reading",
     "recorded,within_range,alarm,cleared",
     "reference:text:r fumigation_order:ref:fumigation_order:r "
@@ -40,7 +36,6 @@ GAS_READING = declare(
     transitions="recorded>within_range recorded>alarm within_range>cleared alarm>cleared",
 )
 VENTILATION_RECORD = declare(
-    "fumigation",
     "ventilation_record",
     "started,ventilating,cleared,extended",
     "reference:text:r fumigation_order:ref:fumigation_order:r "
@@ -49,7 +44,6 @@ VENTILATION_RECORD = declare(
     transitions="started>ventilating ventilating>cleared ventilating>extended extended>ventilating",
 )
 PHYTOSANITARY_CERT = declare(
-    "fumigation",
     "phytosanitary_cert",
     "applied,inspected,issued,rejected,expired",
     "number:text:r shipment:ref:shipment commodity:text:r "
@@ -57,7 +51,6 @@ PHYTOSANITARY_CERT = declare(
     transitions="applied>inspected inspected>issued inspected>rejected issued>expired",
 )
 REINSPECTION = declare(
-    "fumigation",
     "reinspection",
     "requested,scheduled,passed,failed",
     "reference:text:r fumigation_order:ref:fumigation_order:r "
@@ -66,7 +59,6 @@ REINSPECTION = declare(
     transitions="requested>scheduled scheduled>passed scheduled>failed failed>requested",
 )
 FUMIGATION_INVOICE = declare(
-    "fumigation",
     "fumigation_invoice",
     "draft,issued,paid,disputed,voided",
     "number:text:r fumigation_order:ref:fumigation_order:r "
