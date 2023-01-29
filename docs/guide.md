@@ -1074,3 +1074,23 @@ manifestline --db demo.db report run wine-spirits-pipeline
 manifestline --db demo.db report run wine-freight-by-beverage-type
 manifestline --db demo.db report run wine-breakage-costs
 ```
+
+## 60. Luxury goods (luxury_goods)
+
+Worked luxury goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create luxury_consignment --set reference=LG-100 --set brand_name="Maison Verre" --set category=watch --set piece_count=24 --set declared_value_cents=480000.00 --set freight_cents=4500.00 --set dispatch_on=2027-04-06 --set insured=true
+manifestline --db demo.db entity create authenticity_certificate --set luxury_consignment=luxury_consignment-000001 --set code=AC-7 --set brand_name="Maison Verre" --set serial_number=MV-8841 --set verdict=genuine --set fee_cents=950.00 --set issued_on=2027-04-03
+manifestline --db demo.db entity create boutique_delivery_appointment --set luxury_consignment=luxury_consignment-000001 --set code=BD-12 --set boutique_name="Verre Flagship" --set city=Paris --set piece_count=24 --set window_on=2027-04-12 --set fee_cents=600.00 --set signature_required=true
+manifestline --db demo.db entity create luxury_vault_deposit --set luxury_consignment=luxury_consignment-000001 --set code=VD-4 --set vault_name="Geneva Freeport vault 9" --set tray_count=6 --set storage_cents=1250.00 --set deposited_on=2027-04-08 --set retrieved_on=2027-05-08
+manifestline --db demo.db entity create serial_number_audit --set luxury_consignment=luxury_consignment-000001 --set code=SA-9 --set auditor="R. Nasser" --set checked_count=24 --set mismatch_count=0 --set fee_cents=800.00 --set audited_on=2027-04-07
+manifestline --db demo.db entity create luxury_return_authorisation --set luxury_consignment=luxury_consignment-000001 --set code=LR-3 --set reason=defect --set piece_count=2 --set refund_cents=3200.00 --set requested_on=2027-04-15
+manifestline --db demo.db entity create white_glove_handling_job --set luxury_consignment=luxury_consignment-000001 --set code=WG-6 --set handler_name="Atelier Handling" --set glove_change_count=8 --set handling_cents=1100.00 --set scheduled_on=2027-04-09 --set fragile_only=true
+manifestline --db demo.db entity create luxury_insurance_valuation --set luxury_consignment=luxury_consignment-000001 --set code=LV-2 --set valuer="H. Laurent" --set appraised_value_cents=125000.00 --set premium_cents=1875.00 --set valued_on=2027-04-02 --set valid_until=2028-04-01
+manifestline --db demo.db entity transition luxury_consignment luxury_consignment-000001 authenticated
+manifestline --db demo.db report run luxury-goods-pipeline
+manifestline --db demo.db report run luxury-freight-by-category
+manifestline --db demo.db report run luxury-valuation-and-returns
+```
