@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 RELIEF_SHIPMENT = declare(
-    "humanitarian_relief",
     "relief_shipment",
     "requested,confirmed,in_transit,delivered,cancelled",
     "reference:text:r booking:ref:booking shipment:ref:shipment "
@@ -13,7 +12,6 @@ RELIEF_SHIPMENT = declare(
     "confirmed>cancelled in_transit>delivered",
 )
 RELIEF_SUPPLY_LOT = declare(
-    "humanitarian_relief",
     "relief_supply_lot",
     "pledged,received,allocated,dispatched,distributed",
     "relief_shipment:ref:relief_shipment:r code:text:r commodity:text:r "
@@ -22,7 +20,6 @@ RELIEF_SUPPLY_LOT = declare(
     transitions="pledged>received received>allocated allocated>dispatched dispatched>distributed",
 )
 RELIEF_DISTRIBUTION_RECORD = declare(
-    "humanitarian_relief",
     "relief_distribution_record",
     "planned,ongoing,completed,suspended",
     "relief_shipment:ref:relief_shipment:r reference:text:r "
@@ -32,7 +29,6 @@ RELIEF_DISTRIBUTION_RECORD = declare(
     "suspended>ongoing",
 )
 DONOR_REPORTING_RECORD = declare(
-    "humanitarian_relief",
     "donor_reporting_record",
     "drafted,submitted,accepted,queried",
     "relief_shipment:ref:relief_shipment:r reference:text:r donor_name:text:r "
@@ -41,7 +37,6 @@ DONOR_REPORTING_RECORD = declare(
     transitions="drafted>submitted submitted>accepted submitted>queried queried>submitted",
 )
 RELIEF_WAREHOUSE_RECEIPT = declare(
-    "humanitarian_relief",
     "relief_warehouse_receipt",
     "booked,received,stored,released",
     "relief_shipment:ref:relief_shipment:r "
@@ -51,7 +46,6 @@ RELIEF_WAREHOUSE_RECEIPT = declare(
     transitions="booked>received received>stored stored>released",
 )
 COLD_BOX_ASSIGNMENT = declare(
-    "humanitarian_relief",
     "cold_box_assignment",
     "reserved,packed,in_transit,returned,cancelled",
     "relief_shipment:ref:relief_shipment:r code:text:r box_serial:text:r "
@@ -59,7 +53,6 @@ COLD_BOX_ASSIGNMENT = declare(
     transitions="reserved>packed reserved>cancelled packed>in_transit in_transit>returned",
 )
 RELIEF_NEEDS_ASSESSMENT = declare(
-    "humanitarian_relief",
     "relief_needs_assessment",
     "opened,fieldwork,reported,closed",
     "relief_shipment:ref:relief_shipment:r reference:text:r "
@@ -69,7 +62,6 @@ RELIEF_NEEDS_ASSESSMENT = declare(
     transitions="opened>fieldwork fieldwork>reported reported>closed",
 )
 RELIEF_CONVOY_ESCORT = declare(
-    "humanitarian_relief",
     "relief_convoy_escort",
     "requested,approved,underway,completed,cancelled",
     "relief_shipment:ref:relief_shipment:r reference:text:r "
