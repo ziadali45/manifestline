@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 HOUSEHOLD_MOVE = declare(
-    "household_goods",
     "household_move",
     "booked,surveyed,packed,in_transit,delivered,cancelled",
     "reference:text:r shipment:ref:shipment origin_city:text:r "
@@ -14,7 +13,6 @@ HOUSEHOLD_MOVE = declare(
     "in_transit>delivered",
 )
 HOUSEHOLD_SURVEY = declare(
-    "household_goods",
     "household_survey",
     "scheduled,completed,quoted,expired",
     "household_move:ref:household_move:r code:text:r surveyor:text:r "
@@ -23,7 +21,6 @@ HOUSEHOLD_SURVEY = declare(
     transitions="scheduled>completed completed>quoted quoted>expired",
 )
 HOUSEHOLD_INVENTORY_ITEM = declare(
-    "household_goods",
     "household_inventory_item",
     "listed,packed,loaded,delivered,missing",
     "household_move:ref:household_move:r code:text:r description:text:r "
@@ -32,7 +29,6 @@ HOUSEHOLD_INVENTORY_ITEM = declare(
     transitions="listed>packed packed>loaded loaded>delivered loaded>missing missing>delivered",
 )
 HOUSEHOLD_PACKING_JOB = declare(
-    "household_goods",
     "household_packing_job",
     "scheduled,packing,packed,quality_checked,cancelled",
     "household_move:ref:household_move:r code:text:r crew_lead:text:r "
@@ -41,7 +37,6 @@ HOUSEHOLD_PACKING_JOB = declare(
     transitions="scheduled>packing packing>packed packed>quality_checked scheduled>cancelled",
 )
 HOUSEHOLD_STORAGE_BOOKING = declare(
-    "household_goods",
     "household_storage_booking",
     "reserved,stored,retrieval_requested,released,cancelled",
     "household_move:ref:household_move:r code:text:r warehouse:text:r "
@@ -51,7 +46,6 @@ HOUSEHOLD_STORAGE_BOOKING = declare(
     "retrieval_requested>released",
 )
 HOUSEHOLD_DELIVERY_APPOINTMENT = declare(
-    "household_goods",
     "household_delivery_appointment",
     "booked,crew_assigned,delivering,completed,failed",
     "household_move:ref:household_move:r code:text:r delivery_address:text:r "
@@ -61,7 +55,6 @@ HOUSEHOLD_DELIVERY_APPOINTMENT = declare(
     "delivering>failed failed>booked",
 )
 HOUSEHOLD_CUSTOMS_DECLARATION = declare(
-    "household_goods",
     "household_customs_declaration",
     "drafted,submitted,cleared,held,rejected",
     "household_move:ref:household_move:r code:text:r origin_country:text:r "
@@ -71,7 +64,6 @@ HOUSEHOLD_CUSTOMS_DECLARATION = declare(
     "submitted>rejected",
 )
 HOUSEHOLD_INSURANCE_VALUATION = declare(
-    "household_goods",
     "household_insurance_valuation",
     "drafted,valued,insured,claim_open,closed",
     "household_move:ref:household_move:r code:text:r "

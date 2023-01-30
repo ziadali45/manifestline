@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 ORIGIN_CERTIFICATE_APPLICATION = declare(
-    "origin_certification",
     "origin_certificate_application",
     "draft,submitted,under_review,approved,rejected",
     "reference:text:r shipment:ref:shipment exporter_name:text:r "
@@ -14,7 +13,6 @@ ORIGIN_CERTIFICATE_APPLICATION = declare(
     "under_review>approved under_review>rejected",
 )
 PREFERENTIAL_ORIGIN_CLAIM = declare(
-    "origin_certification",
     "preferential_origin_claim",
     "draft,evidenced,accepted,rejected",
     "origin_certificate_application:ref:origin_certificate_application:r "
@@ -25,7 +23,6 @@ PREFERENTIAL_ORIGIN_CLAIM = declare(
     transitions="draft>evidenced evidenced>accepted evidenced>rejected",
 )
 SUPPLIER_ORIGIN_DECLARATION = declare(
-    "origin_certification",
     "supplier_origin_declaration",
     "requested,received,verified,expired,rejected",
     "code:text:r shipper:ref:shipper supplier_name:text:r product_code:text:r "
@@ -35,7 +32,6 @@ SUPPLIER_ORIGIN_DECLARATION = declare(
     "received>rejected verified>expired",
 )
 ORIGIN_VERIFICATION_VISIT = declare(
-    "origin_certification",
     "origin_verification_visit",
     "scheduled,conducted,reported,closed,cancelled",
     "origin_certificate_application:ref:origin_certificate_application:r "
@@ -44,7 +40,6 @@ ORIGIN_VERIFICATION_VISIT = declare(
     transitions=("scheduled>conducted scheduled>cancelled conducted>reported reported>closed"),
 )
 ORIGIN_CERTIFICATE_ISSUANCE = declare(
-    "origin_certification",
     "origin_certificate_issuance",
     "prepared,issued,dispatched,voided",
     "origin_certificate_application:ref:origin_certificate_application:r "
@@ -53,7 +48,6 @@ ORIGIN_CERTIFICATE_ISSUANCE = declare(
     transitions="prepared>issued prepared>voided issued>dispatched issued>voided",
 )
 ORIGIN_AUDIT_CASE = declare(
-    "origin_certification",
     "origin_audit_case",
     "opened,evidence_gathering,responded,closed,escalated",
     "reference:text:r "
@@ -64,7 +58,6 @@ ORIGIN_AUDIT_CASE = declare(
     "responded>closed responded>escalated escalated>closed",
 )
 RULES_OF_ORIGIN_ASSESSMENT = declare(
-    "origin_certification",
     "rules_of_origin_assessment",
     "draft,calculated,reviewed,accepted",
     "origin_certificate_application:ref:origin_certificate_application:r "
@@ -73,7 +66,6 @@ RULES_OF_ORIGIN_ASSESSMENT = declare(
     transitions="draft>calculated calculated>reviewed reviewed>accepted reviewed>draft",
 )
 ORIGIN_CERTIFICATE_AMENDMENT = declare(
-    "origin_certification",
     "origin_certificate_amendment",
     "requested,approved,rejected,reissued",
     "origin_certificate_issuance:ref:origin_certificate_issuance:r "

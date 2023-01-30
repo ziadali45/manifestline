@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 MACHINERY_SHIPMENT = declare(
-    "machinery_equipment",
     "machinery_shipment",
     "booked,crated,in_transit,delivered,held,returned",
     "reference:text:r shipment:ref:shipment "
@@ -14,7 +13,6 @@ MACHINERY_SHIPMENT = declare(
     "in_transit>held held>crated held>returned",
 )
 MACHINERY_CRATING_JOB = declare(
-    "machinery_equipment",
     "machinery_crating_job",
     "planned,building,packed,inspected,rework,completed",
     "machinery_shipment:ref:machinery_shipment:r code:text:r "
@@ -24,7 +22,6 @@ MACHINERY_CRATING_JOB = declare(
     "inspected>rework rework>building",
 )
 MACHINERY_INSTALLATION_JOB = declare(
-    "machinery_equipment",
     "machinery_installation_job",
     "scheduled,installing,commissioning,accepted,delayed",
     "machinery_shipment:ref:machinery_shipment:r code:text:r site_name:text:r "
@@ -34,7 +31,6 @@ MACHINERY_INSTALLATION_JOB = declare(
     "commissioning>accepted delayed>installing",
 )
 MACHINERY_SPARE_PARTS_KIT = declare(
-    "machinery_equipment",
     "machinery_spare_parts_kit",
     "assembling,packed,shipped,delivered,short",
     "machinery_shipment:ref:machinery_shipment:r code:text:r kit_name:text:r "
@@ -43,7 +39,6 @@ MACHINERY_SPARE_PARTS_KIT = declare(
     "short>assembling",
 )
 MACHINERY_ACCEPTANCE_TEST = declare(
-    "machinery_equipment",
     "machinery_acceptance_test",
     "planned,running,passed,failed,closed",
     "machinery_shipment:ref:machinery_shipment:r code:text:r test_name:text:r "
@@ -52,7 +47,6 @@ MACHINERY_ACCEPTANCE_TEST = declare(
     transitions="planned>running running>passed running>failed passed>closed failed>closed",
 )
 MACHINERY_WARRANTY_CLAIM = declare(
-    "machinery_equipment",
     "machinery_warranty_claim",
     "raised,diagnosing,approved,repaired,refused",
     "machinery_shipment:ref:machinery_shipment:r code:text:r "
@@ -61,7 +55,6 @@ MACHINERY_WARRANTY_CLAIM = declare(
     transitions="raised>diagnosing diagnosing>approved diagnosing>refused approved>repaired",
 )
 MACHINERY_RIGGING_JOB = declare(
-    "machinery_equipment",
     "machinery_rigging_job",
     "planned,rigging,lifted,set_down,cancelled",
     "machinery_shipment:ref:machinery_shipment:r code:text:r "
@@ -70,7 +63,6 @@ MACHINERY_RIGGING_JOB = declare(
     transitions="planned>rigging planned>cancelled rigging>lifted lifted>set_down",
 )
 MACHINERY_DIMENSION_SURVEY = declare(
-    "machinery_equipment",
     "machinery_dimension_survey",
     "requested,measuring,reported,disputed,closed",
     "machinery_shipment:ref:machinery_shipment:r code:text:r length_mm:mm:r "
