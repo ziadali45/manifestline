@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 PACKING_SPEC = declare(
-    "packaging",
     "packing_spec",
     "draft,approved,in_use,superseded",
     "code:text:r product:text:r "
@@ -13,7 +12,6 @@ PACKING_SPEC = declare(
     transitions="draft>approved approved>in_use approved>superseded in_use>superseded",
 )
 CRATING_ORDER = declare(
-    "packaging",
     "crating_order",
     "requested,quoted,in_production,completed,cancelled",
     "reference:text:r shipment:ref:shipment packing_spec:ref:packing_spec "
@@ -23,7 +21,6 @@ CRATING_ORDER = declare(
     "quoted>cancelled in_production>completed",
 )
 TIMBER_TREATMENT = declare(
-    "packaging",
     "timber_treatment",
     "booked,treated,certified,failed",
     "reference:text:r crating_order:ref:crating_order:r "
@@ -32,7 +29,6 @@ TIMBER_TREATMENT = declare(
     transitions="booked>treated treated>certified treated>failed failed>booked",
 )
 PACKING_PHOTO = declare(
-    "packaging",
     "packing_photo",
     "captured,reviewed,accepted,rejected",
     "reference:text:r crating_order:ref:crating_order:r "
@@ -41,7 +37,6 @@ PACKING_PHOTO = declare(
     transitions="captured>reviewed reviewed>accepted reviewed>rejected",
 )
 CARTON_LABEL = declare(
-    "packaging",
     "carton_label",
     "designed,printed,applied,voided",
     "code:text:r packing_spec:ref:packing_spec:r "
@@ -50,7 +45,6 @@ CARTON_LABEL = declare(
     transitions="designed>printed designed>voided printed>applied printed>voided",
 )
 PALLET_BUILD = declare(
-    "packaging",
     "pallet_build",
     "planned,building,built,dispatched,rejected",
     "reference:text:r shipment:ref:shipment "
@@ -59,7 +53,6 @@ PALLET_BUILD = declare(
     transitions="planned>building building>built building>rejected built>dispatched",
 )
 PACKAGING_MATERIAL = declare(
-    "packaging",
     "packaging_material",
     "in_stock,low_stock,reordered,discontinued",
     "code:text:r material_name:text:r unit:enum:sheet|roll|kg|piece:r "
@@ -68,7 +61,6 @@ PACKAGING_MATERIAL = declare(
     "low_stock>discontinued reordered>in_stock",
 )
 PACK_INSPECTION = declare(
-    "packaging",
     "pack_inspection",
     "scheduled,inspected,passed,failed,rework",
     "reference:text:r crating_order:ref:crating_order:r inspected_on:date:r "
