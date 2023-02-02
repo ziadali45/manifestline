@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 TERMINAL_CALL = declare(
-    "port_operations",
     "terminal_call",
     "scheduled,berthed,working,departed,cancelled",
     "reference:text:r carrier:ref:carrier vessel_name:text:r terminal:text:r "
@@ -11,7 +10,6 @@ TERMINAL_CALL = declare(
     transitions="scheduled>berthed scheduled>cancelled berthed>working working>departed",
 )
 BERTH_WINDOW = declare(
-    "port_operations",
     "berth_window",
     "requested,allocated,occupied,released,cancelled",
     "terminal_call:ref:terminal_call:r code:text:r berth_name:text:r "
@@ -19,7 +17,6 @@ BERTH_WINDOW = declare(
     transitions="requested>allocated requested>cancelled allocated>occupied occupied>released",
 )
 STEVEDORE_ORDER = declare(
-    "port_operations",
     "stevedore_order",
     "ordered,gang_assigned,working,completed,cancelled",
     "terminal_call:ref:terminal_call:r reference:text:r gang_size:count:r "
@@ -28,7 +25,6 @@ STEVEDORE_ORDER = declare(
     transitions="ordered>gang_assigned ordered>cancelled gang_assigned>working working>completed",
 )
 TERMINAL_CHARGE = declare(
-    "port_operations",
     "terminal_charge",
     "raised,invoiced,paid,disputed",
     "terminal_call:ref:terminal_call:r reference:text:r "
@@ -37,7 +33,6 @@ TERMINAL_CHARGE = declare(
     transitions="raised>invoiced invoiced>paid invoiced>disputed disputed>paid",
 )
 GATE_PASS = declare(
-    "port_operations",
     "gate_pass",
     "issued,used,expired,revoked",
     "reference:text:r container:ref:container terminal:text:r "
@@ -45,7 +40,6 @@ GATE_PASS = declare(
     transitions="issued>used issued>expired issued>revoked",
 )
 VESSEL_ARRIVAL = declare(
-    "port_operations",
     "vessel_arrival",
     "expected,arrived,berthed,departed,diverted",
     "reference:text:r vessel_name:text:r voyage_number:text:r terminal:text:r "
@@ -53,7 +47,6 @@ VESSEL_ARRIVAL = declare(
     transitions="expected>arrived expected>diverted arrived>berthed berthed>departed",
 )
 DISCHARGE_LIST = declare(
-    "port_operations",
     "discharge_list",
     "draft,confirmed,discharging,completed,short_landed",
     "terminal_call:ref:terminal_call:r reference:text:r containers:count:r "
@@ -62,7 +55,6 @@ DISCHARGE_LIST = declare(
     "discharging>short_landed",
 )
 LOAD_LIST = declare(
-    "port_operations",
     "load_list",
     "draft,confirmed,loading,completed,rolled",
     "terminal_call:ref:terminal_call:r reference:text:r containers:count:r "

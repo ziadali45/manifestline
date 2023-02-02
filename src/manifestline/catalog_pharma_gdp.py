@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 PHARMA_SHIPMENT = declare(
-    "pharma_gdp",
     "pharma_shipment",
     "planned,qualified,in_transit,delivered,quarantined,rejected",
     "reference:text:r shipment:ref:shipment product_name:text:r "
@@ -14,7 +13,6 @@ PHARMA_SHIPMENT = declare(
     "quarantined>rejected",
 )
 GDP_QUALIFICATION = declare(
-    "pharma_gdp",
     "gdp_qualification",
     "scheduled,in_progress,qualified,failed,expired",
     "pharma_shipment:ref:pharma_shipment:r code:text:r lane:text:r protocol:text "
@@ -22,7 +20,6 @@ GDP_QUALIFICATION = declare(
     transitions="scheduled>in_progress in_progress>qualified in_progress>failed qualified>expired",
 )
 TEMPERATURE_MAPPING = declare(
-    "pharma_gdp",
     "temperature_mapping",
     "planned,mapping,analysed,approved,rejected",
     "code:text:r facility:text:r sensor_count:count:r warmest_celsius:text "
@@ -30,7 +27,6 @@ TEMPERATURE_MAPPING = declare(
     transitions="planned>mapping mapping>analysed analysed>approved analysed>rejected",
 )
 EXCURSION_ASSESSMENT = declare(
-    "pharma_gdp",
     "excursion_assessment",
     "raised,assessing,released,rejected,closed",
     "pharma_shipment:ref:pharma_shipment:r reference:text:r "
@@ -40,7 +36,6 @@ EXCURSION_ASSESSMENT = declare(
     "rejected>closed",
 )
 BATCH_RELEASE = declare(
-    "pharma_gdp",
     "batch_release",
     "pending,under_review,released,blocked",
     "pharma_shipment:ref:pharma_shipment:r code:text:r batch_number:text:r "
@@ -49,7 +44,6 @@ BATCH_RELEASE = declare(
     "blocked>under_review",
 )
 VALIDATION_STUDY = declare(
-    "pharma_gdp",
     "validation_study",
     "drafted,executing,reported,approved,failed",
     "code:text:r origin:text:r destination:text:r run_count:count success_bp:bp "
@@ -57,7 +51,6 @@ VALIDATION_STUDY = declare(
     transitions="drafted>executing executing>reported executing>failed reported>approved",
 )
 STABILITY_BUDGET = declare(
-    "pharma_gdp",
     "stability_budget",
     "active,consumed,exceeded,closed",
     "pharma_shipment:ref:pharma_shipment:r code:text:r allowed_hours:count:r "
@@ -65,7 +58,6 @@ STABILITY_BUDGET = declare(
     transitions="active>consumed active>exceeded consumed>closed exceeded>closed",
 )
 GDP_AUDIT = declare(
-    "pharma_gdp",
     "gdp_audit",
     "scheduled,conducted,findings_open,closed",
     "code:text:r site_name:text:r auditor:text finding_count:count "
