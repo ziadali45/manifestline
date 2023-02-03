@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 STEEL_SHIPMENT = declare(
-    "steel_products",
     "steel_shipment",
     "booked,loaded,in_transit,discharged,delivered,cancelled",
     "reference:text:r shipment:ref:shipment "
@@ -13,7 +12,6 @@ STEEL_SHIPMENT = declare(
     "discharged>delivered",
 )
 STEEL_COIL = declare(
-    "steel_products",
     "steel_coil",
     "received,stored,loaded,delivered,held",
     "steel_shipment:ref:steel_shipment:r code:text:r width_mm:mm thickness_mm:mm "
@@ -21,7 +19,6 @@ STEEL_COIL = declare(
     transitions="received>stored received>held stored>loaded held>stored loaded>delivered",
 )
 MILL_CERTIFICATE = declare(
-    "steel_products",
     "mill_certificate",
     "requested,issued,verified,rejected",
     "steel_shipment:ref:steel_shipment:r reference:text:r mill_name:text:r "
@@ -29,7 +26,6 @@ MILL_CERTIFICATE = declare(
     transitions="requested>issued issued>verified issued>rejected",
 )
 STEEL_BUNDLE = declare(
-    "steel_products",
     "steel_bundle",
     "packed,weighed,loaded,delivered",
     "steel_shipment:ref:steel_shipment:r code:text:r piece_count:count:r "
@@ -37,7 +33,6 @@ STEEL_BUNDLE = declare(
     transitions="packed>weighed weighed>loaded loaded>delivered",
 )
 RUST_DAMAGE_CLAIM = declare(
-    "steel_products",
     "rust_damage_claim",
     "reported,surveyed,claimed,settled,rejected",
     "steel_shipment:ref:steel_shipment:r reference:text:r affected_coils:count "
@@ -45,7 +40,6 @@ RUST_DAMAGE_CLAIM = declare(
     transitions="reported>surveyed surveyed>claimed surveyed>rejected claimed>settled",
 )
 STEEL_STORAGE_LOT = declare(
-    "steel_products",
     "steel_storage_lot",
     "booked,stored,released,overdue",
     "steel_shipment:ref:steel_shipment:r code:text:r warehouse_name:text:r "
@@ -53,7 +47,6 @@ STEEL_STORAGE_LOT = declare(
     transitions="booked>stored stored>released stored>overdue overdue>released",
 )
 STEEL_QUALITY_TEST = declare(
-    "steel_products",
     "steel_quality_test",
     "scheduled,testing,passed,failed",
     "steel_coil:ref:steel_coil:r code:text:r "
@@ -62,7 +55,6 @@ STEEL_QUALITY_TEST = declare(
     transitions="scheduled>testing testing>passed testing>failed",
 )
 STEEL_CUTTING_ORDER = declare(
-    "steel_products",
     "steel_cutting_order",
     "requested,cutting,completed,cancelled",
     "steel_coil:ref:steel_coil:r reference:text:r target_width_mm:mm:r "
