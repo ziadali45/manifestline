@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 REEFER_BOOKING = declare(
-    "reefer",
     "reefer_booking",
     "requested,confirmed,in_transit,delivered,cancelled",
     "reference:text:r booking:ref:booking container:ref:container "
@@ -13,7 +12,6 @@ REEFER_BOOKING = declare(
     "confirmed>cancelled in_transit>delivered",
 )
 TEMPERATURE_LOG = declare(
-    "reefer",
     "temperature_log",
     "recorded,reviewed,flagged,closed",
     "reefer_booking:ref:reefer_booking:r recorded_on:date:r "
@@ -22,7 +20,6 @@ TEMPERATURE_LOG = declare(
     transitions="recorded>reviewed recorded>flagged reviewed>closed flagged>closed",
 )
 PRECOOL_RECORD = declare(
-    "reefer",
     "precool_record",
     "scheduled,cooling,reached_target,failed",
     "reefer_booking:ref:reefer_booking:r code:text:r target_celsius:text:r "
@@ -30,7 +27,6 @@ PRECOOL_RECORD = declare(
     transitions="scheduled>cooling cooling>reached_target cooling>failed",
 )
 REEFER_ALARM = declare(
-    "reefer",
     "reefer_alarm",
     "raised,acknowledged,escalated,cleared",
     "reefer_booking:ref:reefer_booking:r code:text:r "
@@ -40,7 +36,6 @@ REEFER_ALARM = declare(
     transitions="raised>acknowledged raised>escalated acknowledged>cleared escalated>cleared",
 )
 SETPOINT_CHANGE = declare(
-    "reefer",
     "setpoint_change",
     "requested,approved,rejected,applied",
     "reefer_booking:ref:reefer_booking:r reference:text:r "
@@ -49,7 +44,6 @@ SETPOINT_CHANGE = declare(
     transitions="requested>approved requested>rejected approved>applied",
 )
 COLD_CHAIN_BREACH = declare(
-    "reefer",
     "cold_chain_breach",
     "detected,investigating,claim_raised,closed,dismissed",
     "reefer_booking:ref:reefer_booking:r reference:text:r "
@@ -59,7 +53,6 @@ COLD_CHAIN_BREACH = declare(
     "investigating>closed claim_raised>closed",
 )
 REEFER_INSPECTION = declare(
-    "reefer",
     "reefer_inspection",
     "scheduled,passed,failed,rectified",
     "reefer_booking:ref:reefer_booking container:ref:container code:text:r "
@@ -68,7 +61,6 @@ REEFER_INSPECTION = declare(
     transitions="scheduled>passed scheduled>failed failed>rectified rectified>passed",
 )
 GENSET_ASSIGNMENT = declare(
-    "reefer",
     "genset_assignment",
     "reserved,mounted,running,returned,cancelled",
     "reefer_booking:ref:reefer_booking:r code:text:r genset_serial:text:r "

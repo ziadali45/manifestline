@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CARGO_SURVEY = declare(
-    "survey_inspection",
     "cargo_survey",
     "instructed,scheduled,attended,reported,cancelled",
     "reference:text:r shipment:ref:shipment "
@@ -13,7 +12,6 @@ CARGO_SURVEY = declare(
     "scheduled>cancelled attended>reported",
 )
 SURVEY_INSTRUCTION = declare(
-    "survey_inspection",
     "survey_instruction",
     "drafted,sent,acknowledged,completed,withdrawn",
     "reference:text:r cargo_survey:ref:cargo_survey:r instructions:text:r "
@@ -21,7 +19,6 @@ SURVEY_INSTRUCTION = declare(
     transitions="drafted>sent drafted>withdrawn sent>acknowledged acknowledged>completed",
 )
 CARGO_SURVEY_REPORT = declare(
-    "survey_inspection",
     "cargo_survey_report",
     "drafted,in_review,issued,amended,withdrawn",
     "number:text:r cargo_survey:ref:cargo_survey:r issued_on:date "
@@ -31,7 +28,6 @@ CARGO_SURVEY_REPORT = declare(
     "issued>withdrawn",
 )
 DAMAGE_PHOTO = declare(
-    "survey_inspection",
     "damage_photo",
     "captured,reviewed,attached,rejected",
     "reference:text:r cargo_survey:ref:cargo_survey:r "
@@ -40,7 +36,6 @@ DAMAGE_PHOTO = declare(
     transitions="captured>reviewed reviewed>attached reviewed>rejected",
 )
 QUANTITY_SURVEY = declare(
-    "survey_inspection",
     "quantity_survey",
     "instructed,counting,completed,disputed",
     "reference:text:r cargo_survey:ref:cargo_survey:r expected_count:count:r "
@@ -49,7 +44,6 @@ QUANTITY_SURVEY = declare(
     transitions="instructed>counting counting>completed counting>disputed disputed>counting",
 )
 DRAFT_SURVEY = declare(
-    "survey_inspection",
     "draft_survey",
     "instructed,initial_reading,final_reading,calculated,issued",
     "reference:text:r shipment:ref:shipment vessel_name:text:r "
@@ -59,7 +53,6 @@ DRAFT_SURVEY = declare(
     "final_reading>calculated calculated>issued",
 )
 SURVEY_FEE = declare(
-    "survey_inspection",
     "survey_fee",
     "quoted,agreed,invoiced,paid,waived",
     "reference:text:r cargo_survey:ref:cargo_survey:r "
@@ -68,7 +61,6 @@ SURVEY_FEE = declare(
     transitions="quoted>agreed quoted>waived agreed>invoiced invoiced>paid invoiced>waived",
 )
 CONDITION_REPORT = declare(
-    "survey_inspection",
     "condition_report",
     "drafted,issued,acknowledged,disputed",
     "reference:text:r container:ref:container cargo_survey:ref:cargo_survey "

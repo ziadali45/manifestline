@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 RAIL_CONSIGNMENT = declare(
-    "rail_freight",
     "rail_consignment",
     "booked,in_transit,arrived,delivered,cancelled",
     "reference:text:r shipper:ref:shipper consignee:ref:consignee "
@@ -12,7 +11,6 @@ RAIL_CONSIGNMENT = declare(
     transitions="booked>in_transit booked>cancelled in_transit>arrived arrived>delivered",
 )
 WAGON_ASSIGNMENT = declare(
-    "rail_freight",
     "wagon_assignment",
     "reserved,coupled,dispatched,released,cancelled",
     "rail_consignment:ref:rail_consignment:r number:text:r "
@@ -21,7 +19,6 @@ WAGON_ASSIGNMENT = declare(
     transitions="reserved>coupled reserved>cancelled coupled>dispatched dispatched>released",
 )
 RAIL_SCHEDULE = declare(
-    "rail_freight",
     "rail_schedule",
     "planned,confirmed,departed,arrived,cancelled",
     "reference:text:r carrier:ref:carrier train_number:text:r "
@@ -30,7 +27,6 @@ RAIL_SCHEDULE = declare(
     transitions="planned>confirmed planned>cancelled confirmed>departed departed>arrived",
 )
 BORDER_TRANSHIPMENT = declare(
-    "rail_freight",
     "border_transhipment",
     "arrived_at_border,inspecting,transhipped,held,released",
     "rail_consignment:ref:rail_consignment:r reference:text:r "
@@ -40,7 +36,6 @@ BORDER_TRANSHIPMENT = declare(
     "held>inspecting transhipped>released",
 )
 RAIL_TARIFF = declare(
-    "rail_freight",
     "rail_tariff",
     "draft,published,superseded,withdrawn",
     "code:text:r carrier:ref:carrier origin_station:text:r "
@@ -49,7 +44,6 @@ RAIL_TARIFF = declare(
     transitions="draft>published published>superseded published>withdrawn",
 )
 TRAIN_SLOT = declare(
-    "rail_freight",
     "train_slot",
     "available,reserved,used,expired,cancelled",
     "rail_schedule:ref:rail_schedule:r code:text:r wagon_capacity:count "
@@ -57,7 +51,6 @@ TRAIN_SLOT = declare(
     transitions="available>reserved available>expired reserved>used reserved>cancelled",
 )
 RAIL_DELAY = declare(
-    "rail_freight",
     "rail_delay",
     "reported,investigating,compensated,closed,dismissed",
     "rail_consignment:ref:rail_consignment:r reference:text:r "
@@ -67,7 +60,6 @@ RAIL_DELAY = declare(
     "investigating>closed compensated>closed",
 )
 INTERMODAL_TRANSFER = declare(
-    "rail_freight",
     "intermodal_transfer",
     "planned,lifted,transferred,completed,failed",
     "rail_consignment:ref:rail_consignment:r container:ref:container "

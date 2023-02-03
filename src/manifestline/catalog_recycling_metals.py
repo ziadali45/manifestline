@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 RECYCLED_METAL_SHIPMENT = declare(
-    "recycling_metals",
     "recycled_metal_shipment",
     "booked,assayed,in_transit,delivered,held,rejected",
     "reference:text:r shipment:ref:shipment "
@@ -14,7 +13,6 @@ RECYCLED_METAL_SHIPMENT = declare(
     "in_transit>held held>assayed",
 )
 METAL_ASSAY_CERTIFICATE = declare(
-    "recycling_metals",
     "metal_assay_certificate",
     "requested,assaying,certified,disputed,expired",
     "recycled_metal_shipment:ref:recycled_metal_shipment:r code:text:r "
@@ -23,7 +21,6 @@ METAL_ASSAY_CERTIFICATE = declare(
     transitions="requested>assaying assaying>certified assaying>disputed certified>expired",
 )
 SCRAP_BALE_INSPECTION = declare(
-    "recycling_metals",
     "scrap_bale_inspection",
     "scheduled,inspecting,passed,quarantined,closed",
     "recycled_metal_shipment:ref:recycled_metal_shipment:r code:text:r "
@@ -33,7 +30,6 @@ SCRAP_BALE_INSPECTION = declare(
     "passed>closed quarantined>closed",
 )
 METAL_SORTING_BATCH = declare(
-    "recycling_metals",
     "metal_sorting_batch",
     "received,sorting,sorted,dispatched,rejected",
     "code:text:r yard_name:text:r input_weight_grams:grams:r recovered_bp:bp "
@@ -41,7 +37,6 @@ METAL_SORTING_BATCH = declare(
     transitions="received>sorting sorting>sorted sorting>rejected sorted>dispatched",
 )
 METAL_PURCHASE_AGREEMENT = declare(
-    "recycling_metals",
     "metal_purchase_agreement",
     "drafted,signed,delivering,fulfilled,defaulted",
     "code:text:r seller_name:text:r "
@@ -50,7 +45,6 @@ METAL_PURCHASE_AGREEMENT = declare(
     transitions="drafted>signed signed>delivering signed>defaulted delivering>fulfilled",
 )
 METAL_CONTAMINATION_CLAIM = declare(
-    "recycling_metals",
     "metal_contamination_claim",
     "raised,investigating,accepted,settled,refused",
     "recycled_metal_shipment:ref:recycled_metal_shipment:r code:text:r "
@@ -60,7 +54,6 @@ METAL_CONTAMINATION_CLAIM = declare(
     "accepted>settled",
 )
 BALE_WEIGHBRIDGE_TICKET = declare(
-    "recycling_metals",
     "bale_weighbridge_ticket",
     "issued,weighed,verified,disputed,void",
     "recycled_metal_shipment:ref:recycled_metal_shipment:r code:text:r "
@@ -69,7 +62,6 @@ BALE_WEIGHBRIDGE_TICKET = declare(
     transitions="issued>weighed issued>void weighed>verified weighed>disputed verified>disputed",
 )
 METAL_EXPORT_LICENCE_CHECK = declare(
-    "recycling_metals",
     "metal_export_licence_check",
     "requested,checking,cleared,blocked,expired",
     "recycled_metal_shipment:ref:recycled_metal_shipment:r code:text:r "
