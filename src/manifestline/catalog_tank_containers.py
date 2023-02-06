@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 TANK_UNIT = declare(
-    "tank_containers",
     "tank_unit",
     "available,leased,in_service,cleaning,maintenance,retired",
     "code:text:r container:ref:container capacity_litres:count:r "
@@ -14,7 +13,6 @@ TANK_UNIT = declare(
     "maintenance>available maintenance>retired",
 )
 TANK_BOOKING = declare(
-    "tank_containers",
     "tank_booking",
     "requested,confirmed,loaded,in_transit,discharged,cancelled",
     "reference:text:r tank_unit:ref:tank_unit:r booking:ref:booking "
@@ -23,7 +21,6 @@ TANK_BOOKING = declare(
     "loaded>in_transit in_transit>discharged",
 )
 TANK_CLEANING_RECORD = declare(
-    "tank_containers",
     "tank_cleaning_record",
     "booked,cleaning,inspected,certified,failed",
     "tank_unit:ref:tank_unit:r code:text:r previous_cargo:text:r "
@@ -33,7 +30,6 @@ TANK_CLEANING_RECORD = declare(
     "failed>cleaning",
 )
 TANK_HEATING_RECORD = declare(
-    "tank_containers",
     "tank_heating_record",
     "requested,heating,at_temperature,completed",
     "tank_booking:ref:tank_booking:r code:text:r target_celsius:text:r "
@@ -41,7 +37,6 @@ TANK_HEATING_RECORD = declare(
     transitions="requested>heating heating>at_temperature at_temperature>completed",
 )
 TANK_PERIODIC_TEST = declare(
-    "tank_containers",
     "tank_periodic_test",
     "scheduled,testing,passed,failed,rectified",
     "tank_unit:ref:tank_unit:r code:text:r "
@@ -50,7 +45,6 @@ TANK_PERIODIC_TEST = declare(
     transitions="scheduled>testing testing>passed testing>failed failed>rectified rectified>passed",
 )
 TANK_REPAIR_ORDER = declare(
-    "tank_containers",
     "tank_repair_order",
     "raised,quoted,approved,in_repair,completed,rejected",
     "tank_unit:ref:tank_unit:r reference:text:r defect:text:r "
@@ -59,7 +53,6 @@ TANK_REPAIR_ORDER = declare(
     "in_repair>completed",
 )
 TANK_LEASE = declare(
-    "tank_containers",
     "tank_lease",
     "draft,active,off_hire,closed,cancelled",
     "tank_unit:ref:tank_unit:r reference:text:r lessee_name:text:r "
@@ -67,7 +60,6 @@ TANK_LEASE = declare(
     transitions="draft>active draft>cancelled active>off_hire off_hire>closed",
 )
 CARGO_RESIDUE_DISPOSAL = declare(
-    "tank_containers",
     "cargo_residue_disposal",
     "collected,manifested,disposed,certified",
     "tank_cleaning_record:ref:tank_cleaning_record:r code:text:r "
