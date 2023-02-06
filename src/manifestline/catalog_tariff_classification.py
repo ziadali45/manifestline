@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 HS_CLASSIFICATION_CASE = declare(
-    "tariff_classification",
     "hs_classification_case",
     "draft,under_review,classified,challenged,closed",
     "reference:text:r shipment:ref:shipment product_description:text:r "
@@ -14,7 +13,6 @@ HS_CLASSIFICATION_CASE = declare(
     "challenged>under_review challenged>closed",
 )
 BINDING_TARIFF_RULING = declare(
-    "tariff_classification",
     "binding_tariff_ruling",
     "applied,pending_authority,issued,expired,revoked",
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
@@ -24,7 +22,6 @@ BINDING_TARIFF_RULING = declare(
     "pending_authority>revoked issued>expired issued>revoked",
 )
 CLASSIFICATION_OPINION = declare(
-    "tariff_classification",
     "classification_opinion",
     "requested,drafting,issued,superseded",
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
@@ -33,7 +30,6 @@ CLASSIFICATION_OPINION = declare(
     transitions="requested>drafting requested>superseded drafting>issued issued>superseded",
 )
 TARIFF_LINE_ASSESSMENT = declare(
-    "tariff_classification",
     "tariff_line_assessment",
     "draft,assessed,disputed,finalised",
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
@@ -43,7 +39,6 @@ TARIFF_LINE_ASSESSMENT = declare(
     "disputed>finalised",
 )
 DUTY_RELIEF_CLAIM = declare(
-    "tariff_classification",
     "duty_relief_claim",
     "draft,submitted,approved,rejected,paid",
     "tariff_line_assessment:ref:tariff_line_assessment:r reference:text:r "
@@ -52,7 +47,6 @@ DUTY_RELIEF_CLAIM = declare(
     transitions="draft>submitted submitted>approved submitted>rejected approved>paid",
 )
 CLASSIFICATION_APPEAL = declare(
-    "tariff_classification",
     "classification_appeal",
     "prepared,filed,hearing,upheld,overturned",
     "hs_classification_case:ref:hs_classification_case:r reference:text:r "
@@ -61,7 +55,6 @@ CLASSIFICATION_APPEAL = declare(
     transitions="prepared>filed filed>hearing hearing>upheld hearing>overturned",
 )
 COMMODITY_CODE_MAPPING = declare(
-    "tariff_classification",
     "commodity_code_mapping",
     "draft,active,under_review,retired",
     "code:text:r internal_sku:text:r hs_code:text:r description:text "
@@ -70,7 +63,6 @@ COMMODITY_CODE_MAPPING = declare(
     "under_review>active under_review>retired",
 )
 TARIFF_SCHEDULE_UPDATE = declare(
-    "tariff_classification",
     "tariff_schedule_update",
     "announced,reviewing,adopted,effective,withdrawn",
     "reference:text:r jurisdiction:text:r "

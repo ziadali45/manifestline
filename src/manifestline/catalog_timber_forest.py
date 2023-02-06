@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 TIMBER_SHIPMENT = declare(
-    "timber_forest",
     "timber_shipment",
     "requested,confirmed,loaded,delivered,cancelled",
     "reference:text:r booking:ref:booking shipment:ref:shipment "
@@ -13,7 +12,6 @@ TIMBER_SHIPMENT = declare(
     "confirmed>cancelled loaded>delivered",
 )
 HARVEST_PERMIT = declare(
-    "timber_forest",
     "harvest_permit",
     "applied,approved,expired,revoked",
     "timber_shipment:ref:timber_shipment:r reference:text:r "
@@ -23,7 +21,6 @@ HARVEST_PERMIT = declare(
     transitions="applied>approved applied>revoked approved>expired approved>revoked",
 )
 LOG_SCALING_RECORD = declare(
-    "timber_forest",
     "log_scaling_record",
     "recorded,reviewed,disputed,closed",
     "timber_shipment:ref:timber_shipment:r code:text:r scaler:text:r "
@@ -32,7 +29,6 @@ LOG_SCALING_RECORD = declare(
     transitions="recorded>reviewed recorded>disputed reviewed>closed disputed>closed",
 )
 FOREST_HEALTH_CERTIFICATE = declare(
-    "timber_forest",
     "forest_health_certificate",
     "applied,issued,rejected,expired",
     "timber_shipment:ref:timber_shipment:r reference:text:r "
@@ -41,7 +37,6 @@ FOREST_HEALTH_CERTIFICATE = declare(
     transitions="applied>issued applied>rejected issued>expired",
 )
 CHAIN_OF_CUSTODY_RECORD = declare(
-    "timber_forest",
     "chain_of_custody_record",
     "opened,verified,flagged,closed",
     "timber_shipment:ref:timber_shipment:r reference:text:r "
@@ -50,7 +45,6 @@ CHAIN_OF_CUSTODY_RECORD = declare(
     transitions="opened>verified opened>flagged verified>closed flagged>closed",
 )
 KILN_DRYING_BATCH = declare(
-    "timber_forest",
     "kiln_drying_batch",
     "scheduled,drying,reached_target,failed",
     "timber_shipment:ref:timber_shipment:r code:text:r "
@@ -59,7 +53,6 @@ KILN_DRYING_BATCH = declare(
     transitions="scheduled>drying drying>reached_target drying>failed",
 )
 TIMBER_GRADING_REPORT = declare(
-    "timber_forest",
     "timber_grading_report",
     "drafted,issued,disputed,final",
     "timber_shipment:ref:timber_shipment:r code:text:r "
@@ -68,7 +61,6 @@ TIMBER_GRADING_REPORT = declare(
     transitions="drafted>issued drafted>disputed issued>final disputed>final",
 )
 LOG_YARD_RECEIPT = declare(
-    "timber_forest",
     "log_yard_receipt",
     "booked,received,stored,released",
     "timber_shipment:ref:timber_shipment:r reference:text:r yard_name:text:r "

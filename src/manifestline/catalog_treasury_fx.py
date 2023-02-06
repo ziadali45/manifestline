@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 FX_DEAL = declare(
-    "treasury_fx",
     "fx_deal",
     "quoted,booked,settled,cancelled",
     "reference:text:r deal_kind:enum:spot|forward|swap|option:r "
@@ -12,7 +11,6 @@ FX_DEAL = declare(
     transitions="quoted>booked quoted>cancelled booked>settled booked>cancelled",
 )
 CURRENCY_POSITION = declare(
-    "treasury_fx",
     "currency_position",
     "open,revalued,hedged,closed",
     "code:text:r currency:text:r position_cents:cents:r receivable_cents:cents "
@@ -21,7 +19,6 @@ CURRENCY_POSITION = declare(
     "hedged>closed",
 )
 FX_REVALUATION = declare(
-    "treasury_fx",
     "fx_revaluation",
     "drafted,calculated,posted,reversed",
     "reference:text:r currency_position:ref:currency_position "
@@ -30,7 +27,6 @@ FX_REVALUATION = declare(
     "calculated>reversed posted>reversed",
 )
 BANK_ACCOUNT_RECORD = declare(
-    "treasury_fx",
     "bank_account_record",
     "active,dormant,frozen,closed",
     "code:text:r bank_name:text:r currency:text:r balance_cents:cents:r "
@@ -39,7 +35,6 @@ BANK_ACCOUNT_RECORD = declare(
     "frozen>active frozen>closed",
 )
 PAYMENT_RUN = declare(
-    "treasury_fx",
     "payment_run",
     "drafted,approved,executed,failed,cancelled",
     "reference:text:r bank_account_record:ref:bank_account_record:r "
@@ -48,7 +43,6 @@ PAYMENT_RUN = declare(
     "approved>cancelled failed>drafted",
 )
 FX_RATE_TABLE = declare(
-    "treasury_fx",
     "fx_rate_table",
     "draft,published,superseded,withdrawn",
     "code:text:r base_currency:text:r quote_currency:text:r rate_bp:bp:r "
@@ -56,7 +50,6 @@ FX_RATE_TABLE = declare(
     transitions="draft>published draft>withdrawn published>superseded published>withdrawn",
 )
 HEDGING_CONTRACT = declare(
-    "treasury_fx",
     "hedging_contract",
     "proposed,active,matured,terminated",
     "reference:text:r fx_deal:ref:fx_deal currency_position:ref:currency_position "
@@ -67,7 +60,6 @@ HEDGING_CONTRACT = declare(
 # NOTE: "cash_forecast" already exists in catalog_finance_ops, so the
 # forecast entity here is named treasury_cash_forecast to avoid a collision.
 TREASURY_CASH_FORECAST = declare(
-    "treasury_fx",
     "treasury_cash_forecast",
     "draft,published,superseded,withdrawn",
     "reference:text:r period_label:text:r currency:text:r inflow_cents:cents:r "
