@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 WINE_SHIPMENT = declare(
-    "wine_spirits",
     "wine_shipment",
     "planned,packed,in_transit,delivered,held,cancelled",
     "reference:text:r shipment:ref:shipment producer_name:text:r "
@@ -13,7 +12,6 @@ WINE_SHIPMENT = declare(
     "in_transit>held held>delivered held>cancelled",
 )
 WINE_CASE_LOT = declare(
-    "wine_spirits",
     "wine_case_lot",
     "received,stored,picked,dispatched,damaged",
     "wine_shipment:ref:wine_shipment:r code:text:r wine_name:text:r "
@@ -22,7 +20,6 @@ WINE_CASE_LOT = declare(
     transitions="received>stored stored>picked stored>damaged picked>dispatched",
 )
 SPIRITS_EXCISE_RECORD = declare(
-    "wine_spirits",
     "spirits_excise_record",
     "drafted,submitted,approved,rejected,closed",
     "wine_shipment:ref:wine_shipment:r code:text:r excise_office:text:r "
@@ -30,7 +27,6 @@ SPIRITS_EXCISE_RECORD = declare(
     transitions="drafted>submitted submitted>approved submitted>rejected approved>closed",
 )
 WINE_CELLAR_TEMPERATURE_CHECK = declare(
-    "wine_spirits",
     "wine_cellar_temperature_check",
     "scheduled,checking,passed,failed,closed",
     "wine_shipment:ref:wine_shipment:r code:text:r cellar_name:text:r "
@@ -39,7 +35,6 @@ WINE_CELLAR_TEMPERATURE_CHECK = declare(
     transitions="scheduled>checking checking>passed checking>failed passed>closed failed>closed",
 )
 BOTTLE_BREAKAGE_CLAIM = declare(
-    "wine_spirits",
     "bottle_breakage_claim",
     "raised,assessing,approved,rejected,settled",
     "wine_shipment:ref:wine_shipment:r code:text:r broken_count:count:r "
@@ -47,7 +42,6 @@ BOTTLE_BREAKAGE_CLAIM = declare(
     transitions="raised>assessing assessing>approved assessing>rejected approved>settled",
 )
 WINE_LABEL_APPROVAL = declare(
-    "wine_spirits",
     "wine_label_approval",
     "drafted,submitted,approved,rejected,expired",
     "wine_shipment:ref:wine_shipment:r code:text:r label_name:text:r "
@@ -55,7 +49,6 @@ WINE_LABEL_APPROVAL = declare(
     transitions="drafted>submitted submitted>approved submitted>rejected approved>expired",
 )
 SPIRITS_DUTY_STAMP_RECORD = declare(
-    "wine_spirits",
     "spirits_duty_stamp_record",
     "ordered,printed,applied,verified,cancelled",
     "wine_shipment:ref:wine_shipment:r code:text:r stamp_series:text:r "
@@ -63,7 +56,6 @@ SPIRITS_DUTY_STAMP_RECORD = declare(
     transitions="ordered>printed ordered>cancelled printed>applied applied>verified",
 )
 WINE_DISTRIBUTION_ORDER = declare(
-    "wine_spirits",
     "wine_distribution_order",
     "drafted,allocated,dispatched,delivered,cancelled",
     "wine_shipment:ref:wine_shipment:r code:text:r customer_name:text:r "
