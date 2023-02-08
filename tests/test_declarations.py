@@ -70,7 +70,6 @@ def test_unknown_field_refused() -> None:
 
 def test_declare_transition_spec_string() -> None:
     entity = declare(
-        "demo",
         "demo_thing",
         "open,held,closed,cancelled",
         "code:text:r amount_cents:cents",
@@ -84,4 +83,4 @@ def test_declare_transition_spec_string() -> None:
     )
     assert entity.terminal_states == frozenset({"closed", "cancelled"})
     with pytest.raises(ValueError):
-        declare("demo", "bad_thing", "open,closed", "code:text:r", transitions="open-closed")
+        declare("bad_thing", "open,closed", "code:text:r", transitions="open-closed")

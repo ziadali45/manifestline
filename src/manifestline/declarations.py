@@ -175,7 +175,9 @@ def _parse_field_spec(spec: str) -> Field:
 
 
 def declare(
-    *args: str,
+    name: str,
+    states: str,
+    fields: str,
     transitions: str | tuple[tuple[str, str], ...] | None = None,
     area: str = "",
 ) -> Entity:
@@ -187,12 +189,6 @@ def declare(
     space-separated ``source>target`` pairs, a tuple of pairs, or
     ``None`` for the linear state order.
     """
-    if len(args) == 4:  # legacy declare(area, name, states, fields)
-        area, name, states, fields = args
-    elif len(args) == 3:
-        name, states, fields = args
-    else:
-        raise ValueError(f"declare takes name, states and fields, got {len(args)} arguments")
     specs = fields.split()
     parsed = tuple(_parse_field_spec(spec) for spec in specs)
     state_tuple = tuple(states.split(","))
