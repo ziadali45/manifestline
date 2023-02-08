@@ -1134,3 +1134,23 @@ manifestline --db demo.db report run machinery-equipment-pipeline
 manifestline --db demo.db report run machinery-freight-by-machine-type
 manifestline --db demo.db report run machinery-test-and-warranty
 ```
+
+## 63. Recycling metals (recycling_metals)
+
+Worked recycling metals records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create recycled_metal_shipment --set reference=RM-100 --set metal=copper --set grade_name="No 1 bright" --set bale_count=42 --set net_weight_grams=21000000 --set freight_cents=5300.00 --set dispatch_on=2027-04-06
+manifestline --db demo.db entity create metal_assay_certificate --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=MA-7 --set lab_name="Alexandria assay lab" --set purity_bp=9875 --set sample_grams=250 --set fee_cents=680.00 --set assayed_on=2027-04-02
+manifestline --db demo.db entity create scrap_bale_inspection --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=BI-12 --set inspector="T. Gerges" --set bale_count=42 --set contaminated_count=1 --set fee_cents=920.00 --set inspected_on=2027-04-03 --set radiation_checked=true
+manifestline --db demo.db entity create metal_sorting_batch --set code=SB-4 --set yard_name="Obour metals yard" --set input_weight_grams=26000000 --set recovered_bp=8120 --set sorting_cents=1750.00 --set sorted_on=2027-03-28
+manifestline --db demo.db entity create metal_purchase_agreement --set code=PA-9 --set seller_name="Delta Scrap Trading" --set metal=copper --set contracted_grams=63000000 --set price_cents=420000.00 --set signed_on=2027-02-15 --set delivery_by_on=2027-05-15
+manifestline --db demo.db entity create metal_contamination_claim --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=MC-3 --set contaminant=plastic --set affected_bale_count=3 --set claim_cents=1900.00 --set raised_on=2027-04-16
+manifestline --db demo.db entity create bale_weighbridge_ticket --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=WT-6 --set weighbridge_name="Dekheila gate scale" --set gross_weight_grams=36500000 --set tare_weight_grams=15500000 --set fee_cents=120.00 --set weighed_on=2027-04-05
+manifestline --db demo.db entity create metal_export_licence_check --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=EL-2 --set authority=GOEIC --set licence_number=EXP-5517 --set fee_cents=450.00 --set checked_on=2027-04-01 --set valid_until=2027-10-01 --set approved=true
+manifestline --db demo.db entity transition recycled_metal_shipment recycled_metal_shipment-000001 assayed
+manifestline --db demo.db report run recycling-metals-pipeline
+manifestline --db demo.db report run recycled-metal-freight-by-metal
+manifestline --db demo.db report run metal-assay-and-claims
+```
