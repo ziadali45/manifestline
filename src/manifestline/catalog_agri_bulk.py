@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 AGRI_BULK_SHIPMENT = declare(
-    "agri_bulk",
     "agri_bulk_shipment",
     "planned,loading,in_transit,discharging,delivered,cancelled",
     "reference:text:r shipment:ref:shipment commodity:text:r "
@@ -14,7 +13,6 @@ AGRI_BULK_SHIPMENT = declare(
     "in_transit>discharging discharging>delivered",
 )
 GRAIN_SILO_LOT = declare(
-    "agri_bulk",
     "grain_silo_lot",
     "received,stored,blended,dispatched,depleted",
     "agri_bulk_shipment:ref:agri_bulk_shipment:r code:text:r silo_name:text:r "
@@ -24,7 +22,6 @@ GRAIN_SILO_LOT = declare(
     "dispatched>depleted",
 )
 AGRI_LOAD_SURVEY = declare(
-    "agri_bulk",
     "agri_load_survey",
     "instructed,surveying,reported,accepted,disputed",
     "agri_bulk_shipment:ref:agri_bulk_shipment:r code:text:r surveyor:text "
@@ -32,7 +29,6 @@ AGRI_LOAD_SURVEY = declare(
     transitions="instructed>surveying surveying>reported reported>accepted reported>disputed",
 )
 GRAIN_MOISTURE_TEST = declare(
-    "agri_bulk",
     "grain_moisture_test",
     "requested,testing,passed,failed,reported",
     "grain_silo_lot:ref:grain_silo_lot:r code:text:r lab_name:text "
@@ -40,7 +36,6 @@ GRAIN_MOISTURE_TEST = declare(
     transitions="requested>testing testing>passed testing>failed passed>reported failed>reported",
 )
 AGRI_HOLD_INSPECTION = declare(
-    "agri_bulk",
     "agri_hold_inspection",
     "scheduled,inspecting,passed,failed,closed",
     "agri_bulk_shipment:ref:agri_bulk_shipment:r code:text:r "
@@ -50,7 +45,6 @@ AGRI_HOLD_INSPECTION = declare(
     "failed>closed",
 )
 FERTILIZER_BULK_LOT = declare(
-    "agri_bulk",
     "fertilizer_bulk_lot",
     "received,stored,bagged,dispatched,rejected",
     "agri_bulk_shipment:ref:agri_bulk_shipment:r code:text:r "
@@ -60,7 +54,6 @@ FERTILIZER_BULK_LOT = declare(
     "bagged>dispatched",
 )
 GRAIN_FUMIGATION_RECORD = declare(
-    "agri_bulk",
     "grain_fumigation_record",
     "planned,treating,aerating,cleared,failed",
     "grain_silo_lot:ref:grain_silo_lot:r code:text:r treatment_name:text:r "
@@ -68,7 +61,6 @@ GRAIN_FUMIGATION_RECORD = declare(
     transitions="planned>treating treating>aerating treating>failed aerating>cleared",
 )
 BULK_DISCHARGE_RECORD = declare(
-    "agri_bulk",
     "bulk_discharge_record",
     "planned,discharging,completed,short_landed,closed",
     "agri_bulk_shipment:ref:agri_bulk_shipment:r code:text:r "
