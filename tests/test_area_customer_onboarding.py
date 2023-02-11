@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, refuses
+from conftest import ACTOR, refuses
 from manifestline import reports_customer_onboarding
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -13,9 +13,8 @@ def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
         engine.transition(ACTOR, entity, record_id, target)
 
 
-def test_onboarding_case_approved_after_documents(engine: Engine) -> None:
-    case = make(
-        engine,
+def test_onboarding_case_approved_after_documents(engine: Engine, seed) -> None:
+    case = seed(
         "onboarding_case",
         reference="ONB-1",
         applicant_name="Nile Trading",
@@ -30,12 +29,11 @@ def test_onboarding_case_approved_after_documents(engine: Engine) -> None:
     approved = engine.transition(ACTOR, "onboarding_case", case["id"], "approved")
     assert approved["expected_monthly_cents"] == 900_000
     with refuses("unique_violation"):
-        make(engine, "onboarding_case", reference="ONB-1")
+        seed("onboarding_case", reference="ONB-1")
 
 
-def test_kyc_document_verified_then_expires(engine: Engine) -> None:
-    document = make(
-        engine,
+def test_kyc_document_verified_then_expires(engine: Engine, seed) -> None:
+    document = seed(
         "kyc_document",
         reference="KYC-1",
         doc_kind="trade_licence",
@@ -50,12 +48,11 @@ def test_kyc_document_verified_then_expires(engine: Engine) -> None:
     expired = engine.transition(ACTOR, "kyc_document", document["id"], "expired")
     assert expired["doc_kind"] == "trade_licence"
     with pytest.raises(DomainError):
-        make(engine, "kyc_document", reference="KYC-1")
+        seed("kyc_document", reference="KYC-1")
 
 
-def test_beneficial_owner_pep_flag_and_majority_share(engine: Engine) -> None:
-    owner = make(
-        engine,
+def test_beneficial_owner_pep_flag_and_majority_share(engine: Engine, seed) -> None:
+    owner = seed(
         "beneficial_owner",
         code="BO-1",
         owner_name="Majority Owner",
@@ -70,12 +67,11 @@ def test_beneficial_owner_pep_flag_and_majority_share(engine: Engine) -> None:
     verified = engine.transition(ACTOR, "beneficial_owner", owner["id"], "verified")
     assert verified["state"] == "verified"
     with pytest.raises(DomainError):
-        make(engine, "beneficial_owner", code="BO-1")
+        seed("beneficial_owner", code="BO-1")
 
 
-def test_credit_assessment_approved_limit_then_expires(engine: Engine) -> None:
-    assessment = make(
-        engine,
+def test_credit_assessment_approved_limit_then_expires(engine: Engine, seed) -> None:
+    assessment = seed(
         "credit_assessment",
         reference="CRA-1",
         score_bp=7_800,
@@ -88,12 +84,11 @@ def test_credit_assessment_approved_limit_then_expires(engine: Engine) -> None:
     expired = engine.transition(ACTOR, "credit_assessment", assessment["id"], "expired")
     assert expired["recommended_limit_cents"] == 2_500_000
     with pytest.raises(DomainError):
-        make(engine, "credit_assessment", reference="CRA-1")
+        seed("credit_assessment", reference="CRA-1")
 
 
-def test_checklist_item_blocked_then_done(engine: Engine) -> None:
-    item = make(
-        engine,
+def test_checklist_item_blocked_then_done(engine: Engine, seed) -> None:
+    item = seed(
         "onboarding_checklist_item",
         reference="CHK-1",
         item_kind="bank_details",
@@ -107,12 +102,11 @@ def test_checklist_item_blocked_then_done(engine: Engine) -> None:
     done = engine.transition(ACTOR, "onboarding_checklist_item", item["id"], "done")
     assert done["item_kind"] == "bank_details"
     with pytest.raises(DomainError):
-        make(engine, "onboarding_checklist_item", reference="CHK-1")
+        seed("onboarding_checklist_item", reference="CHK-1")
 
 
-def test_sanctions_clearance_hit_confirmed_branch(engine: Engine) -> None:
-    clearance = make(
-        engine,
+def test_sanctions_clearance_hit_confirmed_branch(engine: Engine, seed) -> None:
+    clearance = seed(
         "sanctions_clearance",
         reference="SAN-1",
         screened_name="Nile Trading",
@@ -126,12 +120,11 @@ def test_sanctions_clearance_hit_confirmed_branch(engine: Engine) -> None:
     hit = engine.transition(ACTOR, "sanctions_clearance", clearance["id"], "hit_confirmed")
     assert hit["match_count"] == 1
     with pytest.raises(DomainError):
-        make(engine, "sanctions_clearance", reference="SAN-1")
+        seed("sanctions_clearance", reference="SAN-1")
 
 
-def test_account_activation_suspends_and_reactivates(engine: Engine) -> None:
-    activation = make(
-        engine,
+def test_account_activation_suspends_and_reactivates(engine: Engine, seed) -> None:
+    activation = seed(
         "account_activation",
         code="ACT-1",
         currency="USD",
@@ -144,12 +137,11 @@ def test_account_activation_suspends_and_reactivates(engine: Engine) -> None:
     back = engine.transition(ACTOR, "account_activation", activation["id"], "activated")
     assert back["credit_limit_cents"] == 2_500_000
     with pytest.raises(DomainError):
-        make(engine, "account_activation", code="ACT-1")
+        seed("account_activation", code="ACT-1")
 
 
-def test_periodic_review_overdue_then_completed(engine: Engine) -> None:
-    review = make(
-        engine,
+def test_periodic_review_overdue_then_completed(engine: Engine, seed) -> None:
+    review = seed(
         "periodic_review",
         reference="REV-1",
         review_kind="annual",
@@ -163,20 +155,17 @@ def test_periodic_review_overdue_then_completed(engine: Engine) -> None:
     completed = engine.transition(ACTOR, "periodic_review", review["id"], "completed")
     assert completed["findings_count"] == 2
     with pytest.raises(DomainError):
-        make(engine, "periodic_review", reference="REV-1")
+        seed("periodic_review", reference="REV-1")
 
 
-def test_onboarding_pipeline_report(engine: Engine) -> None:
-    approved = make(
-        engine,
+def test_onboarding_pipeline_report(engine: Engine, seed) -> None:
+    approved = seed(
         "onboarding_case",
         applicant_kind="shipper",
         expected_monthly_cents=900_000,
     )
-    make(engine, "onboarding_case", applicant_kind="shipper", expected_monthly_cents=100_000)
-    rejected = make(
-        engine, "onboarding_case", applicant_kind="trader", expected_monthly_cents=500_000
-    )
+    seed("onboarding_case", applicant_kind="shipper", expected_monthly_cents=100_000)
+    rejected = seed("onboarding_case", applicant_kind="trader", expected_monthly_cents=500_000)
     engine.transition(ACTOR, "onboarding_case", approved["id"], "under_review")
     engine.transition(ACTOR, "onboarding_case", approved["id"], "approved")
     engine.transition(ACTOR, "onboarding_case", rejected["id"], "under_review")
@@ -188,11 +177,11 @@ def test_onboarding_pipeline_report(engine: Engine) -> None:
     assert result["approval_rate_bp"] == 5_000
 
 
-def test_onboarding_kyc_report(engine: Engine) -> None:
-    make(engine, "kyc_document", doc_kind="trade_licence")
-    make(engine, "kyc_document", doc_kind="passport")
-    cleared = make(engine, "sanctions_clearance", list_kind="eu", match_count=0)
-    hit = make(engine, "sanctions_clearance", list_kind="ofac", match_count=2)
+def test_onboarding_kyc_report(engine: Engine, seed) -> None:
+    seed("kyc_document", doc_kind="trade_licence")
+    seed("kyc_document", doc_kind="passport")
+    cleared = seed("sanctions_clearance", list_kind="eu", match_count=0)
+    hit = seed("sanctions_clearance", list_kind="ofac", match_count=2)
     for row, target in ((cleared, "cleared"), (hit, "hit_confirmed")):
         engine.transition(ACTOR, "sanctions_clearance", row["id"], "screened")
         engine.transition(ACTOR, "sanctions_clearance", row["id"], target)
@@ -202,13 +191,13 @@ def test_onboarding_kyc_report(engine: Engine) -> None:
     assert result["screened_match_count"] == 2
 
 
-def test_onboarding_credit_report(engine: Engine) -> None:
-    approved = make(engine, "credit_assessment", score_bp=7_800, recommended_limit_cents=2_500_000)
-    make(engine, "credit_assessment", score_bp=3_000, recommended_limit_cents=100_000)
+def test_onboarding_credit_report(engine: Engine, seed) -> None:
+    approved = seed("credit_assessment", score_bp=7_800, recommended_limit_cents=2_500_000)
+    seed("credit_assessment", score_bp=3_000, recommended_limit_cents=100_000)
     engine.transition(ACTOR, "credit_assessment", approved["id"], "scored")
     engine.transition(ACTOR, "credit_assessment", approved["id"], "approved")
-    activation = make(engine, "account_activation", currency="USD", credit_limit_cents=2_500_000)
-    make(engine, "account_activation", currency="EUR", credit_limit_cents=700_000)
+    activation = seed("account_activation", currency="USD", credit_limit_cents=2_500_000)
+    seed("account_activation", currency="EUR", credit_limit_cents=700_000)
     engine.transition(ACTOR, "account_activation", activation["id"], "activated")
     result = reports_customer_onboarding.onboarding_credit(engine, ACTOR)
     assert result["assessments_by_state"] == {"approved": 1, "requested": 1}

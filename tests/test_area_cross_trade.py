@@ -1,6 +1,6 @@
 """Outcome tests for the cross_trade catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_cross_trade import REGISTRY
 
@@ -106,9 +106,8 @@ def test_cross_trade_agent_appointment_behaviour(behaviour) -> None:
     )
 
 
-def test_cross_trade_reports_exact(engine: Engine) -> None:
-    booking = make(
-        engine,
+def test_cross_trade_reports_exact(engine: Engine, seed) -> None:
+    booking = seed(
         "cross_trade_booking",
         reference="XT-R1",
         origin_country="CN",
@@ -116,8 +115,7 @@ def test_cross_trade_reports_exact(engine: Engine) -> None:
         commodity="solar panels",
         freight_cents=620000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "cross_trade_booking",
         reference="XT-R2",
         origin_country="IN",
@@ -126,8 +124,7 @@ def test_cross_trade_reports_exact(engine: Engine) -> None:
         freight_cents=210000,
     )
     engine.transition(ACTOR, "cross_trade_booking", cancelled["id"], "cancelled")
-    switch = make(
-        engine,
+    switch = seed(
         "switch_bill_request",
         cross_trade_booking=booking["id"],
         reference="SWB-R1",
@@ -138,16 +135,14 @@ def test_cross_trade_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "switch_bill_request", switch["id"], "approved")
     engine.transition(ACTOR, "switch_bill_request", switch["id"], "issued")
-    make(
-        engine,
+    seed(
         "cross_trade_settlement",
         cross_trade_booking=booking["id"],
         reference="XTS-R1",
         settlement_currency="USD",
         amount_cents=620000,
     )
-    inspection = make(
-        engine,
+    inspection = seed(
         "third_country_inspection",
         cross_trade_booking=booking["id"],
         code="TCI-R1",
