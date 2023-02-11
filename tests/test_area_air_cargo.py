@@ -1,6 +1,6 @@
 """Outcome tests for the air_cargo catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_air_cargo import (
     air_freight_revenue,
@@ -115,9 +115,8 @@ def test_airline_claim_behaviour(behaviour) -> None:
     )
 
 
-def test_air_cargo_reports_exact(engine: Engine) -> None:
-    waybill = make(
-        engine,
+def test_air_cargo_reports_exact(engine: Engine, seed) -> None:
+    waybill = seed(
         "air_waybill",
         number="157-99999995",
         origin_airport="CAI",
@@ -125,8 +124,7 @@ def test_air_cargo_reports_exact(engine: Engine) -> None:
         pieces=40,
         freight_cents=255000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "air_waybill",
         number="157-88888886",
         origin_airport="ALY",
@@ -135,8 +133,7 @@ def test_air_cargo_reports_exact(engine: Engine) -> None:
         freight_cents=30000,
     )
     engine.transition(ACTOR, "air_waybill", cancelled["id"], "cancelled")
-    screening = make(
-        engine,
+    screening = seed(
         "air_screening",
         air_waybill=waybill["id"],
         reference="SCR-R1",
@@ -146,8 +143,7 @@ def test_air_cargo_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "air_screening", screening["id"], "screened")
     engine.transition(ACTOR, "air_screening", screening["id"], "cleared")
-    make(
-        engine,
+    seed(
         "airline_claim",
         air_waybill=waybill["id"],
         reference="ACL-R1",

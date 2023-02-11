@@ -1,6 +1,6 @@
 """Outcome tests for the automotive_logistics catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_automotive_logistics import REGISTRY
 
@@ -112,17 +112,15 @@ def test_battery_transport_record_behaviour(behaviour) -> None:
     )
 
 
-def test_automotive_logistics_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_automotive_logistics_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "vehicle_shipment",
         reference="VS-R1",
         manufacturer="Nile Motors",
         vehicle_count=240,
         freight_cents=9600000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "vehicle_shipment",
         reference="VS-R2",
         manufacturer="Atlas Auto",
@@ -130,16 +128,14 @@ def test_automotive_logistics_reports_exact(engine: Engine) -> None:
         freight_cents=2000000,
     )
     engine.transition(ACTOR, "vehicle_shipment", cancelled["id"], "cancelled")
-    unit = make(
-        engine,
+    unit = seed(
         "vehicle_unit",
         vehicle_shipment=shipment["id"],
         code="VIN-R1",
         make_name="Nile",
         model_name="Sedan LX",
     )
-    damage = make(
-        engine,
+    damage = seed(
         "vehicle_damage_report",
         vehicle_unit=unit["id"],
         reference="VD-R1",
@@ -150,8 +146,7 @@ def test_automotive_logistics_reports_exact(engine: Engine) -> None:
     )
     for state in ("assessed", "repaired", "closed"):
         engine.transition(ACTOR, "vehicle_damage_report", damage["id"], state)
-    make(
-        engine,
+    seed(
         "parts_shipment",
         reference="PS-R1",
         supplier_name="Delta Components",

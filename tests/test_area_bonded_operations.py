@@ -1,6 +1,6 @@
 """Outcome tests for the bonded_operations catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_bonded_operations import REGISTRY
 
@@ -101,9 +101,8 @@ def test_bonded_compliance_audit_behaviour(behaviour) -> None:
     )
 
 
-def test_bonded_operations_reports_exact(engine: Engine) -> None:
-    warehouse = make(
-        engine,
+def test_bonded_operations_reports_exact(engine: Engine, seed) -> None:
+    warehouse = seed(
         "bonded_warehouse",
         code="BW-R1",
         name="Harbour Bond Store 1",
@@ -112,8 +111,7 @@ def test_bonded_operations_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "bonded_warehouse", warehouse["id"], "licensed")
     engine.transition(ACTOR, "bonded_warehouse", warehouse["id"], "active")
-    lot = make(
-        engine,
+    lot = seed(
         "bonded_stock_lot",
         bonded_warehouse=warehouse["id"],
         reference="BSL-R1",
@@ -122,8 +120,7 @@ def test_bonded_operations_reports_exact(engine: Engine) -> None:
         duty_suspended_cents=340000,
     )
     engine.transition(ACTOR, "bonded_stock_lot", lot["id"], "in_bond")
-    released_lot = make(
-        engine,
+    released_lot = seed(
         "bonded_stock_lot",
         bonded_warehouse=warehouse["id"],
         reference="BSL-R2",
@@ -133,8 +130,7 @@ def test_bonded_operations_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "bonded_stock_lot", released_lot["id"], "in_bond")
     engine.transition(ACTOR, "bonded_stock_lot", released_lot["id"], "released")
-    order = make(
-        engine,
+    order = seed(
         "bonded_release_order",
         bonded_stock_lot=lot["id"],
         reference="BRO-R1",
@@ -143,8 +139,7 @@ def test_bonded_operations_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "bonded_release_order", order["id"], "approved")
     engine.transition(ACTOR, "bonded_release_order", order["id"], "released")
-    guarantee = make(
-        engine,
+    guarantee = seed(
         "bond_guarantee_record",
         bonded_warehouse=warehouse["id"],
         reference="BGR-R1",
@@ -152,8 +147,7 @@ def test_bonded_operations_reports_exact(engine: Engine) -> None:
         guarantee_cents=2000000,
     )
     engine.transition(ACTOR, "bond_guarantee_record", guarantee["id"], "active")
-    audit = make(
-        engine,
+    audit = seed(
         "bonded_compliance_audit",
         bonded_warehouse=warehouse["id"],
         code="BCA-R1",

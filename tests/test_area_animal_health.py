@@ -1,6 +1,6 @@
 """Outcome tests for the animal_health catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_animal_health import REGISTRY
 
@@ -115,9 +115,8 @@ def test_disease_outbreak_notification_behaviour(behaviour) -> None:
     )
 
 
-def test_animal_health_reports_exact(engine: Engine) -> None:
-    app = make(
-        engine,
+def test_animal_health_reports_exact(engine: Engine, seed) -> None:
+    app = seed(
         "animal_health_certificate_application",
         reference="AHC-R1",
         species="cattle",
@@ -126,8 +125,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
         destination_country="SA",
         fee_cents=25000,
     )
-    other = make(
-        engine,
+    other = seed(
         "animal_health_certificate_application",
         reference="AHC-R2",
         species="sheep",
@@ -137,8 +135,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
         fee_cents=18000,
     )
     engine.transition(ACTOR, "animal_health_certificate_application", other["id"], "submitted")
-    inspection = make(
-        engine,
+    inspection = seed(
         "veterinary_inspection",
         animal_health_certificate_application=app["id"],
         code="VET-R1",
@@ -150,8 +147,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "veterinary_inspection", inspection["id"], "examining")
     engine.transition(ACTOR, "veterinary_inspection", inspection["id"], "passed")
-    permit = make(
-        engine,
+    permit = seed(
         "livestock_movement_permit",
         reference="LMP-R1",
         species="cattle",
@@ -162,8 +158,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "livestock_movement_permit", permit["id"], "approved")
     engine.transition(ACTOR, "livestock_movement_permit", permit["id"], "active")
-    revoked = make(
-        engine,
+    revoked = seed(
         "livestock_movement_permit",
         reference="LMP-R2",
         species="cattle",
@@ -173,8 +168,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
         permit_fee_cents=77700,
     )
     engine.transition(ACTOR, "livestock_movement_permit", revoked["id"], "revoked")
-    result = make(
-        engine,
+    result = seed(
         "disease_test_result",
         animal_health_certificate_application=app["id"],
         reference="DTR-R1",
@@ -185,8 +179,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "disease_test_result", result["id"], "at_lab")
     engine.transition(ACTOR, "disease_test_result", result["id"], "reported")
-    make(
-        engine,
+    seed(
         "disease_test_result",
         animal_health_certificate_application=app["id"],
         reference="DTR-R2",
@@ -195,8 +188,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
         positive_count=0,
         lab_fee_cents=11100,
     )
-    vaccination = make(
-        engine,
+    vaccination = seed(
         "vaccination_record",
         animal_health_certificate_application=app["id"],
         reference="VAC-R1",
@@ -207,8 +199,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "vaccination_record", vaccination["id"], "administered")
     engine.transition(ACTOR, "vaccination_record", vaccination["id"], "certified")
-    welfare = make(
-        engine,
+    welfare = seed(
         "animal_welfare_check",
         animal_health_certificate_application=app["id"],
         code="AWC-R1",
@@ -219,8 +210,7 @@ def test_animal_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "animal_welfare_check", welfare["id"], "checking")
     engine.transition(ACTOR, "animal_welfare_check", welfare["id"], "passed")
-    quarantine = make(
-        engine,
+    quarantine = seed(
         "animal_quarantine_record",
         animal_health_certificate_application=app["id"],
         reference="AQR-R1",

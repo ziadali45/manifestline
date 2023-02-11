@@ -1,6 +1,6 @@
 """Outcome tests for the breakbulk catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_breakbulk import REGISTRY
 
@@ -107,9 +107,8 @@ def test_breakbulk_claim_behaviour(behaviour) -> None:
     )
 
 
-def test_breakbulk_reports_exact(engine: Engine) -> None:
-    booking = make(
-        engine,
+def test_breakbulk_reports_exact(engine: Engine, seed) -> None:
+    booking = seed(
         "breakbulk_booking",
         reference="BB-R1",
         commodity="steel coils",
@@ -118,8 +117,7 @@ def test_breakbulk_reports_exact(engine: Engine) -> None:
         discharge_port="DEHAM",
         freight_cents=850000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "breakbulk_booking",
         reference="BB-R2",
         commodity="timber packs",
@@ -129,8 +127,7 @@ def test_breakbulk_reports_exact(engine: Engine) -> None:
         freight_cents=300000,
     )
     engine.transition(ACTOR, "breakbulk_booking", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "breakbulk_tally",
         breakbulk_booking=booking["id"],
         code="TLY-R1",
@@ -138,16 +135,14 @@ def test_breakbulk_reports_exact(engine: Engine) -> None:
         damaged_pieces=2,
         tally_on="2027-03-12",
     )
-    make(
-        engine,
+    seed(
         "breakbulk_claim",
         breakbulk_booking=booking["id"],
         reference="BBC-R1",
         claim_type="damage",
         claimed_cents=75000,
     )
-    lift = make(
-        engine,
+    lift = seed(
         "lift_plan",
         breakbulk_booking=booking["id"],
         code="LFT-R1",
@@ -157,8 +152,7 @@ def test_breakbulk_reports_exact(engine: Engine) -> None:
     )
     for state in ("rigged", "lifted", "landed"):
         engine.transition(ACTOR, "lift_plan", lift["id"], state)
-    dunnage = make(
-        engine,
+    dunnage = seed(
         "dunnage_record",
         breakbulk_booking=booking["id"],
         code="DUN-R1",
