@@ -1,6 +1,6 @@
 """Outcome tests for the construction_logistics catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_construction_logistics import REGISTRY
 
@@ -107,17 +107,15 @@ def test_construction_waste_collection_behaviour(behaviour) -> None:
     )
 
 
-def test_construction_logistics_reports_exact(engine: Engine) -> None:
-    plan = make(
-        engine,
+def test_construction_logistics_reports_exact(engine: Engine, seed) -> None:
+    plan = seed(
         "construction_logistics_plan",
         code="CLP-R1",
         site_name="New Administrative Capital tower",
         project_type="tower",
         budget_cents=92000000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "construction_logistics_plan",
         code="CLP-R2",
         site_name="Nile crossing bridge",
@@ -125,16 +123,14 @@ def test_construction_logistics_reports_exact(engine: Engine) -> None:
         budget_cents=54000000,
     )
     engine.transition(ACTOR, "construction_logistics_plan", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "tower_crane_delivery",
         construction_logistics_plan=plan["id"],
         code="TCD-R1",
         crane_model="flat-top tower crane 280",
         haulage_cents=11800000,
     )
-    steel = make(
-        engine,
+    steel = seed(
         "structural_steel_delivery",
         construction_logistics_plan=plan["id"],
         reference="SSD-R1",
@@ -144,8 +140,7 @@ def test_construction_logistics_reports_exact(engine: Engine) -> None:
     )
     for state in ("fabricated", "shipped", "delivered", "erected"):
         engine.transition(ACTOR, "structural_steel_delivery", steel["id"], state)
-    make(
-        engine,
+    seed(
         "ready_mix_delivery",
         construction_logistics_plan=plan["id"],
         code="RMD-R1",

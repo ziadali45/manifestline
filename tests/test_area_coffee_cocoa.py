@@ -1,6 +1,6 @@
 """Outcome tests for the coffee_cocoa catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_coffee_cocoa import REGISTRY
 
@@ -113,9 +113,8 @@ def test_export_contract_lot_behaviour(behaviour) -> None:
     )
 
 
-def test_coffee_cocoa_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_coffee_cocoa_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "coffee_cocoa_shipment",
         reference="CC-R1",
         commodity="coffee",
@@ -123,8 +122,7 @@ def test_coffee_cocoa_reports_exact(engine: Engine) -> None:
         bag_count=320,
         freight_cents=720000,
     )
-    rejected = make(
-        engine,
+    rejected = seed(
         "coffee_cocoa_shipment",
         reference="CC-R2",
         commodity="cocoa",
@@ -133,8 +131,7 @@ def test_coffee_cocoa_reports_exact(engine: Engine) -> None:
         freight_cents=410000,
     )
     engine.transition(ACTOR, "coffee_cocoa_shipment", rejected["id"], "rejected")
-    session = make(
-        engine,
+    session = seed(
         "coffee_cupping_session",
         coffee_cocoa_shipment=shipment["id"],
         code="CS-R1",
@@ -145,8 +142,7 @@ def test_coffee_cocoa_reports_exact(engine: Engine) -> None:
     )
     for state in ("cupping", "scored"):
         engine.transition(ACTOR, "coffee_cupping_session", session["id"], state)
-    make(
-        engine,
+    seed(
         "cocoa_quality_claim",
         coffee_cocoa_shipment=shipment["id"],
         code="QC-R1",
