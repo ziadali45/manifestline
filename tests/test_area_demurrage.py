@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, refuses
+from conftest import ACTOR, refuses
 from manifestline import reports_demurrage
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -13,9 +13,8 @@ def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
         engine.transition(ACTOR, entity, record_id, target)
 
 
-def test_demurrage_case_accrues_then_settles_after_dispute(engine: Engine) -> None:
-    case = make(
-        engine,
+def test_demurrage_case_accrues_then_settles_after_dispute(engine: Engine, seed) -> None:
+    case = seed(
         "demurrage_case",
         reference="DEM-1",
         port_code="EGALY",
@@ -34,12 +33,11 @@ def test_demurrage_case_accrues_then_settles_after_dispute(engine: Engine) -> No
     settled = engine.transition(ACTOR, "demurrage_case", case["id"], "settled")
     assert settled["state"] == "settled"
     with refuses("unique_violation"):
-        make(engine, "demurrage_case", reference="DEM-1")
+        seed("demurrage_case", reference="DEM-1")
 
 
-def test_free_time_agreement_terminates_from_draft(engine: Engine) -> None:
-    agreement = make(
-        engine,
+def test_free_time_agreement_terminates_from_draft(engine: Engine, seed) -> None:
+    agreement = seed(
         "free_time_agreement",
         reference="FTA-1",
         port_code="DEHAM",
@@ -53,12 +51,11 @@ def test_free_time_agreement_terminates_from_draft(engine: Engine) -> None:
     ended = engine.transition(ACTOR, "free_time_agreement", agreement["id"], "terminated")
     assert ended["state"] == "terminated"
     with pytest.raises(DomainError):
-        make(engine, "free_time_agreement", reference="FTA-1")
+        seed("free_time_agreement", reference="FTA-1")
 
 
-def test_detention_invoice_waived_after_issue(engine: Engine) -> None:
-    invoice = make(
-        engine,
+def test_detention_invoice_waived_after_issue(engine: Engine, seed) -> None:
+    invoice = seed(
         "detention_invoice",
         number="DET-100",
         days_billed=6,
@@ -72,12 +69,11 @@ def test_detention_invoice_waived_after_issue(engine: Engine) -> None:
     waived = engine.transition(ACTOR, "detention_invoice", invoice["id"], "waived")
     assert waived["state"] == "waived"
     with pytest.raises(DomainError):
-        make(engine, "detention_invoice", number="DET-100")
+        seed("detention_invoice", number="DET-100")
 
 
-def test_waiver_request_applied_only_after_approval(engine: Engine) -> None:
-    waiver = make(
-        engine,
+def test_waiver_request_applied_only_after_approval(engine: Engine, seed) -> None:
+    waiver = seed(
         "waiver_request",
         reference="WVR-1",
         reason="customs_hold",
@@ -90,12 +86,11 @@ def test_waiver_request_applied_only_after_approval(engine: Engine) -> None:
     applied = engine.transition(ACTOR, "waiver_request", waiver["id"], "applied")
     assert applied["amount_cents"] == 37_500
     with pytest.raises(DomainError):
-        make(engine, "waiver_request", reference="WVR-1")
+        seed("waiver_request", reference="WVR-1")
 
 
-def test_tariff_clock_pauses_and_resumes(engine: Engine) -> None:
-    clock = make(
-        engine,
+def test_tariff_clock_pauses_and_resumes(engine: Engine, seed) -> None:
+    clock = seed(
         "tariff_clock",
         reference="CLK-1",
         clock_kind="detention",
@@ -110,12 +105,11 @@ def test_tariff_clock_pauses_and_resumes(engine: Engine) -> None:
     assert resumed["state"] == "running"
     _refused(engine, "tariff_clock", clock["id"], "running")
     with pytest.raises(DomainError):
-        make(engine, "tariff_clock", reference="CLK-1")
+        seed("tariff_clock", reference="CLK-1")
 
 
-def test_storage_charge_waived_from_estimate(engine: Engine) -> None:
-    charge = make(
-        engine,
+def test_storage_charge_waived_from_estimate(engine: Engine, seed) -> None:
+    charge = seed(
         "storage_charge",
         reference="STO-1",
         location_code="ALY-YARD-3",
@@ -127,20 +121,18 @@ def test_storage_charge_waived_from_estimate(engine: Engine) -> None:
     waived = engine.transition(ACTOR, "storage_charge", charge["id"], "waived")
     assert waived["total_cents"] == 24_200
     with pytest.raises(DomainError):
-        make(engine, "storage_charge", reference="STO-1")
+        seed("storage_charge", reference="STO-1")
 
 
-def test_demurrage_dispute_upheld_and_rejected_branches(engine: Engine) -> None:
-    upheld = make(
-        engine,
+def test_demurrage_dispute_upheld_and_rejected_branches(engine: Engine, seed) -> None:
+    upheld = seed(
         "demurrage_dispute",
         reference="DSP-1",
         grounds="free_time_miscount",
         disputed_cents=16_000,
         evidence_count=3,
     )
-    rejected = make(
-        engine,
+    rejected = seed(
         "demurrage_dispute",
         reference="DSP-2",
         grounds="wrong_tariff",
@@ -151,12 +143,11 @@ def test_demurrage_dispute_upheld_and_rejected_branches(engine: Engine) -> None:
         engine.transition(ACTOR, "demurrage_dispute", row["id"], "evidence_review")
         assert engine.transition(ACTOR, "demurrage_dispute", row["id"], target)["state"] == target
     with pytest.raises(DomainError):
-        make(engine, "demurrage_dispute", reference="DSP-1")
+        seed("demurrage_dispute", reference="DSP-1")
 
 
-def test_clock_pause_ends_after_activation(engine: Engine) -> None:
-    pause = make(
-        engine,
+def test_clock_pause_ends_after_activation(engine: Engine, seed) -> None:
+    pause = seed(
         "clock_pause",
         reference="PAU-1",
         reason="port_closure",
@@ -169,13 +160,13 @@ def test_clock_pause_ends_after_activation(engine: Engine) -> None:
     ended = engine.transition(ACTOR, "clock_pause", pause["id"], "ended")
     assert ended["paused_days"] == 3
     with pytest.raises(DomainError):
-        make(engine, "clock_pause", reference="PAU-1")
+        seed("clock_pause", reference="PAU-1")
 
 
-def test_demurrage_exposure_report_excludes_settled(engine: Engine) -> None:
-    make(engine, "demurrage_case", charge_kind="demurrage", accrued_cents=48_000)
-    make(engine, "demurrage_case", charge_kind="demurrage", accrued_cents=12_000)
-    settled = make(engine, "demurrage_case", charge_kind="storage", accrued_cents=99_000)
+def test_demurrage_exposure_report_excludes_settled(engine: Engine, seed) -> None:
+    seed("demurrage_case", charge_kind="demurrage", accrued_cents=48_000)
+    seed("demurrage_case", charge_kind="demurrage", accrued_cents=12_000)
+    settled = seed("demurrage_case", charge_kind="storage", accrued_cents=99_000)
     engine.transition(ACTOR, "demurrage_case", settled["id"], "settled")
     result = reports_demurrage.demurrage_exposure(engine, ACTOR)
     assert result["cases_by_state"] == {"open": 2, "settled": 1}
@@ -183,14 +174,10 @@ def test_demurrage_exposure_report_excludes_settled(engine: Engine) -> None:
     assert result["accrued_total"] == "600.00"
 
 
-def test_demurrage_waivers_report_counts_only_granted(engine: Engine) -> None:
-    granted = make(
-        engine, "waiver_request", reason="customs_hold", days_requested=2, amount_cents=15_000
-    )
-    make(engine, "waiver_request", reason="commercial", days_requested=1, amount_cents=7_000)
-    rejected = make(
-        engine, "waiver_request", reason="carrier_delay", days_requested=4, amount_cents=30_000
-    )
+def test_demurrage_waivers_report_counts_only_granted(engine: Engine, seed) -> None:
+    granted = seed("waiver_request", reason="customs_hold", days_requested=2, amount_cents=15_000)
+    seed("waiver_request", reason="commercial", days_requested=1, amount_cents=7_000)
+    rejected = seed("waiver_request", reason="carrier_delay", days_requested=4, amount_cents=30_000)
     engine.transition(ACTOR, "waiver_request", granted["id"], "under_review")
     engine.transition(ACTOR, "waiver_request", granted["id"], "approved")
     engine.transition(ACTOR, "waiver_request", rejected["id"], "rejected")
@@ -199,14 +186,13 @@ def test_demurrage_waivers_report_counts_only_granted(engine: Engine) -> None:
     assert result["approval_rate_bp"] == 5_000
 
 
-def test_detention_billing_report_outstanding_and_disputes(engine: Engine) -> None:
-    issued = make(engine, "detention_invoice", days_billed=4, total_cents=30_000)
-    paid = make(engine, "detention_invoice", days_billed=2, total_cents=15_000)
+def test_detention_billing_report_outstanding_and_disputes(engine: Engine, seed) -> None:
+    issued = seed("detention_invoice", days_billed=4, total_cents=30_000)
+    paid = seed("detention_invoice", days_billed=2, total_cents=15_000)
     for row in (issued, paid):
         engine.transition(ACTOR, "detention_invoice", row["id"], "issued")
     engine.transition(ACTOR, "detention_invoice", paid["id"], "paid")
-    make(
-        engine,
+    seed(
         "demurrage_dispute",
         grounds="duplicate_charge",
         disputed_cents=30_000,

@@ -1,6 +1,6 @@
 """Outcome tests for the electronics_logistics catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_electronics_logistics import REGISTRY
 
@@ -108,9 +108,8 @@ def test_electronics_insurance_cover_behaviour(behaviour) -> None:
     )
 
 
-def test_electronics_logistics_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_electronics_logistics_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "electronics_shipment",
         reference="ES-R1",
         manufacturer="Nile Devices",
@@ -118,8 +117,7 @@ def test_electronics_logistics_reports_exact(engine: Engine) -> None:
         carton_count=260,
         freight_cents=900000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "electronics_shipment",
         reference="ES-R2",
         manufacturer="Nile Devices",
@@ -128,8 +126,7 @@ def test_electronics_logistics_reports_exact(engine: Engine) -> None:
         freight_cents=400000,
     )
     engine.transition(ACTOR, "electronics_shipment", cancelled["id"], "cancelled")
-    refurb = make(
-        engine,
+    refurb = seed(
         "device_refurbishment_order",
         electronics_shipment=shipment["id"],
         code="DRO-R1",
@@ -139,16 +136,14 @@ def test_electronics_logistics_reports_exact(engine: Engine) -> None:
     )
     for state in ("diagnosed", "repairing", "tested", "returned"):
         engine.transition(ACTOR, "device_refurbishment_order", refurb["id"], state)
-    make(
-        engine,
+    seed(
         "lithium_cell_declaration",
         electronics_shipment=shipment["id"],
         code="LCD-R1",
         battery_type="lithium_ion",
         cell_count=5200,
     )
-    make(
-        engine,
+    seed(
         "electronics_insurance_cover",
         electronics_shipment=shipment["id"],
         code="EIC-R1",
