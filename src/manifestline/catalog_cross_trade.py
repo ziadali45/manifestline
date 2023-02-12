@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CROSS_TRADE_BOOKING = declare(
-    "cross_trade",
     "cross_trade_booking",
     "requested,confirmed,in_transit,delivered,cancelled",
     "reference:text:r shipper:ref:shipper consignee:ref:consignee "
@@ -13,7 +12,6 @@ CROSS_TRADE_BOOKING = declare(
     "confirmed>cancelled in_transit>delivered",
 )
 SWITCH_BILL_REQUEST = declare(
-    "cross_trade",
     "switch_bill_request",
     "requested,approved,rejected,issued",
     "cross_trade_booking:ref:cross_trade_booking:r reference:text:r "
@@ -23,7 +21,6 @@ SWITCH_BILL_REQUEST = declare(
     transitions="requested>approved requested>rejected approved>issued",
 )
 TRIANGULAR_TRADE_LEG = declare(
-    "cross_trade",
     "triangular_trade_leg",
     "planned,invoiced,paid,closed",
     "cross_trade_booking:ref:cross_trade_booking:r code:text:r "
@@ -32,7 +29,6 @@ TRIANGULAR_TRADE_LEG = declare(
     transitions="planned>invoiced planned>closed invoiced>paid paid>closed",
 )
 CROSS_TRADE_DOCUMENT_PACK = declare(
-    "cross_trade",
     "cross_trade_document_pack",
     "preparing,checked,dispatched,received",
     "cross_trade_booking:ref:cross_trade_booking:r code:text:r "
@@ -41,7 +37,6 @@ CROSS_TRADE_DOCUMENT_PACK = declare(
     transitions="preparing>checked checked>dispatched dispatched>received",
 )
 CONFIDENTIALITY_INSTRUCTION = declare(
-    "cross_trade",
     "confidentiality_instruction",
     "requested,approved,applied,revoked",
     "cross_trade_booking:ref:cross_trade_booking:r reference:text:r "
@@ -51,7 +46,6 @@ CONFIDENTIALITY_INSTRUCTION = declare(
     transitions=("requested>approved requested>revoked approved>applied applied>revoked"),
 )
 CROSS_TRADE_SETTLEMENT = declare(
-    "cross_trade",
     "cross_trade_settlement",
     "pending,part_paid,settled,overdue,written_off",
     "cross_trade_booking:ref:cross_trade_booking:r invoice:ref:invoice "
@@ -61,7 +55,6 @@ CROSS_TRADE_SETTLEMENT = declare(
     "overdue>settled overdue>written_off",
 )
 THIRD_COUNTRY_INSPECTION = declare(
-    "cross_trade",
     "third_country_inspection",
     "scheduled,passed,failed,rectified",
     "cross_trade_booking:ref:cross_trade_booking:r code:text:r "
@@ -70,7 +63,6 @@ THIRD_COUNTRY_INSPECTION = declare(
     transitions="scheduled>passed scheduled>failed failed>rectified rectified>passed",
 )
 CROSS_TRADE_AGENT_APPOINTMENT = declare(
-    "cross_trade",
     "cross_trade_agent_appointment",
     "nominated,contracted,active,terminated",
     "cross_trade_booking:ref:cross_trade_booking:r code:text:r "

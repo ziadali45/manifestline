@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 CHEMICAL_SHIPMENT = declare(
-    "chemical_logistics",
     "chemical_shipment",
     "planned,packed,in_transit,delivered,quarantined,rejected",
     "reference:text:r shipment:ref:shipment product_name:text:r "
@@ -14,7 +13,6 @@ CHEMICAL_SHIPMENT = declare(
     "in_transit>quarantined quarantined>delivered quarantined>rejected",
 )
 SAFETY_DATA_SHEET_REVIEW = declare(
-    "chemical_logistics",
     "safety_data_sheet_review",
     "pending,reviewing,approved,returned",
     "chemical_shipment:ref:chemical_shipment:r code:text:r "
@@ -23,7 +21,6 @@ SAFETY_DATA_SHEET_REVIEW = declare(
     transitions="pending>reviewing reviewing>approved reviewing>returned returned>reviewing",
 )
 CHEMICAL_COMPATIBILITY_CHECK = declare(
-    "chemical_logistics",
     "chemical_compatibility_check",
     "requested,checking,compatible,incompatible",
     "chemical_shipment:ref:chemical_shipment:r code:text:r "
@@ -32,7 +29,6 @@ CHEMICAL_COMPATIBILITY_CHECK = declare(
     transitions="requested>checking checking>compatible checking>incompatible",
 )
 IBC_RECONDITIONING_ORDER = declare(
-    "chemical_logistics",
     "ibc_reconditioning_order",
     "received,washing,tested,released,scrapped",
     "code:text:r ibc_serial:text:r previous_product:text wash_count:count "
@@ -40,7 +36,6 @@ IBC_RECONDITIONING_ORDER = declare(
     transitions="received>washing washing>tested tested>released tested>scrapped",
 )
 CHEMICAL_SPILL_RESPONSE = declare(
-    "chemical_logistics",
     "chemical_spill_response",
     "reported,containing,cleaned,closed",
     "chemical_shipment:ref:chemical_shipment:r reference:text:r "
@@ -49,7 +44,6 @@ CHEMICAL_SPILL_RESPONSE = declare(
     transitions="reported>containing containing>cleaned cleaned>closed",
 )
 RESTRICTED_SUBSTANCE_PERMIT = declare(
-    "chemical_logistics",
     "restricted_substance_permit",
     "applied,under_review,granted,refused,expired",
     "code:text:r substance_name:text:r authority:text "
@@ -58,7 +52,6 @@ RESTRICTED_SUBSTANCE_PERMIT = declare(
     transitions="applied>under_review under_review>granted under_review>refused granted>expired",
 )
 CHEMICAL_WAREHOUSE_BAY = declare(
-    "chemical_logistics",
     "chemical_warehouse_bay",
     "available,reserved,occupied,maintenance",
     "code:text:r site_name:text:r bay_capacity_grams:grams:r "
@@ -67,7 +60,6 @@ CHEMICAL_WAREHOUSE_BAY = declare(
     "occupied>available maintenance>available",
 )
 SAMPLE_RETENTION_RECORD = declare(
-    "chemical_logistics",
     "sample_retention_record",
     "retained,stored,released,destroyed",
     "chemical_shipment:ref:chemical_shipment:r code:text:r "
