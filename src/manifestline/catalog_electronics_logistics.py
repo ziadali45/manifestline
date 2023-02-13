@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 ELECTRONICS_SHIPMENT = declare(
-    "electronics_logistics",
     "electronics_shipment",
     "planned,packed,in_transit,delivered,held,cancelled",
     "reference:text:r shipment:ref:shipment manufacturer:text:r "
@@ -14,7 +13,6 @@ ELECTRONICS_SHIPMENT = declare(
     "in_transit>held held>delivered held>cancelled",
 )
 DEVICE_SERIAL_REGISTER = declare(
-    "electronics_logistics",
     "device_serial_register",
     "drafted,registered,verified,archived",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
@@ -23,7 +21,6 @@ DEVICE_SERIAL_REGISTER = declare(
     transitions="drafted>registered registered>verified verified>archived",
 )
 LITHIUM_CELL_DECLARATION = declare(
-    "electronics_logistics",
     "lithium_cell_declaration",
     "drafted,submitted,approved,rejected,expired",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
@@ -32,7 +29,6 @@ LITHIUM_CELL_DECLARATION = declare(
     transitions="drafted>submitted submitted>approved submitted>rejected approved>expired",
 )
 ESD_PACK_CHECK = declare(
-    "electronics_logistics",
     "esd_pack_check",
     "scheduled,checking,passed,failed,closed",
     "electronics_shipment:ref:electronics_shipment:r code:text:r checker:text "
@@ -41,7 +37,6 @@ ESD_PACK_CHECK = declare(
     transitions="scheduled>checking checking>passed checking>failed passed>closed failed>closed",
 )
 DEVICE_REFURBISHMENT_ORDER = declare(
-    "electronics_logistics",
     "device_refurbishment_order",
     "raised,diagnosed,repairing,tested,returned,rejected",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
@@ -50,7 +45,6 @@ DEVICE_REFURBISHMENT_ORDER = declare(
     "tested>returned",
 )
 ELECTRONICS_SECURITY_ESCORT = declare(
-    "electronics_logistics",
     "electronics_security_escort",
     "planned,assigned,escorting,completed,cancelled",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
@@ -58,7 +52,6 @@ ELECTRONICS_SECURITY_ESCORT = declare(
     transitions="planned>assigned planned>cancelled assigned>escorting escorting>completed",
 )
 DEVICE_RETURN_AUTHORISATION = declare(
-    "electronics_logistics",
     "device_return_authorisation",
     "requested,approved,received,inspected,closed,rejected",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
@@ -67,7 +60,6 @@ DEVICE_RETURN_AUTHORISATION = declare(
     "received>inspected inspected>closed",
 )
 ELECTRONICS_INSURANCE_COVER = declare(
-    "electronics_logistics",
     "electronics_insurance_cover",
     "quoted,bound,active,expired,cancelled",
     "electronics_shipment:ref:electronics_shipment:r code:text:r "
