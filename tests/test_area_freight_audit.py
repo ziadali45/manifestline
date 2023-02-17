@@ -1,6 +1,6 @@
 """Outcome tests for the freight_audit catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_freight_audit import (
     audit_findings_mix,
@@ -110,24 +110,22 @@ def test_recovery_payment_behaviour(behaviour) -> None:
     )
 
 
-def test_audit_recovery_position_report(engine: Engine) -> None:
-    case = make(engine, "audit_case", scope="ocean")
-    discrepancy = make(engine, "rate_discrepancy", audit_case=case["id"])
-    settled = make(
-        engine,
+def test_audit_recovery_position_report(engine: Engine, seed) -> None:
+    case = seed("audit_case", scope="ocean")
+    discrepancy = seed("rate_discrepancy", audit_case=case["id"])
+    settled = seed(
         "overcharge_claim",
         rate_discrepancy=discrepancy["id"],
         claimed_cents=47_000,
     )
     for target in ("filed", "acknowledged", "settled"):
         engine.transition(ACTOR, "overcharge_claim", settled["id"], target)
-    make(
-        engine,
+    seed(
         "overcharge_claim",
         rate_discrepancy=discrepancy["id"],
         claimed_cents=13_000,
     )
-    make(engine, "recovery_payment", overcharge_claim=settled["id"], amount_cents=47_000)
+    seed("recovery_payment", overcharge_claim=settled["id"], amount_cents=47_000)
     assert audit_recovery_position(engine, ACTOR) == {
         "claims_by_state_cents": {"settled": 47_000, "drafted": 13_000},
         "recovered_cents": 47_000,
@@ -136,10 +134,9 @@ def test_audit_recovery_position_report(engine: Engine) -> None:
     }
 
 
-def test_audit_findings_mix_report(engine: Engine) -> None:
-    case = make(engine, "audit_case")
-    bunker = make(
-        engine,
+def test_audit_findings_mix_report(engine: Engine, seed) -> None:
+    case = seed("audit_case")
+    bunker = seed(
         "rate_discrepancy",
         audit_case=case["id"],
         charge_kind="bunker",
@@ -147,8 +144,7 @@ def test_audit_findings_mix_report(engine: Engine) -> None:
         contracted_cents=365_000,
     )
     engine.transition(ACTOR, "rate_discrepancy", bunker["id"], "confirmed")
-    make(
-        engine,
+    seed(
         "rate_discrepancy",
         audit_case=case["id"],
         charge_kind="terminal",
@@ -165,10 +161,9 @@ def test_audit_findings_mix_report(engine: Engine) -> None:
     }
 
 
-def test_audit_savings_report(engine: Engine) -> None:
-    case = make(engine, "audit_case", scope="ocean")
-    refund = make(
-        engine,
+def test_audit_savings_report(engine: Engine, seed) -> None:
+    case = seed("audit_case", scope="ocean")
+    refund = seed(
         "audit_saving",
         audit_case=case["id"],
         saving_kind="refund",
@@ -176,15 +171,13 @@ def test_audit_savings_report(engine: Engine) -> None:
     )
     for target in ("verified", "realised"):
         engine.transition(ACTOR, "audit_saving", refund["id"], target)
-    make(
-        engine,
+    seed(
         "audit_saving",
         audit_case=case["id"],
         saving_kind="rate_correction",
         amount_cents=129_000,
     )
-    expired = make(
-        engine,
+    expired = seed(
         "audit_saving",
         audit_case=case["id"],
         saving_kind="waiver",
