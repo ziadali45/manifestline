@@ -1,6 +1,6 @@
 """Outcome tests for the fine_art catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_fine_art import REGISTRY
 
@@ -107,9 +107,8 @@ def test_fine_art_installation_job_behaviour(behaviour) -> None:
     )
 
 
-def test_fine_art_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_fine_art_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "fine_art_shipment",
         reference="FA-R1",
         lender="Cairo Museum",
@@ -117,8 +116,7 @@ def test_fine_art_reports_exact(engine: Engine) -> None:
         piece_count=2,
         freight_cents=890000,
     )
-    piece = make(
-        engine,
+    piece = seed(
         "fine_art_piece",
         fine_art_shipment=shipment["id"],
         code="FP-R1",
@@ -127,8 +125,7 @@ def test_fine_art_reports_exact(engine: Engine) -> None:
         medium="oil",
         insured_value_cents=50000000,
     )
-    returned = make(
-        engine,
+    returned = seed(
         "fine_art_piece",
         fine_art_shipment=shipment["id"],
         code="FP-R2",
@@ -139,15 +136,13 @@ def test_fine_art_reports_exact(engine: Engine) -> None:
     )
     for state in ("condition_checked", "crated", "in_transit", "installed", "returned"):
         engine.transition(ACTOR, "fine_art_piece", returned["id"], state)
-    make(
-        engine,
+    seed(
         "fine_art_condition_check",
         fine_art_piece=piece["id"],
         code="FC-R1",
         examiner="Dr. L. Weiss",
     )
-    crate = make(
-        engine,
+    crate = seed(
         "fine_art_crate",
         fine_art_piece=piece["id"],
         code="FK-R1",
@@ -157,8 +152,7 @@ def test_fine_art_reports_exact(engine: Engine) -> None:
     )
     for state in ("built", "packed", "sealed"):
         engine.transition(ACTOR, "fine_art_crate", crate["id"], state)
-    make(
-        engine,
+    seed(
         "fine_art_loan_agreement",
         fine_art_shipment=shipment["id"],
         code="FL-R1",

@@ -1,6 +1,6 @@
 """Outcome tests for the feeder_services catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_feeder_services import REGISTRY
 
@@ -106,9 +106,8 @@ def test_feeder_performance_review_behaviour(behaviour) -> None:
     )
 
 
-def test_feeder_services_reports_exact(engine: Engine) -> None:
-    service = make(
-        engine,
+def test_feeder_services_reports_exact(engine: Engine, seed) -> None:
+    service = seed(
         "feeder_service",
         code="FDR-R1",
         name="Baltic Loop",
@@ -116,8 +115,7 @@ def test_feeder_services_reports_exact(engine: Engine) -> None:
         capacity_teu=850,
     )
     engine.transition(ACTOR, "feeder_service", service["id"], "active")
-    voyage = make(
-        engine,
+    voyage = seed(
         "feeder_voyage",
         feeder_service=service["id"],
         reference="FV-R1",
@@ -127,8 +125,7 @@ def test_feeder_services_reports_exact(engine: Engine) -> None:
     )
     for state in ("departed", "arrived", "completed"):
         engine.transition(ACTOR, "feeder_voyage", voyage["id"], state)
-    connection = make(
-        engine,
+    connection = seed(
         "transhipment_connection",
         feeder_voyage=voyage["id"],
         hub_port="DEHAM",
@@ -138,8 +135,7 @@ def test_feeder_services_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "transhipment_connection", connection["id"], "confirmed")
     engine.transition(ACTOR, "transhipment_connection", connection["id"], "loaded")
-    slot = make(
-        engine,
+    slot = seed(
         "feeder_slot_allocation",
         feeder_service=service["id"],
         code="SLOT-R1",
@@ -149,8 +145,7 @@ def test_feeder_services_reports_exact(engine: Engine) -> None:
         slot_rate_cents=18500,
     )
     engine.transition(ACTOR, "feeder_slot_allocation", slot["id"], "confirmed")
-    missed = make(
-        engine,
+    missed = seed(
         "missed_connection_case",
         transhipment_connection=connection["id"],
         reference="MCC-R1",
