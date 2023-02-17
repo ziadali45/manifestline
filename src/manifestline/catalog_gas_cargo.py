@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 GAS_CARGO_SHIPMENT = declare(
-    "gas_cargo",
     "gas_cargo_shipment",
     "planned,loaded,in_transit,held,discharged,cancelled",
     "reference:text:r shipment:ref:shipment gas_name:text:r "
@@ -14,7 +13,6 @@ GAS_CARGO_SHIPMENT = declare(
     "in_transit>held held>discharged held>cancelled",
 )
 GAS_CYLINDER_BATCH = declare(
-    "gas_cargo",
     "gas_cylinder_batch",
     "registered,filled,dispatched,returned,retired",
     "gas_cargo_shipment:ref:gas_cargo_shipment:r code:text:r "
@@ -24,7 +22,6 @@ GAS_CYLINDER_BATCH = declare(
     "filled>retired",
 )
 GAS_PURITY_ASSAY = declare(
-    "gas_cargo",
     "gas_purity_assay",
     "sampled,analysing,certified,failed",
     "gas_cargo_shipment:ref:gas_cargo_shipment:r code:text:r "
@@ -33,7 +30,6 @@ GAS_PURITY_ASSAY = declare(
     transitions="sampled>analysing analysing>certified analysing>failed",
 )
 BOIL_OFF_RECORD = declare(
-    "gas_cargo",
     "boil_off_record",
     "open,assessed,claimed,closed",
     "gas_cargo_shipment:ref:gas_cargo_shipment:r code:text:r "
@@ -42,7 +38,6 @@ BOIL_OFF_RECORD = declare(
     transitions="open>assessed assessed>claimed assessed>closed claimed>closed",
 )
 GAS_TERMINAL_SLOT = declare(
-    "gas_cargo",
     "gas_terminal_slot",
     "requested,confirmed,used,released,cancelled",
     "code:text:r terminal_name:text:r berth:text window_hours:count:r fee_cents:cents slot_on:date",
@@ -50,7 +45,6 @@ GAS_TERMINAL_SLOT = declare(
     "confirmed>cancelled used>released",
 )
 CRYOGENIC_TANK_INSPECTION = declare(
-    "gas_cargo",
     "cryogenic_tank_inspection",
     "scheduled,inspecting,passed,failed",
     "code:text:r tank_serial:text:r insulation_mm:mm vacuum_bp:bp "
@@ -58,7 +52,6 @@ CRYOGENIC_TANK_INSPECTION = declare(
     transitions="scheduled>inspecting inspecting>passed inspecting>failed",
 )
 GAS_ODORISATION_RECORD = declare(
-    "gas_cargo",
     "gas_odorisation_record",
     "planned,dosed,verified,rejected",
     "gas_cargo_shipment:ref:gas_cargo_shipment:r code:text:r "
@@ -66,7 +59,6 @@ GAS_ODORISATION_RECORD = declare(
     transitions="planned>dosed dosed>verified dosed>rejected",
 )
 GAS_SUPPLY_NOMINATION = declare(
-    "gas_cargo",
     "gas_supply_nomination",
     "nominated,confirmed,delivered,short,cancelled",
     "shipper:ref:shipper code:text:r nominated_grams:grams:r "

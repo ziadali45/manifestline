@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 FEEDER_SERVICE = declare(
-    "feeder_services",
     "feeder_service",
     "planned,active,suspended,withdrawn",
     "code:text:r carrier:ref:carrier name:text:r rotation:text "
@@ -14,7 +13,6 @@ FEEDER_SERVICE = declare(
     ),
 )
 FEEDER_VOYAGE = declare(
-    "feeder_services",
     "feeder_voyage",
     "scheduled,departed,arrived,completed,cancelled",
     "feeder_service:ref:feeder_service:r reference:text:r vessel_name:text:r "
@@ -23,7 +21,6 @@ FEEDER_VOYAGE = declare(
     transitions=("scheduled>departed scheduled>cancelled departed>arrived arrived>completed"),
 )
 TRANSHIPMENT_CONNECTION = declare(
-    "feeder_services",
     "transhipment_connection",
     "booked,confirmed,loaded,missed,cancelled",
     "feeder_voyage:ref:feeder_voyage:r booking:ref:booking "
@@ -33,7 +30,6 @@ TRANSHIPMENT_CONNECTION = declare(
     transitions=("booked>confirmed booked>cancelled confirmed>loaded confirmed>missed"),
 )
 FEEDER_SLOT_ALLOCATION = declare(
-    "feeder_services",
     "feeder_slot_allocation",
     "requested,confirmed,exhausted,expired,cancelled",
     "feeder_service:ref:feeder_service:r code:text:r partner:text:r "
@@ -42,7 +38,6 @@ FEEDER_SLOT_ALLOCATION = declare(
     transitions=("requested>confirmed requested>cancelled confirmed>exhausted confirmed>expired"),
 )
 HUB_DWELL_RECORD = declare(
-    "feeder_services",
     "hub_dwell_record",
     "dwelling,released,overstayed,closed",
     "transhipment_connection:ref:transhipment_connection:r "
@@ -51,7 +46,6 @@ HUB_DWELL_RECORD = declare(
     transitions=("dwelling>released dwelling>overstayed released>closed overstayed>closed"),
 )
 FEEDER_RATE_AGREEMENT = declare(
-    "feeder_services",
     "feeder_rate_agreement",
     "draft,agreed,active,expired,terminated",
     "feeder_service:ref:feeder_service:r carrier:ref:carrier reference:text:r "
@@ -60,7 +54,6 @@ FEEDER_RATE_AGREEMENT = declare(
     transitions=("draft>agreed draft>terminated agreed>active active>expired active>terminated"),
 )
 MISSED_CONNECTION_CASE = declare(
-    "feeder_services",
     "missed_connection_case",
     "opened,rebooked,compensated,closed",
     "transhipment_connection:ref:transhipment_connection:r reference:text:r "
@@ -69,7 +62,6 @@ MISSED_CONNECTION_CASE = declare(
     transitions=("opened>rebooked opened>closed rebooked>compensated compensated>closed"),
 )
 FEEDER_PERFORMANCE_REVIEW = declare(
-    "feeder_services",
     "feeder_performance_review",
     "scheduled,completed,action_required,closed",
     "feeder_service:ref:feeder_service:r code:text:r period_label:text:r "

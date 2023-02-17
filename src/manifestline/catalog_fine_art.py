@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 FINE_ART_SHIPMENT = declare(
-    "fine_art",
     "fine_art_shipment",
     "planned,condition_checked,packed,in_transit,delivered,cancelled",
     "reference:text:r shipment:ref:shipment lender:text:r borrower:text:r "
@@ -13,7 +12,6 @@ FINE_ART_SHIPMENT = declare(
     "packed>in_transit in_transit>delivered",
 )
 FINE_ART_PIECE = declare(
-    "fine_art",
     "fine_art_piece",
     "registered,condition_checked,crated,in_transit,installed,returned",
     "fine_art_shipment:ref:fine_art_shipment:r code:text:r title:text:r "
@@ -23,7 +21,6 @@ FINE_ART_PIECE = declare(
     "in_transit>installed installed>returned",
 )
 FINE_ART_CONDITION_CHECK = declare(
-    "fine_art",
     "fine_art_condition_check",
     "scheduled,examining,reported,disputed,closed",
     "fine_art_piece:ref:fine_art_piece:r code:text:r examiner:text:r "
@@ -32,7 +29,6 @@ FINE_ART_CONDITION_CHECK = declare(
     "disputed>closed",
 )
 FINE_ART_CRATE = declare(
-    "fine_art",
     "fine_art_crate",
     "designed,built,packed,sealed,opened",
     "fine_art_piece:ref:fine_art_piece:r code:text:r "
@@ -41,7 +37,6 @@ FINE_ART_CRATE = declare(
     transitions="designed>built built>packed packed>sealed sealed>opened",
 )
 FINE_ART_COURIER_ASSIGNMENT = declare(
-    "fine_art",
     "fine_art_courier_assignment",
     "assigned,briefed,travelling,handed_over,closed",
     "fine_art_shipment:ref:fine_art_shipment:r code:text:r "
@@ -50,7 +45,6 @@ FINE_ART_COURIER_ASSIGNMENT = declare(
     transitions="assigned>briefed briefed>travelling travelling>handed_over handed_over>closed",
 )
 FINE_ART_INSURANCE_VALUATION = declare(
-    "fine_art",
     "fine_art_insurance_valuation",
     "drafted,valued,bound,expired",
     "fine_art_shipment:ref:fine_art_shipment:r code:text:r "
@@ -59,7 +53,6 @@ FINE_ART_INSURANCE_VALUATION = declare(
     transitions="drafted>valued valued>bound bound>expired",
 )
 FINE_ART_LOAN_AGREEMENT = declare(
-    "fine_art",
     "fine_art_loan_agreement",
     "drafted,signed,active,returned,overdue",
     "fine_art_shipment:ref:fine_art_shipment:r code:text:r lender:text:r "
@@ -67,7 +60,6 @@ FINE_ART_LOAN_AGREEMENT = declare(
     transitions="drafted>signed signed>active active>returned active>overdue overdue>returned",
 )
 FINE_ART_INSTALLATION_JOB = declare(
-    "fine_art",
     "fine_art_installation_job",
     "scheduled,rigging,installed,inspected,cancelled",
     "fine_art_piece:ref:fine_art_piece:r code:text:r venue:text:r "

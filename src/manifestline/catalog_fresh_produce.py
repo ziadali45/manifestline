@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 PRODUCE_SHIPMENT = declare(
-    "fresh_produce",
     "produce_shipment",
     "requested,confirmed,in_transit,delivered,cancelled",
     "reference:text:r booking:ref:booking container:ref:container "
@@ -13,7 +12,6 @@ PRODUCE_SHIPMENT = declare(
     "confirmed>cancelled in_transit>delivered",
 )
 PRODUCE_HARVEST_LOT = declare(
-    "fresh_produce",
     "produce_harvest_lot",
     "registered,graded,packed,shipped,rejected",
     "produce_shipment:ref:produce_shipment:r code:text:r grower_name:text:r "
@@ -21,7 +19,6 @@ PRODUCE_HARVEST_LOT = declare(
     transitions="registered>graded registered>rejected graded>packed packed>shipped",
 )
 PACKHOUSE_GRADING_RECORD = declare(
-    "fresh_produce",
     "packhouse_grading_record",
     "scheduled,grading,completed,disputed",
     "produce_shipment:ref:produce_shipment:r code:text:r grader:text:r "
@@ -30,7 +27,6 @@ PACKHOUSE_GRADING_RECORD = declare(
     transitions="scheduled>grading grading>completed grading>disputed disputed>completed",
 )
 PRODUCE_PRECOOLING_RECORD = declare(
-    "fresh_produce",
     "produce_precooling_record",
     "scheduled,cooling,reached_target,failed",
     "produce_shipment:ref:produce_shipment:r code:text:r "
@@ -39,7 +35,6 @@ PRODUCE_PRECOOLING_RECORD = declare(
     transitions="scheduled>cooling cooling>reached_target cooling>failed",
 )
 SHELF_LIFE_ASSESSMENT = declare(
-    "fresh_produce",
     "shelf_life_assessment",
     "opened,assessed,flagged,closed",
     "produce_shipment:ref:produce_shipment:r reference:text:r assessor:text:r "
@@ -48,7 +43,6 @@ SHELF_LIFE_ASSESSMENT = declare(
     transitions="opened>assessed opened>flagged assessed>closed flagged>closed",
 )
 PRODUCE_QUALITY_CLAIM = declare(
-    "fresh_produce",
     "produce_quality_claim",
     "raised,investigating,settled,rejected,closed",
     "produce_shipment:ref:produce_shipment:r reference:text:r "
@@ -58,7 +52,6 @@ PRODUCE_QUALITY_CLAIM = declare(
     "investigating>rejected settled>closed",
 )
 ETHYLENE_CONTROL_RECORD = declare(
-    "fresh_produce",
     "ethylene_control_record",
     "scheduled,installed,monitoring,removed",
     "produce_shipment:ref:produce_shipment:r code:text:r "
@@ -67,7 +60,6 @@ ETHYLENE_CONTROL_RECORD = declare(
     transitions="scheduled>installed installed>monitoring monitoring>removed",
 )
 PRODUCE_DISPATCH_NOTE = declare(
-    "fresh_produce",
     "produce_dispatch_note",
     "drafted,dispatched,arrived,closed",
     "produce_shipment:ref:produce_shipment:r reference:text:r "
