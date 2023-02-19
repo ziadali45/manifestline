@@ -1,6 +1,6 @@
 """Outcome tests for the overseas_agents catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_overseas_agents import (
     agent_commission_position,
@@ -112,10 +112,10 @@ def test_remittance_behaviour(behaviour) -> None:
     )
 
 
-def test_agent_commission_position_report(engine: Engine) -> None:
-    agreement = make(engine, "agent_agreement")
-    make(engine, "agent_commission", agent_agreement=agreement["id"], amount_cents=6_000)
-    paid = make(engine, "agent_commission", agent_agreement=agreement["id"], amount_cents=4_500)
+def test_agent_commission_position_report(engine: Engine, seed) -> None:
+    agreement = seed("agent_agreement")
+    seed("agent_commission", agent_agreement=agreement["id"], amount_cents=6_000)
+    paid = seed("agent_commission", agent_agreement=agreement["id"], amount_cents=4_500)
     for target in ("statemented", "payable", "paid"):
         engine.transition(ACTOR, "agent_commission", paid["id"], target)
     assert agent_commission_position(engine, ACTOR) == {
@@ -125,17 +125,16 @@ def test_agent_commission_position_report(engine: Engine) -> None:
     }
 
 
-def test_agent_profit_share_report(engine: Engine) -> None:
-    agreement = make(engine, "agent_agreement")
-    make(engine, "profit_share", agent_agreement=agreement["id"], share_cents=490_000)
-    statement = make(
-        engine,
+def test_agent_profit_share_report(engine: Engine, seed) -> None:
+    agreement = seed("agent_agreement")
+    seed("profit_share", agent_agreement=agreement["id"], share_cents=490_000)
+    statement = seed(
         "agent_statement",
         agent_agreement=agreement["id"],
         closing_cents=621_000,
     )
     engine.transition(ACTOR, "agent_statement", statement["id"], "issued")
-    make(engine, "remittance", agent_statement=statement["id"], amount_cents=621_000)
+    seed("remittance", agent_statement=statement["id"], amount_cents=621_000)
     assert agent_profit_share(engine, ACTOR) == {
         "shares_by_state_cents": {"calculated": 490_000},
         "statements_by_state": {"issued": 1},
@@ -144,18 +143,16 @@ def test_agent_profit_share_report(engine: Engine) -> None:
     }
 
 
-def test_agent_service_levels_report(engine: Engine) -> None:
-    agreement = make(engine, "agent_agreement")
-    make(engine, "service_level_review", agent_agreement=agreement["id"])
-    make(
-        engine,
+def test_agent_service_levels_report(engine: Engine, seed) -> None:
+    agreement = seed("agent_agreement")
+    seed("service_level_review", agent_agreement=agreement["id"])
+    seed(
         "agent_dispute",
         agent_agreement=agreement["id"],
         dispute_kind="profit_share",
         amount_cents=73_500,
     )
-    make(
-        engine,
+    seed(
         "agent_dispute",
         agent_agreement=agreement["id"],
         dispute_kind="commission",

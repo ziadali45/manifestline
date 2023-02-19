@@ -1,6 +1,6 @@
 """Outcome tests for the machinery_equipment catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_machinery_equipment import REGISTRY
 
@@ -111,9 +111,8 @@ def test_machinery_dimension_survey_behaviour(behaviour) -> None:
     )
 
 
-def test_machinery_equipment_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_machinery_equipment_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "machinery_shipment",
         reference="ME-R1",
         machine_type="lathe",
@@ -121,8 +120,7 @@ def test_machinery_equipment_reports_exact(engine: Engine) -> None:
         unit_count=4,
         freight_cents=980000,
     )
-    returned = make(
-        engine,
+    returned = seed(
         "machinery_shipment",
         reference="ME-R2",
         machine_type="press",
@@ -132,8 +130,7 @@ def test_machinery_equipment_reports_exact(engine: Engine) -> None:
     )
     for state in ("held", "returned"):
         engine.transition(ACTOR, "machinery_shipment", returned["id"], state)
-    test = make(
-        engine,
+    test = seed(
         "machinery_acceptance_test",
         machinery_shipment=shipment["id"],
         code="AT-R1",
@@ -143,8 +140,7 @@ def test_machinery_equipment_reports_exact(engine: Engine) -> None:
     )
     for state in ("running", "passed"):
         engine.transition(ACTOR, "machinery_acceptance_test", test["id"], state)
-    make(
-        engine,
+    seed(
         "machinery_warranty_claim",
         machinery_shipment=shipment["id"],
         code="WC-R1",

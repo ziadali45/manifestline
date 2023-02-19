@@ -1,6 +1,6 @@
 """Outcome tests for the origin_certification catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_origin_certification import REGISTRY
 
@@ -110,9 +110,8 @@ def test_origin_certificate_amendment_behaviour(behaviour) -> None:
     )
 
 
-def test_origin_certification_reports_exact(engine: Engine) -> None:
-    app = make(
-        engine,
+def test_origin_certification_reports_exact(engine: Engine, seed) -> None:
+    app = seed(
         "origin_certificate_application",
         reference="OCA-R1",
         exporter_name="Acme Exports",
@@ -121,8 +120,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         certificate_kind="preferential",
         invoice_value_cents=2400000,
     )
-    other = make(
-        engine,
+    other = seed(
         "origin_certificate_application",
         reference="OCA-R2",
         exporter_name="Acme Exports",
@@ -132,8 +130,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         invoice_value_cents=900000,
     )
     engine.transition(ACTOR, "origin_certificate_application", other["id"], "submitted")
-    issuance = make(
-        engine,
+    issuance = seed(
         "origin_certificate_issuance",
         origin_certificate_application=app["id"],
         number="COO-R1",
@@ -142,16 +139,14 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         fee_cents=4500,
     )
     engine.transition(ACTOR, "origin_certificate_issuance", issuance["id"], "issued")
-    make(
-        engine,
+    seed(
         "origin_audit_case",
         origin_certificate_application=app["id"],
         reference="OAC-R1",
         audit_kind="customs",
         exposure_cents=180000,
     )
-    claim = make(
-        engine,
+    claim = seed(
         "preferential_origin_claim",
         origin_certificate_application=app["id"],
         reference="POC-R1",
@@ -161,8 +156,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "preferential_origin_claim", claim["id"], "evidenced")
     engine.transition(ACTOR, "preferential_origin_claim", claim["id"], "accepted")
-    make(
-        engine,
+    seed(
         "preferential_origin_claim",
         origin_certificate_application=app["id"],
         reference="POC-R2",
@@ -170,8 +164,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         origin_criterion="wholly_obtained",
         duty_saved_cents=30000,
     )
-    rejected = make(
-        engine,
+    rejected = seed(
         "preferential_origin_claim",
         origin_certificate_application=app["id"],
         reference="POC-R3",
@@ -181,8 +174,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "preferential_origin_claim", rejected["id"], "evidenced")
     engine.transition(ACTOR, "preferential_origin_claim", rejected["id"], "rejected")
-    assessment = make(
-        engine,
+    assessment = seed(
         "rules_of_origin_assessment",
         origin_certificate_application=app["id"],
         reference="ROO-R1",
@@ -192,8 +184,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "rules_of_origin_assessment", assessment["id"], "calculated")
     engine.transition(ACTOR, "rules_of_origin_assessment", assessment["id"], "reviewed")
-    visit = make(
-        engine,
+    visit = seed(
         "origin_verification_visit",
         origin_certificate_application=app["id"],
         reference="OVV-R1",
@@ -202,8 +193,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         travel_cents=65000,
     )
     engine.transition(ACTOR, "origin_verification_visit", visit["id"], "conducted")
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "origin_verification_visit",
         origin_certificate_application=app["id"],
         reference="OVV-R2",
@@ -212,8 +202,7 @@ def test_origin_certification_reports_exact(engine: Engine) -> None:
         travel_cents=11100,
     )
     engine.transition(ACTOR, "origin_verification_visit", cancelled["id"], "cancelled")
-    amendment = make(
-        engine,
+    amendment = seed(
         "origin_certificate_amendment",
         origin_certificate_issuance=issuance["id"],
         reference="OAM-R1",

@@ -1,6 +1,6 @@
 """Outcome tests for the mining_logistics catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_mining_logistics import REGISTRY
 
@@ -111,17 +111,15 @@ def test_camp_supply_delivery_behaviour(behaviour) -> None:
     )
 
 
-def test_mining_logistics_reports_exact(engine: Engine) -> None:
-    programme = make(
-        engine,
+def test_mining_logistics_reports_exact(engine: Engine, seed) -> None:
+    programme = seed(
         "mining_freight_programme",
         code="MFP-R1",
         mine_name="Eastern Desert gold mine",
         commodity="gold",
         contract_cents=385000000,
     )
-    terminated = make(
-        engine,
+    terminated = seed(
         "mining_freight_programme",
         code="MFP-R2",
         mine_name="Sinai copper prospect",
@@ -129,8 +127,7 @@ def test_mining_logistics_reports_exact(engine: Engine) -> None:
         contract_cents=120000000,
     )
     engine.transition(ACTOR, "mining_freight_programme", terminated["id"], "terminated")
-    make(
-        engine,
+    seed(
         "ore_export_shipment",
         mining_freight_programme=programme["id"],
         reference="ORE-R1",
@@ -138,8 +135,7 @@ def test_mining_logistics_reports_exact(engine: Engine) -> None:
         tonnes=55000,
         freight_cents=198000000,
     )
-    lot = make(
-        engine,
+    lot = seed(
         "concentrate_lot",
         mining_freight_programme=programme["id"],
         code="CL-R1",
