@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 MINING_FREIGHT_PROGRAMME = declare(
-    "mining_logistics",
     "mining_freight_programme",
     "drafted,active,suspended,completed,terminated",
     "code:text:r shipper:ref:shipper mine_name:text:r "
@@ -13,7 +12,6 @@ MINING_FREIGHT_PROGRAMME = declare(
     "suspended>active",
 )
 ORE_EXPORT_SHIPMENT = declare(
-    "mining_logistics",
     "ore_export_shipment",
     "planned,stockpiled,loaded,sailed,discharged,rejected",
     "mining_freight_programme:ref:mining_freight_programme:r reference:text:r "
@@ -23,7 +21,6 @@ ORE_EXPORT_SHIPMENT = declare(
     "sailed>discharged",
 )
 CONCENTRATE_LOT = declare(
-    "mining_logistics",
     "concentrate_lot",
     "sampled,assayed,blended,shipped,rejected",
     "mining_freight_programme:ref:mining_freight_programme:r code:text:r "
@@ -32,7 +29,6 @@ CONCENTRATE_LOT = declare(
     transitions="sampled>assayed assayed>blended assayed>rejected blended>shipped",
 )
 MINING_EQUIPMENT_DELIVERY = declare(
-    "mining_logistics",
     "mining_equipment_delivery",
     "planned,packed,shipped,delivered,commissioned,delayed",
     "mining_freight_programme:ref:mining_freight_programme:r code:text:r "
@@ -42,7 +38,6 @@ MINING_EQUIPMENT_DELIVERY = declare(
     "delayed>shipped delivered>commissioned",
 )
 REAGENT_SUPPLY_DELIVERY = declare(
-    "mining_logistics",
     "reagent_supply_delivery",
     "planned,approved,shipped,delivered,quarantined",
     "mining_freight_programme:ref:mining_freight_programme:r code:text:r "
@@ -52,7 +47,6 @@ REAGENT_SUPPLY_DELIVERY = declare(
     "quarantined>delivered",
 )
 MINE_FUEL_DELIVERY = declare(
-    "mining_logistics",
     "mine_fuel_delivery",
     "scheduled,loaded,delivered,reconciled,cancelled",
     "mining_freight_programme:ref:mining_freight_programme:r reference:text:r "
@@ -61,7 +55,6 @@ MINE_FUEL_DELIVERY = declare(
     transitions="scheduled>loaded scheduled>cancelled loaded>delivered delivered>reconciled",
 )
 ASSAY_SAMPLE_CONSIGNMENT = declare(
-    "mining_logistics",
     "assay_sample_consignment",
     "collected,dispatched,received,reported,lost",
     "mining_freight_programme:ref:mining_freight_programme:r code:text:r "
@@ -70,7 +63,6 @@ ASSAY_SAMPLE_CONSIGNMENT = declare(
     transitions="collected>dispatched dispatched>received dispatched>lost received>reported",
 )
 CAMP_SUPPLY_DELIVERY = declare(
-    "mining_logistics",
     "camp_supply_delivery",
     "planned,packed,dispatched,delivered,short",
     "mining_freight_programme:ref:mining_freight_programme:r code:text:r "

@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 LUXURY_CONSIGNMENT = declare(
-    "luxury_goods",
     "luxury_consignment",
     "booked,authenticated,in_transit,delivered,held,returned",
     "reference:text:r shipment:ref:shipment brand_name:text:r "
@@ -14,7 +13,6 @@ LUXURY_CONSIGNMENT = declare(
     "in_transit>delivered in_transit>held held>authenticated held>returned",
 )
 AUTHENTICITY_CERTIFICATE = declare(
-    "luxury_goods",
     "authenticity_certificate",
     "requested,examining,issued,rejected,revoked",
     "luxury_consignment:ref:luxury_consignment:r code:text:r "
@@ -24,7 +22,6 @@ AUTHENTICITY_CERTIFICATE = declare(
     transitions="requested>examining examining>issued examining>rejected issued>revoked",
 )
 BOUTIQUE_DELIVERY_APPOINTMENT = declare(
-    "luxury_goods",
     "boutique_delivery_appointment",
     "requested,confirmed,completed,missed,cancelled",
     "luxury_consignment:ref:luxury_consignment:r code:text:r "
@@ -34,7 +31,6 @@ BOUTIQUE_DELIVERY_APPOINTMENT = declare(
     "confirmed>missed missed>confirmed",
 )
 LUXURY_VAULT_DEPOSIT = declare(
-    "luxury_goods",
     "luxury_vault_deposit",
     "reserved,deposited,in_vault,retrieved,overdue",
     "luxury_consignment:ref:luxury_consignment:r code:text:r "
@@ -44,7 +40,6 @@ LUXURY_VAULT_DEPOSIT = declare(
     "in_vault>overdue overdue>retrieved",
 )
 SERIAL_NUMBER_AUDIT = declare(
-    "luxury_goods",
     "serial_number_audit",
     "scheduled,counting,reconciled,discrepancy_open,closed",
     "luxury_consignment:ref:luxury_consignment:r code:text:r auditor:text:r "
@@ -54,7 +49,6 @@ SERIAL_NUMBER_AUDIT = declare(
     "reconciled>closed discrepancy_open>closed",
 )
 LUXURY_RETURN_AUTHORISATION = declare(
-    "luxury_goods",
     "luxury_return_authorisation",
     "raised,approved,in_transit,received,refused",
     "luxury_consignment:ref:luxury_consignment:r code:text:r "
@@ -63,7 +57,6 @@ LUXURY_RETURN_AUTHORISATION = declare(
     transitions="raised>approved raised>refused approved>in_transit in_transit>received",
 )
 WHITE_GLOVE_HANDLING_JOB = declare(
-    "luxury_goods",
     "white_glove_handling_job",
     "planned,assigned,handling,completed,cancelled",
     "luxury_consignment:ref:luxury_consignment:r code:text:r "
@@ -72,7 +65,6 @@ WHITE_GLOVE_HANDLING_JOB = declare(
     transitions="planned>assigned planned>cancelled assigned>handling handling>completed",
 )
 LUXURY_INSURANCE_VALUATION = declare(
-    "luxury_goods",
     "luxury_insurance_valuation",
     "requested,appraising,valued,expired,disputed",
     "luxury_consignment:ref:luxury_consignment:r code:text:r valuer:text:r "

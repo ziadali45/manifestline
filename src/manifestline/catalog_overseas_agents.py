@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 AGENT_AGREEMENT = declare(
-    "overseas_agents",
     "agent_agreement",
     "draft,signed,active,suspended,terminated",
     "code:text:r agent_name:text:r country:text:r territory:text "
@@ -12,7 +11,6 @@ AGENT_AGREEMENT = declare(
     "suspended>active active>terminated suspended>terminated",
 )
 AGENT_COMMISSION = declare(
-    "overseas_agents",
     "agent_commission",
     "accrued,statemented,payable,paid,forfeited",
     "reference:text:r agent_agreement:ref:agent_agreement:r "
@@ -21,7 +19,6 @@ AGENT_COMMISSION = declare(
     transitions="accrued>statemented accrued>forfeited statemented>payable payable>paid",
 )
 PROFIT_SHARE = declare(
-    "overseas_agents",
     "profit_share",
     "calculated,agreed,invoiced,settled,disputed",
     "reference:text:r agent_agreement:ref:agent_agreement:r period:text:r "
@@ -31,7 +28,6 @@ PROFIT_SHARE = declare(
     "invoiced>disputed disputed>agreed",
 )
 AGENT_STATEMENT = declare(
-    "overseas_agents",
     "agent_statement",
     "draft,issued,acknowledged,settled,overdue",
     "number:text:r agent_agreement:ref:agent_agreement:r period:text:r "
@@ -40,7 +36,6 @@ AGENT_STATEMENT = declare(
     "overdue>settled",
 )
 AGENT_VISIT = declare(
-    "overseas_agents",
     "agent_visit",
     "planned,completed,cancelled,reported",
     "reference:text:r agent_agreement:ref:agent_agreement:r visited_on:date:r "
@@ -49,7 +44,6 @@ AGENT_VISIT = declare(
     transitions="planned>completed planned>cancelled completed>reported",
 )
 SERVICE_LEVEL_REVIEW = declare(
-    "overseas_agents",
     "service_level_review",
     "scheduled,in_review,passed,failed,action_plan",
     "reference:text:r agent_agreement:ref:agent_agreement:r period:text:r "
@@ -58,7 +52,6 @@ SERVICE_LEVEL_REVIEW = declare(
     "action_plan>in_review",
 )
 AGENT_DISPUTE = declare(
-    "overseas_agents",
     "agent_dispute",
     "raised,negotiating,escalated,resolved,written_off",
     "reference:text:r agent_agreement:ref:agent_agreement:r "
@@ -68,7 +61,6 @@ AGENT_DISPUTE = declare(
     "negotiating>resolved escalated>resolved escalated>written_off",
 )
 REMITTANCE = declare(
-    "overseas_agents",
     "remittance",
     "instructed,sent,received,reconciled,returned",
     "reference:text:r agent_statement:ref:agent_statement:r "
