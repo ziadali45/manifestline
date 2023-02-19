@@ -1,6 +1,6 @@
 """Outcome tests for the humanitarian_relief catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_humanitarian_relief import REGISTRY
 
@@ -106,17 +106,15 @@ def test_relief_convoy_escort_behaviour(behaviour) -> None:
     )
 
 
-def test_humanitarian_relief_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_humanitarian_relief_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "relief_shipment",
         reference="RS-R1",
         aid_programme="winter shelter kits",
         destination_country="SD",
         freight_cents=290000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "relief_shipment",
         reference="RS-R2",
         aid_programme="school feeding",
@@ -124,8 +122,7 @@ def test_humanitarian_relief_reports_exact(engine: Engine) -> None:
         freight_cents=80000,
     )
     engine.transition(ACTOR, "relief_shipment", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "relief_supply_lot",
         relief_shipment=shipment["id"],
         code="RSL-R1",
@@ -134,8 +131,7 @@ def test_humanitarian_relief_reports_exact(engine: Engine) -> None:
         unit_count=2000,
         value_cents=960000,
     )
-    make(
-        engine,
+    seed(
         "relief_needs_assessment",
         relief_shipment=shipment["id"],
         reference="RNA-R1",
@@ -143,8 +139,7 @@ def test_humanitarian_relief_reports_exact(engine: Engine) -> None:
         household_count=3200,
         priority="critical",
     )
-    distribution = make(
-        engine,
+    distribution = seed(
         "relief_distribution_record",
         relief_shipment=shipment["id"],
         reference="RDR-R1",

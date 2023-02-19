@@ -1,6 +1,6 @@
 """Outcome tests for the household_goods catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_household_goods import REGISTRY
 
@@ -109,9 +109,8 @@ def test_household_insurance_valuation_behaviour(behaviour) -> None:
     )
 
 
-def test_household_goods_reports_exact(engine: Engine) -> None:
-    move = make(
-        engine,
+def test_household_goods_reports_exact(engine: Engine, seed) -> None:
+    move = seed(
         "household_move",
         reference="HH-R1",
         origin_city="Cairo",
@@ -120,8 +119,7 @@ def test_household_goods_reports_exact(engine: Engine) -> None:
         carton_count=84,
         freight_cents=1240000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "household_move",
         reference="HH-R2",
         origin_city="Alexandria",
@@ -131,16 +129,14 @@ def test_household_goods_reports_exact(engine: Engine) -> None:
         freight_cents=500000,
     )
     engine.transition(ACTOR, "household_move", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "household_survey",
         household_move=move["id"],
         code="HS-R1",
         surveyor="M. Adel",
         room_count=6,
     )
-    item = make(
-        engine,
+    item = seed(
         "household_inventory_item",
         household_move=move["id"],
         code="HI-R1",
@@ -151,8 +147,7 @@ def test_household_goods_reports_exact(engine: Engine) -> None:
     )
     for state in ("packed", "loaded", "delivered"):
         engine.transition(ACTOR, "household_inventory_item", item["id"], state)
-    make(
-        engine,
+    seed(
         "household_storage_booking",
         household_move=move["id"],
         code="HB-R1",
