@@ -1,6 +1,6 @@
 """Outcome tests for the port_operations catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_port_operations import (
     port_moves,
@@ -112,9 +112,8 @@ def test_load_list_behaviour(behaviour) -> None:
     )
 
 
-def test_port_operations_reports_exact(engine: Engine) -> None:
-    call = make(
-        engine,
+def test_port_operations_reports_exact(engine: Engine, seed) -> None:
+    call = seed(
         "terminal_call",
         reference="TC-R1",
         vessel_name="MV Nile Star",
@@ -122,8 +121,7 @@ def test_port_operations_reports_exact(engine: Engine) -> None:
         moves=640,
         call_cents=950000,
     )
-    make(
-        engine,
+    seed(
         "terminal_charge",
         terminal_call=call["id"],
         reference="TCH-R1",
@@ -131,8 +129,7 @@ def test_port_operations_reports_exact(engine: Engine) -> None:
         amount_cents=18500,
         units=40,
     )
-    make(
-        engine,
+    seed(
         "terminal_charge",
         terminal_call=call["id"],
         reference="TCH-R2",
@@ -140,24 +137,21 @@ def test_port_operations_reports_exact(engine: Engine) -> None:
         amount_cents=9000,
         units=12,
     )
-    make(
-        engine,
+    seed(
         "discharge_list",
         terminal_call=call["id"],
         reference="DIS-R1",
         containers=320,
         handling_cents=720000,
     )
-    make(
-        engine,
+    seed(
         "load_list",
         terminal_call=call["id"],
         reference="LOD-R1",
         containers=300,
         handling_cents=675000,
     )
-    make(
-        engine,
+    seed(
         "stevedore_order",
         terminal_call=call["id"],
         reference="STV-R1",
