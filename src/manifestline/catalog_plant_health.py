@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 PLANT_HEALTH_CERTIFICATE_APPLICATION = declare(
-    "plant_health",
     "plant_health_certificate_application",
     "draft,submitted,inspection_booked,certified,rejected",
     "reference:text:r shipment:ref:shipment commodity:text:r botanical_name:text "
@@ -13,7 +12,6 @@ PLANT_HEALTH_CERTIFICATE_APPLICATION = declare(
     "inspection_booked>certified inspection_booked>rejected",
 )
 PHYTOSANITARY_INSPECTION = declare(
-    "plant_health",
     "phytosanitary_inspection",
     "scheduled,inspecting,passed,failed,retest",
     "plant_health_certificate_application:"
@@ -23,7 +21,6 @@ PHYTOSANITARY_INSPECTION = declare(
     "retest>passed retest>failed",
 )
 PEST_INTERCEPTION_RECORD = declare(
-    "plant_health",
     "pest_interception_record",
     "detected,identified,treated,released,destroyed",
     "phytosanitary_inspection:ref:phytosanitary_inspection:r reference:text:r "
@@ -33,7 +30,6 @@ PEST_INTERCEPTION_RECORD = declare(
     "treated>released treated>destroyed",
 )
 PLANT_TREATMENT_RECORD = declare(
-    "plant_health",
     "plant_treatment_record",
     "planned,in_progress,completed,failed",
     "plant_health_certificate_application:"
@@ -43,7 +39,6 @@ PLANT_TREATMENT_RECORD = declare(
     transitions="planned>in_progress in_progress>completed in_progress>failed",
 )
 GROWING_SITE_REGISTRATION = declare(
-    "plant_health",
     "growing_site_registration",
     "applied,under_audit,registered,suspended,withdrawn",
     "code:text:r site_name:text:r country:text:r crop:text:r "
@@ -53,7 +48,6 @@ GROWING_SITE_REGISTRATION = declare(
     "suspended>withdrawn",
 )
 PLANT_PASSPORT_ISSUANCE = declare(
-    "plant_health",
     "plant_passport_issuance",
     "prepared,issued,used,voided",
     "growing_site_registration:ref:growing_site_registration:r number:text:r "
@@ -61,7 +55,6 @@ PLANT_PASSPORT_ISSUANCE = declare(
     transitions="prepared>issued prepared>voided issued>used issued>voided",
 )
 WOOD_PACKAGING_MARK = declare(
-    "plant_health",
     "wood_packaging_mark",
     "applied,approved,active,suspended,expired",
     "code:text:r producer_name:text:r "
@@ -71,7 +64,6 @@ WOOD_PACKAGING_MARK = declare(
     "suspended>active suspended>expired",
 )
 PLANT_HEALTH_NONCOMPLIANCE = declare(
-    "plant_health",
     "plant_health_noncompliance",
     "issued,responding,corrected,closed,escalated",
     "plant_health_certificate_application:"
