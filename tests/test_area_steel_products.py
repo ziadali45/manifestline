@@ -1,6 +1,6 @@
 """Outcome tests for the steel_products catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_steel_products import REGISTRY
 
@@ -105,9 +105,8 @@ def test_steel_cutting_order_behaviour(behaviour) -> None:
     )
 
 
-def test_steel_products_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_steel_products_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "steel_shipment",
         reference="ST-R1",
         product_form="coil",
@@ -115,8 +114,7 @@ def test_steel_products_reports_exact(engine: Engine) -> None:
         weight_grams=2400000000,
         freight_cents=7200000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "steel_shipment",
         reference="ST-R2",
         product_form="rebar",
@@ -125,9 +123,8 @@ def test_steel_products_reports_exact(engine: Engine) -> None:
         freight_cents=1500000,
     )
     engine.transition(ACTOR, "steel_shipment", cancelled["id"], "cancelled")
-    make(engine, "steel_coil", steel_shipment=shipment["id"], code="COIL-R1")
-    claim = make(
-        engine,
+    seed("steel_coil", steel_shipment=shipment["id"], code="COIL-R1")
+    claim = seed(
         "rust_damage_claim",
         steel_shipment=shipment["id"],
         reference="RDC-R1",
@@ -136,8 +133,7 @@ def test_steel_products_reports_exact(engine: Engine) -> None:
     )
     for state in ("surveyed", "claimed", "settled"):
         engine.transition(ACTOR, "rust_damage_claim", claim["id"], state)
-    make(
-        engine,
+    seed(
         "steel_storage_lot",
         steel_shipment=shipment["id"],
         code="SSL-R1",
