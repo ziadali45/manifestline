@@ -1,6 +1,6 @@
 """Outcome tests for the packaging catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_packaging import crating_pipeline, pack_quality, packaging_material_stock
 
@@ -110,9 +110,9 @@ def test_pack_inspection_behaviour(behaviour) -> None:
     )
 
 
-def test_crating_pipeline_report(engine: Engine) -> None:
-    make(engine, "crating_order", crate_count=6, quoted_cents=252_000)
-    quoted = make(engine, "crating_order", crate_count=2, quoted_cents=90_000)
+def test_crating_pipeline_report(engine: Engine, seed) -> None:
+    seed("crating_order", crate_count=6, quoted_cents=252_000)
+    quoted = seed("crating_order", crate_count=2, quoted_cents=90_000)
     engine.transition(ACTOR, "crating_order", quoted["id"], "quoted")
     assert crating_pipeline(engine, ACTOR) == {
         "orders_by_state": {"requested": 1, "quoted": 1},
@@ -121,11 +121,11 @@ def test_crating_pipeline_report(engine: Engine) -> None:
     }
 
 
-def test_packaging_material_stock_report(engine: Engine) -> None:
-    make(engine, "packaging_material", unit="sheet", stock_count=210)
-    low = make(engine, "packaging_material", unit="roll", stock_count=35)
+def test_packaging_material_stock_report(engine: Engine, seed) -> None:
+    seed("packaging_material", unit="sheet", stock_count=210)
+    low = seed("packaging_material", unit="roll", stock_count=35)
     engine.transition(ACTOR, "packaging_material", low["id"], "low_stock")
-    make(engine, "packing_spec", material="plywood")
+    seed("packing_spec", material="plywood")
     assert packaging_material_stock(engine, ACTOR) == {
         "materials_by_state": {"in_stock": 1, "low_stock": 1},
         "stock_by_unit": {"sheet": 210, "roll": 35},
@@ -133,13 +133,13 @@ def test_packaging_material_stock_report(engine: Engine) -> None:
     }
 
 
-def test_pack_quality_report(engine: Engine) -> None:
-    order = make(engine, "crating_order")
-    make(engine, "pack_inspection", crating_order=order["id"], defects_count=1)
-    failed = make(engine, "pack_inspection", crating_order=order["id"], defects_count=4)
+def test_pack_quality_report(engine: Engine, seed) -> None:
+    order = seed("crating_order")
+    seed("pack_inspection", crating_order=order["id"], defects_count=1)
+    failed = seed("pack_inspection", crating_order=order["id"], defects_count=4)
     for target in ("inspected", "failed"):
         engine.transition(ACTOR, "pack_inspection", failed["id"], target)
-    make(engine, "packing_photo", crating_order=order["id"], stage="sealed")
+    seed("packing_photo", crating_order=order["id"], stage="sealed")
     assert pack_quality(engine, ACTOR) == {
         "inspections_by_state": {"scheduled": 1, "failed": 1},
         "defects": {"defects_count": 5},

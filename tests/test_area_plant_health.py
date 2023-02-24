@@ -1,6 +1,6 @@
 """Outcome tests for the plant_health catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_plant_health import REGISTRY
 
@@ -111,9 +111,8 @@ def test_plant_health_noncompliance_behaviour(behaviour) -> None:
     )
 
 
-def test_plant_health_reports_exact(engine: Engine) -> None:
-    app = make(
-        engine,
+def test_plant_health_reports_exact(engine: Engine, seed) -> None:
+    app = seed(
         "plant_health_certificate_application",
         reference="PHC-R1",
         commodity="fresh oranges",
@@ -122,8 +121,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
         quantity_grams=24000000,
         fee_cents=12000,
     )
-    other = make(
-        engine,
+    other = seed(
         "plant_health_certificate_application",
         reference="PHC-R2",
         commodity="fresh lemons",
@@ -133,8 +131,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
         fee_cents=9000,
     )
     engine.transition(ACTOR, "plant_health_certificate_application", other["id"], "submitted")
-    inspection = make(
-        engine,
+    inspection = seed(
         "phytosanitary_inspection",
         plant_health_certificate_application=app["id"],
         code="PHI-R1",
@@ -146,8 +143,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "phytosanitary_inspection", inspection["id"], "inspecting")
     engine.transition(ACTOR, "phytosanitary_inspection", inspection["id"], "passed")
-    site = make(
-        engine,
+    site = seed(
         "growing_site_registration",
         code="GSR-R1",
         site_name="Delta Citrus Farm",
@@ -155,8 +151,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
         crop="oranges",
     )
     engine.transition(ACTOR, "growing_site_registration", site["id"], "under_audit")
-    treatment = make(
-        engine,
+    treatment = seed(
         "plant_treatment_record",
         plant_health_certificate_application=app["id"],
         reference="PTR-R1",
@@ -165,8 +160,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "plant_treatment_record", treatment["id"], "in_progress")
     engine.transition(ACTOR, "plant_treatment_record", treatment["id"], "completed")
-    failed = make(
-        engine,
+    failed = seed(
         "plant_treatment_record",
         plant_health_certificate_application=app["id"],
         reference="PTR-R2",
@@ -175,8 +169,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "plant_treatment_record", failed["id"], "in_progress")
     engine.transition(ACTOR, "plant_treatment_record", failed["id"], "failed")
-    interception = make(
-        engine,
+    interception = seed(
         "pest_interception_record",
         phytosanitary_inspection=inspection["id"],
         reference="PIR-R1",
@@ -187,8 +180,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "pest_interception_record", interception["id"], "identified")
     engine.transition(ACTOR, "pest_interception_record", interception["id"], "treated")
-    passport = make(
-        engine,
+    passport = seed(
         "plant_passport_issuance",
         growing_site_registration=site["id"],
         number="PP-R1",
@@ -197,8 +189,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
         fee_cents=6000,
     )
     engine.transition(ACTOR, "plant_passport_issuance", passport["id"], "issued")
-    voided = make(
-        engine,
+    voided = seed(
         "plant_passport_issuance",
         growing_site_registration=site["id"],
         number="PP-R2",
@@ -207,8 +198,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
         fee_cents=77700,
     )
     engine.transition(ACTOR, "plant_passport_issuance", voided["id"], "voided")
-    mark = make(
-        engine,
+    mark = seed(
         "wood_packaging_mark",
         code="WPM-R1",
         producer_name="Delta Timber Co",
@@ -219,8 +209,7 @@ def test_plant_health_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "wood_packaging_mark", mark["id"], "approved")
     engine.transition(ACTOR, "wood_packaging_mark", mark["id"], "active")
-    make(
-        engine,
+    seed(
         "plant_health_noncompliance",
         plant_health_certificate_application=app["id"],
         reference="PHN-R1",
