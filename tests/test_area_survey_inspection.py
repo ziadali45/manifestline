@@ -1,6 +1,6 @@
 """Outcome tests for the survey_inspection catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_survey_inspection import survey_damage_mix, survey_fees, survey_pipeline
 
@@ -102,12 +102,11 @@ def test_condition_report_behaviour(behaviour) -> None:
     )
 
 
-def test_survey_pipeline_report(engine: Engine) -> None:
-    instructed = make(engine, "cargo_survey")
-    scheduled = make(engine, "cargo_survey")
+def test_survey_pipeline_report(engine: Engine, seed) -> None:
+    instructed = seed("cargo_survey")
+    scheduled = seed("cargo_survey")
     engine.transition(ACTOR, "cargo_survey", scheduled["id"], "scheduled")
-    make(
-        engine,
+    seed(
         "survey_fee",
         cargo_survey=instructed["id"],
         basis="fixed",
@@ -119,18 +118,16 @@ def test_survey_pipeline_report(engine: Engine) -> None:
     }
 
 
-def test_survey_damage_mix_report(engine: Engine) -> None:
-    survey = make(engine, "cargo_survey")
-    make(engine, "damage_photo", cargo_survey=survey["id"], damage_kind="torn")
-    make(engine, "damage_photo", cargo_survey=survey["id"], damage_kind="wet")
-    make(
-        engine,
+def test_survey_damage_mix_report(engine: Engine, seed) -> None:
+    survey = seed("cargo_survey")
+    seed("damage_photo", cargo_survey=survey["id"], damage_kind="torn")
+    seed("damage_photo", cargo_survey=survey["id"], damage_kind="wet")
+    seed(
         "cargo_survey_report",
         cargo_survey=survey["id"],
         recommendation="accept_with_remarks",
     )
-    make(
-        engine,
+    seed(
         "quantity_survey",
         cargo_survey=survey["id"],
         expected_count=1_200,
@@ -148,14 +145,14 @@ def test_survey_damage_mix_report(engine: Engine) -> None:
     }
 
 
-def test_survey_fees_report(engine: Engine) -> None:
-    survey = make(engine, "cargo_survey")
-    make(engine, "survey_fee", cargo_survey=survey["id"], amount_cents=95_000)
-    paid = make(engine, "survey_fee", cargo_survey=survey["id"], amount_cents=40_000)
+def test_survey_fees_report(engine: Engine, seed) -> None:
+    survey = seed("cargo_survey")
+    seed("survey_fee", cargo_survey=survey["id"], amount_cents=95_000)
+    paid = seed("survey_fee", cargo_survey=survey["id"], amount_cents=40_000)
     for target in ("agreed", "invoiced", "paid"):
         engine.transition(ACTOR, "survey_fee", paid["id"], target)
-    make(engine, "draft_survey", fee_cents=140_000)
-    make(engine, "condition_report", cargo_survey=survey["id"], condition="worn")
+    seed("draft_survey", fee_cents=140_000)
+    seed("condition_report", cargo_survey=survey["id"], condition="worn")
     assert survey_fees(engine, ACTOR) == {
         "fees_by_state_cents": {"quoted": 95_000, "paid": 40_000},
         "draft_survey_fees_cents": 140_000,

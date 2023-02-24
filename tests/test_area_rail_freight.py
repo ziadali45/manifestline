@@ -1,6 +1,6 @@
 """Outcome tests for the rail_freight catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_rail_freight import (
     rail_delay_costs,
@@ -114,9 +114,8 @@ def test_intermodal_transfer_behaviour(behaviour) -> None:
     )
 
 
-def test_rail_freight_reports_exact(engine: Engine) -> None:
-    consignment = make(
-        engine,
+def test_rail_freight_reports_exact(engine: Engine, seed) -> None:
+    consignment = seed(
         "rail_consignment",
         reference="RC-R1",
         origin_station="Alexandria",
@@ -124,8 +123,7 @@ def test_rail_freight_reports_exact(engine: Engine) -> None:
         wagons=12,
         freight_cents=1800000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "rail_consignment",
         reference="RC-R2",
         origin_station="Cairo",
@@ -134,8 +132,7 @@ def test_rail_freight_reports_exact(engine: Engine) -> None:
         freight_cents=200000,
     )
     engine.transition(ACTOR, "rail_consignment", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "rail_delay",
         rail_consignment=consignment["id"],
         reference="RD-R1",

@@ -1,11 +1,10 @@
 """Outcome tests for the staffing catalogue area."""
 
-from conftest import ACTOR, make, refuses
+from conftest import ACTOR, refuses
 
 
-def test_staff_member_behaviour(engine) -> None:
-    row = make(
-        engine,
+def test_staff_member_behaviour(engine, seed) -> None:
+    row = seed(
         "staff_member",
         code="operator",
         name="Operator Admin",

@@ -1,6 +1,6 @@
 """Outcome tests for the reefer catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_reefer import (
     reefer_freight_by_commodity,
@@ -112,17 +112,15 @@ def test_genset_assignment_behaviour(behaviour) -> None:
     )
 
 
-def test_reefer_reports_exact(engine: Engine) -> None:
-    booking = make(
-        engine,
+def test_reefer_reports_exact(engine: Engine, seed) -> None:
+    booking = seed(
         "reefer_booking",
         reference="RB-R1",
         commodity="frozen peas",
         setpoint_celsius="-18.0",
         freight_cents=420000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "reefer_booking",
         reference="RB-R2",
         commodity="citrus",
@@ -130,8 +128,7 @@ def test_reefer_reports_exact(engine: Engine) -> None:
         freight_cents=100000,
     )
     engine.transition(ACTOR, "reefer_booking", cancelled["id"], "cancelled")
-    alarm = make(
-        engine,
+    alarm = seed(
         "reefer_alarm",
         reefer_booking=booking["id"],
         code="AL-R1",
@@ -142,8 +139,7 @@ def test_reefer_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "reefer_alarm", alarm["id"], "acknowledged")
     engine.transition(ACTOR, "reefer_alarm", alarm["id"], "cleared")
-    make(
-        engine,
+    seed(
         "cold_chain_breach",
         reefer_booking=booking["id"],
         reference="CCB-R1",

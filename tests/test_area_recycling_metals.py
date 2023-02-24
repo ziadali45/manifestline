@@ -1,6 +1,6 @@
 """Outcome tests for the recycling_metals catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_recycling_metals import REGISTRY
 
@@ -112,9 +112,8 @@ def test_metal_export_licence_check_behaviour(behaviour) -> None:
     )
 
 
-def test_recycling_metals_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_recycling_metals_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "recycled_metal_shipment",
         reference="RM-R1",
         metal="copper",
@@ -122,8 +121,7 @@ def test_recycling_metals_reports_exact(engine: Engine) -> None:
         bale_count=42,
         freight_cents=530000,
     )
-    rejected = make(
-        engine,
+    rejected = seed(
         "recycled_metal_shipment",
         reference="RM-R2",
         metal="aluminium",
@@ -132,8 +130,7 @@ def test_recycling_metals_reports_exact(engine: Engine) -> None:
         freight_cents=310000,
     )
     engine.transition(ACTOR, "recycled_metal_shipment", rejected["id"], "rejected")
-    assay = make(
-        engine,
+    assay = seed(
         "metal_assay_certificate",
         recycled_metal_shipment=shipment["id"],
         code="MA-R1",
@@ -143,8 +140,7 @@ def test_recycling_metals_reports_exact(engine: Engine) -> None:
     )
     for state in ("assaying", "certified"):
         engine.transition(ACTOR, "metal_assay_certificate", assay["id"], state)
-    make(
-        engine,
+    seed(
         "metal_contamination_claim",
         recycled_metal_shipment=shipment["id"],
         code="MC-R1",
