@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 VALUABLE_SHIPMENT = declare(
-    "valuables",
     "valuable_shipment",
     "booked,sealed,in_transit,delivered,cancelled",
     "reference:text:r shipment:ref:shipment origin_vault:text:r "
@@ -13,7 +12,6 @@ VALUABLE_SHIPMENT = declare(
     transitions="booked>sealed booked>cancelled sealed>in_transit in_transit>delivered",
 )
 VALUABLE_PARCEL = declare(
-    "valuables",
     "valuable_parcel",
     "registered,sealed,in_transit,delivered,held",
     "valuable_shipment:ref:valuable_shipment:r code:text:r contents:text:r "
@@ -22,7 +20,6 @@ VALUABLE_PARCEL = declare(
     "held>delivered",
 )
 VAULT_DEPOSIT_RECORD = declare(
-    "valuables",
     "vault_deposit_record",
     "expected,received,stored,released,audited",
     "valuable_shipment:ref:valuable_shipment:r code:text:r vault_name:text:r "
@@ -30,7 +27,6 @@ VAULT_DEPOSIT_RECORD = declare(
     transitions="expected>received received>stored stored>released stored>audited audited>stored",
 )
 ARMORED_VEHICLE_RUN = declare(
-    "valuables",
     "armored_vehicle_run",
     "scheduled,loaded,en_route,arrived,closed",
     "valuable_shipment:ref:valuable_shipment:r code:text:r "
@@ -39,7 +35,6 @@ ARMORED_VEHICLE_RUN = declare(
     transitions="scheduled>loaded loaded>en_route en_route>arrived arrived>closed",
 )
 VALUABLE_ESCORT_ASSIGNMENT = declare(
-    "valuables",
     "valuable_escort_assignment",
     "assigned,briefed,escorting,handed_over,closed",
     "valuable_shipment:ref:valuable_shipment:r code:text:r "
@@ -48,7 +43,6 @@ VALUABLE_ESCORT_ASSIGNMENT = declare(
     transitions="assigned>briefed briefed>escorting escorting>handed_over handed_over>closed",
 )
 BULLION_BAR_RECORD = declare(
-    "valuables",
     "bullion_bar_record",
     "registered,assayed,sealed,shipped,delivered",
     "valuable_parcel:ref:valuable_parcel:r code:text:r "
@@ -57,7 +51,6 @@ BULLION_BAR_RECORD = declare(
     transitions="registered>assayed assayed>sealed sealed>shipped shipped>delivered",
 )
 VALUABLE_SEAL_CHECK = declare(
-    "valuables",
     "valuable_seal_check",
     "scheduled,checking,intact,broken,closed",
     "valuable_parcel:ref:valuable_parcel:r code:text:r checker:text:r "
@@ -65,7 +58,6 @@ VALUABLE_SEAL_CHECK = declare(
     transitions="scheduled>checking checking>intact checking>broken intact>closed broken>closed",
 )
 VALUABLE_INSURANCE_COVER = declare(
-    "valuables",
     "valuable_insurance_cover",
     "drafted,bound,active,claim_open,expired",
     "valuable_shipment:ref:valuable_shipment:r code:text:r "
