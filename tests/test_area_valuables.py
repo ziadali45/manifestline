@@ -1,6 +1,6 @@
 """Outcome tests for the valuables catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_valuables import REGISTRY
 
@@ -106,9 +106,8 @@ def test_valuable_insurance_cover_behaviour(behaviour) -> None:
     )
 
 
-def test_valuables_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_valuables_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "valuable_shipment",
         reference="VS-R1",
         origin_vault="Cairo vault 1",
@@ -117,8 +116,7 @@ def test_valuables_reports_exact(engine: Engine) -> None:
         parcel_count=6,
         freight_cents=950000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "valuable_shipment",
         reference="VS-R2",
         origin_vault="Cairo vault 1",
@@ -128,8 +126,7 @@ def test_valuables_reports_exact(engine: Engine) -> None:
         freight_cents=400000,
     )
     engine.transition(ACTOR, "valuable_shipment", cancelled["id"], "cancelled")
-    parcel = make(
-        engine,
+    parcel = seed(
         "valuable_parcel",
         valuable_shipment=shipment["id"],
         code="VP-R1",
@@ -139,16 +136,14 @@ def test_valuables_reports_exact(engine: Engine) -> None:
     )
     for state in ("sealed", "in_transit", "delivered"):
         engine.transition(ACTOR, "valuable_parcel", parcel["id"], state)
-    make(
-        engine,
+    seed(
         "valuable_seal_check",
         valuable_parcel=parcel["id"],
         code="VK-R1",
         checker="T. Frei",
         seal_number="SL-8841",
     )
-    make(
-        engine,
+    seed(
         "vault_deposit_record",
         valuable_shipment=shipment["id"],
         code="VD-R1",

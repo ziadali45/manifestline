@@ -1,6 +1,6 @@
 """Outcome tests for the timber_forest catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_timber_forest import REGISTRY
 
@@ -111,9 +111,8 @@ def test_log_yard_receipt_behaviour(behaviour) -> None:
     )
 
 
-def test_timber_forest_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_timber_forest_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "timber_shipment",
         reference="TS-R1",
         species="pine",
@@ -121,8 +120,7 @@ def test_timber_forest_reports_exact(engine: Engine) -> None:
         log_count=840,
         freight_cents=420000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "timber_shipment",
         reference="TS-R2",
         species="oak",
@@ -131,8 +129,7 @@ def test_timber_forest_reports_exact(engine: Engine) -> None:
         freight_cents=100000,
     )
     engine.transition(ACTOR, "timber_shipment", cancelled["id"], "cancelled")
-    permit = make(
-        engine,
+    permit = seed(
         "harvest_permit",
         timber_shipment=shipment["id"],
         reference="HP-R1",
@@ -142,8 +139,7 @@ def test_timber_forest_reports_exact(engine: Engine) -> None:
         fee_cents=15000,
     )
     engine.transition(ACTOR, "harvest_permit", permit["id"], "approved")
-    make(
-        engine,
+    seed(
         "timber_grading_report",
         timber_shipment=shipment["id"],
         code="TG-R1",

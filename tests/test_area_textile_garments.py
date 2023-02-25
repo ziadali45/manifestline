@@ -1,6 +1,6 @@
 """Outcome tests for the textile_garments catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_textile_garments import REGISTRY
 
@@ -112,9 +112,8 @@ def test_garment_distribution_plan_behaviour(behaviour) -> None:
     )
 
 
-def test_textile_garments_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_textile_garments_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "garment_shipment",
         reference="GS-R1",
         brand="Nile Apparel",
@@ -122,8 +121,7 @@ def test_textile_garments_reports_exact(engine: Engine) -> None:
         carton_count=420,
         freight_cents=500000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "garment_shipment",
         reference="GS-R2",
         brand="Nile Apparel",
@@ -132,8 +130,7 @@ def test_textile_garments_reports_exact(engine: Engine) -> None:
         freight_cents=200000,
     )
     engine.transition(ACTOR, "garment_shipment", cancelled["id"], "cancelled")
-    rework = make(
-        engine,
+    rework = seed(
         "garment_rework_order",
         garment_shipment=shipment["id"],
         code="GRO-R1",
@@ -143,8 +140,7 @@ def test_textile_garments_reports_exact(engine: Engine) -> None:
     )
     for state in ("approved", "reworking", "completed"):
         engine.transition(ACTOR, "garment_rework_order", rework["id"], state)
-    make(
-        engine,
+    seed(
         "garment_inspection",
         garment_shipment=shipment["id"],
         code="GI-R1",
