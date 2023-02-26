@@ -3,7 +3,6 @@
 from manifestline.declarations import declare
 
 WASTE_SHIPMENT = declare(
-    "waste_shipments",
     "waste_shipment",
     "planned,collected,in_transit,delivered,rejected,returned",
     "reference:text:r shipment:ref:shipment waste_stream:text:r "
@@ -14,7 +13,6 @@ WASTE_SHIPMENT = declare(
     "in_transit>delivered in_transit>returned returned>collected",
 )
 WASTE_TRANSFER_NOTE = declare(
-    "waste_shipments",
     "waste_transfer_note",
     "drafted,issued,signed,archived,voided",
     "waste_shipment:ref:waste_shipment:r code:text:r producer_name:text:r "
@@ -22,7 +20,6 @@ WASTE_TRANSFER_NOTE = declare(
     transitions="drafted>issued drafted>voided issued>signed signed>archived",
 )
 HAZARDOUS_WASTE_CONSIGNMENT = declare(
-    "waste_shipments",
     "hazardous_waste_consignment",
     "prepared,declared,accepted,disposed,rejected",
     "waste_shipment:ref:waste_shipment:r code:text:r "
@@ -31,7 +28,6 @@ HAZARDOUS_WASTE_CONSIGNMENT = declare(
     transitions="prepared>declared declared>accepted declared>rejected accepted>disposed",
 )
 RECYCLING_FACILITY_RECEIPT = declare(
-    "waste_shipments",
     "recycling_facility_receipt",
     "expected,received,processed,closed",
     "waste_shipment:ref:waste_shipment:r code:text:r facility_name:text:r "
@@ -40,7 +36,6 @@ RECYCLING_FACILITY_RECEIPT = declare(
     transitions="expected>received received>processed processed>closed",
 )
 WASTE_BROKER_REGISTRATION = declare(
-    "waste_shipments",
     "waste_broker_registration",
     "applied,registered,refused,suspended,expired",
     "code:text:r broker_name:text:r country:text bond_cents:cents "
@@ -49,7 +44,6 @@ WASTE_BROKER_REGISTRATION = declare(
     "registered>expired suspended>registered",
 )
 LANDFILL_DISPOSAL_TICKET = declare(
-    "waste_shipments",
     "landfill_disposal_ticket",
     "issued,weighed,buried,closed",
     "waste_shipment:ref:waste_shipment:r code:text:r landfill_name:text:r "
@@ -57,7 +51,6 @@ LANDFILL_DISPOSAL_TICKET = declare(
     transitions="issued>weighed weighed>buried buried>closed",
 )
 WASTE_REJECTION_NOTICE = declare(
-    "waste_shipments",
     "waste_rejection_notice",
     "raised,notified,returned,closed",
     "waste_shipment:ref:waste_shipment:r reference:text:r reason:text:r "
@@ -65,7 +58,6 @@ WASTE_REJECTION_NOTICE = declare(
     transitions="raised>notified notified>returned returned>closed notified>closed",
 )
 SCRAP_METAL_LOT = declare(
-    "waste_shipments",
     "scrap_metal_lot",
     "received,graded,sold,shipped",
     "code:text:r metal_type:text:r lot_grams:grams:r purity_bp:bp sale_cents:cents graded_on:date",
