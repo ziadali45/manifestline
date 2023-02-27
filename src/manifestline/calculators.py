@@ -7,9 +7,10 @@ guard test fails if a helper is added without wiring.
 
 from __future__ import annotations
 
-from manifestline import calculators_freight as _operations
+from manifestline import calculators_freight as _freight
 from manifestline import calculators_practice as _practice
-from manifestline import calculators_services as _trade
+from manifestline import calculators_services as _services
+from manifestline import calculators_trade as _trade
 from manifestline.calc_common import Calculator
 from manifestline.calc_common import calc as _calc
 from manifestline.errors import refuse
@@ -193,10 +194,11 @@ def run(name: str, values: dict[str, int]) -> int | list[int] | None:
     return calculator.func(*(values[param] for param in calculator.params))
 
 
-REGISTRY.update(_operations.REGISTRY)
+REGISTRY.update(_freight.REGISTRY)
 
 
 REGISTRY.update(
-    {name: _calc(name, desc, params, func) for name, desc, params, func in _trade.FUNCTIONS}
+    {name: _calc(name, desc, params, func) for name, desc, params, func in _services.FUNCTIONS}
 )
 REGISTRY.update(_practice.REGISTRY)
+REGISTRY.update(_trade.REGISTRY)
