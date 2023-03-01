@@ -1,6 +1,6 @@
 """Outcome tests for the chemical_logistics catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_chemical_logistics import REGISTRY
 
@@ -110,9 +110,8 @@ def test_sample_retention_record_behaviour(behaviour) -> None:
     )
 
 
-def test_chemical_logistics_reports_exact(engine: Engine) -> None:
-    main = make(
-        engine,
+def test_chemical_logistics_reports_exact(engine: Engine, seed) -> None:
+    main = seed(
         "chemical_shipment",
         reference="CHM-R1",
         product_name="sodium hydroxide flakes",
@@ -120,8 +119,7 @@ def test_chemical_logistics_reports_exact(engine: Engine) -> None:
         drum_count=96,
         freight_cents=640000,
     )
-    excluded = make(
-        engine,
+    excluded = seed(
         "chemical_shipment",
         reference="CHM-R2",
         product_name="industrial solvent",
@@ -130,8 +128,7 @@ def test_chemical_logistics_reports_exact(engine: Engine) -> None:
         freight_cents=290000,
     )
     engine.transition(ACTOR, "chemical_shipment", excluded["id"], "rejected")
-    child = make(
-        engine,
+    child = seed(
         "chemical_spill_response",
         chemical_shipment=main["id"],
         reference="CSR-R1",
@@ -140,9 +137,7 @@ def test_chemical_logistics_reports_exact(engine: Engine) -> None:
     )
     for state in ("containing", "cleaned", "closed"):
         engine.transition(ACTOR, "chemical_spill_response", child["id"], state)
-    make(
-        engine, "ibc_reconditioning_order", code="IBC-R1", ibc_serial="IBC-4471", cost_cents=115000
-    )
+    seed("ibc_reconditioning_order", code="IBC-R1", ibc_serial="IBC-4471", cost_cents=115000)
     assert REGISTRY["chemical-logistics-pipeline"](engine, ACTOR) == {
         "shipments_by_state": {"planned": 1, "rejected": 1},
         "spill_responses_by_state": {"closed": 1},

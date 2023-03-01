@@ -1,6 +1,6 @@
 """Outcome tests for the cross_border_parcels catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_cross_border_parcels import REGISTRY
 
@@ -108,9 +108,8 @@ def test_parcel_linehaul_manifest_behaviour(behaviour) -> None:
     )
 
 
-def test_cross_border_parcels_reports_exact(engine: Engine) -> None:
-    parcel = make(
-        engine,
+def test_cross_border_parcels_reports_exact(engine: Engine, seed) -> None:
+    parcel = seed(
         "cross_border_parcel",
         reference="CBP-R1",
         origin_country="EG",
@@ -119,8 +118,7 @@ def test_cross_border_parcels_reports_exact(engine: Engine) -> None:
         weight_grams=2400,
         postage_cents=6850,
     )
-    returned = make(
-        engine,
+    returned = seed(
         "cross_border_parcel",
         reference="CBP-R2",
         origin_country="EG",
@@ -131,24 +129,21 @@ def test_cross_border_parcels_reports_exact(engine: Engine) -> None:
     )
     for state in ("exported", "in_transit", "out_for_delivery", "returned"):
         engine.transition(ACTOR, "cross_border_parcel", returned["id"], state)
-    declaration = make(
-        engine,
+    declaration = seed(
         "parcel_customs_declaration",
         cross_border_parcel=parcel["id"],
         code="PCD-R1",
         contents="cotton garments",
         declared_value_cents=42000,
     )
-    make(
-        engine,
+    seed(
         "parcel_duty_payment",
         parcel_customs_declaration=declaration["id"],
         reference="PDP-R1",
         payer="recipient",
         amount_cents=5040,
     )
-    parcel_return = make(
-        engine,
+    parcel_return = seed(
         "parcel_return_shipment",
         cross_border_parcel=parcel["id"],
         reference="PRS-R1",
