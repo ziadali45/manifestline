@@ -11,6 +11,7 @@ from datetime import date
 from typing import Any
 
 from manifestline import checks_exceptions as _exceptions
+from manifestline import checks_lanes as _lanes
 from manifestline import checks_operations as _operations
 from manifestline import checks_practice as _practice
 from manifestline import checks_quality as _quality
@@ -240,5 +241,5 @@ def run_all(engine: Engine, actor: str, *, today: date) -> list[dict[str, Any]]:
     return findings
 
 
-for _module in (_operations, _trade, _quality, _exceptions, _practice):
+for _module in (_operations, _trade, _quality, _exceptions, _practice, _lanes):
     REGISTRY.update(_module.REGISTRY)
