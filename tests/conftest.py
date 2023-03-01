@@ -188,6 +188,12 @@ CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country=
 
 
 @pytest.fixture()
+def seed(engine: Engine):
+    """make() bound to the test engine, for seeding report rows."""
+    return partial(make, engine)
+
+
+@pytest.fixture()
 def behaviour(engine: Engine):
     """assert_behaviour bound to the test engine."""
     return partial(assert_behaviour, engine)

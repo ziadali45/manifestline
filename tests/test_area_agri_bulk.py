@@ -1,6 +1,6 @@
 """Outcome tests for the agri_bulk catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_agri_bulk import REGISTRY
 
@@ -110,9 +110,8 @@ def test_bulk_discharge_record_behaviour(behaviour) -> None:
     )
 
 
-def test_agri_bulk_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_agri_bulk_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "agri_bulk_shipment",
         reference="AB-R1",
         commodity="milling wheat",
@@ -120,8 +119,7 @@ def test_agri_bulk_reports_exact(engine: Engine) -> None:
         quantity_grams=25000000000,
         freight_cents=18000000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "agri_bulk_shipment",
         reference="AB-R2",
         commodity="soybeans",
@@ -130,8 +128,7 @@ def test_agri_bulk_reports_exact(engine: Engine) -> None:
         freight_cents=7000000,
     )
     engine.transition(ACTOR, "agri_bulk_shipment", cancelled["id"], "cancelled")
-    discharge = make(
-        engine,
+    discharge = seed(
         "bulk_discharge_record",
         agri_bulk_shipment=shipment["id"],
         code="BDR-R1",
@@ -141,8 +138,7 @@ def test_agri_bulk_reports_exact(engine: Engine) -> None:
     )
     for state in ("discharging", "completed", "closed"):
         engine.transition(ACTOR, "bulk_discharge_record", discharge["id"], state)
-    make(
-        engine,
+    seed(
         "grain_silo_lot",
         agri_bulk_shipment=shipment["id"],
         code="GSL-R1",
