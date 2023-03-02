@@ -1,6 +1,6 @@
 """Outcome tests for the gas_cargo catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_gas_cargo import REGISTRY
 
@@ -108,9 +108,8 @@ def test_gas_supply_nomination_behaviour(behaviour) -> None:
     )
 
 
-def test_gas_cargo_reports_exact(engine: Engine) -> None:
-    main = make(
-        engine,
+def test_gas_cargo_reports_exact(engine: Engine, seed) -> None:
+    main = seed(
         "gas_cargo_shipment",
         reference="GAS-R1",
         gas_name="liquefied petroleum gas",
@@ -118,8 +117,7 @@ def test_gas_cargo_reports_exact(engine: Engine) -> None:
         cylinder_count=240,
         freight_cents=920000,
     )
-    excluded = make(
-        engine,
+    excluded = seed(
         "gas_cargo_shipment",
         reference="GAS-R2",
         gas_name="liquefied natural gas",
@@ -128,8 +126,7 @@ def test_gas_cargo_reports_exact(engine: Engine) -> None:
         freight_cents=410000,
     )
     engine.transition(ACTOR, "gas_cargo_shipment", excluded["id"], "cancelled")
-    child = make(
-        engine,
+    child = seed(
         "boil_off_record",
         gas_cargo_shipment=main["id"],
         code="BOR-R1",
@@ -138,8 +135,7 @@ def test_gas_cargo_reports_exact(engine: Engine) -> None:
     )
     for state in ("assessed", "claimed", "closed"):
         engine.transition(ACTOR, "boil_off_record", child["id"], state)
-    make(
-        engine,
+    seed(
         "gas_cylinder_batch",
         gas_cargo_shipment=main["id"],
         code="GCB-R1",

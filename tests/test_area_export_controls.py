@@ -1,6 +1,6 @@
 """Outcome tests for the export_controls catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_export_controls import (
     controlled_goods_exposure,
@@ -110,16 +110,14 @@ def test_control_classification_behaviour(behaviour) -> None:
     )
 
 
-def test_export_licence_position_report(engine: Engine) -> None:
-    make(
-        engine,
+def test_export_licence_position_report(engine: Engine, seed) -> None:
+    seed(
         "export_licence",
         licence_kind="individual",
         value_cap_cents=48_500_000,
         quantity_cap=4,
     )
-    granted = make(
-        engine,
+    granted = seed(
         "export_licence",
         licence_kind="general",
         value_cap_cents=10_000_000,
@@ -134,13 +132,12 @@ def test_export_licence_position_report(engine: Engine) -> None:
     }
 
 
-def test_controlled_goods_exposure_report(engine: Engine) -> None:
-    identified = make(engine, "controlled_goods", value_cents=24_250_000)
-    held = make(engine, "controlled_goods", value_cents=7_500_000)
+def test_controlled_goods_exposure_report(engine: Engine, seed) -> None:
+    identified = seed("controlled_goods", value_cents=24_250_000)
+    held = seed("controlled_goods", value_cents=7_500_000)
     for target in ("classified", "held"):
         engine.transition(ACTOR, "controlled_goods", held["id"], target)
-    make(
-        engine,
+    seed(
         "control_classification",
         controlled_goods=identified["id"],
         regime="wassenaar",
@@ -152,13 +149,12 @@ def test_controlled_goods_exposure_report(engine: Engine) -> None:
     }
 
 
-def test_screening_overrides_report(engine: Engine) -> None:
-    make(engine, "screening_override")
-    make(engine, "restricted_party_record", list_source="entity_list")
-    make(engine, "restricted_party_record", list_source="sanctions")
-    licence = make(engine, "export_licence")
-    make(
-        engine,
+def test_screening_overrides_report(engine: Engine, seed) -> None:
+    seed("screening_override")
+    seed("restricted_party_record", list_source="entity_list")
+    seed("restricted_party_record", list_source="sanctions")
+    licence = seed("export_licence")
+    seed(
         "licence_condition",
         export_licence=licence["id"],
         condition_kind="reporting",

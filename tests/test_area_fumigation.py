@@ -1,6 +1,6 @@
 """Outcome tests for the fumigation catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_fumigation import (
     fumigation_pipeline,
@@ -108,9 +108,9 @@ def test_fumigation_invoice_behaviour(behaviour) -> None:
     )
 
 
-def test_fumigation_pipeline_report(engine: Engine) -> None:
-    make(engine, "fumigation_order", fumigant="phosphine", quoted_cents=48_000)
-    scheduled = make(engine, "fumigation_order", fumigant="heat", quoted_cents=62_000)
+def test_fumigation_pipeline_report(engine: Engine, seed) -> None:
+    seed("fumigation_order", fumigant="phosphine", quoted_cents=48_000)
+    scheduled = seed("fumigation_order", fumigant="heat", quoted_cents=62_000)
     engine.transition(ACTOR, "fumigation_order", scheduled["id"], "scheduled")
     assert fumigation_pipeline(engine, ACTOR) == {
         "orders_by_state": {"booked": 1, "scheduled": 1},
@@ -118,12 +118,11 @@ def test_fumigation_pipeline_report(engine: Engine) -> None:
     }
 
 
-def test_treatment_compliance_report(engine: Engine) -> None:
-    order = make(engine, "fumigation_order")
-    make(engine, "treatment_certificate", fumigation_order=order["id"])
-    make(engine, "gas_reading", fumigation_order=order["id"], reading_ppm=850)
-    make(
-        engine,
+def test_treatment_compliance_report(engine: Engine, seed) -> None:
+    order = seed("fumigation_order")
+    seed("treatment_certificate", fumigation_order=order["id"])
+    seed("gas_reading", fumigation_order=order["id"], reading_ppm=850)
+    seed(
         "reinspection",
         fumigation_order=order["id"],
         reason="certificate_query",
@@ -135,18 +134,16 @@ def test_treatment_compliance_report(engine: Engine) -> None:
     }
 
 
-def test_fumigation_revenue_report(engine: Engine) -> None:
-    order = make(engine, "fumigation_order")
-    make(
-        engine,
+def test_fumigation_revenue_report(engine: Engine, seed) -> None:
+    order = seed("fumigation_order")
+    seed(
         "fumigation_invoice",
         fumigation_order=order["id"],
         amount_cents=55_500,
         gas_cost_cents=19_500,
         labour_cents=28_500,
     )
-    paid = make(
-        engine,
+    paid = seed(
         "fumigation_invoice",
         fumigation_order=order["id"],
         amount_cents=30_000,
@@ -155,7 +152,7 @@ def test_fumigation_revenue_report(engine: Engine) -> None:
     )
     for target in ("issued", "paid"):
         engine.transition(ACTOR, "fumigation_invoice", paid["id"], target)
-    make(engine, "phytosanitary_cert", fee_cents=12_000)
+    seed("phytosanitary_cert", fee_cents=12_000)
     assert fumigation_revenue(engine, ACTOR) == {
         "invoiced_by_state_cents": {"draft": 55_500, "paid": 30_000},
         "costs": {"gas_cost_cents": 29_500, "labour_cents": 43_500},

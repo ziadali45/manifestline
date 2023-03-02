@@ -1,6 +1,6 @@
 """Outcome tests for the fresh_produce catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_fresh_produce import REGISTRY
 
@@ -108,16 +108,13 @@ def test_produce_dispatch_note_behaviour(behaviour) -> None:
     )
 
 
-def test_fresh_produce_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine, "produce_shipment", reference="PS-R1", commodity="mango", freight_cents=380000
-    )
-    cancelled = make(
-        engine, "produce_shipment", reference="PS-R2", commodity="avocado", freight_cents=90000
+def test_fresh_produce_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed("produce_shipment", reference="PS-R1", commodity="mango", freight_cents=380000)
+    cancelled = seed(
+        "produce_shipment", reference="PS-R2", commodity="avocado", freight_cents=90000
     )
     engine.transition(ACTOR, "produce_shipment", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "produce_harvest_lot",
         produce_shipment=shipment["id"],
         code="PHL-R1",
@@ -125,8 +122,7 @@ def test_fresh_produce_reports_exact(engine: Engine) -> None:
         harvested_on="2027-03-01",
         crate_count=1200,
     )
-    claim = make(
-        engine,
+    claim = seed(
         "produce_quality_claim",
         produce_shipment=shipment["id"],
         reference="PQC-R1",
@@ -136,8 +132,7 @@ def test_fresh_produce_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "produce_quality_claim", claim["id"], "investigating")
     engine.transition(ACTOR, "produce_quality_claim", claim["id"], "settled")
-    make(
-        engine,
+    seed(
         "packhouse_grading_record",
         produce_shipment=shipment["id"],
         code="PGR-R1",

@@ -1,6 +1,6 @@
 """Outcome tests for the exhibition_freight catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_exhibition_freight import REGISTRY
 
@@ -110,9 +110,8 @@ def test_stand_installation_order_behaviour(behaviour) -> None:
     )
 
 
-def test_exhibition_freight_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_exhibition_freight_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "exhibition_shipment",
         reference="EXS-R1",
         exhibitor_name="Atlas Machinery",
@@ -120,8 +119,7 @@ def test_exhibition_freight_reports_exact(engine: Engine) -> None:
         venue_city="Hanover",
         freight_cents=640000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "exhibition_shipment",
         reference="EXS-R2",
         exhibitor_name="Beta Tools",
@@ -130,24 +128,21 @@ def test_exhibition_freight_reports_exact(engine: Engine) -> None:
         freight_cents=120000,
     )
     engine.transition(ACTOR, "exhibition_shipment", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "exhibit_crate_record",
         exhibition_shipment=shipment["id"],
         code="ECR-R1",
         crate_label="ATLAS-01",
         contents_summary="demo press unit",
     )
-    make(
-        engine,
+    seed(
         "exhibit_condition_report",
         exhibition_shipment=shipment["id"],
         code="ECND-R1",
         inspector="K. Weber",
         condition="scuffed",
     )
-    cover = make(
-        engine,
+    cover = seed(
         "exhibition_insurance_cover",
         exhibition_shipment=shipment["id"],
         reference="EIC-R1",
@@ -156,8 +151,7 @@ def test_exhibition_freight_reports_exact(engine: Engine) -> None:
         premium_cents=127500,
     )
     engine.transition(ACTOR, "exhibition_insurance_cover", cover["id"], "bound")
-    make(
-        engine,
+    seed(
         "exhibition_customs_entry",
         exhibition_shipment=shipment["id"],
         reference="ECE-R1",
