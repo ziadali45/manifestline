@@ -1,6 +1,6 @@
 """Outcome tests for the dry_bulk catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_dry_bulk import REGISTRY
 
@@ -107,9 +107,8 @@ def test_dry_bulk_sample_analysis_behaviour(behaviour) -> None:
     )
 
 
-def test_dry_bulk_reports_exact(engine: Engine) -> None:
-    voyage = make(
-        engine,
+def test_dry_bulk_reports_exact(engine: Engine, seed) -> None:
+    voyage = seed(
         "dry_bulk_voyage",
         reference="DB-R1",
         vessel_name="MV Nile Star",
@@ -118,8 +117,7 @@ def test_dry_bulk_reports_exact(engine: Engine) -> None:
         cargo_type="grain",
         freight_cents=3200000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "dry_bulk_voyage",
         reference="DB-R2",
         vessel_name="MV Delta",
@@ -129,8 +127,7 @@ def test_dry_bulk_reports_exact(engine: Engine) -> None:
         freight_cents=2100000,
     )
     engine.transition(ACTOR, "dry_bulk_voyage", cancelled["id"], "cancelled")
-    lot = make(
-        engine,
+    lot = seed(
         "dry_bulk_cargo_lot",
         dry_bulk_voyage=voyage["id"],
         code="DL-R1",
@@ -138,15 +135,13 @@ def test_dry_bulk_reports_exact(engine: Engine) -> None:
         quantity_grams=45000000000,
         value_cents=18000000,
     )
-    make(
-        engine,
+    seed(
         "dry_bulk_hold_inspection",
         dry_bulk_voyage=voyage["id"],
         code="DH-R1",
         hold_number=3,
     )
-    discharge = make(
-        engine,
+    discharge = seed(
         "dry_bulk_discharge_record",
         dry_bulk_cargo_lot=lot["id"],
         code="DD-R1",

@@ -1,6 +1,6 @@
 """Outcome tests for the energy_projects catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_energy_projects import REGISTRY
 
@@ -113,9 +113,8 @@ def test_energy_site_delivery_slot_behaviour(behaviour) -> None:
     )
 
 
-def test_energy_projects_reports_exact(engine: Engine) -> None:
-    cargo = make(
-        engine,
+def test_energy_projects_reports_exact(engine: Engine, seed) -> None:
+    cargo = seed(
         "energy_project_cargo",
         reference="EP-R1",
         sector="wind",
@@ -123,8 +122,7 @@ def test_energy_projects_reports_exact(engine: Engine) -> None:
         component_count=42,
         freight_cents=18450000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "energy_project_cargo",
         reference="EP-R2",
         sector="solar",
@@ -133,8 +131,7 @@ def test_energy_projects_reports_exact(engine: Engine) -> None:
         freight_cents=9200000,
     )
     engine.transition(ACTOR, "energy_project_cargo", cancelled["id"], "cancelled")
-    lift = make(
-        engine,
+    lift = seed(
         "wind_turbine_lift",
         energy_project_cargo=cargo["id"],
         code="WTL-R1",
@@ -145,16 +142,14 @@ def test_energy_projects_reports_exact(engine: Engine) -> None:
     )
     for state in ("rigged", "lifted", "bolted"):
         engine.transition(ACTOR, "wind_turbine_lift", lift["id"], state)
-    make(
-        engine,
+    seed(
         "battery_storage_delivery",
         energy_project_cargo=cargo["id"],
         code="BSD-R1",
         rack_count=96,
         freight_cents=8840000,
     )
-    make(
-        engine,
+    seed(
         "offshore_module_loadout",
         energy_project_cargo=cargo["id"],
         reference="OML-R1",
