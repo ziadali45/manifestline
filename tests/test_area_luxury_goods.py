@@ -1,6 +1,6 @@
 """Outcome tests for the luxury_goods catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_luxury_goods import REGISTRY
 
@@ -111,9 +111,8 @@ def test_luxury_insurance_valuation_behaviour(behaviour) -> None:
     )
 
 
-def test_luxury_goods_reports_exact(engine: Engine) -> None:
-    consignment = make(
-        engine,
+def test_luxury_goods_reports_exact(engine: Engine, seed) -> None:
+    consignment = seed(
         "luxury_consignment",
         reference="LG-R1",
         brand_name="Maison Verre",
@@ -121,8 +120,7 @@ def test_luxury_goods_reports_exact(engine: Engine) -> None:
         piece_count=24,
         freight_cents=450000,
     )
-    returned = make(
-        engine,
+    returned = seed(
         "luxury_consignment",
         reference="LG-R2",
         brand_name="Casa Lume",
@@ -132,8 +130,7 @@ def test_luxury_goods_reports_exact(engine: Engine) -> None:
     )
     for state in ("held", "returned"):
         engine.transition(ACTOR, "luxury_consignment", returned["id"], state)
-    valuation = make(
-        engine,
+    valuation = seed(
         "luxury_insurance_valuation",
         luxury_consignment=consignment["id"],
         code="LV-R1",
@@ -143,8 +140,7 @@ def test_luxury_goods_reports_exact(engine: Engine) -> None:
     )
     for state in ("appraising", "valued"):
         engine.transition(ACTOR, "luxury_insurance_valuation", valuation["id"], state)
-    make(
-        engine,
+    seed(
         "luxury_return_authorisation",
         luxury_consignment=consignment["id"],
         code="LR-R1",
