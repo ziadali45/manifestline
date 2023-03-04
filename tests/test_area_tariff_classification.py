@@ -1,6 +1,6 @@
 """Outcome tests for the tariff_classification catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_tariff_classification import REGISTRY
 
@@ -112,17 +112,15 @@ def test_tariff_schedule_update_behaviour(behaviour) -> None:
     )
 
 
-def test_tariff_classification_reports_exact(engine: Engine) -> None:
-    case = make(
-        engine,
+def test_tariff_classification_reports_exact(engine: Engine, seed) -> None:
+    case = seed(
         "hs_classification_case",
         reference="HSC-R1",
         product_description="roasted coffee beans",
         proposed_hs_code="0901.21",
         customs_value_cents=1000000,
     )
-    other = make(
-        engine,
+    other = seed(
         "hs_classification_case",
         reference="HSC-R2",
         product_description="green tea",
@@ -130,8 +128,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
         customs_value_cents=500000,
     )
     engine.transition(ACTOR, "hs_classification_case", other["id"], "under_review")
-    ruling = make(
-        engine,
+    ruling = seed(
         "binding_tariff_ruling",
         hs_classification_case=case["id"],
         reference="BTR-R1",
@@ -142,16 +139,14 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "binding_tariff_ruling", ruling["id"], "pending_authority")
     engine.transition(ACTOR, "binding_tariff_ruling", ruling["id"], "issued")
-    make(
-        engine,
+    seed(
         "classification_appeal",
         hs_classification_case=case["id"],
         reference="APP-R1",
         grounds="heading",
         disputed_duty_cents=60000,
     )
-    line = make(
-        engine,
+    line = seed(
         "tariff_line_assessment",
         hs_classification_case=case["id"],
         reference="TLA-R1",
@@ -160,8 +155,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
         assessed_duty_cents=50000,
     )
     engine.transition(ACTOR, "tariff_line_assessment", line["id"], "assessed")
-    make(
-        engine,
+    seed(
         "tariff_line_assessment",
         hs_classification_case=case["id"],
         reference="TLA-R2",
@@ -169,8 +163,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
         description="roasted coffee",
         assessed_duty_cents=20000,
     )
-    disputed = make(
-        engine,
+    disputed = seed(
         "tariff_line_assessment",
         hs_classification_case=case["id"],
         reference="TLA-R3",
@@ -180,8 +173,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "tariff_line_assessment", disputed["id"], "assessed")
     engine.transition(ACTOR, "tariff_line_assessment", disputed["id"], "disputed")
-    relief = make(
-        engine,
+    relief = seed(
         "duty_relief_claim",
         tariff_line_assessment=line["id"],
         reference="DRC-R1",
@@ -191,8 +183,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "duty_relief_claim", relief["id"], "submitted")
     engine.transition(ACTOR, "duty_relief_claim", relief["id"], "approved")
-    opinion = make(
-        engine,
+    opinion = seed(
         "classification_opinion",
         hs_classification_case=case["id"],
         reference="OPN-R1",
@@ -202,8 +193,7 @@ def test_tariff_classification_reports_exact(engine: Engine) -> None:
     )
     engine.transition(ACTOR, "classification_opinion", opinion["id"], "drafting")
     engine.transition(ACTOR, "classification_opinion", opinion["id"], "issued")
-    schedule = make(
-        engine,
+    schedule = seed(
         "tariff_schedule_update",
         reference="TSU-R1",
         jurisdiction="EG",

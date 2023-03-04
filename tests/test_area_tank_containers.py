@@ -1,6 +1,6 @@
 """Outcome tests for the tank_containers catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_tank_containers import REGISTRY
 
@@ -105,18 +105,16 @@ def test_cargo_residue_disposal_behaviour(behaviour) -> None:
     )
 
 
-def test_tank_containers_reports_exact(engine: Engine) -> None:
-    unit = make(engine, "tank_unit", code="TCLU-R1", capacity_litres=26000, lining="stainless")
-    make(
-        engine,
+def test_tank_containers_reports_exact(engine: Engine, seed) -> None:
+    unit = seed("tank_unit", code="TCLU-R1", capacity_litres=26000, lining="stainless")
+    seed(
         "tank_booking",
         reference="TB-R1",
         tank_unit=unit["id"],
         cargo_name="caustic soda solution",
         freight_cents=540000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "tank_booking",
         reference="TB-R2",
         tank_unit=unit["id"],
@@ -124,8 +122,7 @@ def test_tank_containers_reports_exact(engine: Engine) -> None:
         freight_cents=180000,
     )
     engine.transition(ACTOR, "tank_booking", cancelled["id"], "cancelled")
-    repair = make(
-        engine,
+    repair = seed(
         "tank_repair_order",
         tank_unit=unit["id"],
         reference="TRO-R1",
@@ -135,8 +132,7 @@ def test_tank_containers_reports_exact(engine: Engine) -> None:
     )
     for state in ("quoted", "approved", "in_repair", "completed"):
         engine.transition(ACTOR, "tank_repair_order", repair["id"], state)
-    make(
-        engine,
+    seed(
         "tank_cleaning_record",
         tank_unit=unit["id"],
         code="TC-R1",

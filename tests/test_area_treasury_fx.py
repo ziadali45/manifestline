@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, refuses
+from conftest import ACTOR, refuses
 from manifestline import reports_treasury_fx
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -13,9 +13,8 @@ def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
         engine.transition(ACTOR, entity, record_id, target)
 
 
-def test_fx_deal_forward_booked_then_settled(engine: Engine) -> None:
-    deal = make(
-        engine,
+def test_fx_deal_forward_booked_then_settled(engine: Engine, seed) -> None:
+    deal = seed(
         "fx_deal",
         reference="FX-1",
         deal_kind="forward",
@@ -33,12 +32,11 @@ def test_fx_deal_forward_booked_then_settled(engine: Engine) -> None:
     settled = engine.transition(ACTOR, "fx_deal", deal["id"], "settled")
     assert settled["buy_currency"] == "EUR"
     with refuses("unique_violation"):
-        make(engine, "fx_deal", reference="FX-1")
+        seed("fx_deal", reference="FX-1")
 
 
-def test_currency_position_hedged_then_closed(engine: Engine) -> None:
-    position = make(
-        engine,
+def test_currency_position_hedged_then_closed(engine: Engine, seed) -> None:
+    position = seed(
         "currency_position",
         code="POS-EUR",
         currency="EUR",
@@ -55,12 +53,11 @@ def test_currency_position_hedged_then_closed(engine: Engine) -> None:
     assert closed["hedge_bp"] == 6_000
     _refused(engine, "currency_position", position["id"], "open")
     with pytest.raises(DomainError):
-        make(engine, "currency_position", code="POS-EUR")
+        seed("currency_position", code="POS-EUR")
 
 
-def test_fx_revaluation_negative_gain_posted(engine: Engine) -> None:
-    revaluation = make(
-        engine,
+def test_fx_revaluation_negative_gain_posted(engine: Engine, seed) -> None:
+    revaluation = seed(
         "fx_revaluation",
         reference="REV-FX-1",
         period_label="2027-01",
@@ -74,12 +71,11 @@ def test_fx_revaluation_negative_gain_posted(engine: Engine) -> None:
     posted = engine.transition(ACTOR, "fx_revaluation", revaluation["id"], "posted")
     assert posted["gain_cents"] == -42_000
     with pytest.raises(DomainError):
-        make(engine, "fx_revaluation", reference="REV-FX-1")
+        seed("fx_revaluation", reference="REV-FX-1")
 
 
-def test_bank_account_record_frozen_then_reactivated(engine: Engine) -> None:
-    account = make(
-        engine,
+def test_bank_account_record_frozen_then_reactivated(engine: Engine, seed) -> None:
+    account = seed(
         "bank_account_record",
         code="BANK-USD-1",
         bank_name="Example Bank",
@@ -92,12 +88,11 @@ def test_bank_account_record_frozen_then_reactivated(engine: Engine) -> None:
     assert back["balance_cents"] == 4_200_000
     _refused(engine, "bank_account_record", account["id"], "active")
     with pytest.raises(DomainError):
-        make(engine, "bank_account_record", code="BANK-USD-1")
+        seed("bank_account_record", code="BANK-USD-1")
 
 
-def test_payment_run_failed_returns_to_draft(engine: Engine) -> None:
-    run = make(
-        engine,
+def test_payment_run_failed_returns_to_draft(engine: Engine, seed) -> None:
+    run = seed(
         "payment_run",
         reference="PAY-1",
         currency="USD",
@@ -111,12 +106,11 @@ def test_payment_run_failed_returns_to_draft(engine: Engine) -> None:
     redrafted = engine.transition(ACTOR, "payment_run", run["id"], "drafted")
     assert redrafted["payments_count"] == 18
     with pytest.raises(DomainError):
-        make(engine, "payment_run", reference="PAY-1")
+        seed("payment_run", reference="PAY-1")
 
 
-def test_fx_rate_table_published_then_superseded(engine: Engine) -> None:
-    table = make(
-        engine,
+def test_fx_rate_table_published_then_superseded(engine: Engine, seed) -> None:
+    table = seed(
         "fx_rate_table",
         code="FXT-2027-01-31",
         base_currency="USD",
@@ -131,12 +125,11 @@ def test_fx_rate_table_published_then_superseded(engine: Engine) -> None:
     superseded = engine.transition(ACTOR, "fx_rate_table", table["id"], "superseded")
     assert superseded["rate_bp"] == 9_260
     with pytest.raises(DomainError):
-        make(engine, "fx_rate_table", code="FXT-2027-01-31")
+        seed("fx_rate_table", code="FXT-2027-01-31")
 
 
-def test_hedging_contract_collar_matures(engine: Engine) -> None:
-    contract = make(
-        engine,
+def test_hedging_contract_collar_matures(engine: Engine, seed) -> None:
+    contract = seed(
         "hedging_contract",
         reference="HDG-1",
         hedge_kind="collar",
@@ -150,12 +143,11 @@ def test_hedging_contract_collar_matures(engine: Engine) -> None:
     matured = engine.transition(ACTOR, "hedging_contract", contract["id"], "matured")
     assert matured["cover_bp"] == 8_000
     with pytest.raises(DomainError):
-        make(engine, "hedging_contract", reference="HDG-1")
+        seed("hedging_contract", reference="HDG-1")
 
 
-def test_treasury_cash_forecast_published_net_inflow(engine: Engine) -> None:
-    forecast = make(
-        engine,
+def test_treasury_cash_forecast_published_net_inflow(engine: Engine, seed) -> None:
+    forecast = seed(
         "treasury_cash_forecast",
         reference="FCST-2027-02",
         period_label="2027-02",
@@ -170,13 +162,13 @@ def test_treasury_cash_forecast_published_net_inflow(engine: Engine) -> None:
     published = engine.transition(ACTOR, "treasury_cash_forecast", forecast["id"], "published")
     assert published["confidence_bp"] == 7_500
     with pytest.raises(DomainError):
-        make(engine, "treasury_cash_forecast", reference="FCST-2027-02")
+        seed("treasury_cash_forecast", reference="FCST-2027-02")
 
 
-def test_fx_deal_book_report(engine: Engine) -> None:
-    make(engine, "fx_deal", deal_kind="spot", buy_cents=500_000, sell_cents=540_000)
-    make(engine, "fx_deal", deal_kind="forward", buy_cents=1_000_000, sell_cents=1_080_000)
-    cancelled = make(engine, "fx_deal", deal_kind="spot", buy_cents=99_000, sell_cents=99_000)
+def test_fx_deal_book_report(engine: Engine, seed) -> None:
+    seed("fx_deal", deal_kind="spot", buy_cents=500_000, sell_cents=540_000)
+    seed("fx_deal", deal_kind="forward", buy_cents=1_000_000, sell_cents=1_080_000)
+    cancelled = seed("fx_deal", deal_kind="spot", buy_cents=99_000, sell_cents=99_000)
     engine.transition(ACTOR, "fx_deal", cancelled["id"], "cancelled")
     result = reports_treasury_fx.fx_deal_book(engine, ACTOR)
     assert result["deals_by_kind"] == {"spot": 2, "forward": 1}
@@ -186,17 +178,15 @@ def test_fx_deal_book_report(engine: Engine) -> None:
     assert result["sell_known"] == 3
 
 
-def test_currency_exposure_report(engine: Engine) -> None:
-    make(
-        engine,
+def test_currency_exposure_report(engine: Engine, seed) -> None:
+    seed(
         "currency_position",
         currency="EUR",
         position_cents=750_000,
         receivable_cents=900_000,
         payable_cents=150_000,
     )
-    closed = make(
-        engine,
+    closed = seed(
         "currency_position",
         currency="GBP",
         position_cents=10_000,
@@ -204,8 +194,8 @@ def test_currency_exposure_report(engine: Engine) -> None:
         payable_cents=0,
     )
     engine.transition(ACTOR, "currency_position", closed["id"], "closed")
-    make(engine, "fx_revaluation", gain_cents=-42_000)
-    make(engine, "fx_revaluation", gain_cents=12_000)
+    seed("fx_revaluation", gain_cents=-42_000)
+    seed("fx_revaluation", gain_cents=12_000)
     result = reports_treasury_fx.currency_exposure(engine, ACTOR)
     assert result["position_by_currency_cents"] == {"EUR": 750_000}
     assert result["receivable_cents"] == 900_000
@@ -214,26 +204,24 @@ def test_currency_exposure_report(engine: Engine) -> None:
     assert result["revaluation_gain_known"] == 2
 
 
-def test_treasury_liquidity_report(engine: Engine) -> None:
-    usd = make(engine, "bank_account_record", currency="USD", balance_cents=4_200_000)
-    make(engine, "bank_account_record", currency="EUR", balance_cents=800_000)
-    frozen = make(engine, "bank_account_record", currency="USD", balance_cents=99_000)
+def test_treasury_liquidity_report(engine: Engine, seed) -> None:
+    usd = seed("bank_account_record", currency="USD", balance_cents=4_200_000)
+    seed("bank_account_record", currency="EUR", balance_cents=800_000)
+    frozen = seed("bank_account_record", currency="USD", balance_cents=99_000)
     engine.transition(ACTOR, "bank_account_record", frozen["id"], "frozen")
-    run = make(
-        engine,
+    run = seed(
         "payment_run",
         bank_account_record=usd["id"],
         total_cents=1_250_000,
         payments_count=18,
     )
     engine.transition(ACTOR, "payment_run", run["id"], "approved")
-    forecast = make(
-        engine,
+    forecast = seed(
         "treasury_cash_forecast",
         inflow_cents=3_000_000,
         outflow_cents=2_400_000,
     )
-    make(engine, "treasury_cash_forecast", inflow_cents=1, outflow_cents=1)
+    seed("treasury_cash_forecast", inflow_cents=1, outflow_cents=1)
     engine.transition(ACTOR, "treasury_cash_forecast", forecast["id"], "published")
     result = reports_treasury_fx.treasury_liquidity(engine, ACTOR)
     assert result["balance_by_currency_cents"] == {"USD": 4_200_000, "EUR": 800_000}
