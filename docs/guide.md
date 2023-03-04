@@ -1154,3 +1154,31 @@ manifestline --db demo.db report run recycling-metals-pipeline
 manifestline --db demo.db report run recycled-metal-freight-by-metal
 manifestline --db demo.db report run metal-assay-and-claims
 ```
+
+## 64. Lane positions, analytics and checks
+
+Cross-record positions for the trade lanes, with the analytics and
+reconciliation checks that read the same rows.
+
+```bash
+manifestline --db demo.db entity create pharma_shipment --set reference=PH-900 --set product_name=insulin --set batch_number=B-900 --set storage_class=chilled --set pallet_count=12 --set freight_cents=6850.00
+manifestline --db demo.db service pharma-excursion-position pharma_shipment-000001
+manifestline --db demo.db entity create tank_unit --set code=TU-900 --set capacity_litres=24000 --set lining=stainless
+manifestline --db demo.db service tank-maintenance-position tank_unit-000001
+manifestline --db demo.db entity create vehicle_shipment --set reference=VS-900 --set manufacturer=Acme --set vehicle_count=12 --set freight_cents=15000.00
+manifestline --db demo.db service vehicle-damage-position vehicle_shipment-000001
+manifestline --db demo.db entity create bonded_warehouse --set code=BW-900 --set name="North bond"
+manifestline --db demo.db entity create bonded_stock_lot --set bonded_warehouse=bonded_warehouse-000001 --set reference=BSL-900 --set commodity=spirits --set quantity=100 --set duty_suspended_cents=7500.00
+manifestline --db demo.db service bonded-duty-position bonded_stock_lot-000001
+manifestline --db demo.db entity create feeder_service --set code=FS-900 --set name="North loop" --set rotation=RTM-HAM-GOT --set frequency=weekly
+manifestline --db demo.db service feeder-rotation-position feeder_service-000001
+manifestline --db demo.db entity create exhibition_shipment --set reference=ES-900 --set exhibitor_name="Gallery Nine" --set fair_name="Art Basel" --set venue_city=Basel --set freight_cents=6400.00
+manifestline --db demo.db service exhibition-reexport-position exhibition_shipment-000001
+manifestline --db demo.db analytics pharma-lane-health
+manifestline --db demo.db analytics tank-fleet-health
+manifestline --db demo.db analytics bonded-duty-exposure
+manifestline --db demo.db analytics feeder-network-load
+manifestline --db demo.db check run pharma-quarantined
+manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set weight_grams=300000 --set total_weight_grams=1000000
+manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620
+```
