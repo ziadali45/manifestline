@@ -42,10 +42,10 @@ options:
 
 ```text
 usage: manifestline analytics [-h]
-                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio}
+                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio,pharma-lane-health,tank-fleet-health,bonded-duty-exposure,feeder-network-load}
 
 positional arguments:
-  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio}
+  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio,pharma-lane-health,tank-fleet-health,bonded-duty-exposure,feeder-network-load}
 
 options:
   -h, --help            show this help message and exit
