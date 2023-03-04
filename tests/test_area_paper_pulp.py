@@ -1,6 +1,6 @@
 """Outcome tests for the paper_pulp catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_paper_pulp import REGISTRY
 
@@ -108,17 +108,15 @@ def test_pulp_quality_certificate_behaviour(behaviour) -> None:
     )
 
 
-def test_paper_pulp_reports_exact(engine: Engine) -> None:
-    main = make(
-        engine,
+def test_paper_pulp_reports_exact(engine: Engine, seed) -> None:
+    main = seed(
         "pulp_shipment",
         reference="PLP-R1",
         pulp_grade="bleached_softwood",
         bale_count=420,
         freight_cents=510000,
     )
-    excluded = make(
-        engine,
+    excluded = seed(
         "pulp_shipment",
         reference="PLP-R2",
         pulp_grade="recycled",
@@ -126,8 +124,7 @@ def test_paper_pulp_reports_exact(engine: Engine) -> None:
         freight_cents=190000,
     )
     engine.transition(ACTOR, "pulp_shipment", excluded["id"], "rejected")
-    child = make(
-        engine,
+    child = seed(
         "reel_damage_claim",
         pulp_shipment=main["id"],
         reference="RDC-R1",
@@ -136,8 +133,7 @@ def test_paper_pulp_reports_exact(engine: Engine) -> None:
     )
     for state in ("surveyed", "settled", "closed"):
         engine.transition(ACTOR, "reel_damage_claim", child["id"], state)
-    make(
-        engine,
+    seed(
         "paper_reel_lot",
         pulp_shipment=main["id"],
         code="PRL-R1",

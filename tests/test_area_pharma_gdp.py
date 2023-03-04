@@ -1,6 +1,6 @@
 """Outcome tests for the pharma_gdp catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_pharma_gdp import REGISTRY
 
@@ -112,9 +112,8 @@ def test_gdp_audit_behaviour(behaviour) -> None:
     )
 
 
-def test_pharma_gdp_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_pharma_gdp_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "pharma_shipment",
         reference="PH-R1",
         product_name="insulin glargine",
@@ -123,8 +122,7 @@ def test_pharma_gdp_reports_exact(engine: Engine) -> None:
         pallet_count=12,
         freight_cents=685000,
     )
-    rejected = make(
-        engine,
+    rejected = seed(
         "pharma_shipment",
         reference="PH-R2",
         product_name="vaccine vials",
@@ -134,8 +132,7 @@ def test_pharma_gdp_reports_exact(engine: Engine) -> None:
         freight_cents=300000,
     )
     engine.transition(ACTOR, "pharma_shipment", rejected["id"], "rejected")
-    excursion = make(
-        engine,
+    excursion = seed(
         "excursion_assessment",
         pharma_shipment=shipment["id"],
         reference="EX-R1",
@@ -144,8 +141,7 @@ def test_pharma_gdp_reports_exact(engine: Engine) -> None:
     )
     for state in ("assessing", "released", "closed"):
         engine.transition(ACTOR, "excursion_assessment", excursion["id"], state)
-    make(
-        engine,
+    seed(
         "batch_release",
         pharma_shipment=shipment["id"],
         code="BR-R1",
