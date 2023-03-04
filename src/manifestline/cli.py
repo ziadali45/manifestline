@@ -183,6 +183,12 @@ def build_parser() -> argparse.ArgumentParser:
         "reefer-excursion-position",
         "audit-recovery-position",
         "onboarding-readiness",
+        "pharma-excursion-position",
+        "tank-maintenance-position",
+        "vehicle-damage-position",
+        "bonded-duty-position",
+        "feeder-rotation-position",
+        "exhibition-reexport-position",
     ):
         item = service_sub.add_parser(name)
         item.add_argument("id")
