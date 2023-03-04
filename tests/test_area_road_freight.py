@@ -1,6 +1,6 @@
 """Outcome tests for the road_freight catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_road_freight import (
     haulage_pipeline,
@@ -117,9 +117,8 @@ def test_subcontractor_rate_behaviour(behaviour) -> None:
     )
 
 
-def test_road_freight_reports_exact(engine: Engine) -> None:
-    order = make(
-        engine,
+def test_road_freight_reports_exact(engine: Engine, seed) -> None:
+    order = seed(
         "haulage_order",
         reference="HO-R1",
         pickup_place="Alexandria port",
@@ -127,8 +126,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         pallets=26,
         haulage_cents=185000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "haulage_order",
         reference="HO-R2",
         pickup_place="Cairo depot",
@@ -137,8 +135,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         haulage_cents=40000,
     )
     engine.transition(ACTOR, "haulage_order", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "road_toll",
         haulage_order=order["id"],
         reference="TOLL-R1",
@@ -146,8 +143,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         country="EG",
         amount_cents=12500,
     )
-    make(
-        engine,
+    seed(
         "road_delivery_appointment",
         haulage_order=order["id"],
         reference="RDA-R1",
