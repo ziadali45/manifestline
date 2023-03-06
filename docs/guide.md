@@ -1167,7 +1167,7 @@ manifestline --db demo.db entity create tank_unit --set code=TU-900 --set capaci
 manifestline --db demo.db service tank-maintenance-position tank_unit-000001
 manifestline --db demo.db entity create vehicle_shipment --set reference=VS-900 --set manufacturer=Acme --set vehicle_count=12 --set freight_cents=15000.00
 manifestline --db demo.db service vehicle-damage-position vehicle_shipment-000001
-manifestline --db demo.db entity create bonded_warehouse --set code=BW-900 --set name="North bond"
+manifestline --db demo.db entity create bonded_warehouse --set code=BW-900 --set name="North bond" --set location="Port gate 4"
 manifestline --db demo.db entity create bonded_stock_lot --set bonded_warehouse=bonded_warehouse-000001 --set reference=BSL-900 --set commodity=spirits --set quantity=100 --set duty_suspended_cents=7500.00
 manifestline --db demo.db service bonded-duty-position bonded_stock_lot-000001
 manifestline --db demo.db entity create feeder_service --set code=FS-900 --set name="North loop" --set rotation=RTM-HAM-GOT --set frequency=weekly
@@ -1179,6 +1179,6 @@ manifestline --db demo.db analytics tank-fleet-health
 manifestline --db demo.db analytics bonded-duty-exposure
 manifestline --db demo.db analytics feeder-network-load
 manifestline --db demo.db check run pharma-quarantined
-manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set weight_grams=300000 --set total_weight_grams=1000000
-manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620
+manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set part_grams=300000 --set total_grams=1000000
+manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620 --set excise_bp=0
 ```
