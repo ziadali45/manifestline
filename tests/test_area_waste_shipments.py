@@ -1,6 +1,6 @@
 """Outcome tests for the waste_shipments catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_waste_shipments import REGISTRY
 
@@ -107,9 +107,8 @@ def test_scrap_metal_lot_behaviour(behaviour) -> None:
     )
 
 
-def test_waste_shipments_reports_exact(engine: Engine) -> None:
-    main = make(
-        engine,
+def test_waste_shipments_reports_exact(engine: Engine, seed) -> None:
+    main = seed(
         "waste_shipment",
         reference="WST-R1",
         waste_stream="mixed packaging waste",
@@ -117,8 +116,7 @@ def test_waste_shipments_reports_exact(engine: Engine) -> None:
         load_grams=18500000,
         freight_cents=380000,
     )
-    excluded = make(
-        engine,
+    excluded = seed(
         "waste_shipment",
         reference="WST-R2",
         waste_stream="hospital waste",
@@ -127,8 +125,7 @@ def test_waste_shipments_reports_exact(engine: Engine) -> None:
         freight_cents=165000,
     )
     engine.transition(ACTOR, "waste_shipment", excluded["id"], "rejected")
-    child = make(
-        engine,
+    child = seed(
         "recycling_facility_receipt",
         waste_shipment=main["id"],
         code="RFR-R1",
@@ -138,8 +135,7 @@ def test_waste_shipments_reports_exact(engine: Engine) -> None:
     )
     for state in ("received", "processed", "closed"):
         engine.transition(ACTOR, "recycling_facility_receipt", child["id"], state)
-    make(
-        engine,
+    seed(
         "scrap_metal_lot",
         code="SML-R1",
         metal_type="copper scrap",

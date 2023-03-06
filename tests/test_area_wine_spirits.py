@@ -1,6 +1,6 @@
 """Outcome tests for the wine_spirits catalogue area."""
 
-from conftest import ACTOR, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_wine_spirits import REGISTRY
 
@@ -107,9 +107,8 @@ def test_wine_distribution_order_behaviour(behaviour) -> None:
     )
 
 
-def test_wine_spirits_reports_exact(engine: Engine) -> None:
-    shipment = make(
-        engine,
+def test_wine_spirits_reports_exact(engine: Engine, seed) -> None:
+    shipment = seed(
         "wine_shipment",
         reference="WS-R1",
         producer_name="Delta Vineyards",
@@ -117,8 +116,7 @@ def test_wine_spirits_reports_exact(engine: Engine) -> None:
         case_count=900,
         freight_cents=700000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "wine_shipment",
         reference="WS-R2",
         producer_name="Delta Vineyards",
@@ -127,8 +125,7 @@ def test_wine_spirits_reports_exact(engine: Engine) -> None:
         freight_cents=300000,
     )
     engine.transition(ACTOR, "wine_shipment", cancelled["id"], "cancelled")
-    claim = make(
-        engine,
+    claim = seed(
         "bottle_breakage_claim",
         wine_shipment=shipment["id"],
         code="BBC-R1",
@@ -137,16 +134,14 @@ def test_wine_spirits_reports_exact(engine: Engine) -> None:
     )
     for state in ("assessing", "approved", "settled"):
         engine.transition(ACTOR, "bottle_breakage_claim", claim["id"], state)
-    make(
-        engine,
+    seed(
         "spirits_excise_record",
         wine_shipment=shipment["id"],
         code="SER-R1",
         excise_office="Hamburg excise office",
         bottle_count=10800,
     )
-    make(
-        engine,
+    seed(
         "wine_case_lot",
         wine_shipment=shipment["id"],
         code="WCL-R1",
