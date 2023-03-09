@@ -34,6 +34,9 @@ class Store:
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._txn_depth = 0
+        if os.name == "posix" and str(path) != ":memory:" and not self.path.exists():
+            # Create at 0600 so the database never exists at a wider mode.
+            os.close(os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600))
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -375,6 +378,16 @@ class Store:
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
         return int(row["n"])
+
+    def counts(self, entities: Sequence[Entity]) -> dict[str, int]:
+        """Record count per entity in one UNION ALL statement."""
+        if not entities:
+            return {}
+        query = " UNION ALL ".join(
+            f"SELECT '{entity.name}' AS entity, COUNT(*) AS n FROM {entity.name}"
+            for entity in entities
+        )
+        return {str(row["entity"]): int(row["n"]) for row in self.conn.execute(query)}
 
     def audit(
         self, actor: str, action: str, entity: str, record_id: str, detail: str, at: str
