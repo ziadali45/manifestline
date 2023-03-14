@@ -1,153 +1,112 @@
 """Outcome tests for the survey_inspection catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_survey_inspection import survey_damage_mix, survey_fees, survey_pipeline
 
 
-def test_cargo_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cargo_survey_behaviour(behaviour) -> None:
+    behaviour(
         "cargo_survey",
-        {
-            "reference": "SUR-1044",
-            "survey_kind": "loading",
-            "location": "Alexandria port, berth 42",
-            "instructed_on": "2027-02-18",
-            "fee_cents": 95000,
-        },
-        invalid="attended",
-        valid="scheduled",
-        duplicate=True,
+        "attended>scheduled",
+        reference="SUR-1044",
+        survey_kind="loading",
+        location="Alexandria port, berth 42",
+        instructed_on="2027-02-18",
+        fee_cents=95000,
     )
 
 
-def test_survey_instruction_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_survey_instruction_behaviour(behaviour) -> None:
+    behaviour(
         "survey_instruction",
-        {
-            "reference": "INS-1044-A",
-            "instructions": "Tally all bags; photograph hold before loading",
-            "sent_on": "2027-02-18",
-            "attend_by_on": "2027-02-20",
-            "contact": "Duty surveyor",
-        },
-        invalid="acknowledged",
-        valid="sent",
-        duplicate=True,
+        "acknowledged>sent",
+        reference="INS-1044-A",
+        instructions="Tally all bags; photograph hold before loading",
+        sent_on="2027-02-18",
+        attend_by_on="2027-02-20",
+        contact="Duty surveyor",
     )
 
 
-def test_cargo_survey_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cargo_survey_report_behaviour(behaviour) -> None:
+    behaviour(
         "cargo_survey_report",
-        {
-            "number": "SRPT-1044",
-            "issued_on": "2027-02-24",
-            "findings_count": 4,
-            "recommendation": "accept_with_remarks",
-        },
-        invalid="issued",
-        valid="in_review",
-        duplicate=True,
+        "issued>in_review",
+        number="SRPT-1044",
+        issued_on="2027-02-24",
+        findings_count=4,
+        recommendation="accept_with_remarks",
     )
 
 
-def test_damage_photo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_damage_photo_behaviour(behaviour) -> None:
+    behaviour(
         "damage_photo",
-        {
-            "reference": "DPH-7712",
-            "damage_kind": "torn",
-            "file_name": "sur1044-torn-bags-02.jpg",
-            "captured_on": "2027-02-20",
-            "severity_bp": 1200,
-        },
-        invalid="attached",
-        valid="reviewed",
-        duplicate=True,
+        "attached>reviewed",
+        reference="DPH-7712",
+        damage_kind="torn",
+        file_name="sur1044-torn-bags-02.jpg",
+        captured_on="2027-02-20",
+        severity_bp=1200,
     )
 
 
-def test_quantity_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_quantity_survey_behaviour(behaviour) -> None:
+    behaviour(
         "quantity_survey",
-        {
-            "reference": "QTY-1044",
-            "expected_count": 1200,
-            "counted_count": 1194,
-            "shortfall_count": 6,
-            "unit": "bags",
-        },
-        invalid="completed",
-        valid="counting",
-        duplicate=True,
+        "completed>counting",
+        reference="QTY-1044",
+        expected_count=1200,
+        counted_count=1194,
+        shortfall_count=6,
+        unit="bags",
     )
 
 
-def test_draft_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_draft_survey_behaviour(behaviour) -> None:
+    behaviour(
         "draft_survey",
-        {
-            "reference": "DRS-208",
-            "vessel_name": "MV Example Star",
-            "initial_displacement_grams": 12500000000,
-            "final_displacement_grams": 18340000000,
-            "cargo_grams": 5840000000,
-            "surveyed_on": "2027-02-21",
-            "fee_cents": 140000,
-        },
-        invalid="final_reading",
-        valid="initial_reading",
-        duplicate=True,
+        "final_reading>initial_reading",
+        reference="DRS-208",
+        vessel_name="MV Example Star",
+        initial_displacement_grams=12500000000,
+        final_displacement_grams=18340000000,
+        cargo_grams=5840000000,
+        surveyed_on="2027-02-21",
+        fee_cents=140000,
     )
 
 
-def test_survey_fee_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_survey_fee_behaviour(behaviour) -> None:
+    behaviour(
         "survey_fee",
-        {
-            "reference": "FEE-1044",
-            "basis": "fixed",
-            "amount_cents": 95000,
-            "hours_count": 11,
-            "travel_cents": 8000,
-        },
-        invalid="invoiced",
-        valid="agreed",
-        duplicate=True,
+        "invoiced>agreed",
+        reference="FEE-1044",
+        basis="fixed",
+        amount_cents=95000,
+        hours_count=11,
+        travel_cents=8000,
     )
 
 
-def test_condition_report_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_condition_report_behaviour(behaviour) -> None:
+    behaviour(
         "condition_report",
-        {
-            "reference": "CR-5519",
-            "condition": "worn",
-            "defects_count": 2,
-            "reported_on": "2027-02-20",
-            "repair_estimate_cents": 22000,
-        },
-        invalid="acknowledged",
-        valid="issued",
-        duplicate=True,
+        "acknowledged>issued",
+        reference="CR-5519",
+        condition="worn",
+        defects_count=2,
+        reported_on="2027-02-20",
+        repair_estimate_cents=22000,
     )
 
 
-def test_survey_pipeline_report(engine: Engine) -> None:
-    instructed = make(engine, "cargo_survey")
-    scheduled = make(engine, "cargo_survey")
+def test_survey_pipeline_report(engine: Engine, seed) -> None:
+    instructed = seed("cargo_survey")
+    scheduled = seed("cargo_survey")
     engine.transition(ACTOR, "cargo_survey", scheduled["id"], "scheduled")
-    make(
-        engine,
+    seed(
         "survey_fee",
         cargo_survey=instructed["id"],
         basis="fixed",
@@ -159,18 +118,16 @@ def test_survey_pipeline_report(engine: Engine) -> None:
     }
 
 
-def test_survey_damage_mix_report(engine: Engine) -> None:
-    survey = make(engine, "cargo_survey")
-    make(engine, "damage_photo", cargo_survey=survey["id"], damage_kind="torn")
-    make(engine, "damage_photo", cargo_survey=survey["id"], damage_kind="wet")
-    make(
-        engine,
+def test_survey_damage_mix_report(engine: Engine, seed) -> None:
+    survey = seed("cargo_survey")
+    seed("damage_photo", cargo_survey=survey["id"], damage_kind="torn")
+    seed("damage_photo", cargo_survey=survey["id"], damage_kind="wet")
+    seed(
         "cargo_survey_report",
         cargo_survey=survey["id"],
         recommendation="accept_with_remarks",
     )
-    make(
-        engine,
+    seed(
         "quantity_survey",
         cargo_survey=survey["id"],
         expected_count=1_200,
@@ -188,14 +145,14 @@ def test_survey_damage_mix_report(engine: Engine) -> None:
     }
 
 
-def test_survey_fees_report(engine: Engine) -> None:
-    survey = make(engine, "cargo_survey")
-    make(engine, "survey_fee", cargo_survey=survey["id"], amount_cents=95_000)
-    paid = make(engine, "survey_fee", cargo_survey=survey["id"], amount_cents=40_000)
+def test_survey_fees_report(engine: Engine, seed) -> None:
+    survey = seed("cargo_survey")
+    seed("survey_fee", cargo_survey=survey["id"], amount_cents=95_000)
+    paid = seed("survey_fee", cargo_survey=survey["id"], amount_cents=40_000)
     for target in ("agreed", "invoiced", "paid"):
         engine.transition(ACTOR, "survey_fee", paid["id"], target)
-    make(engine, "draft_survey", fee_cents=140_000)
-    make(engine, "condition_report", cargo_survey=survey["id"], condition="worn")
+    seed("draft_survey", fee_cents=140_000)
+    seed("condition_report", cargo_survey=survey["id"], condition="worn")
     assert survey_fees(engine, ACTOR) == {
         "fees_by_state_cents": {"quoted": 95_000, "paid": 40_000},
         "draft_survey_fees_cents": 140_000,

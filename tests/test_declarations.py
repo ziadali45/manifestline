@@ -2,23 +2,22 @@
 
 import pytest
 
+from conftest import refuses
 from manifestline import catalog
-from manifestline.declarations import Entity, Field, cents, enum, flow, ref, text
-from manifestline.errors import DomainError
+from manifestline.declarations import Entity, Field, cents, declare, enum, flow, ref, text
 
 
 def test_catalogue_is_valid_and_complete() -> None:
     assert catalog.validate_catalog() == []
-    assert len(catalog.ENTITIES) == 304
-    assert len(catalog.AREAS) == 38
+    assert len(catalog.ENTITIES) == 592
+    assert len(catalog.AREAS) == 74
     for area in catalog.AREAS:
         assert len(catalog.by_area(area)) == 8
 
 
 def test_unknown_entity_refused() -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_entity"):
         catalog.entity("warehouse")
-    assert caught.value.code == "unknown_entity"
 
 
 def test_field_validation() -> None:
@@ -63,8 +62,25 @@ def test_flow_and_terminal_states() -> None:
 
 def test_unknown_field_refused() -> None:
     entity = catalog.entity("shipper")
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_field"):
         entity.field("nope")
-    assert caught.value.code == "unknown_field"
     assert entity.has_field("code")
     assert not entity.has_field("nope")
+
+
+def test_declare_transition_spec_string() -> None:
+    entity = declare(
+        "demo_thing",
+        "open,held,closed,cancelled",
+        "code:text:r amount_cents:cents",
+        transitions="open>held open>cancelled held>closed held>cancelled",
+    )
+    assert entity.transitions == (
+        ("open", "held"),
+        ("open", "cancelled"),
+        ("held", "closed"),
+        ("held", "cancelled"),
+    )
+    assert entity.terminal_states == frozenset({"closed", "cancelled"})
+    with pytest.raises(ValueError):
+        declare("bad_thing", "open,closed", "code:text:r", transitions="open-closed")

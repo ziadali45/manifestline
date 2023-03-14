@@ -441,7 +441,7 @@ manifestline --db demo.db report run currency-exposure
 manifestline --db demo.db report run treasury-liquidity
 ```
 
-## 27. Round-two services, analytics and calculators
+## 27. Cross-record services, analytics and calculators
 
 ```bash
 manifestline --db demo.db service reefer-excursion-position reefer_booking-000001
@@ -453,4 +453,732 @@ manifestline --db demo.db calc run air-chargeable-grams --set actual_grams=14000
 manifestline --db demo.db calc run credit-exposure --set outstanding_cents=800000 --set committed_cents=300000 --set limit_cents=1000000
 manifestline --db demo.db report run area-reefer
 manifestline --db demo.db check run reefer-alarms-escalated --today 2027-03-15
+```
+
+## 28. Breakbulk general cargo (breakbulk)
+
+Worked breakbulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create breakbulk_booking --set reference=BB-100 --set commodity="steel coils" --set pieces=48 --set weight_grams=960000000 --set load_port=EGALY --set discharge_port=DEHAM --set freight_cents=8500.00 --set load_on=2027-03-10
+manifestline --db demo.db entity create stowage_plan --set breakbulk_booking=breakbulk_booking-000001 --set code=STW-3 --set hold_name="hold 2" --set planned_pieces=48 --set utilisation_bp=8200 --set prepared_on=2027-03-08
+manifestline --db demo.db entity create lift_plan --set breakbulk_booking=breakbulk_booking-000001 --set code=LFT-9 --set piece_description="transformer unit" --set weight_grams=42000000 --set rigging_type=spreader --set lift_on=2027-03-10 --set cost_cents=1800.00
+manifestline --db demo.db entity create breakbulk_tally --set breakbulk_booking=breakbulk_booking-000001 --set code=TLY-6 --set tally_clerk="S. Mansour" --set counted_pieces=120 --set damaged_pieces=2 --set tally_on=2027-03-12
+manifestline --db demo.db entity transition breakbulk_booking breakbulk_booking-000001 confirmed
+manifestline --db demo.db report run breakbulk-pipeline
+manifestline --db demo.db report run breakbulk-freight-by-commodity
+```
+
+## 29. Feeder services and transhipment (feeder_services)
+
+Worked feeder records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create feeder_service --set code=FDR-BAL --set name="Baltic Loop" --set rotation=DEHAM-PLGDN-SESTO --set frequency=weekly --set capacity_teu=850 --set start_on=2027-04-05
+manifestline --db demo.db entity create feeder_voyage --set feeder_service=feeder_service-000001 --set reference=FV-114 --set vessel_name="MV Kestrel" --set voyage_number=114N --set etd_on=2027-04-06 --set eta_on=2027-04-09 --set teu_loaded=640 --set teu_discharged=512
+manifestline --db demo.db entity create transhipment_connection --set feeder_voyage=feeder_voyage-000001 --set hub_port=DEHAM --set priority=guaranteed --set dwell_hours=36 --set cost_cents=420.00
+manifestline --db demo.db entity create feeder_slot_allocation --set feeder_service=feeder_service-000001 --set code=SLOT-8 --set partner="Nordic Feeders" --set allocated_teu=120 --set used_teu=96 --set slot_rate_cents=185.00 --set valid_from=2027-04-01
+manifestline --db demo.db entity transition feeder_service feeder_service-000001 active
+manifestline --db demo.db report run feeder-pipeline
+manifestline --db demo.db report run feeder-slot-revenue
+```
+
+## 30. Cross-trade and switch bills (cross_trade)
+
+Worked cross-trade records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cross_trade_booking --set reference=XT-100 --set origin_country=CN --set destination_country=BR --set commodity="solar panels" --set freight_cents=6200.00 --set load_on=2027-05-03
+manifestline --db demo.db entity create switch_bill_request --set cross_trade_booking=cross_trade_booking-000001 --set reference=SWB-7 --set original_shipper="Shenzhen Solar Ltd" --set new_shipper="Meridian Trading FZE" --set reason=resale --set fee_cents=150.00 --set requested_on=2027-05-04
+manifestline --db demo.db entity create triangular_trade_leg --set cross_trade_booking=cross_trade_booking-000001 --set code=TTL-2 --set leg_role=intermediate_sale --set seller="Meridian Trading FZE" --set buyer="Sao Paulo Energia SA" --set invoice_value_cents=14500.00 --set margin_bp=640
+manifestline --db demo.db entity create cross_trade_settlement --set cross_trade_booking=cross_trade_booking-000001 --set reference=XTS-19 --set settlement_currency=USD --set amount_cents=6200.00 --set due_on=2027-06-02
+manifestline --db demo.db entity transition cross_trade_booking cross_trade_booking-000001 confirmed
+manifestline --db demo.db report run cross-trade-pipeline
+manifestline --db demo.db report run cross-trade-freight-by-origin
+```
+
+## 31. Bonded warehouse operations (bonded_operations)
+
+Worked bonded records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bonded_warehouse --set code=BW-HAM1 --set name="Harbour Bond Store 1" --set location="DEHAM freeport" --set capacity_pallets=4200 --set licence_ref=LIC-2027-88 --set opened_on=2027-01-15
+manifestline --db demo.db entity create bonded_stock_lot --set bonded_warehouse=bonded_warehouse-000001 --set reference=BSL-100 --set commodity="whisky casks" --set quantity=480 --set duty_suspended_cents=3400.00 --set received_on=2027-02-01
+manifestline --db demo.db entity create bond_guarantee_record --set bonded_warehouse=bonded_warehouse-000001 --set reference=BGR-9 --set guarantor="Harbour Bank" --set guarantee_cents=20000.00 --set expiry_on=2028-01-31
+manifestline --db demo.db entity create bonded_release_order --set bonded_stock_lot=bonded_stock_lot-000001 --set reference=BRO-31 --set release_quantity=120 --set duty_paid_cents=850.00 --set release_on=2027-02-10
+manifestline --db demo.db entity transition bonded_stock_lot bonded_stock_lot-000001 in_bond
+manifestline --db demo.db report run bonded-pipeline
+manifestline --db demo.db report run bonded-duty-by-commodity
+```
+
+## 32. Tariff classification (tariff_classification)
+
+Classify the goods first, then record the binding ruling, broker
+opinion, line assessment, relief claim and any appeal against the case.
+
+```bash
+manifestline --db demo.db entity create hs_classification_case --set reference=HSC-100 --set product_description="roasted coffee beans" --set proposed_hs_code=0901.21 --set chapter=9 --set duty_bp=5.00 --set customs_value_cents=10000.00 --set requested_on=2027-03-01
+manifestline --db demo.db entity create binding_tariff_ruling --set hs_classification_case=hs_classification_case-000001 --set reference=BTR-21 --set ruling_code=EG-BTI-2027-021 --set authority="Customs Authority" --set duty_bp=5.00 --set covered_lines=4 --set fee_cents=350.00 --set valid_from=2027-04-01 --set valid_until=2030-03-31
+manifestline --db demo.db entity create classification_opinion --set hs_classification_case=hs_classification_case-000001 --set reference=OPN-8 --set adviser="Broker Co" --set opinion_kind=broker --set confidence_bp=90.00 --set fee_cents=250.00 --set issued_on=2027-03-05
+manifestline --db demo.db entity create tariff_line_assessment --set hs_classification_case=hs_classification_case-000001 --set reference=TLA-31 --set hs_code=0901.21 --set description="roasted coffee, not decaffeinated" --set quantity=500 --set unit_value_cents=20.00 --set duty_bp=5.00 --set assessed_duty_cents=500.00
+manifestline --db demo.db entity create duty_relief_claim --set tariff_line_assessment=tariff_line_assessment-000001 --set reference=DRC-14 --set relief_kind=preference --set claimed_cents=450.00 --set approved_cents=400.00 --set claimed_on=2027-03-08
+manifestline --db demo.db entity create classification_appeal --set hs_classification_case=hs_classification_case-000001 --set reference=APP-6 --set grounds=heading --set disputed_duty_cents=600.00 --set filed_on=2027-03-10 --set hearing_on=2027-05-12
+manifestline --db demo.db entity create commodity_code_mapping --set code=MAP-COFFEE-01 --set internal_sku=SKU-881 --set hs_code=0901.21 --set description="roasted coffee beans 1 kg" --set duty_bp=5.00 --set review_cents=120.00 --set effective_from=2027-01-01
+manifestline --db demo.db entity create tariff_schedule_update --set reference=TSU-2027-01 --set jurisdiction=EG --set schedule_kind=mfn --set lines_changed=120 --set implementation_cents=800.00 --set effective_on=2027-07-01
+manifestline --db demo.db entity transition hs_classification_case hs_classification_case-000001 under_review
+manifestline --db demo.db report run tariff-classification-pipeline
+manifestline --db demo.db report run tariff-duty-assessed
+manifestline --db demo.db report run tariff-rulings-and-schedules
+```
+
+## 33. Origin certification (origin_certification)
+
+Apply for the certificate, evidence the preferential claim and rules
+of origin, then issue, amend and audit from the same application.
+
+```bash
+manifestline --db demo.db entity create origin_certificate_application --set reference=OCA-100 --set exporter_name="Acme Exports" --set destination_country=DE --set goods_description="cotton t-shirts" --set certificate_kind=preferential --set invoice_value_cents=24000.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create preferential_origin_claim --set origin_certificate_application=origin_certificate_application-000001 --set reference=POC-21 --set agreement_code=EU-EG --set origin_criterion=value_added --set local_content_bp=62.00 --set duty_saved_cents=1200.00 --set claimed_on=2027-03-03
+manifestline --db demo.db entity create supplier_origin_declaration --set code=SOD-EG-441 --set supplier_name="Nile Textiles" --set product_code=FAB-COT-180 --set declaration_kind=long_term --set admin_cents=90.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31
+manifestline --db demo.db entity create origin_verification_visit --set origin_certificate_application=origin_certificate_application-000001 --set reference=OVV-9 --set factory_name="Nile Textiles Plant" --set inspector="S. Nasser" --set visited_on=2027-03-06 --set findings_count=2 --set travel_cents=650.00
+manifestline --db demo.db entity create origin_certificate_issuance --set origin_certificate_application=origin_certificate_application-000001 --set number=COO-EG-88120 --set issuing_chamber="Alexandria Chamber" --set issued_on=2027-03-07 --set copies=3 --set fee_cents=45.00
+manifestline --db demo.db entity create origin_audit_case --set reference=OAC-4 --set origin_certificate_application=origin_certificate_application-000001 --set audit_kind=customs --set exposure_cents=1800.00 --set documents_count=17 --set opened_on=2027-03-09
+manifestline --db demo.db entity create rules_of_origin_assessment --set origin_certificate_application=origin_certificate_application-000001 --set reference=ROO-12 --set product_code=TSHIRT-COT-M --set ex_works_price_cents=20000.00 --set non_originating_cents=7000.00 --set value_added_bp=65.00 --set assessed_on=2027-03-02
+manifestline --db demo.db entity create origin_certificate_amendment --set origin_certificate_issuance=origin_certificate_issuance-000001 --set reference=OAM-3 --set field_name=consignee_name --set old_value="Buyer GmbH" --set new_value="Buyer Holding GmbH" --set copies_reissued=3 --set amendment_fee_cents=15.00 --set requested_on=2027-03-11
+manifestline --db demo.db entity transition origin_certificate_application origin_certificate_application-000001 submitted
+manifestline --db demo.db report run origin-certification-pipeline
+manifestline --db demo.db report run origin-preference-value
+manifestline --db demo.db report run origin-verification-costs
+```
+
+## 34. Plant health (plant_health)
+
+Apply for the phytosanitary certificate, inspect and treat the
+consignment, and register the growing site and wood packaging mark.
+
+```bash
+manifestline --db demo.db entity create plant_health_certificate_application --set reference=PHC-100 --set commodity="fresh oranges" --set botanical_name="Citrus sinensis" --set origin_country=EG --set destination_country=DE --set quantity_grams=24000000 --set fee_cents=120.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create phytosanitary_inspection --set plant_health_certificate_application=plant_health_certificate_application-000001 --set code=PHI-31 --set inspector="M. Haddad" --set inspected_on=2027-03-03 --set sample_count=60 --set pest_count=0 --set fee_cents=180.00
+manifestline --db demo.db entity create pest_interception_record --set phytosanitary_inspection=phytosanitary_inspection-000001 --set reference=PIR-7 --set pest_name="Ceratitis capitata" --set life_stage=larva --set specimens=3 --set treatment_cents=250.00 --set intercepted_on=2027-03-03
+manifestline --db demo.db entity create plant_treatment_record --set plant_health_certificate_application=plant_health_certificate_application-000001 --set reference=PTR-18 --set treatment_kind=cold --set duration_minutes=2880 --set dose_grams=0 --set cost_cents=420.00 --set treated_on=2027-03-04
+manifestline --db demo.db entity create growing_site_registration --set code=GSR-EG-009 --set site_name="Delta Citrus Farm" --set country=EG --set crop=oranges --set hectares_count=85 --set audit_fee_cents=550.00 --set registered_on=2027-01-15
+manifestline --db demo.db entity create plant_passport_issuance --set growing_site_registration=growing_site_registration-000001 --set number=PP-EG-5501 --set species="Citrus sinensis" --set quantity=1200 --set fee_cents=60.00 --set issued_on=2027-03-02
+manifestline --db demo.db entity create wood_packaging_mark --set code=WPM-EG-118 --set producer_name="Delta Timber Co" --set treatment_kind=heat --set stamp_code=EG-118-HT --set pallets_count=500 --set licence_fee_cents=300.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create plant_health_noncompliance --set plant_health_certificate_application=plant_health_certificate_application-000001 --set reference=PHN-5 --set notice_kind=pest_finding --set penalty_cents=500.00 --set corrective_days=14 --set issued_on=2027-03-06
+manifestline --db demo.db entity transition plant_health_certificate_application plant_health_certificate_application-000001 submitted
+manifestline --db demo.db report run plant-health-pipeline
+manifestline --db demo.db report run plant-health-inspection-outcomes
+manifestline --db demo.db report run plant-health-registration
+```
+
+## 35. Animal health (animal_health)
+
+Apply for the animal health certificate, then record the veterinary
+inspection, quarantine, disease tests, vaccination and movement permit.
+
+```bash
+manifestline --db demo.db entity create animal_health_certificate_application --set reference=AHC-100 --set species=cattle --set animal_count=40 --set origin_country=EG --set destination_country=SA --set fee_cents=250.00 --set applied_on=2027-03-01
+manifestline --db demo.db entity create veterinary_inspection --set animal_health_certificate_application=animal_health_certificate_application-000001 --set code=VET-31 --set veterinarian="Dr. L. Farouk" --set inspected_on=2027-03-03 --set animals_examined=40 --set findings_count=0 --set fee_cents=320.00
+manifestline --db demo.db entity create animal_quarantine_record --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=AQR-9 --set facility_name="Alexandria Quarantine Station" --set admitted_on=2027-03-04 --set quarantine_days=21 --set daily_rate_cents=60.00 --set total_cents=1260.00
+manifestline --db demo.db entity create disease_test_result --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=DTR-44 --set disease=brucellosis --set sample_count=40 --set positive_count=0 --set lab_fee_cents=280.00 --set tested_on=2027-03-03
+manifestline --db demo.db entity create vaccination_record --set animal_health_certificate_application=animal_health_certificate_application-000001 --set reference=VAC-17 --set vaccine_name="FMD vaccine, O strain" --set batch_code=FMD-2027-08 --set animals_vaccinated=40 --set cost_cents=160.00 --set vaccinated_on=2027-02-20 --set booster_due_on=2027-08-20
+manifestline --db demo.db entity create livestock_movement_permit --set reference=LMP-2027-061 --set species=cattle --set head_count=40 --set from_place="Beheira farm" --set to_place="Alexandria port" --set permit_fee_cents=90.00 --set valid_from=2027-03-05 --set valid_until=2027-03-12
+manifestline --db demo.db entity create animal_welfare_check --set animal_health_certificate_application=animal_health_certificate_application-000001 --set code=AWC-12 --set checker="R. Adel" --set checked_on=2027-03-05 --set journey_hours=9 --set rest_stops=2 --set score_bp=92.00 --set fee_cents=140.00
+manifestline --db demo.db entity create disease_outbreak_notification --set reference=DON-3 --set disease=lumpy_skin --set region=Beheira --set authority="Veterinary Authority" --set affected_count=6 --set response_cents=950.00 --set notified_on=2027-03-06
+manifestline --db demo.db entity transition animal_health_certificate_application animal_health_certificate_application-000001 submitted
+manifestline --db demo.db report run animal-health-pipeline
+manifestline --db demo.db report run animal-health-testing
+manifestline --db demo.db report run animal-health-movement
+```
+
+## 36. Pharmaceutical GDP (pharma_gdp)
+
+Worked pharmaceutical gdp records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pharma_shipment --set reference=PH-100 --set product_name="insulin glargine" --set batch_number=B-4471 --set storage_class=chilled --set pallet_count=12 --set freight_cents=6850.00 --set dispatch_on=2027-04-01 --set expiry_on=2028-01-31
+manifestline --db demo.db entity create gdp_qualification --set pharma_shipment=pharma_shipment-000001 --set code=GQ-7 --set lane="Cairo to Frankfurt" --set protocol="WHO TRS 961 annex 5" --set qualified_on=2027-03-15 --set valid_until=2028-03-14 --set fee_cents=2400.00
+manifestline --db demo.db entity create temperature_mapping --set code=TM-3 --set facility="North cold store" --set sensor_count=48 --set warmest_celsius=7.8 --set coldest_celsius=2.3 --set cost_cents=1750.00 --set mapped_on=2027-03-10
+manifestline --db demo.db entity create excursion_assessment --set pharma_shipment=pharma_shipment-000001 --set reference=EX-21 --set excursion_minutes=140 --set peak_celsius=11.6 --set assessor="L. Mansour" --set cargo_value_cents=42000.00 --set raised_on=2027-04-03
+manifestline --db demo.db entity create batch_release --set pharma_shipment=pharma_shipment-000001 --set code=BR-9 --set batch_number=B-4471 --set quantity_units=96000 --set value_cents=42000.00 --set released_on=2027-04-05
+manifestline --db demo.db entity create validation_study --set code=VS-2 --set origin=EGCAI --set destination=DEFRA --set run_count=3 --set success_bp=10000 --set cost_cents=3100.00 --set started_on=2027-02-01
+manifestline --db demo.db entity create stability_budget --set pharma_shipment=pharma_shipment-000001 --set code=SB-5 --set allowed_hours=72 --set consumed_hours=19 --set remaining_bp=7361 --set opened_on=2027-04-01
+manifestline --db demo.db entity create gdp_audit --set code=GA-11 --set site_name="Alexandria depot" --set auditor="S. Farouk" --set finding_count=4 --set fee_cents=1500.00 --set audited_on=2027-03-20 --set next_due_on=2028-03-20
+manifestline --db demo.db entity transition pharma_shipment pharma_shipment-000001 qualified
+manifestline --db demo.db report run pharma-gdp-pipeline
+manifestline --db demo.db report run pharma-freight-by-storage-class
+manifestline --db demo.db report run pharma-excursion-costs
+```
+
+## 37. Automotive logistics (automotive_logistics)
+
+Worked automotive logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create vehicle_shipment --set reference=VS-200 --set manufacturer="Nile Motors" --set model_range="Sedan and SUV" --set vehicle_count=240 --set freight_cents=96000.00 --set origin_port=EGALY --set destination_port=DEHAM --set load_on=2027-05-01
+manifestline --db demo.db entity create vehicle_unit --set vehicle_shipment=vehicle_shipment-000001 --set code=WVWZZZ1KZAW000001 --set make_name=Nile --set model_name="Sedan LX" --set colour="pearl white" --set weight_grams=1420000 --set value_cents=18500.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create vehicle_damage_report --set vehicle_unit=vehicle_unit-000001 --set reference=VD-31 --set damage_type=dent --set severity=major --set labour_minutes=240 --set repair_cents=1450.00 --set reported_on=2027-05-03
+manifestline --db demo.db entity create car_carrier_voyage --set code=CCV-8 --set vessel_name="MV Carrier Star" --set capacity_vehicles=4200 --set loaded_vehicles=3980 --set freight_cents=125000.00 --set sail_on=2027-05-02
+manifestline --db demo.db entity create compound_storage --set vehicle_shipment=vehicle_shipment-000001 --set code=CS-14 --set compound_name="Port compound B" --set bay_count=260 --set storage_cents=3900.00 --set stored_on=2027-04-25 --set release_on=2027-05-01
+manifestline --db demo.db entity create pdi_inspection --set vehicle_unit=vehicle_unit-000001 --set code=PDI-6 --set inspector="K. Adel" --set defect_count=2 --set fee_cents=85.00 --set inspected_on=2027-04-29
+manifestline --db demo.db entity create parts_shipment --set reference=PS-77 --set supplier_name="Delta Components" --set part_number=BRK-220 --set crate_count=18 --set weight_grams=640000 --set freight_cents=2100.00 --set dispatch_on=2027-05-04
+manifestline --db demo.db entity create battery_transport_record --set vehicle_shipment=vehicle_shipment-000001 --set code=BTR-4 --set chemistry=lfp --set charge_bp=3000 --set pack_count=96 --set handling_cents=4800.00 --set declared_on=2027-04-30
+manifestline --db demo.db entity transition vehicle_shipment vehicle_shipment-000001 loaded
+manifestline --db demo.db report run automotive-pipeline
+manifestline --db demo.db report run automotive-freight-by-manufacturer
+manifestline --db demo.db report run automotive-damage-costs
+```
+
+## 38. Tank containers (tank_containers)
+
+Worked tank containers records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tank_unit --set code=TCLU-1001 --set capacity_litres=26000 --set lining=stainless --set tare_grams=3850000 --set purchase_cents=42000.00 --set built_on=2024-06-15
+manifestline --db demo.db entity create tank_booking --set reference=TB-300 --set tank_unit=tank_unit-000001 --set cargo_name="caustic soda solution" --set hazard_class=8 --set freight_cents=5400.00 --set load_on=2027-06-01
+manifestline --db demo.db entity create tank_cleaning_record --set tank_unit=tank_unit-000001 --set code=TC-18 --set previous_cargo="palm oil" --set wash_type=steam --set residue_ppm=12 --set cost_cents=950.00 --set cleaned_on=2027-05-28
+manifestline --db demo.db entity create tank_heating_record --set tank_booking=tank_booking-000001 --set code=TH-9 --set target_celsius=60.0 --set steam_hours=14 --set heating_cents=720.00 --set started_on=2027-06-02
+manifestline --db demo.db entity create tank_periodic_test --set tank_unit=tank_unit-000001 --set code=TPT-5 --set test_type=hydraulic --set pressure_bar=6 --set fee_cents=1100.00 --set tested_on=2027-05-20 --set next_due_on=2032-05-20
+manifestline --db demo.db entity create tank_repair_order --set tank_unit=tank_unit-000001 --set reference=TRO-12 --set defect="valve seat corrosion" --set labour_minutes=360 --set repair_cents=2300.00 --set raised_on=2027-05-22
+manifestline --db demo.db entity create tank_lease --set tank_unit=tank_unit-000001 --set reference=TL-40 --set lessee_name="Chembulk Trading" --set daily_rate_cents=18.50 --set deposit_cents=5000.00 --set start_on=2027-06-01 --set end_on=2028-05-31
+manifestline --db demo.db entity create cargo_residue_disposal --set tank_cleaning_record=tank_cleaning_record-000001 --set code=CRD-3 --set waste_type=oily_water --set quantity_grams=820000 --set disposal_cents=640.00 --set disposed_on=2027-05-29
+manifestline --db demo.db entity transition tank_unit tank_unit-000001 leased
+manifestline --db demo.db report run tank-pipeline
+manifestline --db demo.db report run tank-freight-by-cargo
+manifestline --db demo.db report run tank-maintenance-costs
+```
+
+## 39. Steel products (steel_products)
+
+Worked steel products records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create steel_shipment --set reference=ST-400 --set product_form=coil --set grade_name=S355JR --set weight_grams=2400000000 --set freight_cents=72000.00 --set load_on=2027-07-01
+manifestline --db demo.db entity create steel_coil --set steel_shipment=steel_shipment-000001 --set code=COIL-8801 --set width_mm=1500 --set thickness_mm=6 --set weight_grams=18500000 --set value_cents=14200.00 --set received_on=2027-06-28
+manifestline --db demo.db entity create mill_certificate --set steel_shipment=steel_shipment-000001 --set reference=MC-61 --set mill_name="Delta Steelworks" --set heat_number=H-99213 --set tensile_mpa=510 --set handling_cents=120.00 --set issued_on=2027-06-27
+manifestline --db demo.db entity create steel_bundle --set steel_shipment=steel_shipment-000001 --set code=BND-22 --set piece_count=48 --set length_mm=12000 --set weight_grams=9600000 --set packing_cents=850.00
+manifestline --db demo.db entity create rust_damage_claim --set steel_shipment=steel_shipment-000001 --set reference=RDC-7 --set affected_coils=5 --set corrosion_bp=1800 --set claim_cents=6400.00 --set reported_on=2027-07-06
+manifestline --db demo.db entity create steel_storage_lot --set steel_shipment=steel_shipment-000001 --set code=SSL-15 --set warehouse_name="Harbour shed 4" --set bay_count=30 --set storage_cents=2750.00 --set stored_on=2027-06-29
+manifestline --db demo.db entity create steel_quality_test --set steel_coil=steel_coil-000001 --set code=SQT-10 --set test_type=ultrasonic --set sample_count=12 --set fee_cents=460.00 --set tested_on=2027-06-30
+manifestline --db demo.db entity create steel_cutting_order --set steel_coil=steel_coil-000001 --set reference=SCO-33 --set target_width_mm=750 --set pieces_produced=2 --set scrap_grams=180000 --set cutting_cents=390.00 --set requested_on=2027-07-02
+manifestline --db demo.db entity transition steel_shipment steel_shipment-000001 loaded
+manifestline --db demo.db report run steel-pipeline
+manifestline --db demo.db report run steel-freight-by-product-form
+manifestline --db demo.db report run steel-claim-costs
+```
+
+## 40. Timber and forest products (timber_forest)
+
+Worked timber and forest products records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create timber_shipment --set reference=TS-100 --set species=pine --set origin_forest="Karelia concession 4" --set log_count=840 --set freight_cents=4200.00 --set load_on=2027-03-01
+manifestline --db demo.db entity create harvest_permit --set timber_shipment=timber_shipment-000001 --set reference=HP-21 --set issuing_authority="Regional Forestry Office" --set concession_code=KAR-04 --set concession_area_hectares=240 --set valid_from=2027-01-01 --set valid_until=2027-12-31 --set fee_cents=150.00
+manifestline --db demo.db entity create log_scaling_record --set timber_shipment=timber_shipment-000001 --set code=LS-7 --set scaler="J. Novak" --set log_count=840 --set gross_volume_centi=61250 --set defect_bp=450 --set scaling_cents=280.00 --set scaled_on=2027-02-20
+manifestline --db demo.db entity create forest_health_certificate --set timber_shipment=timber_shipment-000001 --set reference=FHC-3 --set treatment=heat --set inspector="A. Lindqvist" --set issued_on=2027-02-22 --set expires_on=2027-05-22 --set fee_cents=95.00
+manifestline --db demo.db entity create chain_of_custody_record --set timber_shipment=timber_shipment-000001 --set reference=COC-9 --set scheme=fsc --set custodian="North Timber Oy" --set transfer_on=2027-02-24 --set audit_cents=320.00
+manifestline --db demo.db entity create kiln_drying_batch --set timber_shipment=timber_shipment-000001 --set code=KD-12 --set target_moisture_bp=1200 --set starting_moisture_bp=3800 --set duration_hours=96 --set drying_cents=540.00 --set started_on=2027-02-10
+manifestline --db demo.db entity create timber_grading_report --set timber_shipment=timber_shipment-000001 --set code=TG-5 --set grade=a --set grader="P. Saarinen" --set board_count=3200 --set rejected_count=47 --set fee_cents=90.00 --set graded_on=2027-02-18
+manifestline --db demo.db entity create log_yard_receipt --set timber_shipment=timber_shipment-000001 --set reference=LYR-31 --set yard_name="Portside Log Yard" --set received_log_count=838 --set moisture_bp=2100 --set received_on=2027-02-27 --set storage_cents=175.00
+manifestline --db demo.db entity transition timber_shipment timber_shipment-000001 confirmed
+manifestline --db demo.db report run timber-forest-pipeline
+manifestline --db demo.db report run timber-freight-by-species
+manifestline --db demo.db report run timber-compliance-costs
+```
+
+## 41. Fresh produce (fresh_produce)
+
+Worked fresh produce records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create produce_shipment --set reference=PS-100 --set commodity=mango --set variety=Keitt --set harvest_on=2027-03-01 --set freight_cents=3800.00 --set load_on=2027-03-03
+manifestline --db demo.db entity create produce_harvest_lot --set produce_shipment=produce_shipment-000001 --set code=PHL-7 --set grower_name="Nile Valley Farms" --set field_code=NV-14 --set harvested_on=2027-03-01 --set crate_count=1200 --set net_grams=6000000
+manifestline --db demo.db entity create packhouse_grading_record --set produce_shipment=produce_shipment-000001 --set code=PGR-4 --set grader="S. Otieno" --set grade=premium --set sampled_count=400 --set rejected_count=18 --set fee_cents=110.00 --set graded_on=2027-03-02
+manifestline --db demo.db entity create produce_precooling_record --set produce_shipment=produce_shipment-000001 --set code=PPC-2 --set target_celsius=12.0 --set started_on=2027-03-02 --set duration_minutes=240 --set energy_kwh=130 --set cost_cents=195.00
+manifestline --db demo.db entity create shelf_life_assessment --set produce_shipment=produce_shipment-000001 --set reference=SLA-6 --set assessor="R. Costa" --set remaining_days=21 --set ripeness_bp=4200 --set assessed_on=2027-03-02 --set assessment_cents=85.00
+manifestline --db demo.db entity create produce_quality_claim --set produce_shipment=produce_shipment-000001 --set reference=PQC-3 --set defect=bruising --set affected_crates=12 --set claim_cents=750.00 --set detected_on=2027-03-10
+manifestline --db demo.db entity create ethylene_control_record --set produce_shipment=produce_shipment-000001 --set code=ECR-8 --set method=scrubber --set ethylene_ppm_tenths=35 --set replaced_on=2027-03-03 --set cost_cents=62.00
+manifestline --db demo.db entity create produce_dispatch_note --set produce_shipment=produce_shipment-000001 --set reference=PDN-19 --set vehicle_plate=TRK-4821 --set dispatched_on=2027-03-03 --set crate_count=1180 --set seal_number=SEAL-9917 --set dispatch_cents=460.00
+manifestline --db demo.db entity transition produce_shipment produce_shipment-000001 confirmed
+manifestline --db demo.db report run fresh-produce-pipeline
+manifestline --db demo.db report run fresh-produce-freight-by-commodity
+manifestline --db demo.db report run fresh-produce-quality-costs
+```
+
+## 42. Exhibition freight (exhibition_freight)
+
+Worked exhibition freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create exhibition_shipment --set reference=EXS-100 --set exhibitor_name="Atlas Machinery" --set fair_name="Hannover Messe" --set venue_city=Hanover --set freight_cents=6400.00 --set load_on=2027-04-10
+manifestline --db demo.db entity create exhibition_stand_plan --set exhibition_shipment=exhibition_shipment-000001 --set code=ESP-4 --set hall_name="Hall 9" --set stand_number=B-214 --set floor_area_centi=4800 --set build_on=2027-04-14 --set dismantle_on=2027-04-24 --set plan_cents=880.00
+manifestline --db demo.db entity create exhibit_crate_record --set exhibition_shipment=exhibition_shipment-000001 --set code=ECR-11 --set crate_label=ATLAS-01 --set contents_summary="demo press unit" --set gross_grams=1250000 --set length_mm=2400 --set width_mm=1200 --set value_cents=85000.00
+manifestline --db demo.db entity create exhibition_customs_entry --set exhibition_shipment=exhibition_shipment-000001 --set reference=ECE-7 --set entry_kind=ata_carnet --set broker_name="Fair Customs GmbH" --set lodged_on=2027-04-08 --set duty_cents=0.00 --set reexport_due_on=2027-10-08
+manifestline --db demo.db entity create venue_delivery_slot --set exhibition_shipment=exhibition_shipment-000001 --set code=VDS-22 --set venue_name=Messegelande --set slot_on=2027-04-14 --set slot_start="08:30" --set dock_number=D-6 --set slot_fee_cents=140.00
+manifestline --db demo.db entity create exhibit_condition_report --set exhibition_shipment=exhibition_shipment-000001 --set exhibit_crate_record=exhibit_crate_record-000001 --set code=ECND-3 --set inspector="K. Weber" --set condition=scuffed --set photo_count=14 --set reported_on=2027-04-16 --set fee_cents=75.00
+manifestline --db demo.db entity create exhibition_insurance_cover --set exhibition_shipment=exhibition_shipment-000001 --set reference=EIC-5 --set insurer_name="Meridian Marine" --set insured_value_cents=85000.00 --set premium_cents=1275.00 --set cover_from=2027-04-10 --set cover_until=2027-05-10
+manifestline --db demo.db entity create stand_installation_order --set exhibition_shipment=exhibition_shipment-000001 --set reference=SIO-16 --set contractor_name="Standbau Nord" --set install_on=2027-04-14 --set crew_count=6 --set installation_cents=2100.00
+manifestline --db demo.db entity transition exhibition_shipment exhibition_shipment-000001 confirmed
+manifestline --db demo.db report run exhibition-freight-pipeline
+manifestline --db demo.db report run exhibition-freight-by-fair
+manifestline --db demo.db report run exhibition-cover-costs
+```
+
+## 43. Humanitarian relief (humanitarian_relief)
+
+Worked humanitarian relief records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create relief_shipment --set reference=RS-100 --set aid_programme="winter shelter kits" --set destination_country=SD --set freight_cents=2900.00 --set load_on=2027-05-01
+manifestline --db demo.db entity create relief_supply_lot --set relief_shipment=relief_shipment-000001 --set code=RSL-7 --set commodity="shelter kits" --set donor_name="Nordic Aid Fund" --set unit_count=2000 --set net_grams=18000000 --set expiry_on=2028-05-01 --set value_cents=9600.00
+manifestline --db demo.db entity create relief_distribution_record --set relief_shipment=relief_shipment-000001 --set reference=RDR-4 --set distribution_site="Port Sudan depot" --set beneficiary_count=1500 --set distributed_on=2027-05-20 --set distribution_cents=680.00
+manifestline --db demo.db entity create donor_reporting_record --set relief_shipment=relief_shipment-000001 --set reference=DRR-2 --set donor_name="Nordic Aid Fund" --set report_kind=interim --set due_on=2027-06-15 --set submitted_on=2027-06-10 --set preparation_cents=120.00
+manifestline --db demo.db entity create relief_warehouse_receipt --set relief_shipment=relief_shipment-000001 --set relief_supply_lot=relief_supply_lot-000001 --set code=RWR-9 --set warehouse_name="Port Sudan Central Warehouse" --set received_units=1980 --set received_on=2027-05-18 --set storage_cents=240.00
+manifestline --db demo.db entity create cold_box_assignment --set relief_shipment=relief_shipment-000001 --set code=CBA-13 --set box_serial=CB-4471 --set coolant_packs=24 --set assigned_on=2027-05-02 --set hire_cents=310.00 --set return_due_on=2027-06-02
+manifestline --db demo.db entity create relief_needs_assessment --set relief_shipment=relief_shipment-000001 --set reference=RNA-5 --set assessment_area="Red Sea State" --set household_count=3200 --set priority=critical --set assessed_on=2027-04-20 --set assessment_cents=450.00
+manifestline --db demo.db entity create relief_convoy_escort --set relief_shipment=relief_shipment-000001 --set reference=RCE-6 --set escort_provider="Safe Passage Logistics" --set vehicle_count=4 --set departure_on=2027-05-19 --set escort_cents=920.00
+manifestline --db demo.db entity transition relief_shipment relief_shipment-000001 confirmed
+manifestline --db demo.db report run humanitarian-relief-pipeline
+manifestline --db demo.db report run humanitarian-relief-freight-by-programme
+manifestline --db demo.db report run humanitarian-relief-distribution-costs
+```
+
+## 44. Energy projects (energy_projects)
+
+Worked energy project records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create energy_project_cargo --set reference=EP-100 --set sector=wind --set site_name="Ras Ghareb wind farm" --set component_count=42 --set freight_cents=184500.00 --set dispatch_on=2027-05-03 --set install_on=2027-08-19
+manifestline --db demo.db entity create wind_turbine_lift --set energy_project_cargo=energy_project_cargo-000001 --set code=WTL-7 --set turbine_model="V162-6.2 MW turbine" --set blade_length_mm=81000 --set nacelle_grams=68500000 --set crane_capacity_tonnes=800 --set lift_cents=96500.00 --set lift_on=2027-06-11
+manifestline --db demo.db entity create solar_module_consignment --set energy_project_cargo=energy_project_cargo-000001 --set code=SMC-21 --set panel_count=18432 --set module_wattage=670 --set pallet_count=384 --set breakage_bp=35 --set freight_cents=76200.00 --set eta_on=2027-05-28
+manifestline --db demo.db entity create transformer_move --set energy_project_cargo=energy_project_cargo-000001 --set reference=TRM-4 --set voltage_kv=220 --set weight_grams=148000000 --set escort_required=true --set haulage_cents=124000.00 --set move_on=2027-07-02
+manifestline --db demo.db entity create cable_drum_delivery --set energy_project_cargo=energy_project_cargo-000001 --set code=CDD-18 --set drum_count=26 --set cable_metres=52000 --set drum_diameter_mm=3400 --set freight_cents=29800.00 --set deliver_on=2027-06-24
+manifestline --db demo.db entity create offshore_module_loadout --set energy_project_cargo=energy_project_cargo-000001 --set reference=OML-2 --set module_name="topsides process module" --set deck_area_sqm=1450 --set ballast_tonnes=3200 --set loadout_cents=215000.00 --set window_on=2027-09-06
+manifestline --db demo.db entity create battery_storage_delivery --set energy_project_cargo=energy_project_cargo-000001 --set code=BSD-9 --set rack_count=96 --set capacity_mwh=192 --set charge_bp=3000 --set hazmat_class="UN3480 class 9" --set freight_cents=88400.00 --set eta_on=2027-07-21
+manifestline --db demo.db entity create energy_site_delivery_slot --set energy_project_cargo=energy_project_cargo-000001 --set code=ESD-31 --set gate_name="Gate C laydown" --set vehicle_count=14 --set escort_fee_cents=4200.00 --set slot_on=2027-06-11 --set induction_complete=true
+manifestline --db demo.db entity transition energy_project_cargo energy_project_cargo-000001 booked
+manifestline --db demo.db report run energy-project-pipeline
+manifestline --db demo.db report run energy-freight-by-sector
+manifestline --db demo.db report run energy-lift-and-loadout-costs
+```
+
+## 45. Mining logistics (mining_logistics)
+
+Worked mining logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create mining_freight_programme --set code=MFP-1 --set mine_name="Eastern Desert gold mine" --set commodity=gold --set annual_tonnes=420000 --set contract_cents=3850000.00 --set starts_on=2027-01-15 --set ends_on=2029-12-31
+manifestline --db demo.db entity create ore_export_shipment --set mining_freight_programme=mining_freight_programme-000001 --set reference=ORE-100 --set load_port=Safaga --set discharge_port=Rotterdam --set tonnes=55000 --set moisture_bp=840 --set freight_cents=1980000.00 --set load_on=2027-04-12
+manifestline --db demo.db entity create concentrate_lot --set mining_freight_programme=mining_freight_programme-000001 --set code=CL-44 --set grade_bp=2850 --set moisture_bp=900 --set weight_grams=24000000000 --set value_cents=2640000.00 --set sampled_on=2027-04-02
+manifestline --db demo.db entity create mining_equipment_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=MED-12 --set equipment_name="large wheel loader" --set unit_count=3 --set weight_grams=580000000 --set freight_cents=146000.00 --set eta_on=2027-05-19
+manifestline --db demo.db entity create reagent_supply_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=RSD-8 --set reagent_name="sodium cyanide briquettes" --set drum_count=720 --set hazmat_class="UN1689 class 6.1" --set freight_cents=63500.00 --set deliver_on=2027-04-25
+manifestline --db demo.db entity create mine_fuel_delivery --set mining_freight_programme=mining_freight_programme-000001 --set reference=MFD-63 --set fuel_type=diesel --set litres=180000 --set tanker_count=6 --set cost_cents=162000.00 --set deliver_on=2027-04-08
+manifestline --db demo.db entity create assay_sample_consignment --set mining_freight_programme=mining_freight_programme-000001 --set code=ASC-27 --set sample_count=480 --set lab_name="Alexandria assay laboratory" --set weight_grams=960000 --set courier_cents=2850.00 --set dispatched_on=2027-04-05
+manifestline --db demo.db entity create camp_supply_delivery --set mining_freight_programme=mining_freight_programme-000001 --set code=CSD-15 --set ration_days=30 --set headcount=850 --set pallet_count=64 --set freight_cents=49700.00 --set deliver_on=2027-04-18
+manifestline --db demo.db entity transition mining_freight_programme mining_freight_programme-000001 active
+manifestline --db demo.db report run mining-logistics-pipeline
+manifestline --db demo.db report run mining-freight-by-commodity
+manifestline --db demo.db report run mining-cargo-values
+```
+
+## 46. Construction logistics (construction_logistics)
+
+Worked construction logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create construction_logistics_plan --set code=CLP-1 --set site_name="New Administrative Capital tower" --set project_type=tower --set budget_cents=920000.00 --set starts_on=2027-02-01 --set ends_on=2028-11-30
+manifestline --db demo.db entity create tower_crane_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=TCD-6 --set crane_model="flat-top tower crane 280" --set jib_length_mm=75000 --set section_count=38 --set haulage_cents=118000.00 --set deliver_on=2027-03-16
+manifestline --db demo.db entity create precast_panel_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=PPD-22 --set panel_count=146 --set heaviest_panel_grams=8400000 --set freight_cents=96400.00 --set deliver_on=2027-04-09
+manifestline --db demo.db entity create structural_steel_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set reference=SSD-37 --set tonnes=2850 --set member_count=4120 --set coating=fireproofed --set freight_cents=173500.00 --set eta_on=2027-04-27
+manifestline --db demo.db entity create ready_mix_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=RMD-91 --set volume_cbm=640 --set truck_count=80 --set slump_mm=120 --set concrete_cents=51200.00 --set pour_on=2027-03-22
+manifestline --db demo.db entity create scaffold_equipment_delivery --set construction_logistics_plan=construction_logistics_plan-000001 --set code=SED-14 --set frame_count=2400 --set board_count=6800 --set hire_cents=38700.00 --set deliver_on=2027-03-08 --set inspected=true
+manifestline --db demo.db entity create site_material_calloff --set construction_logistics_plan=construction_logistics_plan-000001 --set reference=CMO-58 --set material_name="reinforcement bar 16mm" --set tonnes=420 --set order_cents=289000.00 --set needed_on=2027-03-29
+manifestline --db demo.db entity create construction_waste_collection --set construction_logistics_plan=construction_logistics_plan-000001 --set code=CWC-33 --set skip_count=24 --set waste_type=mixed --set tonnes=360 --set disposal_cents=21400.00 --set collect_on=2027-03-25
+manifestline --db demo.db entity transition construction_logistics_plan construction_logistics_plan-000001 active
+manifestline --db demo.db report run construction-logistics-pipeline
+manifestline --db demo.db report run construction-budget-by-project-type
+manifestline --db demo.db report run construction-delivery-costs
+```
+
+## 47. Cross-border parcels (cross_border_parcels)
+
+Worked cross-border parcel records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cross_border_parcel --set reference=CBP-100 --set origin_country=EG --set destination_country=DE --set service=express --set weight_grams=2400 --set postage_cents=68.50 --set posted_on=2027-04-01
+manifestline --db demo.db entity create parcel_customs_declaration --set cross_border_parcel=cross_border_parcel-000001 --set code=PCD-7 --set contents="cotton garments" --set hs_code=6109.10 --set declared_value_cents=420.00 --set duty_bp=1200 --set declared_on=2027-04-03
+manifestline --db demo.db entity create parcel_duty_payment --set parcel_customs_declaration=parcel_customs_declaration-000001 --set reference=PDP-3 --set payer=recipient --set amount_cents=50.40 --set paid_on=2027-04-06
+manifestline --db demo.db entity create parcel_hub_sort --set cross_border_parcel=cross_border_parcel-000001 --set code=PHS-19 --set hub_name="Cairo gateway hub" --set sort_lane=DE-FRA-04 --set handling_cents=3.40 --set sorted_on=2027-04-02 --set scanned=true
+manifestline --db demo.db entity create parcel_last_mile_attempt --set cross_border_parcel=cross_border_parcel-000001 --set code=PLM-52 --set attempt_count=1 --set courier_name="D. Khalil" --set outcome=pending --set fee_cents=8.90 --set attempted_on=2027-04-08
+manifestline --db demo.db entity create parcel_return_shipment --set cross_border_parcel=cross_border_parcel-000001 --set reference=PRS-11 --set reason=undeliverable --set weight_grams=2350 --set return_freight_cents=59.25 --set returned_on=2027-04-20
+manifestline --db demo.db entity create parcel_locker_drop --set cross_border_parcel=cross_border_parcel-000001 --set code=PLD-28 --set locker_bank="Nasr City locker bank 4" --set compartment_size=medium --set fee_cents=4.50 --set expires_on=2027-04-12 --set pin_issued=true
+manifestline --db demo.db entity create parcel_linehaul_manifest --set code=PLH-5 --set origin_hub="Cairo gateway" --set destination_hub="Frankfurt gateway" --set parcel_count=3840 --set total_grams=9216000 --set linehaul_cents=18400.00 --set departs_on=2027-04-02
+manifestline --db demo.db entity transition cross_border_parcel cross_border_parcel-000001 exported
+manifestline --db demo.db report run cross-border-parcel-pipeline
+manifestline --db demo.db report run parcel-postage-by-service
+manifestline --db demo.db report run parcel-duty-and-returns
+```
+
+## 48. Household Goods (household_goods)
+
+Worked household goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create household_move --set reference=HH-100 --set origin_city=Cairo --set destination_city=Munich --set service_level=door_to_door --set carton_count=84 --set freight_cents=12400.00 --set survey_on=2027-04-02 --set move_on=2027-04-20
+manifestline --db demo.db entity create household_survey --set household_move=household_move-000001 --set code=HS-7 --set surveyor="M. Adel" --set room_count=6 --set estimated_cartons=84 --set estimated_weight_grams=2100000 --set fee_cents=450.00 --set surveyed_on=2027-04-02
+manifestline --db demo.db entity create household_inventory_item --set household_move=household_move-000001 --set code=HI-31 --set description="oak dining table" --set room=living --set quantity=1 --set declared_value_cents=1800.00
+manifestline --db demo.db entity create household_packing_job --set household_move=household_move-000001 --set code=HP-4 --set crew_lead="S. Nasser" --set crew_size=5 --set carton_count=84 --set material_cost_cents=960.00 --set packed_on=2027-04-18
+manifestline --db demo.db entity create household_storage_booking --set household_move=household_move-000001 --set code=HB-9 --set warehouse="Nasr City store" --set storage_months=3 --set monthly_rate_cents=450.00 --set stored_on=2027-04-21 --set release_on=2027-07-21
+manifestline --db demo.db entity create household_delivery_appointment --set household_move=household_move-000001 --set code=HD-12 --set delivery_address="14 Lindenstrasse, Munich" --set crew_size=4 --set fee_cents=2100.00 --set appointment_on=2027-05-06
+manifestline --db demo.db entity create household_customs_declaration --set household_move=household_move-000001 --set code=HC-3 --set origin_country=EG --set destination_country=DE --set used_goods_bp=9200 --set duty_cents=0.00 --set submitted_on=2027-04-22
+manifestline --db demo.db entity create household_insurance_valuation --set household_move=household_move-000001 --set code=HV-5 --set total_value_cents=85000.00 --set premium_bp=250 --set premium_cents=2125.00 --set valued_on=2027-04-10
+manifestline --db demo.db entity transition household_move household_move-000001 surveyed
+manifestline --db demo.db report run household-goods-pipeline
+manifestline --db demo.db report run household-freight-by-service
+manifestline --db demo.db report run household-storage-and-value
+```
+
+## 49. Fine Art (fine_art)
+
+Worked fine art records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create fine_art_shipment --set reference=FA-100 --set lender="Cairo Museum" --set borrower="Berlin Gallery" --set piece_count=2 --set freight_cents=8900.00 --set dispatch_on=2027-05-03
+manifestline --db demo.db entity create fine_art_piece --set fine_art_shipment=fine_art_shipment-000001 --set code=FP-21 --set title="Nile at Dusk" --set artist="A. Ragheb" --set medium=oil --set insured_value_cents=500000.00 --set width_mm=1200 --set height_mm=900
+manifestline --db demo.db entity create fine_art_condition_check --set fine_art_piece=fine_art_piece-000001 --set code=FC-8 --set examiner="Dr. L. Weiss" --set finding_count=2 --set fee_cents=1200.00 --set examined_on=2027-04-28
+manifestline --db demo.db entity create fine_art_crate --set fine_art_piece=fine_art_piece-000001 --set code=FK-6 --set crate_material=timber --set internal_width_mm=1400 --set internal_height_mm=1100 --set build_cost_cents=1800.00 --set built_on=2027-04-30
+manifestline --db demo.db entity create fine_art_courier_assignment --set fine_art_shipment=fine_art_shipment-000001 --set code=FU-2 --set courier_name="K. Brandt" --set travel_cost_cents=640.00 --set fee_cents=1500.00 --set departs_on=2027-05-03
+manifestline --db demo.db entity create fine_art_insurance_valuation --set fine_art_shipment=fine_art_shipment-000001 --set code=FV-4 --set total_value_cents=700000.00 --set premium_bp=180 --set premium_cents=12600.00 --set valued_on=2027-04-25 --set valid_until=2027-10-25
+manifestline --db demo.db entity create fine_art_loan_agreement --set fine_art_shipment=fine_art_shipment-000001 --set code=FL-9 --set lender="Cairo Museum" --set borrower="Berlin Gallery" --set loan_fee_cents=7500.00 --set starts_on=2027-05-10 --set ends_on=2027-09-10
+manifestline --db demo.db entity create fine_art_installation_job --set fine_art_piece=fine_art_piece-000001 --set code=FI-3 --set venue="Berlin Gallery hall 2" --set crew_size=4 --set install_fee_cents=2300.00 --set installed_on=2027-05-12
+manifestline --db demo.db entity transition fine_art_shipment fine_art_shipment-000001 condition_checked
+manifestline --db demo.db report run fine-art-pipeline
+manifestline --db demo.db report run fine-art-value-by-medium
+manifestline --db demo.db report run fine-art-crate-and-loan
+```
+
+## 50. Valuables (valuables)
+
+Worked valuables records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create valuable_shipment --set reference=VS-100 --set origin_vault="Cairo vault 1" --set destination_vault="Zurich vault 4" --set commodity=bullion --set parcel_count=6 --set freight_cents=9500.00 --set dispatch_on=2027-05-04
+manifestline --db demo.db entity create valuable_parcel --set valuable_shipment=valuable_shipment-000001 --set code=VP-41 --set contents="gold bars" --set weight_grams=12500 --set declared_value_cents=250000.00 --set seal_number=SL-8841
+manifestline --db demo.db entity create vault_deposit_record --set valuable_shipment=valuable_shipment-000001 --set code=VD-7 --set vault_name="Zurich vault 4" --set shelf_code=B-17 --set deposit_value_cents=250000.00 --set received_on=2027-05-06
+manifestline --db demo.db entity create armored_vehicle_run --set valuable_shipment=valuable_shipment-000001 --set code=VR-5 --set vehicle_plate=ZH-4417 --set crew_size=3 --set route_name="airport to vault" --set run_cost_cents=3200.00 --set run_on=2027-05-06
+manifestline --db demo.db entity create valuable_escort_assignment --set valuable_shipment=valuable_shipment-000001 --set code=VE-2 --set escort_name="R. Keller" --set fee_cents=2800.00 --set travel_cost_cents=920.00 --set starts_on=2027-05-04
+manifestline --db demo.db entity create bullion_bar_record --set valuable_parcel=valuable_parcel-000001 --set code=BB-1001 --set metal=gold --set fineness_bp=9999 --set weight_grams=12500 --set value_cents=250000.00 --set assayed_on=2027-05-01
+manifestline --db demo.db entity create valuable_seal_check --set valuable_parcel=valuable_parcel-000001 --set code=VK-9 --set checker="T. Frei" --set seal_number=SL-8841 --set fee_cents=350.00 --set checked_on=2027-05-06
+manifestline --db demo.db entity create valuable_insurance_cover --set valuable_shipment=valuable_shipment-000001 --set code=VC-6 --set insured_value_cents=250000.00 --set premium_bp=95 --set premium_cents=2375.00 --set starts_on=2027-05-04 --set ends_on=2027-06-04
+manifestline --db demo.db entity transition valuable_shipment valuable_shipment-000001 sealed
+manifestline --db demo.db report run valuables-pipeline
+manifestline --db demo.db report run valuables-freight-by-commodity
+manifestline --db demo.db report run valuables-parcel-and-vault
+```
+
+## 51. Dry Bulk (dry_bulk)
+
+Worked dry bulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create dry_bulk_voyage --set reference=DB-100 --set vessel_name="MV Nile Star" --set load_port=EGDAM --set discharge_port=ROCND --set cargo_type=grain --set freight_cents=32000.00 --set laycan_on=2027-05-08
+manifestline --db demo.db entity create dry_bulk_cargo_lot --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DL-31 --set commodity="milling wheat" --set quantity_grams=45000000000 --set moisture_bp=1250 --set value_cents=180000.00
+manifestline --db demo.db entity create dry_bulk_hold_inspection --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DH-4 --set hold_number=3 --set inspector="Capt. R. Aziz" --set finding_count=1 --set fee_cents=850.00 --set inspected_on=2027-05-07
+manifestline --db demo.db entity create dry_bulk_loading_record --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DO-8 --set loader_name="Damietta Grain Terminal" --set berth=B-4 --set loaded_grams=44800000000 --set cost_cents=4100.00 --set loaded_on=2027-05-10
+manifestline --db demo.db entity create dry_bulk_discharge_record --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DD-6 --set receiver="Constanta Silos" --set discharged_grams=44800000000 --set shortage_bp=44 --set cost_cents=2600.00 --set discharged_on=2027-05-18
+manifestline --db demo.db entity create dry_bulk_draft_reading --set dry_bulk_voyage=dry_bulk_voyage-000001 --set code=DR-2 --set draft_forward_mm=9200 --set draft_aft_mm=9600 --set displacement_grams=52000000000 --set surveyor="Capt. R. Aziz" --set read_on=2027-05-10
+manifestline --db demo.db entity create dry_bulk_stockpile --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DS-11 --set yard_name="Damietta yard 2" --set pile_grams=45000000000 --set stored_on=2027-05-05
+manifestline --db demo.db entity create dry_bulk_sample_analysis --set dry_bulk_cargo_lot=dry_bulk_cargo_lot-000001 --set code=DA-9 --set laboratory="Alexandria Grain Lab" --set moisture_bp=1250 --set protein_bp=1180 --set fee_cents=620.00 --set sampled_on=2027-05-06
+manifestline --db demo.db entity transition dry_bulk_voyage dry_bulk_voyage-000001 loading
+manifestline --db demo.db report run dry-bulk-pipeline
+manifestline --db demo.db report run dry-bulk-freight-by-cargo
+manifestline --db demo.db report run dry-bulk-discharge-and-lots
+```
+
+## 52. Gas Cargo (gas_cargo)
+
+Worked gas cargo records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create gas_cargo_shipment --set reference=GAS-100 --set gas_name="liquefied petroleum gas" --set cargo_form=lpg --set cylinder_count=240 --set freight_cents=9200.00 --set load_on=2027-05-01 --set discharge_on=2027-05-09
+manifestline --db demo.db entity create gas_cylinder_batch --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GCB-7 --set cylinder_count=240 --set test_pressure_bar=250 --set fill_bp=9200 --set value_cents=36000.00 --set filled_on=2027-04-28
+manifestline --db demo.db entity create gas_purity_assay --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GPA-3 --set methane_bp=9650 --set moisture_ppm=42 --set lab_name="Portside Gas Lab" --set fee_cents=850.00 --set sampled_on=2027-04-29
+manifestline --db demo.db entity create boil_off_record --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=BOR-5 --set loss_grams=1250000 --set loss_bp=180 --set cargo_value_cents=54000.00 --set recorded_on=2027-05-10
+manifestline --db demo.db entity create gas_terminal_slot --set code=GTS-9 --set terminal_name="Alexandria gas terminal" --set berth="Berth 4" --set window_hours=18 --set fee_cents=2750.00 --set slot_on=2027-05-01
+manifestline --db demo.db entity create cryogenic_tank_inspection --set code=CTI-2 --set tank_serial=CRYO-881 --set insulation_mm=120 --set vacuum_bp=9800 --set fee_cents=1400.00 --set inspected_on=2027-04-15 --set next_due_on=2029-04-15
+manifestline --db demo.db entity create gas_odorisation_record --set gas_cargo_shipment=gas_cargo_shipment-000001 --set code=GOR-4 --set odorant_name="ethyl mercaptan" --set dose_grams=8500 --set cost_cents=460.00 --set dosed_on=2027-04-30
+manifestline --db demo.db entity create gas_supply_nomination --set code=GSN-6 --set nominated_grams=50000000 --set tolerance_bp=500 --set contract_value_cents=72000.00 --set delivery_on=2027-05-20
+manifestline --db demo.db entity transition gas_cargo_shipment gas_cargo_shipment-000001 loaded
+manifestline --db demo.db report run gas-cargo-pipeline
+manifestline --db demo.db report run gas-freight-by-cargo-form
+manifestline --db demo.db report run gas-boil-off-costs
+```
+
+## 53. Chemical Logistics (chemical_logistics)
+
+Worked chemical logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create chemical_shipment --set reference=CHM-200 --set product_name="sodium hydroxide flakes" --set hazard_division=corrosive --set drum_count=96 --set freight_cents=6400.00 --set dispatch_on=2027-06-01 --set arrival_on=2027-06-08
+manifestline --db demo.db entity create safety_data_sheet_review --set chemical_shipment=chemical_shipment-000001 --set code=SDS-11 --set revision="Rev 6.2" --set language=English --set reviewer="M. Adel" --set fee_cents=320.00 --set reviewed_on=2027-05-25
+manifestline --db demo.db entity create chemical_compatibility_check --set chemical_shipment=chemical_shipment-000001 --set code=CCC-4 --set neighbour_cargo="paint thinners" --set segregation_mm=3000 --set check_count=3 --set fee_cents=280.00 --set checked_on=2027-05-27
+manifestline --db demo.db entity create ibc_reconditioning_order --set code=IBC-31 --set ibc_serial=IBC-4471 --set previous_product="glycol ether" --set wash_count=3 --set cost_cents=1150.00 --set completed_on=2027-05-20
+manifestline --db demo.db entity create chemical_spill_response --set chemical_shipment=chemical_shipment-000001 --set reference=CSR-8 --set spilled_grams=450000 --set recovered_bp=9100 --set cleanup_cents=8900.00 --set occurred_on=2027-06-03
+manifestline --db demo.db entity create restricted_substance_permit --set code=RSP-2 --set substance_name="acetic anhydride" --set authority="Ministry of Industry" --set permitted_grams=20000000 --set fee_cents=950.00 --set valid_from=2027-01-01 --set valid_until=2027-12-31
+manifestline --db demo.db entity create chemical_warehouse_bay --set code=CWB-6 --set site_name="Sokhna chemical park" --set bay_capacity_grams=80000000 --set occupancy_bp=6400 --set monthly_rent_cents=4500.00 --set opened_on=2027-03-01
+manifestline --db demo.db entity create sample_retention_record --set chemical_shipment=chemical_shipment-000001 --set code=SRR-9 --set sample_count=12 --set storage_temp_celsius=20 --set retention_days=365 --set cost_cents=540.00 --set retained_on=2027-06-01
+manifestline --db demo.db entity transition chemical_shipment chemical_shipment-000001 packed
+manifestline --db demo.db report run chemical-logistics-pipeline
+manifestline --db demo.db report run chemical-freight-by-hazard-division
+manifestline --db demo.db report run chemical-spill-costs
+```
+
+## 54. Waste Shipments (waste_shipments)
+
+Worked waste shipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create waste_shipment --set reference=WST-300 --set waste_stream="mixed packaging waste" --set waste_category=industrial --set load_grams=18500000 --set freight_cents=3800.00 --set collected_on=2027-07-01 --set delivered_on=2027-07-04
+manifestline --db demo.db entity create waste_transfer_note --set waste_shipment=waste_shipment-000001 --set code=WTN-14 --set producer_name="Delta Plastics" --set carrier_name="Nile Haulage" --set note_grams=18500000 --set fee_cents=150.00 --set issued_on=2027-07-01
+manifestline --db demo.db entity create hazardous_waste_consignment --set waste_shipment=waste_shipment-000001 --set code=HWC-5 --set hazard_property=ecotoxic --set package_count=36 --set disposal_cents=7200.00 --set manifested_on=2027-07-02
+manifestline --db demo.db entity create recycling_facility_receipt --set waste_shipment=waste_shipment-000001 --set code=RFR-7 --set facility_name="GreenCycle sorting plant" --set accepted_grams=17900000 --set recovery_bp=8600 --set gate_fee_cents=2100.00 --set received_on=2027-07-04
+manifestline --db demo.db entity create waste_broker_registration --set code=WBR-3 --set broker_name="Circular Trade Ltd" --set country=EG --set bond_cents=25000.00 --set registered_on=2027-01-15 --set expires_on=2029-01-14
+manifestline --db demo.db entity create landfill_disposal_ticket --set waste_shipment=waste_shipment-000001 --set code=LDT-8 --set landfill_name="East desert landfill" --set buried_grams=2400000 --set tipping_cents=960.00 --set disposed_on=2027-07-05
+manifestline --db demo.db entity create waste_rejection_notice --set waste_shipment=waste_shipment-000001 --set reference=WRN-2 --set reason="contaminated load" --set returned_grams=600000 --set handling_cents=1350.00 --set issued_on=2027-07-04
+manifestline --db demo.db entity create scrap_metal_lot --set code=SML-10 --set metal_type="copper scrap" --set lot_grams=9200000 --set purity_bp=9400 --set sale_cents=48500.00 --set graded_on=2027-07-03
+manifestline --db demo.db entity transition waste_shipment waste_shipment-000001 collected
+manifestline --db demo.db report run waste-shipments-pipeline
+manifestline --db demo.db report run waste-freight-by-category
+manifestline --db demo.db report run waste-disposal-costs
+```
+
+## 55. Paper and Pulp (paper_pulp)
+
+Worked paper and pulp records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pulp_shipment --set reference=PLP-400 --set pulp_grade=bleached_softwood --set bale_count=420 --set freight_cents=5100.00 --set dispatch_on=2027-08-01 --set arrival_on=2027-08-12
+manifestline --db demo.db entity create paper_reel_lot --set pulp_shipment=pulp_shipment-000001 --set code=PRL-12 --set reel_count=64 --set reel_width_mm=1600 --set grammage_gsm=80 --set value_cents=29500.00 --set produced_on=2027-07-25
+manifestline --db demo.db entity create pulp_moisture_test --set pulp_shipment=pulp_shipment-000001 --set code=PMT-6 --set moisture_bp=1020 --set sample_count=20 --set lab_name="Fibre Quality Lab" --set fee_cents=470.00 --set tested_on=2027-07-28
+manifestline --db demo.db entity create paper_mill_order --set code=PMO-9 --set mill_name="Nile Paper Mills" --set paper_grade="offset 80gsm" --set ordered_grams=120000000 --set order_value_cents=98000.00 --set due_on=2027-09-01
+manifestline --db demo.db entity create recycled_fibre_intake --set code=RFI-4 --set supplier_name="City Paper Recovery" --set intake_grams=34000000 --set contamination_bp=350 --set purchase_cents=13600.00 --set received_on=2027-07-20
+manifestline --db demo.db entity create reel_damage_claim --set pulp_shipment=pulp_shipment-000001 --set reference=RDC-3 --set damaged_reels=5 --set claim_cents=2300.00 --set surveyor="H. Nasser" --set raised_on=2027-08-13
+manifestline --db demo.db entity create paper_roll_stock_lot --set code=PRS-7 --set warehouse_name="October paper warehouse" --set roll_count=128 --set stock_grams=96000000 --set storage_cents=1750.00 --set counted_on=2027-08-01
+manifestline --db demo.db entity create pulp_quality_certificate --set pulp_shipment=pulp_shipment-000001 --set code=PQC-5 --set brightness_bp=8900 --set viscosity_count=820 --set issuer="Fibre Quality Lab" --set fee_cents=610.00 --set issued_on=2027-07-29
+manifestline --db demo.db entity transition pulp_shipment pulp_shipment-000001 loaded
+manifestline --db demo.db report run paper-pulp-pipeline
+manifestline --db demo.db report run pulp-freight-by-grade
+manifestline --db demo.db report run paper-damage-costs
+```
+
+## 56. Textile garments (textile_garments)
+
+Worked textile garments records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create garment_shipment --set reference=GS-100 --set brand="Nile Apparel" --set garment_type=shirts --set carton_count=420 --set piece_count=10080 --set freight_cents=5400.00 --set dispatch_on=2027-04-01 --set delivery_on=2027-04-28
+manifestline --db demo.db entity create fabric_lot --set garment_shipment=garment_shipment-000001 --set code=FL-7 --set fabric_name="cotton poplin" --set composition="100% cotton" --set roll_count=180 --set net_grams=4500000 --set cost_cents=9200.00 --set received_on=2027-03-12
+manifestline --db demo.db entity create garment_inspection --set garment_shipment=garment_shipment-000001 --set code=GI-3 --set inspector="M. Adel" --set sample_count=315 --set defect_count=6 --set pass_bp=9810 --set fee_cents=850.00 --set inspected_on=2027-03-20
+manifestline --db demo.db entity create garment_carton_pack --set garment_shipment=garment_shipment-000001 --set code=GCP-9 --set carton_label=CTN-001 --set piece_count=24 --set gross_grams=18500 --set length_mm=600 --set packing_cents=12.50 --set packed_on=2027-03-25
+manifestline --db demo.db entity create garment_hanger_load --set garment_shipment=garment_shipment-000001 --set code=GHL-2 --set garment_count=2400 --set rail_count=40 --set freight_cents=3100.00 --set load_on=2027-04-01
+manifestline --db demo.db entity create textile_lab_test --set fabric_lot=fabric_lot-000001 --set code=TLT-5 --set test_name="colour fastness" --set lab_name="Delta Textile Lab" --set result_bp=9500 --set fee_cents=420.00 --set tested_on=2027-03-15
+manifestline --db demo.db entity create garment_rework_order --set garment_shipment=garment_shipment-000001 --set code=GRO-4 --set defect_type="loose stitching" --set piece_count=96 --set rework_cents=480.00 --set due_on=2027-03-30
+manifestline --db demo.db entity create garment_distribution_plan --set garment_shipment=garment_shipment-000001 --set code=GDP-6 --set store_name="Hamburg flagship" --set carton_count=120 --set allocation_bp=2857 --set distribution_cents=960.00 --set dispatch_on=2027-05-02
+manifestline --db demo.db entity transition garment_shipment garment_shipment-000001 packed
+manifestline --db demo.db report run textile-garment-pipeline
+manifestline --db demo.db report run textile-freight-by-garment-type
+manifestline --db demo.db report run textile-rework-costs
+```
+
+## 57. Electronics logistics (electronics_logistics)
+
+Worked electronics logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create electronics_shipment --set reference=ES-100 --set manufacturer="Nile Devices" --set device_type=phones --set carton_count=260 --set unit_count=5200 --set freight_cents=8900.00 --set dispatch_on=2027-04-02 --set delivery_on=2027-04-20
+manifestline --db demo.db entity create device_serial_register --set electronics_shipment=electronics_shipment-000001 --set code=DSR-7 --set model_name="ND Phone 12" --set serial_count=5200 --set value_cents=1560000.00 --set registered_on=2027-04-01
+manifestline --db demo.db entity create lithium_cell_declaration --set electronics_shipment=electronics_shipment-000001 --set code=LCD-3 --set battery_type=lithium_ion --set cell_count=5200 --set charge_bp=3000 --set fee_cents=640.00 --set declared_on=2027-03-28
+manifestline --db demo.db entity create esd_pack_check --set electronics_shipment=electronics_shipment-000001 --set code=EPC-9 --set checker="R. Samy" --set sample_count=200 --set failed_count=2 --set pass_bp=9900 --set fee_cents=380.00 --set checked_on=2027-03-30
+manifestline --db demo.db entity create device_refurbishment_order --set electronics_shipment=electronics_shipment-000001 --set code=DRO-4 --set device_model="ND Tablet 8" --set unit_count=140 --set repair_cents=4200.00 --set due_on=2027-04-25
+manifestline --db demo.db entity create electronics_security_escort --set electronics_shipment=electronics_shipment-000001 --set code=ESE-2 --set provider_name="SafeRoute Security" --set guard_count=4 --set escort_cents=1800.00 --set escort_on=2027-04-02
+manifestline --db demo.db entity create device_return_authorisation --set electronics_shipment=electronics_shipment-000001 --set code=DRA-5 --set reason="dead on arrival" --set unit_count=38 --set refund_cents=11400.00 --set requested_on=2027-04-22
+manifestline --db demo.db entity create electronics_insurance_cover --set electronics_shipment=electronics_shipment-000001 --set code=EIC-6 --set insurer_name="Delta Marine Insurance" --set insured_value_cents=1560000.00 --set premium_cents=3120.00 --set starts_on=2027-04-02 --set ends_on=2027-05-02
+manifestline --db demo.db entity transition electronics_shipment electronics_shipment-000001 packed
+manifestline --db demo.db report run electronics-pipeline
+manifestline --db demo.db report run electronics-freight-by-device-type
+manifestline --db demo.db report run electronics-refurbishment-costs
+```
+
+## 58. Agricultural bulk (agri_bulk)
+
+Worked agricultural bulk records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create agri_bulk_shipment --set reference=AB-100 --set commodity="milling wheat" --set cargo_type=grain --set quantity_grams=25000000000 --set freight_cents=185000.00 --set load_on=2027-04-05 --set discharge_on=2027-04-24
+manifestline --db demo.db entity create grain_silo_lot --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=GSL-7 --set silo_name="Alexandria silo 4" --set quantity_grams=8000000000 --set moisture_bp=1250 --set storage_cents=6400.00 --set received_on=2027-04-25
+manifestline --db demo.db entity create agri_load_survey --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=ALS-3 --set surveyor="H. Nasser" --set loaded_grams=24950000000 --set draft_mm=11200 --set fee_cents=2200.00 --set surveyed_on=2027-04-06
+manifestline --db demo.db entity create grain_moisture_test --set grain_silo_lot=grain_silo_lot-000001 --set code=GMT-9 --set lab_name="Delta Grain Lab" --set moisture_bp=1250 --set protein_bp=1180 --set fee_cents=350.00 --set tested_on=2027-04-26
+manifestline --db demo.db entity create agri_hold_inspection --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=AHI-2 --set vessel_name="MV Nile Harvest" --set hold_count=5 --set inspector="S. Farouk" --set fee_cents=1500.00 --set inspected_on=2027-04-04
+manifestline --db demo.db entity create fertilizer_bulk_lot --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=FBL-5 --set product_name="urea 46%" --set quantity_grams=5000000000 --set bag_count=100000 --set value_cents=1750000.00 --set received_on=2027-04-25
+manifestline --db demo.db entity create grain_fumigation_record --set grain_silo_lot=grain_silo_lot-000001 --set code=GFR-4 --set treatment_name="phosphine fumigation" --set dose_grams=24000 --set cost_cents=2800.00 --set treated_on=2027-04-27 --set clearance_on=2027-05-04
+manifestline --db demo.db entity create bulk_discharge_record --set agri_bulk_shipment=agri_bulk_shipment-000001 --set code=BDR-6 --set terminal_name="Alexandria bulk terminal" --set discharged_grams=24800000000 --set shortfall_bp=80 --set discharge_cents=124000.00 --set discharged_on=2027-04-24
+manifestline --db demo.db entity transition agri_bulk_shipment agri_bulk_shipment-000001 loading
+manifestline --db demo.db report run agri-bulk-pipeline
+manifestline --db demo.db report run agri-freight-by-cargo-type
+manifestline --db demo.db report run agri-discharge-costs
+```
+
+## 59. Wine and spirits (wine_spirits)
+
+Worked wine and spirits records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create wine_shipment --set reference=WS-100 --set producer_name="Delta Vineyards" --set beverage_type=wine --set case_count=900 --set bottle_count=10800 --set freight_cents=7200.00 --set dispatch_on=2027-04-03 --set delivery_on=2027-04-27
+manifestline --db demo.db entity create wine_case_lot --set wine_shipment=wine_shipment-000001 --set code=WCL-7 --set wine_name="cabernet reserve" --set vintage_year=2021 --set case_count=300 --set bottle_count=3600 --set value_cents=54000.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create spirits_excise_record --set wine_shipment=wine_shipment-000001 --set code=SER-3 --set excise_office="Hamburg excise office" --set duty_cents=16200.00 --set bottle_count=10800 --set submitted_on=2027-04-20
+manifestline --db demo.db entity create wine_cellar_temperature_check --set wine_shipment=wine_shipment-000001 --set code=WCTC-9 --set cellar_name="Hamburg bonded cellar" --set sensor_count=24 --set average_celsius=13.5 --set fee_cents=450.00 --set checked_on=2027-04-29
+manifestline --db demo.db entity create bottle_breakage_claim --set wine_shipment=wine_shipment-000001 --set code=BBC-4 --set broken_count=72 --set claim_cents=1080.00 --set raised_on=2027-04-28
+manifestline --db demo.db entity create wine_label_approval --set wine_shipment=wine_shipment-000001 --set code=WLA-5 --set label_name="cabernet reserve 2021" --set market_country=DE --set fee_cents=600.00 --set submitted_on=2027-03-18 --set valid_until=2028-03-17
+manifestline --db demo.db entity create spirits_duty_stamp_record --set wine_shipment=wine_shipment-000001 --set code=SDSR-2 --set stamp_series=DE-2027-A --set stamp_count=10800 --set cost_cents=540.00 --set ordered_on=2027-04-10
+manifestline --db demo.db entity create wine_distribution_order --set wine_shipment=wine_shipment-000001 --set code=WDO-6 --set customer_name="Hamburg wine merchants" --set case_count=180 --set order_value_cents=32400.00 --set dispatch_on=2027-05-03
+manifestline --db demo.db entity transition wine_shipment wine_shipment-000001 packed
+manifestline --db demo.db report run wine-spirits-pipeline
+manifestline --db demo.db report run wine-freight-by-beverage-type
+manifestline --db demo.db report run wine-breakage-costs
+```
+
+## 60. Luxury goods (luxury_goods)
+
+Worked luxury goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create luxury_consignment --set reference=LG-100 --set brand_name="Maison Verre" --set category=watch --set piece_count=24 --set declared_value_cents=480000.00 --set freight_cents=4500.00 --set dispatch_on=2027-04-06 --set insured=true
+manifestline --db demo.db entity create authenticity_certificate --set luxury_consignment=luxury_consignment-000001 --set code=AC-7 --set brand_name="Maison Verre" --set serial_number=MV-8841 --set verdict=genuine --set fee_cents=950.00 --set issued_on=2027-04-03
+manifestline --db demo.db entity create boutique_delivery_appointment --set luxury_consignment=luxury_consignment-000001 --set code=BD-12 --set boutique_name="Verre Flagship" --set city=Paris --set piece_count=24 --set window_on=2027-04-12 --set fee_cents=600.00 --set signature_required=true
+manifestline --db demo.db entity create luxury_vault_deposit --set luxury_consignment=luxury_consignment-000001 --set code=VD-4 --set vault_name="Geneva Freeport vault 9" --set tray_count=6 --set storage_cents=1250.00 --set deposited_on=2027-04-08 --set retrieved_on=2027-05-08
+manifestline --db demo.db entity create serial_number_audit --set luxury_consignment=luxury_consignment-000001 --set code=SA-9 --set auditor="R. Nasser" --set checked_count=24 --set mismatch_count=0 --set fee_cents=800.00 --set audited_on=2027-04-07
+manifestline --db demo.db entity create luxury_return_authorisation --set luxury_consignment=luxury_consignment-000001 --set code=LR-3 --set reason=defect --set piece_count=2 --set refund_cents=3200.00 --set requested_on=2027-04-15
+manifestline --db demo.db entity create white_glove_handling_job --set luxury_consignment=luxury_consignment-000001 --set code=WG-6 --set handler_name="Atelier Handling" --set glove_change_count=8 --set handling_cents=1100.00 --set scheduled_on=2027-04-09 --set fragile_only=true
+manifestline --db demo.db entity create luxury_insurance_valuation --set luxury_consignment=luxury_consignment-000001 --set code=LV-2 --set valuer="H. Laurent" --set appraised_value_cents=125000.00 --set premium_cents=1875.00 --set valued_on=2027-04-02 --set valid_until=2028-04-01
+manifestline --db demo.db entity transition luxury_consignment luxury_consignment-000001 authenticated
+manifestline --db demo.db report run luxury-goods-pipeline
+manifestline --db demo.db report run luxury-freight-by-category
+manifestline --db demo.db report run luxury-valuation-and-returns
+```
+
+## 61. Coffee and cocoa (coffee_cocoa)
+
+Worked coffee and cocoa records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create coffee_cocoa_shipment --set reference=CC-100 --set commodity=coffee --set origin_country=Ethiopia --set bag_count=320 --set net_weight_grams=19200000 --set freight_cents=7200.00 --set harvest_on=2027-01-20 --set ship_on=2027-04-06
+manifestline --db demo.db entity create coffee_cupping_session --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=CS-7 --set lab_name="Addis cupping lab" --set sample_count=12 --set score_bp=8450 --set fee_cents=950.00 --set cupped_on=2027-03-18
+manifestline --db demo.db entity create cocoa_fermentation_lot --set code=CF-4 --set farm_name="Kumasi estate" --set box_count=40 --set turned_count=6 --set moisture_bp=720 --set cost_cents=1400.00 --set started_on=2027-02-11
+manifestline --db demo.db entity create coffee_bag_marking_job --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=BM-9 --set stencil_text="YIRGACHEFFE G1" --set bag_count=320 --set marking_cents=480.00 --set marked_on=2027-03-25 --set food_safe_ink=true
+manifestline --db demo.db entity create cocoa_quality_claim --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=QC-3 --set defect=mould --set affected_bag_count=18 --set claim_cents=2600.00 --set raised_on=2027-04-14
+manifestline --db demo.db entity create coffee_stock_receipt --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=SR-6 --set warehouse_name="Hamburg coffee store" --set bag_count=320 --set weight_grams=19200000 --set storage_cents=2100.00 --set received_on=2027-04-28
+manifestline --db demo.db entity create bean_moisture_test --set coffee_cocoa_shipment=coffee_cocoa_shipment-000001 --set code=MT-2 --set lab_name="Djibouti bean lab" --set moisture_bp=1080 --set sample_grams=500 --set fee_cents=350.00 --set tested_on=2027-03-20 --set passed=true
+manifestline --db demo.db entity create export_contract_lot --set code=EC-8 --set buyer_name="Nord Roast GmbH" --set commodity=coffee --set contract_bag_count=640 --set price_cents=96000.00 --set signed_on=2027-02-01 --set shipment_window_on=2027-04-01
+manifestline --db demo.db entity transition coffee_cocoa_shipment coffee_cocoa_shipment-000001 graded
+manifestline --db demo.db report run coffee-cocoa-pipeline
+manifestline --db demo.db report run coffee-freight-by-commodity
+manifestline --db demo.db report run coffee-quality-costs
+```
+
+## 62. Machinery and equipment (machinery_equipment)
+
+Worked machinery and equipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create machinery_shipment --set reference=ME-100 --set machine_type=lathe --set manufacturer="Kessler Werke" --set unit_count=4 --set weight_grams=12800000 --set freight_cents=9800.00 --set dispatch_on=2027-04-06 --set oversize=true
+manifestline --db demo.db entity create machinery_crating_job --set machinery_shipment=machinery_shipment-000001 --set code=CJ-7 --set crate_count=4 --set timber_grade="ISPM-15 pine" --set crating_cents=2600.00 --set crated_on=2027-04-03 --set moisture_barrier=true
+manifestline --db demo.db entity create machinery_installation_job --set machinery_shipment=machinery_shipment-000001 --set code=IJ-12 --set site_name="10th of Ramadan plant" --set engineer_name="M. Adel" --set day_count=9 --set installation_cents=5400.00 --set starts_on=2027-05-03
+manifestline --db demo.db entity create machinery_spare_parts_kit --set machinery_shipment=machinery_shipment-000001 --set code=SP-4 --set kit_name="lathe wear kit" --set part_count=86 --set weight_grams=240000 --set value_cents=3150.00 --set packed_on=2027-04-04
+manifestline --db demo.db entity create machinery_acceptance_test --set machinery_shipment=machinery_shipment-000001 --set code=AT-9 --set test_name="spindle accuracy run" --set run_count=6 --set pass_bp=10000 --set fee_cents=2100.00 --set tested_on=2027-05-12 --set witnessed=true
+manifestline --db demo.db entity create machinery_warranty_claim --set machinery_shipment=machinery_shipment-000001 --set code=WC-3 --set fault=motor --set downtime_hours=31 --set claim_cents=4750.00 --set raised_on=2027-06-02
+manifestline --db demo.db entity create machinery_rigging_job --set machinery_shipment=machinery_shipment-000001 --set code=RJ-6 --set rigger_name="Port Rigging Co" --set sling_count=8 --set crane_capacity_grams=50000000 --set rigging_cents=3300.00 --set rigged_on=2027-04-05
+manifestline --db demo.db entity create machinery_dimension_survey --set machinery_shipment=machinery_shipment-000001 --set code=DS-2 --set length_mm=4200 --set width_mm=2100 --set height_mm=2300 --set survey_fee_cents=750.00 --set surveyed_on=2027-04-01
+manifestline --db demo.db entity transition machinery_shipment machinery_shipment-000001 crated
+manifestline --db demo.db report run machinery-equipment-pipeline
+manifestline --db demo.db report run machinery-freight-by-machine-type
+manifestline --db demo.db report run machinery-test-and-warranty
+```
+
+## 63. Recycling metals (recycling_metals)
+
+Worked recycling metals records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create recycled_metal_shipment --set reference=RM-100 --set metal=copper --set grade_name="No 1 bright" --set bale_count=42 --set net_weight_grams=21000000 --set freight_cents=5300.00 --set dispatch_on=2027-04-06
+manifestline --db demo.db entity create metal_assay_certificate --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=MA-7 --set lab_name="Alexandria assay lab" --set purity_bp=9875 --set sample_grams=250 --set fee_cents=680.00 --set assayed_on=2027-04-02
+manifestline --db demo.db entity create scrap_bale_inspection --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=BI-12 --set inspector="T. Gerges" --set bale_count=42 --set contaminated_count=1 --set fee_cents=920.00 --set inspected_on=2027-04-03 --set radiation_checked=true
+manifestline --db demo.db entity create metal_sorting_batch --set code=SB-4 --set yard_name="Obour metals yard" --set input_weight_grams=26000000 --set recovered_bp=8120 --set sorting_cents=1750.00 --set sorted_on=2027-03-28
+manifestline --db demo.db entity create metal_purchase_agreement --set code=PA-9 --set seller_name="Delta Scrap Trading" --set metal=copper --set contracted_grams=63000000 --set price_cents=420000.00 --set signed_on=2027-02-15 --set delivery_by_on=2027-05-15
+manifestline --db demo.db entity create metal_contamination_claim --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=MC-3 --set contaminant=plastic --set affected_bale_count=3 --set claim_cents=1900.00 --set raised_on=2027-04-16
+manifestline --db demo.db entity create bale_weighbridge_ticket --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=WT-6 --set weighbridge_name="Dekheila gate scale" --set gross_weight_grams=36500000 --set tare_weight_grams=15500000 --set fee_cents=120.00 --set weighed_on=2027-04-05
+manifestline --db demo.db entity create metal_export_licence_check --set recycled_metal_shipment=recycled_metal_shipment-000001 --set code=EL-2 --set authority=GOEIC --set licence_number=EXP-5517 --set fee_cents=450.00 --set checked_on=2027-04-01 --set valid_until=2027-10-01 --set approved=true
+manifestline --db demo.db entity transition recycled_metal_shipment recycled_metal_shipment-000001 assayed
+manifestline --db demo.db report run recycling-metals-pipeline
+manifestline --db demo.db report run recycled-metal-freight-by-metal
+manifestline --db demo.db report run metal-assay-and-claims
+```
+
+## 64. Lane positions, analytics and checks
+
+Cross-record positions for the trade lanes, with the analytics and
+reconciliation checks that read the same rows.
+
+```bash
+manifestline --db demo.db entity create pharma_shipment --set reference=PH-900 --set product_name=insulin --set batch_number=B-900 --set storage_class=chilled --set pallet_count=12 --set freight_cents=6850.00
+manifestline --db demo.db service pharma-excursion-position pharma_shipment-000001
+manifestline --db demo.db entity create tank_unit --set code=TU-900 --set capacity_litres=24000 --set lining=stainless
+manifestline --db demo.db service tank-maintenance-position tank_unit-000001
+manifestline --db demo.db entity create vehicle_shipment --set reference=VS-900 --set manufacturer=Acme --set vehicle_count=12 --set freight_cents=15000.00
+manifestline --db demo.db service vehicle-damage-position vehicle_shipment-000001
+manifestline --db demo.db entity create bonded_warehouse --set code=BW-900 --set name="North bond" --set location="Port gate 4"
+manifestline --db demo.db entity create bonded_stock_lot --set bonded_warehouse=bonded_warehouse-000001 --set reference=BSL-900 --set commodity=spirits --set quantity=100 --set duty_suspended_cents=7500.00
+manifestline --db demo.db service bonded-duty-position bonded_stock_lot-000001
+manifestline --db demo.db entity create feeder_service --set code=FS-900 --set name="North loop" --set rotation=RTM-HAM-GOT --set frequency=weekly
+manifestline --db demo.db service feeder-rotation-position feeder_service-000001
+manifestline --db demo.db entity create exhibition_shipment --set reference=ES-900 --set exhibitor_name="Gallery Nine" --set fair_name="Art Basel" --set venue_city=Basel --set freight_cents=6400.00
+manifestline --db demo.db service exhibition-reexport-position exhibition_shipment-000001
+manifestline --db demo.db analytics pharma-lane-health
+manifestline --db demo.db analytics tank-fleet-health
+manifestline --db demo.db analytics bonded-duty-exposure
+manifestline --db demo.db analytics feeder-network-load
+manifestline --db demo.db check run pharma-quarantined
+manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set part_grams=300000 --set total_grams=1000000
+manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620 --set excise_bp=0
 ```

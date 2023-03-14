@@ -1,48 +1,59 @@
 """Reports: container_leasing, registered into the report registry."""
 
-from __future__ import annotations
+from manifestline.report_specs import spec_registry
 
-from typing import Any
-
-from manifestline.engine import Engine
-
-
-def lease_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "agreements_by_state": engine.group_count(actor, "lease_agreement", "state"),
-        "units_by_type": engine.group_count(actor, "container_lease_unit", "equipment_type"),
-        "units_by_state": engine.group_count(actor, "container_lease_unit", "state"),
-    }
-
-
-def lease_revenue(engine: Engine, actor: str) -> dict[str, Any]:
-    total, known = engine.money_totals(actor, "lease_invoice_run", "total_cents")
-    return {
-        "monthly_cents_by_lessee": engine.group_totals(
-            actor,
-            "lease_agreement",
-            "lessee_name",
-            "monthly_rate_cents",
-            exclude_states=("terminated", "expired"),
+REGISTRY = spec_registry(
+    (
+        (
+            "lease-pipeline",
+            (
+                ("agreements_by_state", "count", "lease_agreement", "state"),
+                ("units_by_type", "count", "container_lease_unit", "equipment_type"),
+                ("units_by_state", "count", "container_lease_unit", "state"),
+            ),
         ),
-        "invoiced_total_cents": total,
-        "invoiced_known": known,
-    }
-
-
-def lease_damage_costs(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "survey_fee_cents_by_severity": engine.group_totals(
-            actor, "damage_survey", "severity", "survey_fee_cents"
+        (
+            "lease-revenue",
+            (
+                (
+                    "monthly_cents_by_lessee",
+                    "totals",
+                    "lease_agreement",
+                    "lessee_name",
+                    "monthly_rate_cents",
+                    ("terminated", "expired"),
+                ),
+                (
+                    "invoiced_total_cents",
+                    "money",
+                    "lease_invoice_run",
+                    "total_cents",
+                    "invoiced_known",
+                ),
+            ),
         ),
-        "repair_totals": engine.field_totals(
-            actor, "repair_estimate", ("labour_cents", "parts_cents", "total_cents")
+        (
+            "lease-damage-costs",
+            (
+                (
+                    "survey_fee_cents_by_severity",
+                    "totals",
+                    "damage_survey",
+                    "severity",
+                    "survey_fee_cents",
+                    (),
+                ),
+                (
+                    "repair_totals",
+                    "field_totals",
+                    "repair_estimate",
+                    ("labour_cents", "parts_cents", "total_cents"),
+                    (),
+                ),
+            ),
         ),
-    }
-
-
-REGISTRY: dict[str, Any] = {
-    "lease-pipeline": lease_pipeline,
-    "lease-revenue": lease_revenue,
-    "lease-damage-costs": lease_damage_costs,
-}
+    )
+)
+lease_pipeline = REGISTRY["lease-pipeline"]
+lease_revenue = REGISTRY["lease-revenue"]
+lease_damage_costs = REGISTRY["lease-damage-costs"]

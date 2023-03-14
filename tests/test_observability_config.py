@@ -15,7 +15,7 @@ def test_health_and_metrics(engine: Engine) -> None:
     make_shipper(engine)
     payload = observability.health(engine)
     assert payload["status"] == "ok"
-    assert payload["entities"] == 304
+    assert payload["entities"] == 592
     assert payload["records"] == 1
     text = observability.metrics_text(engine)
     assert "manifestline_records" in text
@@ -38,3 +38,15 @@ def test_configure_logging_idempotent() -> None:
     second = observability.configure_logging(config)
     assert callable(first.info)
     assert callable(second.info)
+
+
+def test_error_tracking_disabled_without_dsn() -> None:
+    assert observability.init_error_tracking(Config()) is False
+
+
+def test_error_tracking_initialises_with_dsn(monkeypatch) -> None:
+    calls = {}
+    monkeypatch.setattr(observability.sentry_sdk, "init", lambda **kw: calls.update(kw))
+    config = Config(sentry_dsn="https://public@example.invalid/1")
+    assert observability.init_error_tracking(config) is True
+    assert calls == {"dsn": "https://public@example.invalid/1", "traces_sample_rate": 0.0}

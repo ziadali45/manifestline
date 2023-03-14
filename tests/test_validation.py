@@ -2,6 +2,7 @@
 
 import pytest
 
+from conftest import refuses
 from manifestline.errors import DomainError
 from manifestline.validation import (
     apply_bp,
@@ -26,9 +27,8 @@ def test_parse_cents_exact(text: str, cents: int) -> None:
 
 @pytest.mark.parametrize("text", ["1.234", "abc", "", "1,000.00"])
 def test_parse_cents_refuses(text: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("bad_value"):
         parse_cents(text)
-    assert caught.value.code == "bad_value"
 
 
 def test_format_cents_round_trip_and_unknown() -> None:
@@ -72,6 +72,5 @@ def test_ratio_bp_unknown_denominator() -> None:
 
 def test_require_text() -> None:
     assert require_text("  hello ", field="name") == "hello"
-    with pytest.raises(DomainError) as caught:
+    with refuses("missing_field"):
         require_text("   ", field="name")
-    assert caught.value.code == "missing_field"

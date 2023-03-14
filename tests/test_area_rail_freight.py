@@ -1,6 +1,6 @@
 """Outcome tests for the rail_freight catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_rail_freight import (
     rail_delay_costs,
@@ -9,154 +9,113 @@ from manifestline.reports_rail_freight import (
 )
 
 
-def test_rail_consignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_consignment_behaviour(behaviour) -> None:
+    behaviour(
         "rail_consignment",
-        {
-            "reference": "RC-700",
-            "origin_station": "Alexandria",
-            "destination_station": "Khartoum",
-            "wagons": 12,
-            "gross_grams": 480000000,
-            "freight_cents": 1800000,
-            "departs_on": "2027-03-04",
-        },
-        invalid="delivered",
-        valid="in_transit",
-        duplicate=True,
+        "delivered>in_transit",
+        reference="RC-700",
+        origin_station="Alexandria",
+        destination_station="Khartoum",
+        wagons=12,
+        gross_grams=480000000,
+        freight_cents=1800000,
+        departs_on="2027-03-04",
     )
 
 
-def test_wagon_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_wagon_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "wagon_assignment",
-        {
-            "number": "WGN-55021",
-            "wagon_type": "covered",
-            "capacity_grams": 60000000,
-            "hire_cents": 95000,
-            "assigned_on": "2027-03-03",
-        },
-        invalid="released",
-        valid="coupled",
-        duplicate=True,
+        "released>coupled",
+        number="WGN-55021",
+        wagon_type="covered",
+        capacity_grams=60000000,
+        hire_cents=95000,
+        assigned_on="2027-03-03",
     )
 
 
-def test_rail_schedule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_schedule_behaviour(behaviour) -> None:
+    behaviour(
         "rail_schedule",
-        {
-            "reference": "RS-44",
-            "train_number": "T-901",
-            "origin_station": "Alexandria",
-            "destination_station": "Khartoum",
-            "departs_on": "2027-03-04",
-            "arrives_on": "2027-03-09",
-            "slots": 30,
-        },
-        invalid="arrived",
-        valid="confirmed",
-        duplicate=True,
+        "arrived>confirmed",
+        reference="RS-44",
+        train_number="T-901",
+        origin_station="Alexandria",
+        destination_station="Khartoum",
+        departs_on="2027-03-04",
+        arrives_on="2027-03-09",
+        slots=30,
     )
 
 
-def test_border_transhipment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_border_transhipment_behaviour(behaviour) -> None:
+    behaviour(
         "border_transhipment",
-        {
-            "reference": "BT-19",
-            "border_station": "Wadi Halfa",
-            "gauge_from_mm": 1435,
-            "gauge_to_mm": 1067,
-            "dwell_hours": 36,
-            "handling_cents": 210000,
-            "arrived_on": "2027-03-07",
-        },
-        invalid="released",
-        valid="inspecting",
-        duplicate=True,
+        "released>inspecting",
+        reference="BT-19",
+        border_station="Wadi Halfa",
+        gauge_from_mm=1435,
+        gauge_to_mm=1067,
+        dwell_hours=36,
+        handling_cents=210000,
+        arrived_on="2027-03-07",
     )
 
 
-def test_rail_tariff_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_tariff_behaviour(behaviour) -> None:
+    behaviour(
         "rail_tariff",
-        {
-            "code": "RT-ALX-KRT",
-            "origin_station": "Alexandria",
-            "destination_station": "Khartoum",
-            "rate_cents": 4200,
-            "valid_from": "2027-01-01",
-            "valid_until": "2027-12-31",
-            "discount_bp": 500,
-            "min_grams": 10000000,
-        },
-        invalid="withdrawn",
-        valid="published",
-        duplicate=True,
+        "withdrawn>published",
+        code="RT-ALX-KRT",
+        origin_station="Alexandria",
+        destination_station="Khartoum",
+        rate_cents=4200,
+        valid_from="2027-01-01",
+        valid_until="2027-12-31",
+        discount_bp=500,
+        min_grams=10000000,
     )
 
 
-def test_train_slot_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_train_slot_behaviour(behaviour) -> None:
+    behaviour(
         "train_slot",
-        {
-            "code": "SLOT-901-A",
-            "wagon_capacity": 12,
-            "price_cents": 600000,
-            "slot_on": "2027-03-04",
-        },
-        invalid="cancelled",
-        valid="reserved",
-        duplicate=True,
+        "cancelled>reserved",
+        code="SLOT-901-A",
+        wagon_capacity=12,
+        price_cents=600000,
+        slot_on="2027-03-04",
     )
 
 
-def test_rail_delay_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_rail_delay_behaviour(behaviour) -> None:
+    behaviour(
         "rail_delay",
-        {
-            "reference": "RD-23",
-            "cause": "border",
-            "delay_minutes": 2160,
-            "compensation_cents": 75000,
-            "reported_on": "2027-03-08",
-        },
-        invalid="closed",
-        valid="investigating",
-        duplicate=True,
+        "closed>investigating",
+        reference="RD-23",
+        cause="border",
+        delay_minutes=2160,
+        compensation_cents=75000,
+        reported_on="2027-03-08",
     )
 
 
-def test_intermodal_transfer_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_intermodal_transfer_behaviour(behaviour) -> None:
+    behaviour(
         "intermodal_transfer",
-        {
-            "reference": "IMT-31",
-            "from_mode": "rail",
-            "to_mode": "road",
-            "lifts": 12,
-            "handling_cents": 144000,
-            "transfer_on": "2027-03-10",
-        },
-        invalid="completed",
-        valid="lifted",
-        duplicate=True,
+        "completed>lifted",
+        reference="IMT-31",
+        from_mode="rail",
+        to_mode="road",
+        lifts=12,
+        handling_cents=144000,
+        transfer_on="2027-03-10",
     )
 
 
-def test_rail_freight_reports_exact(engine: Engine) -> None:
-    consignment = make(
-        engine,
+def test_rail_freight_reports_exact(engine: Engine, seed) -> None:
+    consignment = seed(
         "rail_consignment",
         reference="RC-R1",
         origin_station="Alexandria",
@@ -164,8 +123,7 @@ def test_rail_freight_reports_exact(engine: Engine) -> None:
         wagons=12,
         freight_cents=1800000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "rail_consignment",
         reference="RC-R2",
         origin_station="Cairo",
@@ -174,8 +132,7 @@ def test_rail_freight_reports_exact(engine: Engine) -> None:
         freight_cents=200000,
     )
     engine.transition(ACTOR, "rail_consignment", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "rail_delay",
         rail_consignment=consignment["id"],
         reference="RD-R1",

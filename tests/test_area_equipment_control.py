@@ -2,21 +2,19 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, refuses
 from manifestline import reports_equipment_control
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
-def test_depot_pool_fills_then_reopens(engine: Engine) -> None:
-    pool = make(
-        engine,
+def test_depot_pool_fills_then_reopens(engine: Engine, seed) -> None:
+    pool = seed(
         "depot_equipment_pool",
         code="ALY-40HC",
         name="Alexandria 40HC pool",
@@ -31,14 +29,12 @@ def test_depot_pool_fills_then_reopens(engine: Engine) -> None:
     engine.transition(ACTOR, "depot_equipment_pool", pool["id"], "full")
     reopened = engine.transition(ACTOR, "depot_equipment_pool", pool["id"], "active")
     assert reopened["state"] == "active"
-    with pytest.raises(DomainError) as caught:
-        make(engine, "depot_equipment_pool", code="ALY-40HC")
-    assert caught.value.code == "unique_violation"
+    with refuses("unique_violation"):
+        seed("depot_equipment_pool", code="ALY-40HC")
 
 
-def test_equipment_move_completes_gate_out(engine: Engine) -> None:
-    move = make(
-        engine,
+def test_equipment_move_completes_gate_out(engine: Engine, seed) -> None:
+    move = seed(
         "equipment_move",
         reference="MOV-1",
         container_number="TCLU7654321",
@@ -52,12 +48,11 @@ def test_equipment_move_completes_gate_out(engine: Engine) -> None:
     done = engine.transition(ACTOR, "equipment_move", move["id"], "completed")
     assert done["cost_cents"] == 12_500
     with pytest.raises(DomainError):
-        make(engine, "equipment_move", reference="MOV-1")
+        seed("equipment_move", reference="MOV-1")
 
 
-def test_empty_reposition_arrives_at_deficit_port(engine: Engine) -> None:
-    plan = make(
-        engine,
+def test_empty_reposition_arrives_at_deficit_port(engine: Engine, seed) -> None:
+    plan = seed(
         "empty_reposition",
         reference="REP-1",
         equipment_type="40gp",
@@ -73,12 +68,11 @@ def test_empty_reposition_arrives_at_deficit_port(engine: Engine) -> None:
     arrived = engine.transition(ACTOR, "empty_reposition", plan["id"], "arrived")
     assert arrived["destination_code"] == "EGALY"
     with pytest.raises(DomainError):
-        make(engine, "empty_reposition", reference="REP-1")
+        seed("empty_reposition", reference="REP-1")
 
 
-def test_equipment_hold_expires_under_review(engine: Engine) -> None:
-    hold = make(
-        engine,
+def test_equipment_hold_expires_under_review(engine: Engine, seed) -> None:
+    hold = seed(
         "equipment_hold",
         reference="HLD-1",
         container_number="MSKU1234567",
@@ -92,12 +86,11 @@ def test_equipment_hold_expires_under_review(engine: Engine) -> None:
     expired = engine.transition(ACTOR, "equipment_hold", hold["id"], "expired")
     assert expired["hold_kind"] == "customs"
     with pytest.raises(DomainError):
-        make(engine, "equipment_hold", reference="HLD-1")
+        seed("equipment_hold", reference="HLD-1")
 
 
-def test_interchange_out_rejected_when_damaged(engine: Engine) -> None:
-    interchange = make(
-        engine,
+def test_interchange_out_rejected_when_damaged(engine: Engine, seed) -> None:
+    interchange = seed(
         "interchange_out",
         reference="INT-1",
         container_number="OOLU1112223",
@@ -110,12 +103,11 @@ def test_interchange_out_rejected_when_damaged(engine: Engine) -> None:
     rejected = engine.transition(ACTOR, "interchange_out", interchange["id"], "rejected")
     assert rejected["damage_cents"] == 44_000
     with pytest.raises(DomainError):
-        make(engine, "interchange_out", reference="INT-1")
+        seed("interchange_out", reference="INT-1")
 
 
-def test_equipment_count_dispute_reconciles(engine: Engine) -> None:
-    count = make(
-        engine,
+def test_equipment_count_dispute_reconciles(engine: Engine, seed) -> None:
+    count = seed(
         "equipment_count",
         reference="CNT-1",
         count_on="2027-02-15",
@@ -131,12 +123,11 @@ def test_equipment_count_dispute_reconciles(engine: Engine) -> None:
     reconciled = engine.transition(ACTOR, "equipment_count", count["id"], "reconciled")
     assert reconciled["state"] == "reconciled"
     with pytest.raises(DomainError):
-        make(engine, "equipment_count", reference="CNT-1")
+        seed("equipment_count", reference="CNT-1")
 
 
-def test_maintenance_order_actual_cost_recorded(engine: Engine) -> None:
-    order = make(
-        engine,
+def test_maintenance_order_actual_cost_recorded(engine: Engine, seed) -> None:
+    order = seed(
         "maintenance_order",
         reference="MNT-1",
         container_number="TCLU7654321",
@@ -151,12 +142,11 @@ def test_maintenance_order_actual_cost_recorded(engine: Engine) -> None:
     completed = engine.transition(ACTOR, "maintenance_order", order["id"], "completed")
     assert completed["actual_cents"] < completed["estimated_cents"]
     with pytest.raises(DomainError):
-        make(engine, "maintenance_order", reference="MNT-1")
+        seed("maintenance_order", reference="MNT-1")
 
 
-def test_equipment_release_expires_uncollected(engine: Engine) -> None:
-    release = make(
-        engine,
+def test_equipment_release_expires_uncollected(engine: Engine, seed) -> None:
+    release = seed(
         "equipment_release",
         reference="REL-1",
         equipment_type="20gp",
@@ -170,26 +160,23 @@ def test_equipment_release_expires_uncollected(engine: Engine) -> None:
     expired = engine.transition(ACTOR, "equipment_release", release["id"], "expired")
     assert expired["quantity"] == 2
     with pytest.raises(DomainError):
-        make(engine, "equipment_release", reference="REL-1")
+        seed("equipment_release", reference="REL-1")
 
 
-def test_equipment_pool_position_report(engine: Engine) -> None:
-    make(
-        engine,
+def test_equipment_pool_position_report(engine: Engine, seed) -> None:
+    seed(
         "depot_equipment_pool",
         equipment_type="40hc",
         capacity_units=120,
         available_units=34,
     )
-    full = make(
-        engine,
+    full = seed(
         "depot_equipment_pool",
         equipment_type="40hc",
         capacity_units=80,
         available_units=0,
     )
-    closed = make(
-        engine,
+    closed = seed(
         "depot_equipment_pool",
         equipment_type="reefer",
         capacity_units=10,
@@ -204,12 +191,12 @@ def test_equipment_pool_position_report(engine: Engine) -> None:
     assert result["available_units"] == 34
 
 
-def test_equipment_moves_report_excludes_cancelled_cost(engine: Engine) -> None:
-    make(engine, "equipment_move", move_kind="gate_out", cost_cents=12_500)
-    make(engine, "equipment_move", move_kind="gate_in", cost_cents=9_000)
-    cancelled = make(engine, "equipment_move", move_kind="gate_out", cost_cents=99_000)
+def test_equipment_moves_report_excludes_cancelled_cost(engine: Engine, seed) -> None:
+    seed("equipment_move", move_kind="gate_out", cost_cents=12_500)
+    seed("equipment_move", move_kind="gate_in", cost_cents=9_000)
+    cancelled = seed("equipment_move", move_kind="gate_out", cost_cents=99_000)
     engine.transition(ACTOR, "equipment_move", cancelled["id"], "cancelled")
-    make(engine, "equipment_hold", hold_kind="damage")
+    seed("equipment_hold", hold_kind="damage")
     result = reports_equipment_control.equipment_moves(engine, ACTOR)
     assert result["moves_by_kind"] == {"gate_out": 2, "gate_in": 1}
     assert result["cost_by_kind_cents"] == {"gate_out": 12_500, "gate_in": 9_000}
@@ -217,16 +204,14 @@ def test_equipment_moves_report_excludes_cancelled_cost(engine: Engine) -> None:
     assert result["holds_by_kind"] == {"damage": 1}
 
 
-def test_equipment_maintenance_report_completed_only(engine: Engine) -> None:
-    done = make(
-        engine,
+def test_equipment_maintenance_report_completed_only(engine: Engine, seed) -> None:
+    done = seed(
         "maintenance_order",
         work_kind="structural",
         estimated_cents=80_000,
         actual_cents=76_500,
     )
-    make(
-        engine,
+    seed(
         "maintenance_order",
         work_kind="cleaning",
         estimated_cents=5_000,
@@ -234,8 +219,8 @@ def test_equipment_maintenance_report_completed_only(engine: Engine) -> None:
     )
     for target in ("approved", "in_workshop", "completed"):
         engine.transition(ACTOR, "maintenance_order", done["id"], target)
-    make(engine, "interchange_out", condition="damaged", damage_cents=44_000)
-    make(engine, "interchange_out", condition="sound")
+    seed("interchange_out", condition="damaged", damage_cents=44_000)
+    seed("interchange_out", condition="sound")
     result = reports_equipment_control.equipment_maintenance(engine, ACTOR)
     assert result["orders_by_work_kind"] == {"structural": 1, "cleaning": 1}
     assert result["completed_estimated_cents"] == 80_000

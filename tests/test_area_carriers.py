@@ -1,123 +1,87 @@
 """Outcome tests for the carriers catalogue area."""
 
-from conftest import assert_behaviour
-from manifestline.engine import Engine
 
-
-def test_carrier_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carrier_behaviour(behaviour) -> None:
+    behaviour(
         "carrier",
-        {
-            "code": "CARRIER-D1",
-            "name": "carrier name",
-            "mode": "sea",
-            "country": "carrier country",
-            "contact_email": "carrier contact_email",
-        },
-        invalid="closed",
-        valid="suspended",
-        duplicate=True,
+        "closed>suspended",
+        code="CARRIER-D1",
+        name="carrier name",
+        mode="sea",
+        country="carrier country",
+        contact_email="carrier contact_email",
     )
 
 
-def test_service_route_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_service_route_behaviour(behaviour) -> None:
+    behaviour(
         "service_route",
-        {
-            "code": "SERVICE_ROUTE-D1",
-            "origin": "service_route origin",
-            "destination": "service_route destination",
-            "transit_days": 5,
-            "frequency_per_week": 5,
-        },
-        invalid="closed",
-        valid="suspended",
-        duplicate=True,
+        "closed>suspended",
+        code="SERVICE_ROUTE-D1",
+        origin="service_route origin",
+        destination="service_route destination",
+        transit_days=5,
+        frequency_per_week=5,
     )
 
 
-def test_vessel_voyage_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vessel_voyage_behaviour(behaviour) -> None:
+    behaviour(
         "vessel_voyage",
-        {
-            "vessel_name": "vessel_voyage vessel_name",
-            "voyage_no": "vessel_voyage voyage_no",
-            "origin": "vessel_voyage origin",
-            "destination": "vessel_voyage destination",
-            "departs_on": "2027-04-03",
-            "arrives_on": "2027-04-03",
-        },
-        invalid="berthed",
-        valid="sailing",
+        "berthed>sailing",
+        vessel_name="vessel_voyage vessel_name",
+        voyage_no="vessel_voyage voyage_no",
+        origin="vessel_voyage origin",
+        destination="vessel_voyage destination",
+        departs_on="2027-04-03",
+        arrives_on="2027-04-03",
     )
 
 
-def test_flight_schedule_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_flight_schedule_behaviour(behaviour) -> None:
+    behaviour(
         "flight_schedule",
-        {
-            "flight_no": "flight_schedule flight_no",
-            "origin": "flight_schedule origin",
-            "destination": "flight_schedule destination",
-            "departs_on": "2027-04-04",
-            "capacity_grams": 6452,
-        },
-        invalid="landed",
-        valid="departed",
+        "landed>departed",
+        flight_no="flight_schedule flight_no",
+        origin="flight_schedule origin",
+        destination="flight_schedule destination",
+        departs_on="2027-04-04",
+        capacity_grams=6452,
     )
 
 
-def test_haulage_job_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_haulage_job_behaviour(behaviour) -> None:
+    behaviour(
         "haulage_job",
-        {
-            "reference": "HAULAGE_JOB-D1",
-            "pickup_on": "2027-04-05",
-            "delivery_on": "2027-04-05",
-            "cost_cents": 168500,
-        },
-        invalid="in_transit",
-        valid="collected",
-        duplicate=True,
+        "in_transit>collected",
+        reference="HAULAGE_JOB-D1",
+        pickup_on="2027-04-05",
+        delivery_on="2027-04-05",
+        cost_cents=168500,
     )
 
 
-def test_carrier_rate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carrier_rate_behaviour(behaviour) -> None:
+    behaviour(
         "carrier_rate",
-        {
-            "origin": "carrier_rate origin",
-            "destination": "carrier_rate destination",
-            "amount_cents": 182200,
-            "valid_from": "2027-04-06",
-            "valid_until": "2027-04-06",
-        },
-        invalid="expired",
-        valid="active",
+        "expired>active",
+        origin="carrier_rate origin",
+        destination="carrier_rate destination",
+        amount_cents=182200,
+        valid_from="2027-04-06",
+        valid_until="2027-04-06",
     )
 
 
-def test_capacity_allocation_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
-        "capacity_allocation",
-        {"containers": 10, "week_start": "2027-04-07"},
-        invalid="released",
-        valid="confirmed",
-    )
+def test_capacity_allocation_behaviour(behaviour) -> None:
+    behaviour("capacity_allocation", "released>confirmed", containers=10, week_start="2027-04-07")
 
 
-def test_equipment_pool_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_equipment_pool_behaviour(behaviour) -> None:
+    behaviour(
         "equipment_pool",
-        {"depot": "equipment_pool depot", "equipment_type": "20gp", "available": 11},
-        invalid="active",
-        valid="closed",
+        "active>closed",
+        depot="equipment_pool depot",
+        equipment_type="20gp",
+        available=11,
     )

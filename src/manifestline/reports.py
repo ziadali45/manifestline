@@ -11,28 +11,64 @@ from collections.abc import Callable
 from typing import Any
 
 from manifestline import catalog
+from manifestline import reports_agri_bulk as _agri_bulk
 from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_animal_health as _animal_health
+from manifestline import reports_automotive_logistics as _automotive_logistics
+from manifestline import reports_bonded_operations as _bonded_operations
+from manifestline import reports_breakbulk as _breakbulk
+from manifestline import reports_chemical_logistics as _chemical_logistics
+from manifestline import reports_coffee_cocoa as _coffee_cocoa
+from manifestline import reports_construction_logistics as _construction_logistics
 from manifestline import reports_container_leasing as _container_leasing
 from manifestline import reports_credit_control as _credit_control
+from manifestline import reports_cross_border_parcels as _cross_border_parcels
+from manifestline import reports_cross_trade as _cross_trade
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_demurrage as _demurrage
-from manifestline import reports_depth as _depth
-from manifestline import reports_depth2 as _depth2
-from manifestline import reports_depth3 as _depth3
-from manifestline import reports_depth4 as _depth4
+from manifestline import reports_dry_bulk as _dry_bulk
 from manifestline import reports_electronic_bl as _electronic_bl
+from manifestline import reports_electronics_logistics as _electronics_logistics
+from manifestline import reports_energy_projects as _energy_projects
 from manifestline import reports_equipment_control as _equipment_control
+from manifestline import reports_exceptions as _exceptions
+from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
+from manifestline import reports_feeder_services as _feeder_services
+from manifestline import reports_fine_art as _fine_art
 from manifestline import reports_freight_audit as _freight_audit
+from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
+from manifestline import reports_gas_cargo as _gas_cargo
+from manifestline import reports_household_goods as _household_goods
+from manifestline import reports_humanitarian_relief as _humanitarian_relief
+from manifestline import reports_luxury_goods as _luxury_goods
+from manifestline import reports_machinery_equipment as _machinery_equipment
+from manifestline import reports_mining_logistics as _mining_logistics
+from manifestline import reports_operations as _operations
+from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
+from manifestline import reports_paper_pulp as _paper_pulp
+from manifestline import reports_pharma_gdp as _pharma_gdp
+from manifestline import reports_plant_health as _plant_health
 from manifestline import reports_port_operations as _port_operations
+from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
+from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
+from manifestline import reports_tank_containers as _tank_containers
+from manifestline import reports_tariff_classification as _tariff_classification
+from manifestline import reports_textile_garments as _textile_garments
+from manifestline import reports_timber_forest as _timber_forest
+from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
+from manifestline import reports_valuables as _valuables
+from manifestline import reports_waste_shipments as _waste_shipments
+from manifestline import reports_wine_spirits as _wine_spirits
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -179,10 +215,10 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
 
 
 for _module in (
-    _depth,
-    _depth2,
-    _depth3,
-    _depth4,
+    _operations,
+    _trade,
+    _quality,
+    _exceptions,
     _reefer,
     _air_cargo,
     _rail_freight,
@@ -201,5 +237,41 @@ for _module in (
     _customer_onboarding,
     _credit_control,
     _treasury_fx,
+    _breakbulk,
+    _feeder_services,
+    _cross_trade,
+    _bonded_operations,
+    _tariff_classification,
+    _origin_certification,
+    _plant_health,
+    _animal_health,
+    _pharma_gdp,
+    _automotive_logistics,
+    _tank_containers,
+    _steel_products,
+    _timber_forest,
+    _fresh_produce,
+    _exhibition_freight,
+    _humanitarian_relief,
+    _energy_projects,
+    _mining_logistics,
+    _construction_logistics,
+    _cross_border_parcels,
+    _household_goods,
+    _fine_art,
+    _valuables,
+    _dry_bulk,
+    _gas_cargo,
+    _chemical_logistics,
+    _waste_shipments,
+    _paper_pulp,
+    _textile_garments,
+    _electronics_logistics,
+    _agri_bulk,
+    _wine_spirits,
+    _luxury_goods,
+    _coffee_cocoa,
+    _machinery_equipment,
+    _recycling_metals,
 ):
     REGISTRY.update(_module.REGISTRY)

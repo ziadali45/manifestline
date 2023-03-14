@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import itertools
+from collections.abc import Iterator
+from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -159,6 +162,19 @@ def assert_requires_fields(engine: Engine, entity_name: str) -> None:
         engine.create(ACTOR, entity_name, {})
 
 
+@contextmanager
+def refuses(code: str | None = None) -> Iterator[None]:
+    """Assert a DomainError, optionally with exactly this stable code."""
+    import pytest
+
+    from manifestline.errors import DomainError
+
+    with pytest.raises(DomainError) as caught:
+        yield
+    if code is not None:
+        assert caught.value.code == code
+
+
 def cli_create_args(entity_name: str, **fields: str) -> tuple[str, ...]:
     """Argv for `entity create` with --set pairs, shared by CLI tests."""
     args: list[str] = ["entity", "create", entity_name]
@@ -171,16 +187,28 @@ SHIPPER_ARGS = cli_create_args("shipper", code="ACME", name="Acme", country="EG"
 CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country="DE")
 
 
+@pytest.fixture()
+def seed(engine: Engine):
+    """make() bound to the test engine, for seeding report rows."""
+    return partial(make, engine)
+
+
+@pytest.fixture()
+def behaviour(engine: Engine):
+    """assert_behaviour bound to the test engine."""
+    return partial(assert_behaviour, engine)
+
+
 def assert_behaviour(
-    engine: Engine,
-    entity_name: str,
-    overrides: dict[str, Any],
-    *,
-    invalid: str,
-    valid: str,
-    duplicate: bool = False,
+    engine: Engine, entity_name: str, moves: str, **overrides: Any
 ) -> dict[str, Any]:
-    """Distinct-value behaviour: fields, refused moves, unique, valid move."""
+    """Distinct-value behaviour: fields, refused moves, unique, valid move.
+
+    ``moves`` is ``invalid>valid``; the duplicate check runs when the
+    overrides carry a unique field (code/reference/number/email).
+    """
+    invalid, _, valid = moves.partition(">")
+    duplicate = bool({"code", "reference", "number", "email"} & overrides.keys())
     import pytest
 
     from manifestline.errors import DomainError

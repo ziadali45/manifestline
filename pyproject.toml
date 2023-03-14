@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "manifestline"
-version = "0.2.0"
+version = "0.3.0"
 description = "International freight-forwarding operations CLI"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,6 +13,7 @@ authors = [{ name = "Manifestline contributors" }]
 dependencies = [
     "jsonschema>=4.23",
     "prometheus-client>=0.21",
+    "sentry-sdk>=3.1.0",
     "structlog>=26.1.0",
 ]
 

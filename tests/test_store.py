@@ -7,10 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ACTOR, make_shipper
+from conftest import ACTOR, make_shipper, refuses
 from manifestline import catalog
 from manifestline.engine import Engine
-from manifestline.errors import DomainError
 from manifestline.store import Store
 
 
@@ -53,9 +52,8 @@ def test_newer_schema_refused(tmp_path: Path) -> None:
     conn.execute("INSERT INTO schema_meta VALUES ('version', '999')")
     conn.commit()
     conn.close()
-    with pytest.raises(DomainError) as caught:
+    with refuses("schema_too_new"):
         Engine(Store(path))
-    assert caught.value.code == "schema_too_new"
 
 
 def test_additive_migration_preserves_rows(tmp_path: Path) -> None:
