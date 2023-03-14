@@ -7,7 +7,14 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from manifestline import services, services_depth, services_depth2, services_depth3, services_round2
+from manifestline import (
+    services,
+    services_lanes,
+    services_operations,
+    services_practice,
+    services_quality,
+    services_trade,
+)
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.render import render_record
@@ -47,7 +54,7 @@ def dispatch_service(
     elif sub == "advance-milestone":
         row = services.advance_milestone(engine, actor, args.id, reached_on=args.reached_on)
     elif sub == "file-claim":
-        row = services_depth.file_claim(
+        row = services_trade.file_claim(
             engine,
             actor,
             args.id,
@@ -56,61 +63,72 @@ def dispatch_service(
             reported_on=args.reported_on,
         )
     elif sub == "approve-claim":
-        row = services_depth.approve_claim(engine, actor, args.id)
+        row = services_trade.approve_claim(engine, actor, args.id)
     elif sub == "draw-letter-of-credit":
-        row = services_depth.draw_letter_of_credit(engine, actor, args.id, today=today(args.today))
+        row = services_trade.draw_letter_of_credit(engine, actor, args.id, today=today(args.today))
     elif sub == "record-emissions":
-        row = services_depth.record_emissions(
+        row = services_trade.record_emissions(
             engine, actor, args.id, args.co2_grams, method=args.method, recorded_on=args.recorded_on
         )
     elif sub == "approve-heavy-lift":
-        row = services_depth2.approve_heavy_lift(engine, actor, args.id)
+        row = services_quality.approve_heavy_lift(engine, actor, args.id)
     elif sub == "post-accrual":
-        row = services_depth2.post_accrual(engine, actor, args.id)
+        row = services_quality.post_accrual(engine, actor, args.id)
     elif sub == "approve-write-off":
-        row = services_depth2.approve_write_off(engine, actor, args.id)
+        row = services_quality.approve_write_off(engine, actor, args.id)
     elif sub == "close-nonconformance":
-        row = services_depth2.close_nonconformance(engine, actor, args.id)
+        row = services_quality.close_nonconformance(engine, actor, args.id)
     elif sub == "record-sync-run":
-        row = services_depth2.record_sync_run(
+        row = services_quality.record_sync_run(
             engine, actor, args.id, args.records, args.errors, started_on=args.started_on
         )
     elif sub == "detention-position":
-        payload = services_depth3.detention_position(
+        payload = services_operations.detention_position(
             engine, actor, args.id, today=today(args.today), free_days=args.free_days
         )
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "landed-cost":
-        payload = services_depth3.landed_cost(engine, actor, args.id)
+        payload = services_operations.landed_cost(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "dunning-ladder":
-        payload = services_depth3.dunning_ladder(engine, actor, today=today(args.today))
+        payload = services_operations.dunning_ladder(engine, actor, today=today(args.today))
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "milestone-forecast":
-        payload = services_depth3.milestone_forecast(
+        payload = services_operations.milestone_forecast(
             engine, actor, today=today(args.today), horizon_days=args.horizon_days
         )
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "reefer-excursion-position":
-        payload = services_round2.reefer_excursion_position(engine, actor, args.id)
+        payload = services_practice.reefer_excursion_position(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "audit-recovery-position":
-        payload = services_round2.audit_recovery_position(engine, actor, args.id)
+        payload = services_practice.audit_recovery_position(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "onboarding-readiness":
-        payload = services_round2.onboarding_readiness(engine, actor, args.id)
+        payload = services_practice.onboarding_readiness(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "credit-exposure-position":
-        payload = services_round2.credit_exposure_position(
+        payload = services_practice.credit_exposure_position(
             engine, actor, args.id, today=today(args.today)
         )
+        emit(args, payload, render_record(payload))
+        return 0
+    elif sub in {
+        "pharma-excursion-position",
+        "tank-maintenance-position",
+        "vehicle-damage-position",
+        "bonded-duty-position",
+        "feeder-rotation-position",
+        "exhibition-reexport-position",
+    }:
+        payload = getattr(services_lanes, sub.replace("-", "_"))(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "credit-position":

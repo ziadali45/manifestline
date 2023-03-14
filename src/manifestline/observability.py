@@ -11,6 +11,7 @@ import logging
 import sys
 from typing import Any
 
+import sentry_sdk
 import structlog
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
@@ -36,20 +37,33 @@ def configure_logging(config: Config) -> structlog.stdlib.BoundLogger:
     return logger
 
 
+def init_error_tracking(config: Config) -> bool:
+    """Initialise Sentry when a DSN is configured; unset means disabled."""
+    if not config.sentry_dsn:
+        return False
+    sentry_sdk.init(dsn=config.sentry_dsn, traces_sample_rate=0.0)
+    return True
+
+
+def capture_error(exc: BaseException) -> None:
+    """Report an unexpected failure to the configured error tracker."""
+    sentry_sdk.capture_exception(exc)
+
+
 def health(engine: Engine) -> dict[str, Any]:
     return {
         "status": "ok" if engine.store.integrity_ok() else "degraded",
         "entities": len(catalog.ENTITIES),
         "areas": len(catalog.AREAS),
-        "records": sum(engine.store.count(entity) for entity in catalog.ENTITIES),
+        "records": sum(engine.store.counts(catalog.ENTITIES).values()),
     }
 
 
 def metrics_text(engine: Engine) -> str:
     registry = CollectorRegistry()
     records = Gauge("manifestline_records", "Records per entity", ["entity"], registry=registry)
-    for entity in catalog.ENTITIES:
-        records.labels(entity=entity.name).set(engine.store.count(entity))
+    for name, total in engine.store.counts(catalog.ENTITIES).items():
+        records.labels(entity=name).set(total)
     audit = Gauge(
         "manifestline_audit_events", "Audit events by action", ["action"], registry=registry
     )

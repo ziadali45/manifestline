@@ -33,7 +33,10 @@ class Store:
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
-        self._depth = 0
+        self._txn_depth = 0
+        if os.name == "posix" and str(path) != ":memory:" and not self.path.exists():
+            # Create at 0600 so the database never exists at a wider mode.
+            os.close(os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600))
         self.conn = sqlite3.connect(str(self.path), isolation_level=None)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -57,20 +60,20 @@ class Store:
         self.conn.close()
         self.conn = other.conn
         self.path = other.path
-        self._depth = 0
+        self._txn_depth = 0
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
         """One transaction boundary; nested calls join the outer one."""
-        if self._depth:
-            self._depth += 1
+        if self._txn_depth:
+            self._txn_depth += 1
             try:
                 yield
             finally:
-                self._depth -= 1
+                self._txn_depth -= 1
             return
         self.conn.execute("BEGIN IMMEDIATE")
-        self._depth = 1
+        self._txn_depth = 1
         try:
             yield
         except BaseException:
@@ -79,7 +82,7 @@ class Store:
         else:
             self.conn.execute("COMMIT")
         finally:
-            self._depth = 0
+            self._txn_depth = 0
             self._tighten_permissions()
 
     @contextmanager
@@ -375,6 +378,17 @@ class Store:
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
         return int(row["n"])
+
+    def counts(self, entities: Sequence[Entity]) -> dict[str, int]:
+        """Record count per entity, UNION ALL in chunks under SQLite limits."""
+        totals: dict[str, int] = {}
+        for start in range(0, len(entities), 200):
+            query = " UNION ALL ".join(
+                f"SELECT '{entity.name}' AS entity, COUNT(*) AS n FROM {entity.name}"
+                for entity in entities[start : start + 200]
+            )
+            totals.update({str(row["entity"]): int(row["n"]) for row in self.conn.execute(query)})
+        return totals
 
     def audit(
         self, actor: str, action: str, entity: str, record_id: str, detail: str, at: str

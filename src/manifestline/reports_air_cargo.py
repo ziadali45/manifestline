@@ -1,45 +1,54 @@
 """Reports: air_cargo, registered into the report registry."""
 
-from __future__ import annotations
+from manifestline.report_specs import spec_registry
 
-from typing import Any
-
-from manifestline.engine import Engine
-
-
-def air_waybill_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "by_state": engine.group_count(actor, "air_waybill", "state"),
-        "by_origin": engine.group_count(actor, "air_waybill", "origin_airport"),
-        "screening_by_state": engine.group_count(actor, "air_screening", "state"),
-    }
-
-
-def air_freight_revenue(engine: Engine, actor: str) -> dict[str, Any]:
-    total, known = engine.money_totals(actor, "air_waybill", "freight_cents")
-    return {
-        "freight_cents_by_origin": engine.group_totals(
-            actor, "air_waybill", "origin_airport", "freight_cents", exclude_states=("cancelled",)
+REGISTRY = spec_registry(
+    (
+        (
+            "air-waybill-pipeline",
+            (
+                ("by_state", "count", "air_waybill", "state"),
+                ("by_origin", "count", "air_waybill", "origin_airport"),
+                ("screening_by_state", "count", "air_screening", "state"),
+            ),
         ),
-        "freight_total_cents": total,
-        "freight_known": known,
-    }
-
-
-def air_screening_posture(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "by_method": engine.group_count(actor, "air_screening", "method"),
-        "cleared_totals": engine.field_totals(
-            actor, "air_screening", ("fee_cents", "pieces_screened"), include_states=("cleared",)
+        (
+            "air-freight-revenue",
+            (
+                (
+                    "freight_cents_by_origin",
+                    "totals",
+                    "air_waybill",
+                    "origin_airport",
+                    "freight_cents",
+                    ("cancelled",),
+                ),
+                ("freight_total_cents", "money", "air_waybill", "freight_cents", "freight_known"),
+            ),
         ),
-        "claims_cents_by_type": engine.group_totals(
-            actor, "airline_claim", "claim_type", "claimed_cents"
+        (
+            "air-screening-posture",
+            (
+                ("by_method", "count", "air_screening", "method"),
+                (
+                    "cleared_totals",
+                    "field_totals",
+                    "air_screening",
+                    ("fee_cents", "pieces_screened"),
+                    ("cleared",),
+                ),
+                (
+                    "claims_cents_by_type",
+                    "totals",
+                    "airline_claim",
+                    "claim_type",
+                    "claimed_cents",
+                    (),
+                ),
+            ),
         ),
-    }
-
-
-REGISTRY: dict[str, Any] = {
-    "air-waybill-pipeline": air_waybill_pipeline,
-    "air-freight-revenue": air_freight_revenue,
-    "air-screening-posture": air_screening_posture,
-}
+    )
+)
+air_waybill_pipeline = REGISTRY["air-waybill-pipeline"]
+air_freight_revenue = REGISTRY["air-freight-revenue"]
+air_screening_posture = REGISTRY["air-screening-posture"]

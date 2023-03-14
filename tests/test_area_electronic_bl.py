@@ -2,21 +2,19 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, refuses
 from manifestline import reports_electronic_bl
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
-def test_ebl_record_transferred_then_surrendered(engine: Engine) -> None:
-    record = make(
-        engine,
+def test_ebl_record_transferred_then_surrendered(engine: Engine, seed) -> None:
+    record = seed(
         "ebl_record",
         number="EBL-9001",
         platform_code="WAVE",
@@ -31,14 +29,12 @@ def test_ebl_record_transferred_then_surrendered(engine: Engine) -> None:
     engine.transition(ACTOR, "ebl_record", record["id"], "transferred")
     surrendered = engine.transition(ACTOR, "ebl_record", record["id"], "surrendered")
     assert surrendered["freight_cents"] == 240_000
-    with pytest.raises(DomainError) as caught:
-        make(engine, "ebl_record", number="EBL-9001")
-    assert caught.value.code == "unique_violation"
+    with refuses("unique_violation"):
+        seed("ebl_record", number="EBL-9001")
 
 
-def test_ebl_transfer_bank_pledge_completes(engine: Engine) -> None:
-    transfer = make(
-        engine,
+def test_ebl_transfer_bank_pledge_completes(engine: Engine, seed) -> None:
+    transfer = seed(
         "ebl_transfer",
         reference="TRF-1",
         from_holder="Acme Exports",
@@ -52,12 +48,11 @@ def test_ebl_transfer_bank_pledge_completes(engine: Engine) -> None:
     completed = engine.transition(ACTOR, "ebl_transfer", transfer["id"], "completed")
     assert completed["to_holder"] == "Trade Bank"
     with pytest.raises(DomainError):
-        make(engine, "ebl_transfer", reference="TRF-1")
+        seed("ebl_transfer", reference="TRF-1")
 
 
-def test_ebl_surrender_telex_release_verified(engine: Engine) -> None:
-    surrender = make(
-        engine,
+def test_ebl_surrender_telex_release_verified(engine: Engine, seed) -> None:
+    surrender = seed(
         "ebl_surrender",
         reference="SUR-1",
         surrender_place="DEHAM",
@@ -71,12 +66,11 @@ def test_ebl_surrender_telex_release_verified(engine: Engine) -> None:
     done = engine.transition(ACTOR, "ebl_surrender", surrender["id"], "surrendered")
     assert done["surrender_place"] == "DEHAM"
     with pytest.raises(DomainError):
-        make(engine, "ebl_surrender", reference="SUR-1")
+        seed("ebl_surrender", reference="SUR-1")
 
 
-def test_platform_enrolment_suspends_and_reactivates(engine: Engine) -> None:
-    enrolment = make(
-        engine,
+def test_platform_enrolment_suspends_and_reactivates(engine: Engine, seed) -> None:
+    enrolment = seed(
         "platform_enrolment",
         code="ENR-BANK-1",
         platform_code="WAVE",
@@ -92,12 +86,11 @@ def test_platform_enrolment_suspends_and_reactivates(engine: Engine) -> None:
     back = engine.transition(ACTOR, "platform_enrolment", enrolment["id"], "active")
     assert back["seats_count"] == 6
     with pytest.raises(DomainError):
-        make(engine, "platform_enrolment", code="ENR-BANK-1")
+        seed("platform_enrolment", code="ENR-BANK-1")
 
 
-def test_digital_signature_revoked_after_verification(engine: Engine) -> None:
-    signature = make(
-        engine,
+def test_digital_signature_revoked_after_verification(engine: Engine, seed) -> None:
+    signature = seed(
         "digital_signature",
         reference="SIG-1",
         signer_name="Carrier Agent",
@@ -111,12 +104,11 @@ def test_digital_signature_revoked_after_verification(engine: Engine) -> None:
     revoked = engine.transition(ACTOR, "digital_signature", signature["id"], "revoked")
     assert revoked["certificate_ref"] == "CERT-77"
     with pytest.raises(DomainError):
-        make(engine, "digital_signature", reference="SIG-1")
+        seed("digital_signature", reference="SIG-1")
 
 
-def test_ebl_amendment_applied_after_approval(engine: Engine) -> None:
-    amendment = make(
-        engine,
+def test_ebl_amendment_applied_after_approval(engine: Engine, seed) -> None:
+    amendment = seed(
         "ebl_amendment",
         reference="AMD-1",
         field_name="consignee_name",
@@ -129,12 +121,11 @@ def test_ebl_amendment_applied_after_approval(engine: Engine) -> None:
     applied = engine.transition(ACTOR, "ebl_amendment", amendment["id"], "applied")
     assert applied["new_value"] == "Buyer Holding GmbH"
     with pytest.raises(DomainError):
-        make(engine, "ebl_amendment", reference="AMD-1")
+        seed("ebl_amendment", reference="AMD-1")
 
 
-def test_title_holder_pledge_released_to_current(engine: Engine) -> None:
-    holder = make(
-        engine,
+def test_title_holder_pledge_released_to_current(engine: Engine, seed) -> None:
+    holder = seed(
         "title_holder",
         code="HLD-BANK",
         holder_name="Trade Bank",
@@ -147,12 +138,11 @@ def test_title_holder_pledge_released_to_current(engine: Engine) -> None:
     assert back["state"] == "current"
     _refused(engine, "title_holder", holder["id"], "current")
     with pytest.raises(DomainError):
-        make(engine, "title_holder", code="HLD-BANK")
+        seed("title_holder", code="HLD-BANK")
 
 
-def test_ebl_audit_event_flagged_then_cleared(engine: Engine) -> None:
-    event = make(
-        engine,
+def test_ebl_audit_event_flagged_then_cleared(engine: Engine, seed) -> None:
+    event = seed(
         "ebl_audit_event",
         reference="AUD-1",
         event_kind="access",
@@ -166,13 +156,13 @@ def test_ebl_audit_event_flagged_then_cleared(engine: Engine) -> None:
     cleared = engine.transition(ACTOR, "ebl_audit_event", event["id"], "cleared")
     assert cleared["severity"] == "high"
     with pytest.raises(DomainError):
-        make(engine, "ebl_audit_event", reference="AUD-1")
+        seed("ebl_audit_event", reference="AUD-1")
 
 
-def test_ebl_issuance_report_excludes_void_freight_by_platform(engine: Engine) -> None:
-    make(engine, "ebl_record", platform_code="WAVE", freight_cents=240_000)
-    make(engine, "ebl_record", platform_code="WAVE", freight_cents=60_000)
-    voided = make(engine, "ebl_record", platform_code="ESS", freight_cents=99_000)
+def test_ebl_issuance_report_excludes_void_freight_by_platform(engine: Engine, seed) -> None:
+    seed("ebl_record", platform_code="WAVE", freight_cents=240_000)
+    seed("ebl_record", platform_code="WAVE", freight_cents=60_000)
+    voided = seed("ebl_record", platform_code="ESS", freight_cents=99_000)
     engine.transition(ACTOR, "ebl_record", voided["id"], "void")
     result = reports_electronic_bl.ebl_issuance(engine, ACTOR)
     assert result["records_by_state"] == {"draft": 2, "void": 1}
@@ -183,11 +173,11 @@ def test_ebl_issuance_report_excludes_void_freight_by_platform(engine: Engine) -
     assert result["freight_total"] == "3990.00"
 
 
-def test_ebl_transfers_report_surrender_fees(engine: Engine) -> None:
-    make(engine, "ebl_transfer", transfer_kind="to_order")
-    make(engine, "ebl_transfer", transfer_kind="bank_pledge")
-    surrendered = make(engine, "ebl_surrender", surrender_fee_cents=4_000)
-    make(engine, "ebl_surrender", surrender_fee_cents=9_000)
+def test_ebl_transfers_report_surrender_fees(engine: Engine, seed) -> None:
+    seed("ebl_transfer", transfer_kind="to_order")
+    seed("ebl_transfer", transfer_kind="bank_pledge")
+    surrendered = seed("ebl_surrender", surrender_fee_cents=4_000)
+    seed("ebl_surrender", surrender_fee_cents=9_000)
     engine.transition(ACTOR, "ebl_surrender", surrendered["id"], "verified")
     engine.transition(ACTOR, "ebl_surrender", surrendered["id"], "surrendered")
     result = reports_electronic_bl.ebl_transfers(engine, ACTOR)
@@ -196,14 +186,14 @@ def test_ebl_transfers_report_surrender_fees(engine: Engine) -> None:
     assert result["surrender_fees_cents"] == 4_000
 
 
-def test_ebl_platform_report_active_fees_only(engine: Engine) -> None:
-    bank = make(engine, "platform_enrolment", party_kind="bank", annual_fee_cents=120_000)
-    make(engine, "platform_enrolment", party_kind="shipper", annual_fee_cents=50_000)
+def test_ebl_platform_report_active_fees_only(engine: Engine, seed) -> None:
+    bank = seed("platform_enrolment", party_kind="bank", annual_fee_cents=120_000)
+    seed("platform_enrolment", party_kind="shipper", annual_fee_cents=50_000)
     engine.transition(ACTOR, "platform_enrolment", bank["id"], "identity_checked")
     engine.transition(ACTOR, "platform_enrolment", bank["id"], "active")
-    make(engine, "digital_signature")
-    make(engine, "ebl_audit_event", severity="high")
-    make(engine, "ebl_audit_event", severity="low")
+    seed("digital_signature")
+    seed("ebl_audit_event", severity="high")
+    seed("ebl_audit_event", severity="low")
     result = reports_electronic_bl.ebl_platform(engine, ACTOR)
     assert result["enrolments_by_party_kind"] == {"bank": 1, "shipper": 1}
     assert result["annual_fees_by_party_kind_cents"] == {"bank": 120_000}

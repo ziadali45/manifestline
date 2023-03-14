@@ -12,7 +12,8 @@ from typing import Any
 
 from manifestline import (
     analytics,
-    analytics_round2,
+    analytics_lanes,
+    analytics_practice,
     backup,
     calculators,
     catalog,
@@ -183,6 +184,12 @@ def build_parser() -> argparse.ArgumentParser:
         "reefer-excursion-position",
         "audit-recovery-position",
         "onboarding-readiness",
+        "pharma-excursion-position",
+        "tank-maintenance-position",
+        "vehicle-damage-position",
+        "bonded-duty-position",
+        "feeder-rotation-position",
+        "exhibition-reexport-position",
     ):
         item = service_sub.add_parser(name)
         item.add_argument("id")
@@ -230,6 +237,10 @@ def build_parser() -> argparse.ArgumentParser:
             "onboarding-funnel",
             "credit-hold-exposure",
             "lease-portfolio",
+            "pharma-lane-health",
+            "tank-fleet-health",
+            "bonded-duty-exposure",
+            "feeder-network-load",
         ],
     )
     audit = sub.add_parser("audit", help="audit trail")
@@ -356,11 +367,15 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "client-profitability": analytics.client_profitability,
             "carrier-scorecard": analytics.carrier_scorecard,
             "quote-win-rate": analytics.quote_win_rate,
-            "modal-mix": analytics_round2.modal_mix,
-            "audit-recovery-by-scope": analytics_round2.audit_recovery_by_scope,
-            "onboarding-funnel": analytics_round2.onboarding_funnel,
-            "credit-hold-exposure": analytics_round2.credit_hold_exposure,
-            "lease-portfolio": analytics_round2.lease_portfolio,
+            "modal-mix": analytics_practice.modal_mix,
+            "audit-recovery-by-scope": analytics_practice.audit_recovery_by_scope,
+            "onboarding-funnel": analytics_practice.onboarding_funnel,
+            "credit-hold-exposure": analytics_practice.credit_hold_exposure,
+            "lease-portfolio": analytics_practice.lease_portfolio,
+            "pharma-lane-health": analytics_lanes.pharma_lane_health,
+            "tank-fleet-health": analytics_lanes.tank_fleet_health,
+            "bonded-duty-exposure": analytics_lanes.bonded_duty_exposure,
+            "feeder-network-load": analytics_lanes.feeder_network_load,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
@@ -413,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = Config.from_env()
         observability.configure_logging(config)
+        observability.init_error_tracking(config)
         db_path = Path(args.db) if args.db else config.db_path
         engine = Engine(Store(db_path))
         try:
@@ -424,6 +440,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except BrokenPipeError:
         return 1
+    except Exception as exc:  # unexpected: report, then surface as unusable
+        observability.capture_error(exc)
+        print(json.dumps({"error": "internal_error", "message": str(exc)}), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

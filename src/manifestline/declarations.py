@@ -175,13 +175,20 @@ def _parse_field_spec(spec: str) -> Field:
 
 
 def declare(
-    area: str,
     name: str,
     states: str,
     fields: str,
-    transitions: tuple[tuple[str, str], ...] | None = None,
+    transitions: str | tuple[tuple[str, str], ...] | None = None,
+    area: str = "",
 ) -> Entity:
-    """Compact catalogue declaration; unique/diary/money derive from fields."""
+    """Compact catalogue declaration; unique/diary/money derive from fields.
+
+    Called as ``declare(name, states, fields)``; the catalogue registry
+    stamps the area from the declaring module, so area knowledge lives
+    in exactly one place. Transitions accept a spec string of
+    space-separated ``source>target`` pairs, a tuple of pairs, or
+    ``None`` for the linear state order.
+    """
     specs = fields.split()
     parsed = tuple(_parse_field_spec(spec) for spec in specs)
     state_tuple = tuple(states.split(","))
@@ -190,12 +197,22 @@ def declare(
     unique = tuple(
         item.name for item in parsed if item.name in {"code", "reference", "number", "email"}
     )
+    if isinstance(transitions, str):
+        pairs = tuple(
+            (source, target)
+            for source, sep, target in (part.partition(">") for part in transitions.split())
+            if sep
+        )
+        if len(pairs) != len(transitions.split()):
+            raise ValueError(f"bad transition spec for {name}: {transitions!r}")
+    else:
+        pairs = transitions or tuple(itertools.pairwise(state_tuple))
     return Entity(
         name=name,
         area=area,
         fields=parsed,
         states=state_tuple,
-        transitions=transitions or tuple(itertools.pairwise(state_tuple)),
+        transitions=pairs,
         unique=unique,
         diary_date=diary,
         money_field=money,

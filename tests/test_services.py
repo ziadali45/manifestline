@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from conftest import ACTOR, make, make_invoice, make_shipment, make_shipper
+from conftest import ACTOR, make, make_invoice, make_shipment, make_shipper, refuses
 from manifestline import services
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -14,9 +14,8 @@ def test_confirm_booking(engine: Engine) -> None:
     booking = make(engine, "booking")
     confirmed = services.confirm_booking(engine, ACTOR, booking["id"])
     assert confirmed["state"] == "confirmed"
-    with pytest.raises(DomainError) as caught:
+    with refuses("state_conflict"):
         services.confirm_booking(engine, ACTOR, booking["id"])
-    assert caught.value.code == "state_conflict"
 
 
 def test_accept_quote_expiry(engine: Engine) -> None:

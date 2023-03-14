@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, make_shipment
+from conftest import ACTOR, make, make_shipment, refuses
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
@@ -75,9 +75,8 @@ def test_ref_set_distinct(engine: Engine) -> None:
 
 
 def test_aggregate_unknown_field_refused(engine: Engine) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("unknown_field"):
         engine.group_totals(ACTOR, "charge", "nope", "amount_cents")
-    assert caught.value.code == "unknown_field"
     with pytest.raises(DomainError):
         engine.project(ACTOR, "charge", ("id", "nope"))
     with pytest.raises(DomainError):

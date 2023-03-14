@@ -1,6 +1,6 @@
 """Outcome tests for the road_freight catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_road_freight import (
     haulage_pipeline,
@@ -9,156 +9,116 @@ from manifestline.reports_road_freight import (
 )
 
 
-def test_haulage_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_haulage_order_behaviour(behaviour) -> None:
+    behaviour(
         "haulage_order",
-        {
-            "reference": "HO-810",
-            "pickup_place": "Alexandria port",
-            "delivery_place": "6th of October City",
-            "pallets": 26,
-            "gross_grams": 21000000,
-            "haulage_cents": 185000,
-            "collect_on": "2027-03-02",
-        },
-        invalid="delivered",
-        valid="dispatched",
-        duplicate=True,
+        "delivered>dispatched",
+        reference="HO-810",
+        pickup_place="Alexandria port",
+        delivery_place="6th of October City",
+        pallets=26,
+        gross_grams=21000000,
+        haulage_cents=185000,
+        collect_on="2027-03-02",
     )
 
 
-def test_truck_assignment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_truck_assignment_behaviour(behaviour) -> None:
+    behaviour(
         "truck_assignment",
-        {
-            "registration": "EG-48291",
-            "driver_name": "K. Mansour",
-            "trailer_type": "curtain",
-            "capacity_grams": 24000000,
-            "day_rate_cents": 45000,
-            "assigned_on": "2027-03-02",
-        },
-        invalid="completed",
-        valid="en_route",
+        "completed>en_route",
+        registration="EG-48291",
+        driver_name="K. Mansour",
+        trailer_type="curtain",
+        capacity_grams=24000000,
+        day_rate_cents=45000,
+        assigned_on="2027-03-02",
     )
 
 
-def test_driver_record_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_driver_record_behaviour(behaviour) -> None:
+    behaviour(
         "driver_record",
-        {
-            "code": "DRV-114",
-            "full_name": "Karim Mansour",
-            "licence_number": "LIC-77821",
-            "licence_expiry": "2029-05-01",
-            "weekly_hours": 48,
-            "wage_cents": 320000,
-        },
-        invalid="expired",
-        valid="active",
-        duplicate=True,
+        "expired>active",
+        code="DRV-114",
+        full_name="Karim Mansour",
+        licence_number="LIC-77821",
+        licence_expiry="2029-05-01",
+        weekly_hours=48,
+        wage_cents=320000,
     )
 
 
-def test_cmr_note_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_cmr_note_behaviour(behaviour) -> None:
+    behaviour(
         "cmr_note",
-        {
-            "number": "CMR-2027-091",
-            "consignor": "Acme Exports",
-            "consignee_name": "Buyer GmbH",
-            "packages": 26,
-            "gross_grams": 21000000,
-            "declared_value_cents": 2400000,
-            "issued_on": "2027-03-02",
-        },
-        invalid="disputed",
-        valid="signed",
-        duplicate=True,
+        "disputed>signed",
+        number="CMR-2027-091",
+        consignor="Acme Exports",
+        consignee_name="Buyer GmbH",
+        packages=26,
+        gross_grams=21000000,
+        declared_value_cents=2400000,
+        issued_on="2027-03-02",
     )
 
 
-def test_road_toll_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_road_toll_behaviour(behaviour) -> None:
+    behaviour(
         "road_toll",
-        {
-            "reference": "TOLL-66",
-            "toll_road": "Cairo-Alexandria desert road",
-            "country": "EG",
-            "amount_cents": 12500,
-            "distance_km": 220,
-            "tolled_on": "2027-03-02",
-        },
-        invalid="disputed",
-        valid="invoiced",
-        duplicate=True,
+        "disputed>invoiced",
+        reference="TOLL-66",
+        toll_road="Cairo-Alexandria desert road",
+        country="EG",
+        amount_cents=12500,
+        distance_km=220,
+        tolled_on="2027-03-02",
     )
 
 
-def test_road_delivery_appointment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_road_delivery_appointment_behaviour(behaviour) -> None:
+    behaviour(
         "road_delivery_appointment",
-        {
-            "reference": "RDA-18",
-            "warehouse": "October DC",
-            "window_on": "2027-03-03",
-            "bay_number": "B7",
-            "waiting_minutes": 35,
-            "detention_cents": 6000,
-        },
-        invalid="completed",
-        valid="confirmed",
-        duplicate=True,
+        "completed>confirmed",
+        reference="RDA-18",
+        warehouse="October DC",
+        window_on="2027-03-03",
+        bay_number="B7",
+        waiting_minutes=35,
+        detention_cents=6000,
     )
 
 
-def test_vehicle_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_vehicle_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "vehicle_inspection",
-        {
-            "code": "VI-209",
-            "registration": "EG-48291",
-            "inspected_on": "2027-02-20",
-            "inspector": "A. Farouk",
-            "odometer_km": 412000,
-            "defect_count": 1,
-            "fee_cents": 15000,
-        },
-        invalid="rectified",
-        valid="passed",
-        duplicate=True,
+        "rectified>passed",
+        code="VI-209",
+        registration="EG-48291",
+        inspected_on="2027-02-20",
+        inspector="A. Farouk",
+        odometer_km=412000,
+        defect_count=1,
+        fee_cents=15000,
     )
 
 
-def test_subcontractor_rate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_subcontractor_rate_behaviour(behaviour) -> None:
+    behaviour(
         "subcontractor_rate",
-        {
-            "code": "SCR-ALX-OCT",
-            "lane_from": "Alexandria",
-            "lane_to": "6th of October City",
-            "rate_cents": 170000,
-            "fuel_surcharge_bp": 800,
-            "min_pallets": 10,
-            "valid_until": "2027-06-30",
-        },
-        invalid="expired",
-        valid="agreed",
-        duplicate=True,
+        "expired>agreed",
+        code="SCR-ALX-OCT",
+        lane_from="Alexandria",
+        lane_to="6th of October City",
+        rate_cents=170000,
+        fuel_surcharge_bp=800,
+        min_pallets=10,
+        valid_until="2027-06-30",
     )
 
 
-def test_road_freight_reports_exact(engine: Engine) -> None:
-    order = make(
-        engine,
+def test_road_freight_reports_exact(engine: Engine, seed) -> None:
+    order = seed(
         "haulage_order",
         reference="HO-R1",
         pickup_place="Alexandria port",
@@ -166,8 +126,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         pallets=26,
         haulage_cents=185000,
     )
-    cancelled = make(
-        engine,
+    cancelled = seed(
         "haulage_order",
         reference="HO-R2",
         pickup_place="Cairo depot",
@@ -176,8 +135,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         haulage_cents=40000,
     )
     engine.transition(ACTOR, "haulage_order", cancelled["id"], "cancelled")
-    make(
-        engine,
+    seed(
         "road_toll",
         haulage_order=order["id"],
         reference="TOLL-R1",
@@ -185,8 +143,7 @@ def test_road_freight_reports_exact(engine: Engine) -> None:
         country="EG",
         amount_cents=12500,
     )
-    make(
-        engine,
+    seed(
         "road_delivery_appointment",
         haulage_order=order["id"],
         reference="RDA-R1",

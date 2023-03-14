@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.3.0
+
+- Thirty-six trade-lane areas (breakbulk, feeder, cross-trade, bonded,
+  tariff and origin, plant/animal health, pharma GDP, automotive,
+  tank, steel, timber, produce, exhibition, humanitarian, energy,
+  mining, construction, parcels, household goods, fine art,
+  valuables, dry/gas/chemical/agri bulk, waste, paper, textiles,
+  electronics, wine, luxury, coffee/cocoa, machinery and recycling
+  metals): 592 record types across 74 areas, 277 reports, 54 checks
+  and 63 calculators.
+- Report and check boilerplate collapsed into spec tables; area
+  modules renamed by domain; catalogue registry stamps entity area
+  from the declaring module.
+- Lane position services and lane analytics (pharma, tank, vehicle,
+  bonded, feeder, exhibition) wired into the CLI and guide.
+- Sentry error tracking initialised from the configured DSN;
+  unexpected CLI failures report as typed `internal_error`.
+
 ## 0.2.0
 
 - Eighteen modal and practice areas: cold chain, air, rail and road

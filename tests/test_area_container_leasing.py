@@ -1,147 +1,111 @@
 """Outcome tests for the container_leasing catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_container_leasing import lease_damage_costs, lease_pipeline, lease_revenue
 
 
-def test_lease_agreement_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_agreement_behaviour(behaviour) -> None:
+    behaviour(
         "lease_agreement",
-        {
-            "reference": "LA-2027-05",
-            "lessee_name": "Acme Exports",
-            "starts_on": "2027-03-01",
-            "ends_on": "2028-02-29",
-            "units": 25,
-            "monthly_rate_cents": 95000,
-            "deposit_cents": 500000,
-        },
-        invalid="expired",
-        valid="signed",
-        duplicate=True,
+        "expired>signed",
+        reference="LA-2027-05",
+        lessee_name="Acme Exports",
+        starts_on="2027-03-01",
+        ends_on="2028-02-29",
+        units=25,
+        monthly_rate_cents=95000,
+        deposit_cents=500000,
     )
 
 
-def test_container_lease_unit_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_container_lease_unit_behaviour(behaviour) -> None:
+    behaviour(
         "container_lease_unit",
-        {
-            "code": "CLU-1001",
-            "equipment_type": "40hc",
-            "daily_rate_cents": 3200,
-            "on_hire_on": "2027-03-01",
-        },
-        invalid="damaged",
-        valid="on_hire",
-        duplicate=True,
+        "damaged>on_hire",
+        code="CLU-1001",
+        equipment_type="40hc",
+        daily_rate_cents=3200,
+        on_hire_on="2027-03-01",
     )
 
 
-def test_lease_invoice_run_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_invoice_run_behaviour(behaviour) -> None:
+    behaviour(
         "lease_invoice_run",
-        {"number": "LIR-2027-03", "period_on": "2027-03-01", "units": 25, "total_cents": 2375000},
-        invalid="void",
-        valid="generated",
-        duplicate=True,
+        "void>generated",
+        number="LIR-2027-03",
+        period_on="2027-03-01",
+        units=25,
+        total_cents=2375000,
     )
 
 
-def test_damage_survey_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_damage_survey_behaviour(behaviour) -> None:
+    behaviour(
         "damage_survey",
-        {
-            "reference": "DS-88",
-            "surveyor": "Port Survey Co",
-            "severity": "major",
-            "damage_count": 4,
-            "survey_fee_cents": 22000,
-            "surveyed_on": "2027-09-14",
-        },
-        invalid="disputed",
-        valid="surveyed",
-        duplicate=True,
+        "disputed>surveyed",
+        reference="DS-88",
+        surveyor="Port Survey Co",
+        severity="major",
+        damage_count=4,
+        survey_fee_cents=22000,
+        surveyed_on="2027-09-14",
     )
 
 
-def test_repair_estimate_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_repair_estimate_behaviour(behaviour) -> None:
+    behaviour(
         "repair_estimate",
-        {
-            "reference": "RE-88",
-            "labour_cents": 64000,
-            "parts_cents": 91000,
-            "total_cents": 155000,
-            "repair_days": 5,
-            "valid_until": "2027-10-14",
-        },
-        invalid="completed",
-        valid="sent",
-        duplicate=True,
+        "completed>sent",
+        reference="RE-88",
+        labour_cents=64000,
+        parts_cents=91000,
+        total_cents=155000,
+        repair_days=5,
+        valid_until="2027-10-14",
     )
 
 
-def test_offhire_notice_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_offhire_notice_behaviour(behaviour) -> None:
+    behaviour(
         "offhire_notice",
-        {
-            "reference": "OHN-41",
-            "depot": "Alexandria depot",
-            "notice_on": "2028-01-15",
-            "notice_days": 30,
-            "offhire_cents": 96000,
-        },
-        invalid="disputed",
-        valid="acknowledged",
-        duplicate=True,
+        "disputed>acknowledged",
+        reference="OHN-41",
+        depot="Alexandria depot",
+        notice_on="2028-01-15",
+        notice_days=30,
+        offhire_cents=96000,
     )
 
 
-def test_interchange_receipt_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_interchange_receipt_behaviour(behaviour) -> None:
+    behaviour(
         "interchange_receipt",
-        {
-            "number": "EIR-5501",
-            "depot": "Alexandria depot",
-            "direction": "out",
-            "seal_number": "SL-88123",
-            "fee_cents": 3500,
-            "exchanged_on": "2027-03-01",
-        },
-        invalid="closed",
-        valid="signed",
-        duplicate=True,
+        "closed>signed",
+        number="EIR-5501",
+        depot="Alexandria depot",
+        direction="out",
+        seal_number="SL-88123",
+        fee_cents=3500,
+        exchanged_on="2027-03-01",
     )
 
 
-def test_lease_renewal_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_lease_renewal_behaviour(behaviour) -> None:
+    behaviour(
         "lease_renewal",
-        {
-            "reference": "LRN-05",
-            "new_monthly_rate_cents": 102600,
-            "term_months": 12,
-            "uplift_bp": 800,
-            "proposed_on": "2028-01-20",
-        },
-        invalid="rejected",
-        valid="negotiating",
-        duplicate=True,
+        "rejected>negotiating",
+        reference="LRN-05",
+        new_monthly_rate_cents=102600,
+        term_months=12,
+        uplift_bp=800,
+        proposed_on="2028-01-20",
     )
 
 
-def test_container_leasing_reports_exact(engine: Engine) -> None:
-    agreement = make(
-        engine,
+def test_container_leasing_reports_exact(engine: Engine, seed) -> None:
+    agreement = seed(
         "lease_agreement",
         reference="LA-R1",
         lessee_name="Acme Exports",
@@ -149,16 +113,14 @@ def test_container_leasing_reports_exact(engine: Engine) -> None:
         units=25,
         monthly_rate_cents=95000,
     )
-    make(
-        engine,
+    seed(
         "container_lease_unit",
         lease_agreement=agreement["id"],
         code="CLU-R1",
         equipment_type="40hc",
         daily_rate_cents=3200,
     )
-    make(
-        engine,
+    seed(
         "lease_invoice_run",
         lease_agreement=agreement["id"],
         number="LIR-R1",
@@ -167,8 +129,7 @@ def test_container_leasing_reports_exact(engine: Engine) -> None:
         total_cents=2375000,
     )
     unit = engine.list_rows(ACTOR, "container_lease_unit")[0]
-    survey = make(
-        engine,
+    survey = seed(
         "damage_survey",
         container_lease_unit=unit["id"],
         reference="DS-R1",
@@ -176,8 +137,7 @@ def test_container_leasing_reports_exact(engine: Engine) -> None:
         severity="major",
         survey_fee_cents=22000,
     )
-    make(
-        engine,
+    seed(
         "repair_estimate",
         damage_survey=survey["id"],
         reference="RE-R1",

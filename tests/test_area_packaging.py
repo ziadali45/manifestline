@@ -1,158 +1,118 @@
 """Outcome tests for the packaging catalogue area."""
 
-from conftest import ACTOR, assert_behaviour, make
+from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_packaging import crating_pipeline, pack_quality, packaging_material_stock
 
 
-def test_packing_spec_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packing_spec_behaviour(behaviour) -> None:
+    behaviour(
         "packing_spec",
-        {
-            "code": "SPEC-PUMP-40",
-            "product": "Centrifugal pump, 40 kW",
-            "material": "plywood",
-            "max_gross_grams": 1250000,
-            "length_mm": 1800,
-            "width_mm": 900,
-            "height_mm": 1100,
-            "unit_cost_cents": 42000,
-        },
-        invalid="in_use",
-        valid="approved",
-        duplicate=True,
+        "in_use>approved",
+        code="SPEC-PUMP-40",
+        product="Centrifugal pump, 40 kW",
+        material="plywood",
+        max_gross_grams=1250000,
+        length_mm=1800,
+        width_mm=900,
+        height_mm=1100,
+        unit_cost_cents=42000,
     )
 
 
-def test_crating_order_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_crating_order_behaviour(behaviour) -> None:
+    behaviour(
         "crating_order",
-        {
-            "reference": "CRT-314",
-            "crate_count": 6,
-            "timber_mm": 25,
-            "quoted_cents": 252000,
-            "needed_on": "2027-02-11",
-            "crate_style": "closed",
-        },
-        invalid="in_production",
-        valid="quoted",
-        duplicate=True,
+        "in_production>quoted",
+        reference="CRT-314",
+        crate_count=6,
+        timber_mm=25,
+        quoted_cents=252000,
+        needed_on="2027-02-11",
+        crate_style="closed",
     )
 
 
-def test_timber_treatment_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_timber_treatment_behaviour(behaviour) -> None:
+    behaviour(
         "timber_treatment",
-        {
-            "reference": "TT-902",
-            "method": "heat",
-            "treated_on": "2027-02-06",
-            "core_temp_c": 56,
-            "stamp_code": "EG-HT-118",
-            "pieces_count": 144,
-            "cost_cents": 36000,
-        },
-        invalid="certified",
-        valid="treated",
-        duplicate=True,
+        "certified>treated",
+        reference="TT-902",
+        method="heat",
+        treated_on="2027-02-06",
+        core_temp_c=56,
+        stamp_code="EG-HT-118",
+        pieces_count=144,
+        cost_cents=36000,
     )
 
 
-def test_packing_photo_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packing_photo_behaviour(behaviour) -> None:
+    behaviour(
         "packing_photo",
-        {
-            "reference": "PHO-5510",
-            "stage": "sealed",
-            "file_name": "crt314-sealed-03.jpg",
-            "captured_on": "2027-02-09",
-            "size_bytes": 2840000,
-        },
-        invalid="accepted",
-        valid="reviewed",
-        duplicate=True,
+        "accepted>reviewed",
+        reference="PHO-5510",
+        stage="sealed",
+        file_name="crt314-sealed-03.jpg",
+        captured_on="2027-02-09",
+        size_bytes=2840000,
     )
 
 
-def test_carton_label_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_carton_label_behaviour(behaviour) -> None:
+    behaviour(
         "carton_label",
-        {
-            "code": "LBL-PUMP-40-H",
-            "label_kind": "handling",
-            "copies": 24,
-            "printed_on": "2027-02-08",
-            "print_cost_cents": 1200,
-        },
-        invalid="applied",
-        valid="printed",
-        duplicate=True,
+        "applied>printed",
+        code="LBL-PUMP-40-H",
+        label_kind="handling",
+        copies=24,
+        printed_on="2027-02-08",
+        print_cost_cents=1200,
     )
 
 
-def test_pallet_build_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pallet_build_behaviour(behaviour) -> None:
+    behaviour(
         "pallet_build",
-        {
-            "reference": "PAL-778",
-            "pallet_type": "eur",
-            "carton_count": 48,
-            "gross_grams": 720000,
-            "height_mm": 1450,
-            "wrap_layers": 3,
-        },
-        invalid="built",
-        valid="building",
-        duplicate=True,
+        "built>building",
+        reference="PAL-778",
+        pallet_type="eur",
+        carton_count=48,
+        gross_grams=720000,
+        height_mm=1450,
+        wrap_layers=3,
     )
 
 
-def test_packaging_material_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_packaging_material_behaviour(behaviour) -> None:
+    behaviour(
         "packaging_material",
-        {
-            "code": "MAT-PLY-18",
-            "material_name": "Plywood sheet 18 mm, ISPM-15 exempt",
-            "unit": "sheet",
-            "stock_count": 210,
-            "reorder_level": 60,
-            "unit_cost_cents": 3900,
-        },
-        invalid="reordered",
-        valid="low_stock",
-        duplicate=True,
+        "reordered>low_stock",
+        code="MAT-PLY-18",
+        material_name="Plywood sheet 18 mm, ISPM-15 exempt",
+        unit="sheet",
+        stock_count=210,
+        reorder_level=60,
+        unit_cost_cents=3900,
     )
 
 
-def test_pack_inspection_behaviour(engine: Engine) -> None:
-    assert_behaviour(
-        engine,
+def test_pack_inspection_behaviour(behaviour) -> None:
+    behaviour(
         "pack_inspection",
-        {
-            "reference": "PIN-207",
-            "inspected_on": "2027-02-10",
-            "inspector": "R. Farouk",
-            "defects_count": 1,
-            "drop_test_mm": 600,
-            "result_note": "One corner batten re-nailed",
-        },
-        invalid="passed",
-        valid="inspected",
-        duplicate=True,
+        "passed>inspected",
+        reference="PIN-207",
+        inspected_on="2027-02-10",
+        inspector="R. Farouk",
+        defects_count=1,
+        drop_test_mm=600,
+        result_note="One corner batten re-nailed",
     )
 
 
-def test_crating_pipeline_report(engine: Engine) -> None:
-    make(engine, "crating_order", crate_count=6, quoted_cents=252_000)
-    quoted = make(engine, "crating_order", crate_count=2, quoted_cents=90_000)
+def test_crating_pipeline_report(engine: Engine, seed) -> None:
+    seed("crating_order", crate_count=6, quoted_cents=252_000)
+    quoted = seed("crating_order", crate_count=2, quoted_cents=90_000)
     engine.transition(ACTOR, "crating_order", quoted["id"], "quoted")
     assert crating_pipeline(engine, ACTOR) == {
         "orders_by_state": {"requested": 1, "quoted": 1},
@@ -161,11 +121,11 @@ def test_crating_pipeline_report(engine: Engine) -> None:
     }
 
 
-def test_packaging_material_stock_report(engine: Engine) -> None:
-    make(engine, "packaging_material", unit="sheet", stock_count=210)
-    low = make(engine, "packaging_material", unit="roll", stock_count=35)
+def test_packaging_material_stock_report(engine: Engine, seed) -> None:
+    seed("packaging_material", unit="sheet", stock_count=210)
+    low = seed("packaging_material", unit="roll", stock_count=35)
     engine.transition(ACTOR, "packaging_material", low["id"], "low_stock")
-    make(engine, "packing_spec", material="plywood")
+    seed("packing_spec", material="plywood")
     assert packaging_material_stock(engine, ACTOR) == {
         "materials_by_state": {"in_stock": 1, "low_stock": 1},
         "stock_by_unit": {"sheet": 210, "roll": 35},
@@ -173,13 +133,13 @@ def test_packaging_material_stock_report(engine: Engine) -> None:
     }
 
 
-def test_pack_quality_report(engine: Engine) -> None:
-    order = make(engine, "crating_order")
-    make(engine, "pack_inspection", crating_order=order["id"], defects_count=1)
-    failed = make(engine, "pack_inspection", crating_order=order["id"], defects_count=4)
+def test_pack_quality_report(engine: Engine, seed) -> None:
+    order = seed("crating_order")
+    seed("pack_inspection", crating_order=order["id"], defects_count=1)
+    failed = seed("pack_inspection", crating_order=order["id"], defects_count=4)
     for target in ("inspected", "failed"):
         engine.transition(ACTOR, "pack_inspection", failed["id"], target)
-    make(engine, "packing_photo", crating_order=order["id"], stage="sealed")
+    seed("packing_photo", crating_order=order["id"], stage="sealed")
     assert pack_quality(engine, ACTOR) == {
         "inspections_by_state": {"scheduled": 1, "failed": 1},
         "defects": {"defects_count": 5},
