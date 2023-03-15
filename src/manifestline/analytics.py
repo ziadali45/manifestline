@@ -11,28 +11,27 @@ from manifestline.validation import ratio_bp
 
 def lane_performance(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Shipment count and charge revenue per origin-destination lane."""
-    revenue_by_shipment = engine.group_totals(
-        actor, "charge", "shipment", "amount_cents", exclude_states=("waived",)
+    rows = engine.pair_totals(
+        actor,
+        "shipment",
+        ("origin", "destination"),
+        "charge",
+        "shipment",
+        "amount_cents",
+        "gross_grams",
+        exclude_child_states=("waived",),
     )
-    lanes: dict[tuple[str, str], dict[str, Any]] = {}
-    for shipment in engine.project(
-        actor, "shipment", ("id", "origin", "destination", "gross_grams")
-    ):
-        lane_key = (str(shipment["origin"]), str(shipment["destination"]))
-        lane = lanes.setdefault(
-            lane_key,
-            {
-                "origin": lane_key[0],
-                "destination": lane_key[1],
-                "shipments": 0,
-                "revenue_cents": 0,
-                "gross_grams": 0,
-            },
-        )
-        lane["shipments"] += 1
-        lane["revenue_cents"] += revenue_by_shipment.get(str(shipment["id"]), 0)
-        lane["gross_grams"] += int(shipment["gross_grams"] or 0)
-    return sorted(lanes.values(), key=lambda item: -int(item["revenue_cents"]))
+    lanes = [
+        {
+            "origin": str(row["first_key"]),
+            "destination": str(row["second_key"]),
+            "shipments": int(row["parents"]),
+            "revenue_cents": int(row["child_total"]),
+            "gross_grams": int(row["parent_total"]),
+        }
+        for row in rows
+    ]
+    return sorted(lanes, key=lambda item: -int(item["revenue_cents"]))
 
 
 def client_profitability(engine: Engine, actor: str) -> list[dict[str, Any]]:
