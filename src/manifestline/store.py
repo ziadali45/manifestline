@@ -306,6 +306,48 @@ class Store:
         row = self.conn.execute(f"SELECT {selects} FROM {entity.name}{where}", params).fetchone()
         return {name: int(row[name]) for name in sum_fields}
 
+    def pair_totals(
+        self,
+        parent: Entity,
+        group_fields: tuple[str, str],
+        child: Entity,
+        child_ref: str,
+        child_sum: str,
+        parent_sum: str,
+        *,
+        exclude_child_states: Sequence[str] = (),
+    ) -> list[Row]:
+        """Two-column group totals with a joined child sum, one SQL pass.
+
+        Counts parent rows once (COUNT DISTINCT), sums a parent integer
+        field once per parent via a pre-aggregated child subquery, and
+        sums the child field over joined rows. Identifiers come only
+        from declared fields; state exclusions are bound parameters.
+        """
+        first, second = group_fields
+        for name in (first, second, parent_sum):
+            self._checked(parent, name)
+        self._checked(child, child_ref)
+        self._checked(child, child_sum)
+        state_clause, params = "", []
+        if exclude_child_states:
+            state_clause = " AND c.state NOT IN (SELECT value FROM json_each(?))"
+            params.append(json.dumps(list(exclude_child_states)))
+        rows = self.conn.execute(
+            f"SELECT g.first_key, g.second_key, g.parents, g.parent_total, "
+            f"COALESCE(j.child_total, 0) AS child_total FROM ("
+            f"SELECT {first} AS first_key, {second} AS second_key, "
+            f"COUNT(*) AS parents, COALESCE(SUM({parent_sum}), 0) AS parent_total "
+            f"FROM {parent.name} GROUP BY {first}, {second}) g LEFT JOIN ("
+            f"SELECT p.{first} AS first_key, p.{second} AS second_key, "
+            f"SUM(c.{child_sum}) AS child_total FROM {parent.name} p "
+            f"JOIN {child.name} c ON c.{child_ref} = p.id{state_clause} "
+            f"GROUP BY p.{first}, p.{second}) j "
+            f"ON j.first_key = g.first_key AND j.second_key = g.second_key",
+            params,
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def project(
         self, entity: Entity, columns: Sequence[str], filters: Row | None = None
     ) -> list[Row]:
