@@ -157,6 +157,12 @@ class Store:
         self.conn.execute(
             f"CREATE INDEX IF NOT EXISTS idx_{entity.name}_state ON {entity.name}(state)"
         )
+        for item in entity.fields:
+            if item.kind == "ref":
+                self.conn.execute(
+                    f"CREATE INDEX IF NOT EXISTS idx_{entity.name}_{item.name} "
+                    f"ON {entity.name}({item.name})"
+                )
 
     def next_id(self, entity_name: str) -> str:
         row = self.conn.execute(
