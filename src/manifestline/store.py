@@ -408,20 +408,34 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def search_rows(self, entity: Entity, field_names: list[str], pattern: str) -> list[Row]:
-        """LIKE search over declared text-like fields; pattern is bound."""
+    def search_rows(
+        self, entity: Entity, field_names: list[str], pattern: str, limit: int
+    ) -> tuple[int, list[Row]]:
+        """LIKE search over declared text-like fields; pattern is bound.
+
+        Returns (total hits, first ``limit`` rows) from one query: the
+        window count keeps truncation explicit without fetching every
+        matching row into Python.
+        """
         allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
         unknown = [name for name in field_names if name not in allowed]
         if unknown:
             raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
         if not field_names:
-            return []
+            return 0, []
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
         rows = self.conn.execute(
-            f"SELECT * FROM {entity.name} WHERE {clauses} ORDER BY id",
-            [pattern] * len(field_names),
+            f"SELECT *, COUNT(*) OVER () AS _hits FROM {entity.name} "
+            f"WHERE {clauses} ORDER BY id LIMIT ?",
+            [*([pattern] * len(field_names)), limit],
         ).fetchall()
-        return [dict(row) for row in rows]
+        total = int(rows[0]["_hits"]) if rows else 0
+        records = []
+        for row in rows:
+            record = dict(row)
+            record.pop("_hits")
+            records.append(record)
+        return total, records
 
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
