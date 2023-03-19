@@ -354,6 +354,87 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def group_count_where_ref_in(
+        self,
+        entity: Entity,
+        group_field: str,
+        key_field: str,
+        other: Entity,
+        other_ref: str,
+    ) -> dict[str, int]:
+        """Count rows per group whose key appears in another table's ref."""
+        self._checked(entity, group_field)
+        self._checked(entity, key_field)
+        self._checked(other, other_ref)
+        rows = self.conn.execute(
+            f"SELECT {group_field} AS k, COUNT(*) AS n FROM {entity.name} "
+            f"WHERE {key_field} IN (SELECT {other_ref} FROM {other.name} "
+            f"WHERE {other_ref} IS NOT NULL) GROUP BY {group_field}"
+        ).fetchall()
+        return {str(row["k"]): int(row["n"]) for row in rows}
+
+    def chain_totals(
+        self,
+        child: Entity,
+        child_ref: str,
+        mid: Entity,
+        mid_ref: str,
+        target: Entity,
+        target_ref: str,
+        sum_field: str,
+    ) -> dict[str, int]:
+        """SUM(child.sum_field) grouped by target id through two joins.
+
+        child.child_ref -> mid.id and target.target_ref = mid.mid_ref,
+        aggregated in one SQL pass instead of Python dict chaining.
+        """
+        self._checked(child, child_ref)
+        self._checked(child, sum_field)
+        self._checked(mid, mid_ref)
+        self._checked(target, target_ref)
+        rows = self.conn.execute(
+            f"SELECT t.id AS k, COALESCE(SUM(c.{sum_field}), 0) AS total "
+            f"FROM {child.name} c JOIN {mid.name} m ON c.{child_ref} = m.id "
+            f"JOIN {target.name} t ON t.{target_ref} = m.{mid_ref} GROUP BY t.id"
+        ).fetchall()
+        return {str(row["k"]): int(row["total"]) for row in rows}
+
+    def ageing_buckets(
+        self,
+        entity: Entity,
+        date_field: str,
+        total_field: str,
+        paid_field: str,
+        include_states: Sequence[str],
+        today: str,
+    ) -> dict[str, int]:
+        """Outstanding (total - paid) by days-overdue bucket, in SQL."""
+        for name in (date_field, total_field, paid_field):
+            self._checked(entity, name)
+        outstanding = f"(COALESCE({total_field}, 0) - COALESCE({paid_field}, 0))"
+        days = f"CAST(julianday(?) - julianday({date_field}) AS INTEGER)"
+        row = self.conn.execute(
+            f"SELECT "
+            f"COALESCE(SUM(CASE WHEN {date_field} IS NULL OR {days} <= 0 "
+            f"THEN {outstanding} END), 0) AS current, "
+            f"COALESCE(SUM(CASE WHEN {days} BETWEEN 1 AND 30 "
+            f"THEN {outstanding} END), 0) AS b1_30, "
+            f"COALESCE(SUM(CASE WHEN {days} BETWEEN 31 AND 60 "
+            f"THEN {outstanding} END), 0) AS b31_60, "
+            f"COALESCE(SUM(CASE WHEN {days} BETWEEN 61 AND 90 "
+            f"THEN {outstanding} END), 0) AS b61_90, "
+            f"COALESCE(SUM(CASE WHEN {days} > 90 THEN {outstanding} END), 0) AS over_90 "
+            f"FROM {entity.name} WHERE state IN (SELECT value FROM json_each(?))",
+            [today] * 5 + [json.dumps(list(include_states))],
+        ).fetchone()
+        return {
+            "current": int(row["current"]),
+            "1_30": int(row["b1_30"]),
+            "31_60": int(row["b31_60"]),
+            "61_90": int(row["b61_90"]),
+            "over_90": int(row["over_90"]),
+        }
+
     def project(
         self, entity: Entity, columns: Sequence[str], filters: Row | None = None
     ) -> list[Row]:
