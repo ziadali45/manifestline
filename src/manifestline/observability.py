@@ -55,15 +55,15 @@ def health(engine: Engine) -> dict[str, Any]:
         "status": "ok" if engine.store.integrity_ok() else "degraded",
         "entities": len(catalog.ENTITIES),
         "areas": len(catalog.AREAS),
-        "records": sum(engine.store.count(entity) for entity in catalog.ENTITIES),
+        "records": sum(engine.store.counts(catalog.ENTITIES).values()),
     }
 
 
 def metrics_text(engine: Engine) -> str:
     registry = CollectorRegistry()
     records = Gauge("manifestline_records", "Records per entity", ["entity"], registry=registry)
-    for entity in catalog.ENTITIES:
-        records.labels(entity=entity.name).set(engine.store.count(entity))
+    for name, total in engine.store.counts(catalog.ENTITIES).items():
+        records.labels(entity=name).set(total)
     audit = Gauge(
         "manifestline_audit_events", "Audit events by action", ["action"], registry=registry
     )
