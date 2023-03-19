@@ -227,6 +227,32 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def _where(
+        self,
+        entity: Entity,
+        *,
+        filters: Row | None = None,
+        exclude_states: Sequence[str] = (),
+        include_states: Sequence[str] = (),
+    ) -> tuple[str, list[Any]]:
+        """Bound WHERE clause from equality filters and state sets."""
+        clauses: list[str] = []
+        params: list[Any] = []
+        for name, value in (filters or {}).items():
+            self._checked(entity, name)
+            if value is None:
+                clauses.append(f"{name} IS NULL")
+            else:
+                clauses.append(f"{name} = ?")
+                params.append(value)
+        if exclude_states:
+            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(exclude_states)))
+        if include_states:
+            clauses.append("state IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(list(include_states)))
+        return (f" WHERE {' AND '.join(clauses)}" if clauses else ""), params
+
     def group_count(
         self,
         entity: Entity,
@@ -234,17 +260,16 @@ class Store:
         *,
         exclude_states: Sequence[str] = (),
         include_states: Sequence[str] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         if field_name != "state" and not entity.has_field(field_name):
             raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
-        clauses, params = [], []
-        if exclude_states:
-            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(exclude_states)))
-        if include_states:
-            clauses.append("state IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(include_states)))
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        where, params = self._where(
+            entity,
+            filters=filters,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
         rows = self.conn.execute(
             f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name}{where} "
             f"GROUP BY {field_name}",
@@ -275,18 +300,17 @@ class Store:
         *,
         exclude_states: Sequence[str] = (),
         include_states: Sequence[str] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         """SUM(sum_field) grouped by group_field, aggregated in SQL."""
         self._checked(entity, group_field)
         self._checked(entity, sum_field)
-        clauses, params = [], []
-        if exclude_states:
-            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(exclude_states)))
-        if include_states:
-            clauses.append("state IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(include_states)))
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        where, params = self._where(
+            entity,
+            filters=filters,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
         rows = self.conn.execute(
             f"SELECT {group_field} AS k, COALESCE(SUM({sum_field}), 0) AS total "
             f"FROM {entity.name}{where} GROUP BY {group_field}",
@@ -300,15 +324,19 @@ class Store:
         sum_fields: Sequence[str],
         *,
         include_states: Sequence[str] = (),
+        exclude_states: Sequence[str] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         """SUM of each named integer field in one SQL pass."""
         for name in sum_fields:
             self._checked(entity, name)
         selects = ", ".join(f"COALESCE(SUM({name}), 0) AS {name}" for name in sum_fields)
-        where, params = "", []
-        if include_states:
-            where = " WHERE state IN (SELECT value FROM json_each(?))"
-            params.append(json.dumps(list(include_states)))
+        where, params = self._where(
+            entity,
+            filters=filters,
+            exclude_states=exclude_states,
+            include_states=include_states,
+        )
         row = self.conn.execute(f"SELECT {selects} FROM {entity.name}{where}", params).fetchone()
         return {name: int(row[name]) for name in sum_fields}
 
@@ -441,15 +469,7 @@ class Store:
         """Selected columns only, for scans that need a narrow slice."""
         for name in columns:
             self._checked(entity, name)
-        clauses, params = [], []
-        for name, value in (filters or {}).items():
-            self._checked(entity, name)
-            if value is None:
-                clauses.append(f"{name} IS NULL")
-            else:
-                clauses.append(f"{name} = ?")
-                params.append(value)
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        where, params = self._where(entity, filters=filters)
         rows = self.conn.execute(
             f"SELECT {', '.join(columns)} FROM {entity.name}{where} ORDER BY id",
             params,
