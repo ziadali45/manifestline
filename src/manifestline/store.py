@@ -380,14 +380,15 @@ class Store:
         return int(row["n"])
 
     def counts(self, entities: Sequence[Entity]) -> dict[str, int]:
-        """Record count per entity in one UNION ALL statement."""
-        if not entities:
-            return {}
-        query = " UNION ALL ".join(
-            f"SELECT '{entity.name}' AS entity, COUNT(*) AS n FROM {entity.name}"
-            for entity in entities
-        )
-        return {str(row["entity"]): int(row["n"]) for row in self.conn.execute(query)}
+        """Record count per entity, UNION ALL in chunks under SQLite limits."""
+        totals: dict[str, int] = {}
+        for start in range(0, len(entities), 200):
+            query = " UNION ALL ".join(
+                f"SELECT '{entity.name}' AS entity, COUNT(*) AS n FROM {entity.name}"
+                for entity in entities[start : start + 200]
+            )
+            totals.update({str(row["entity"]): int(row["n"]) for row in self.conn.execute(query)})
+        return totals
 
     def audit(
         self, actor: str, action: str, entity: str, record_id: str, detail: str, at: str
