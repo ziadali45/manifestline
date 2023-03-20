@@ -340,6 +340,40 @@ class Store:
         row = self.conn.execute(f"SELECT {selects} FROM {entity.name}{where}", params).fetchone()
         return {name: int(row[name]) for name in sum_fields}
 
+    def field_extremes(
+        self, entity: Entity, field_name: str, *, filters: Row | None = None
+    ) -> tuple[int | None, int | None, int]:
+        """(min, max, known_count) for an integer field, in SQL."""
+        self._checked(entity, field_name)
+        where, params = self._where(entity, filters=filters)
+        row = self.conn.execute(
+            f"SELECT MIN({field_name}) AS lo, MAX({field_name}) AS hi, "
+            f"COUNT({field_name}) AS known FROM {entity.name}{where}",
+            params,
+        ).fetchone()
+        lo = int(row["lo"]) if row["lo"] is not None else None
+        hi = int(row["hi"]) if row["hi"] is not None else None
+        return lo, hi, int(row["known"])
+
+    def count_due(
+        self,
+        entity: Entity,
+        date_field: str,
+        before: str,
+        *,
+        include_states: Sequence[str] = (),
+        filters: Row | None = None,
+    ) -> int:
+        """Count rows whose date field is strictly before a bound date."""
+        self._checked(entity, date_field)
+        where, params = self._where(entity, filters=filters, include_states=include_states)
+        clause = f"{date_field} IS NOT NULL AND {date_field} < ?"
+        where = f"{where} AND {clause}" if where else f" WHERE {clause}"
+        row = self.conn.execute(
+            f"SELECT COUNT(*) AS n FROM {entity.name}{where}", [*params, before]
+        ).fetchone()
+        return int(row["n"])
+
     def pair_totals(
         self,
         parent: Entity,
