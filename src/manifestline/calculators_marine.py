@@ -8,8 +8,8 @@ rebates and allowances round down, and every refusal is typed.
 from __future__ import annotations
 
 from manifestline.calc_common import Calculator
-from manifestline.calc_common import non_negative as _non_negative
 from manifestline.calc_common import calc as _calc
+from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
 from manifestline.validation import FULL_BP, apply_bp, ratio_bp
 from manifestline.validation import positive as _positive
