@@ -26,19 +26,17 @@ CheckFunc = Callable[[Engine, str, date], list[dict[str, Any]]]
 def overdue_invoices(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     findings = []
     for state in ("issued", "part_paid"):
-        for invoice in engine.project(
-            actor, "invoice", ("id", "state", "due_on"), {"state": state}
+        for invoice in engine.rows_due(
+            actor, "invoice", "due_on", today.isoformat(), state=state, exclusive=True
         ):
-            due = invoice.get("due_on")
-            if due and date.fromisoformat(str(due)) < today:
-                findings.append(
-                    _finding(
-                        "overdue-invoices",
-                        "invoice",
-                        invoice["id"],
-                        f"due {due} still {invoice['state']}",
-                    )
+            findings.append(
+                _finding(
+                    "overdue-invoices",
+                    "invoice",
+                    invoice["id"],
+                    f"due {invoice['due_on']} still {invoice['state']}",
                 )
+            )
     return findings
 
 

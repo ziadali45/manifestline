@@ -120,14 +120,15 @@ def dunning_ladder(engine: Engine, actor: str, *, today: date) -> dict[str, Any]
         "escalation": {"invoices": 0, "outstanding_cents": 0},
         "final_notice": {"invoices": 0, "outstanding_cents": 0},
     }
-    for invoice in engine.project(
-        actor, "invoice", ("state", "due_on", "total_cents", "paid_cents")
-    ):
-        if invoice["state"] not in {"issued", "part_paid", "overdue"}:
-            continue
-        due = invoice.get("due_on")
-        if not due:
-            continue
+    due_invoices = [
+        invoice
+        for state in ("issued", "part_paid", "overdue")
+        for invoice in engine.rows_due(
+            actor, "invoice", "due_on", today.isoformat(), state=state, exclusive=True
+        )
+    ]
+    for invoice in due_invoices:
+        due = invoice["due_on"]
         days = (today - date.fromisoformat(str(due))).days
         if days <= 0:
             continue
