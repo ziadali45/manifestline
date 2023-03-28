@@ -18,6 +18,11 @@ from manifestline.errors import refuse
 Row = dict[str, Any]
 
 
+def _key(value: Any) -> str:
+    """Group key: SQL NULL is reported as unknown, never the text None."""
+    return "unknown" if value is None else str(value)
+
+
 class AggregateQueries:
     """SQL aggregation primitives over declared entities."""
 
@@ -71,7 +76,7 @@ class AggregateQueries:
             f"GROUP BY {field_name}",
             params,
         ).fetchall()
-        return {str(row["k"]): int(row["n"]) for row in rows}
+        return {_key(row["k"]): int(row["n"]) for row in rows}
 
     def money_totals(self, entity: Entity, field_name: str) -> tuple[int, int]:
         """(sum, known_count) for an integer field, aggregated in SQL."""
@@ -112,7 +117,7 @@ class AggregateQueries:
             f"FROM {entity.name}{where} GROUP BY {group_field}",
             params,
         ).fetchall()
-        return {str(row["k"]): int(row["total"]) for row in rows}
+        return {_key(row["k"]): int(row["total"]) for row in rows}
 
     def field_totals(
         self,
@@ -229,7 +234,7 @@ class AggregateQueries:
             f"WHERE {key_field} IN (SELECT {other_ref} FROM {other.name} "
             f"WHERE {other_ref} IS NOT NULL) GROUP BY {group_field}"
         ).fetchall()
-        return {str(row["k"]): int(row["n"]) for row in rows}
+        return {_key(row["k"]): int(row["n"]) for row in rows}
 
     def chain_totals(
         self,
@@ -255,7 +260,7 @@ class AggregateQueries:
             f"FROM {child.name} c JOIN {mid.name} m ON c.{child_ref} = m.id "
             f"JOIN {target.name} t ON t.{target_ref} = m.{mid_ref} GROUP BY t.id"
         ).fetchall()
-        return {str(row["k"]): int(row["total"]) for row in rows}
+        return {_key(row["k"]): int(row["total"]) for row in rows}
 
     def ageing_buckets(
         self,
