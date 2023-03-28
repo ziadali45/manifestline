@@ -1,45 +1,47 @@
 """Reports: port_operations, registered into the report registry."""
 
-from __future__ import annotations
+from manifestline.report_specs import spec_registry
 
-from typing import Any
-
-from manifestline.engine import Engine
-
-
-def terminal_call_pipeline(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "calls_by_state": engine.group_count(actor, "terminal_call", "state"),
-        "calls_by_terminal": engine.group_count(actor, "terminal_call", "terminal"),
-        "gate_passes_by_state": engine.group_count(actor, "gate_pass", "state"),
-    }
-
-
-def terminal_charges_by_type(engine: Engine, actor: str) -> dict[str, Any]:
-    total, known = engine.money_totals(actor, "terminal_charge", "amount_cents")
-    return {
-        "charge_cents_by_type": engine.group_totals(
-            actor, "terminal_charge", "charge_type", "amount_cents"
+REGISTRY = spec_registry(
+    (
+        (
+            "terminal-call-pipeline",
+            (
+                ("calls_by_state", "count", "terminal_call", "state"),
+                ("calls_by_terminal", "count", "terminal_call", "terminal"),
+                ("gate_passes_by_state", "count", "gate_pass", "state"),
+            ),
         ),
-        "charge_total_cents": total,
-        "charge_known": known,
-    }
-
-
-def port_moves(engine: Engine, actor: str) -> dict[str, Any]:
-    return {
-        "discharge_totals": engine.field_totals(
-            actor, "discharge_list", ("containers", "handling_cents")
+        (
+            "terminal-charges-by-type",
+            (
+                (
+                    "charge_cents_by_type",
+                    "totals",
+                    "terminal_charge",
+                    "charge_type",
+                    "amount_cents",
+                    (),
+                ),
+                ("charge_total_cents", "money", "terminal_charge", "amount_cents", "charge_known"),
+            ),
         ),
-        "load_totals": engine.field_totals(actor, "load_list", ("containers", "handling_cents")),
-        "labour_cents_by_shift": engine.group_totals(
-            actor, "stevedore_order", "shift", "labour_cents"
+        (
+            "port-moves",
+            (
+                (
+                    "discharge_totals",
+                    "field_totals",
+                    "discharge_list",
+                    ("containers", "handling_cents"),
+                    (),
+                ),
+                ("load_totals", "field_totals", "load_list", ("containers", "handling_cents"), ()),
+                ("labour_cents_by_shift", "totals", "stevedore_order", "shift", "labour_cents", ()),
+            ),
         ),
-    }
-
-
-REGISTRY: dict[str, Any] = {
-    "terminal-call-pipeline": terminal_call_pipeline,
-    "terminal-charges-by-type": terminal_charges_by_type,
-    "port-moves": port_moves,
-}
+    )
+)
+terminal_call_pipeline = REGISTRY["terminal-call-pipeline"]
+terminal_charges_by_type = REGISTRY["terminal-charges-by-type"]
+port_moves = REGISTRY["port-moves"]

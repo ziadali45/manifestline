@@ -2,21 +2,19 @@
 
 import pytest
 
-from conftest import ACTOR, make
+from conftest import ACTOR, refuses
 from manifestline import reports_credit_control
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 
 def _refused(engine: Engine, entity: str, record_id: str, target: str) -> None:
-    with pytest.raises(DomainError) as caught:
+    with refuses("invalid_transition"):
         engine.transition(ACTOR, entity, record_id, target)
-    assert caught.value.code == "invalid_transition"
 
 
-def test_credit_limit_review_applied_after_approval(engine: Engine) -> None:
-    review = make(
-        engine,
+def test_credit_limit_review_applied_after_approval(engine: Engine, seed) -> None:
+    review = seed(
         "credit_limit_review",
         reference="CLR-1",
         current_limit_cents=1_000_000,
@@ -29,14 +27,12 @@ def test_credit_limit_review_applied_after_approval(engine: Engine) -> None:
     engine.transition(ACTOR, "credit_limit_review", review["id"], "approved")
     applied = engine.transition(ACTOR, "credit_limit_review", review["id"], "applied")
     assert applied["utilisation_bp"] == 8_200
-    with pytest.raises(DomainError) as caught:
-        make(engine, "credit_limit_review", reference="CLR-1")
-    assert caught.value.code == "unique_violation"
+    with refuses("unique_violation"):
+        seed("credit_limit_review", reference="CLR-1")
 
 
-def test_dunning_letter_escalates_after_sending(engine: Engine) -> None:
-    letter = make(
-        engine,
+def test_dunning_letter_escalates_after_sending(engine: Engine, seed) -> None:
+    letter = seed(
         "dunning_letter",
         reference="DUN-1",
         stage="final_notice",
@@ -49,12 +45,11 @@ def test_dunning_letter_escalates_after_sending(engine: Engine) -> None:
     escalated = engine.transition(ACTOR, "dunning_letter", letter["id"], "escalated")
     assert escalated["stage"] == "final_notice"
     with pytest.raises(DomainError):
-        make(engine, "dunning_letter", reference="DUN-1")
+        seed("dunning_letter", reference="DUN-1")
 
 
-def test_payment_promise_renegotiated_then_kept(engine: Engine) -> None:
-    promise = make(
-        engine,
+def test_payment_promise_renegotiated_then_kept(engine: Engine, seed) -> None:
+    promise = seed(
         "payment_promise",
         reference="PRM-1",
         promised_cents=170_000,
@@ -68,12 +63,11 @@ def test_payment_promise_renegotiated_then_kept(engine: Engine) -> None:
     assert kept["state"] == "kept"
     _refused(engine, "payment_promise", promise["id"], "broken")
     with pytest.raises(DomainError):
-        make(engine, "payment_promise", reference="PRM-1")
+        seed("payment_promise", reference="PRM-1")
 
 
-def test_credit_hold_escalates_then_releases(engine: Engine) -> None:
-    hold = make(
-        engine,
+def test_credit_hold_escalates_then_releases(engine: Engine, seed) -> None:
+    hold = seed(
         "credit_hold",
         reference="CHD-1",
         reason="overdue_balance",
@@ -87,12 +81,11 @@ def test_credit_hold_escalates_then_releases(engine: Engine) -> None:
     released = engine.transition(ACTOR, "credit_hold", hold["id"], "released")
     assert released["held_cents"] == 520_000
     with pytest.raises(DomainError):
-        make(engine, "credit_hold", reference="CHD-1")
+        seed("credit_hold", reference="CHD-1")
 
 
-def test_collection_case_legal_action_settles(engine: Engine) -> None:
-    case = make(
-        engine,
+def test_collection_case_legal_action_settles(engine: Engine, seed) -> None:
+    case = seed(
         "collection_case",
         reference="COL-1",
         claim_cents=800_000,
@@ -104,12 +97,11 @@ def test_collection_case_legal_action_settles(engine: Engine) -> None:
     settled = engine.transition(ACTOR, "collection_case", case["id"], "settled")
     assert settled["recovered_cents"] < settled["claim_cents"]
     with pytest.raises(DomainError):
-        make(engine, "collection_case", reference="COL-1")
+        seed("collection_case", reference="COL-1")
 
 
-def test_bad_debt_provision_posted_then_released(engine: Engine) -> None:
-    provision = make(
-        engine,
+def test_bad_debt_provision_posted_then_released(engine: Engine, seed) -> None:
+    provision = seed(
         "bad_debt_provision",
         reference="BDP-1",
         provision_bp=4_000,
@@ -122,12 +114,11 @@ def test_bad_debt_provision_posted_then_released(engine: Engine) -> None:
     released = engine.transition(ACTOR, "bad_debt_provision", provision["id"], "released")
     assert released["period_label"] == "2027-Q1"
     with pytest.raises(DomainError):
-        make(engine, "bad_debt_provision", reference="BDP-1")
+        seed("bad_debt_provision", reference="BDP-1")
 
 
-def test_credit_insurance_limit_active_then_expires(engine: Engine) -> None:
-    limit = make(
-        engine,
+def test_credit_insurance_limit_active_then_expires(engine: Engine, seed) -> None:
+    limit = seed(
         "credit_insurance_limit",
         code="CIL-1",
         insurer_name="Example Insurer",
@@ -142,12 +133,11 @@ def test_credit_insurance_limit_active_then_expires(engine: Engine) -> None:
     expired = engine.transition(ACTOR, "credit_insurance_limit", limit["id"], "expired")
     assert expired["cover_bp"] == 9_000
     with pytest.raises(DomainError):
-        make(engine, "credit_insurance_limit", code="CIL-1")
+        seed("credit_insurance_limit", code="CIL-1")
 
 
-def test_payment_behaviour_watchlist_improves(engine: Engine) -> None:
-    behaviour = make(
-        engine,
+def test_payment_behaviour_watchlist_improves(engine: Engine, seed) -> None:
+    behaviour = seed(
         "payment_behaviour",
         code="PB-2027-01",
         period_label="2027-01",
@@ -163,15 +153,15 @@ def test_payment_behaviour_watchlist_improves(engine: Engine) -> None:
     improved = engine.transition(ACTOR, "payment_behaviour", behaviour["id"], "improved")
     assert improved["average_days_late"] == 9
     with pytest.raises(DomainError):
-        make(engine, "payment_behaviour", code="PB-2027-01")
+        seed("payment_behaviour", code="PB-2027-01")
 
 
-def test_credit_exposure_report(engine: Engine) -> None:
-    make(engine, "credit_hold", reason="overdue_balance", held_cents=520_000)
-    released = make(engine, "credit_hold", reason="dispute", held_cents=100_000)
+def test_credit_exposure_report(engine: Engine, seed) -> None:
+    seed("credit_hold", reason="overdue_balance", held_cents=520_000)
+    released = seed("credit_hold", reason="dispute", held_cents=100_000)
     engine.transition(ACTOR, "credit_hold", released["id"], "released")
-    limit = make(engine, "credit_insurance_limit", insured_limit_cents=5_000_000)
-    make(engine, "credit_insurance_limit", insured_limit_cents=1_000_000)
+    limit = seed("credit_insurance_limit", insured_limit_cents=5_000_000)
+    seed("credit_insurance_limit", insured_limit_cents=1_000_000)
     engine.transition(ACTOR, "credit_insurance_limit", limit["id"], "approved")
     engine.transition(ACTOR, "credit_insurance_limit", limit["id"], "active")
     result = reports_credit_control.credit_exposure(engine, ACTOR)
@@ -181,12 +171,12 @@ def test_credit_exposure_report(engine: Engine) -> None:
     assert result["insured_limit_cents"] == 5_000_000
 
 
-def test_dunning_outcomes_report(engine: Engine) -> None:
-    sent = make(engine, "dunning_letter", stage="reminder", amount_cents=50_000)
-    make(engine, "dunning_letter", stage="final_notice", amount_cents=340_000)
+def test_dunning_outcomes_report(engine: Engine, seed) -> None:
+    sent = seed("dunning_letter", stage="reminder", amount_cents=50_000)
+    seed("dunning_letter", stage="final_notice", amount_cents=340_000)
     engine.transition(ACTOR, "dunning_letter", sent["id"], "sent")
-    kept = make(engine, "payment_promise", promised_cents=170_000)
-    broken = make(engine, "payment_promise", promised_cents=90_000)
+    kept = seed("payment_promise", promised_cents=170_000)
+    broken = seed("payment_promise", promised_cents=90_000)
     engine.transition(ACTOR, "payment_promise", kept["id"], "kept")
     engine.transition(ACTOR, "payment_promise", broken["id"], "broken")
     result = reports_credit_control.dunning_outcomes(engine, ACTOR)
@@ -196,14 +186,14 @@ def test_dunning_outcomes_report(engine: Engine) -> None:
     assert result["kept_rate_bp"] == 5_000
 
 
-def test_collections_position_report(engine: Engine) -> None:
-    negotiating = make(engine, "collection_case", claim_cents=800_000, recovered_cents=200_000)
-    settled = make(engine, "collection_case", claim_cents=200_000, recovered_cents=200_000)
-    make(engine, "collection_case", claim_cents=999_000, recovered_cents=0)
+def test_collections_position_report(engine: Engine, seed) -> None:
+    negotiating = seed("collection_case", claim_cents=800_000, recovered_cents=200_000)
+    settled = seed("collection_case", claim_cents=200_000, recovered_cents=200_000)
+    seed("collection_case", claim_cents=999_000, recovered_cents=0)
     engine.transition(ACTOR, "collection_case", negotiating["id"], "negotiating")
     engine.transition(ACTOR, "collection_case", settled["id"], "negotiating")
     engine.transition(ACTOR, "collection_case", settled["id"], "settled")
-    make(engine, "bad_debt_provision", amount_cents=320_000)
+    seed("bad_debt_provision", amount_cents=320_000)
     result = reports_credit_control.collections_position(engine, ACTOR)
     assert result["cases_by_state"] == {"negotiating": 1, "settled": 1, "opened": 1}
     assert result["claim_cents"] == 1_000_000
