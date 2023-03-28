@@ -46,26 +46,48 @@ def detention_position(
     engine: Engine, actor: str, shipment_id: str, *, today: date, free_days: int = 7
 ) -> dict[str, Any]:
     """Free-time exposure for a shipment's containers since arrival."""
-    shipment = engine.get(actor, "shipment", shipment_id)
-    containers = engine.list_rows(actor, "container", {"shipment": shipment_id})
-    eta = shipment.get("eta")
-    if not eta:
-        return {
-            "shipment": shipment_id,
-            "containers": len(containers),
-            "days_used": None,
-            "charge_cents": None,
-        }
-    days_used = max(0, (today - date.fromisoformat(str(eta))).days)
-    per_box = free_time_charge(days_used, free_days)
-    return {
-        "shipment": shipment_id,
-        "containers": len(containers),
-        "days_used": days_used,
-        "free_days": free_days,
-        "chargeable_days": per_box["chargeable_days"],
-        "charge_cents": per_box["charge_cents"] * len(containers),
+    engine.get(actor, "shipment", shipment_id)
+    return detention_positions(engine, actor, [shipment_id], today=today, free_days=free_days)[0]
+
+
+def detention_positions(
+    engine: Engine, actor: str, shipment_ids: list[str], *, today: date, free_days: int = 7
+) -> list[dict[str, Any]]:
+    """Batched detention positions: two queries for any shipment count."""
+    if not shipment_ids:
+        return []
+    shipments = {
+        str(row["id"]): row for row in engine.find_in(actor, "shipment", "id", shipment_ids)
     }
+    containers = engine.group_count(actor, "container", "shipment")
+    positions = []
+    for shipment_id in shipment_ids:
+        shipment = shipments[shipment_id]
+        boxes = containers.get(shipment_id, 0)
+        eta = shipment.get("eta")
+        if not eta:
+            positions.append(
+                {
+                    "shipment": shipment_id,
+                    "containers": boxes,
+                    "days_used": None,
+                    "charge_cents": None,
+                }
+            )
+            continue
+        days_used = max(0, (today - date.fromisoformat(str(eta))).days)
+        per_box = free_time_charge(days_used, free_days)
+        positions.append(
+            {
+                "shipment": shipment_id,
+                "containers": boxes,
+                "days_used": days_used,
+                "free_days": free_days,
+                "chargeable_days": per_box["chargeable_days"],
+                "charge_cents": per_box["charge_cents"] * boxes,
+            }
+        )
+    return positions
 
 
 def landed_cost(engine: Engine, actor: str, declaration_id: str) -> dict[str, Any]:
