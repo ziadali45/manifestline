@@ -283,6 +283,29 @@ class Engine:
             catalog.entity(entity_name), sum_fields, include_states=include_states
         )
 
+    def pair_totals(
+        self,
+        actor: str,
+        parent_name: str,
+        group_fields: tuple[str, str],
+        child_name: str,
+        child_ref: str,
+        child_sum: str,
+        parent_sum: str,
+        *,
+        exclude_child_states: tuple[str, ...] = (),
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.pair_totals(
+            catalog.entity(parent_name),
+            group_fields,
+            catalog.entity(child_name),
+            child_ref,
+            child_sum,
+            parent_sum,
+            exclude_child_states=exclude_child_states,
+        )
+
     def project(
         self,
         actor: str,
