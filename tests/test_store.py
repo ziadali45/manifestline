@@ -80,3 +80,15 @@ def test_integrity_and_counts(engine: Engine) -> None:
     assert engine.store.count(catalog.entity("shipper")) == 0
     make_shipper(engine)
     assert engine.store.count(catalog.entity("shipper")) == 1
+
+
+def test_reference_fields_are_indexed(engine: Engine) -> None:
+    names = {
+        row[0]
+        for row in engine.store.conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        )
+    }
+    assert "idx_charge_shipment" in names
+    assert "idx_shipment_shipper" in names
+    assert "idx_invoice_client_account" in names
