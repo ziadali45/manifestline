@@ -136,3 +136,11 @@ def test_search_finds_and_escapes(engine: Engine) -> None:
         search.search(engine, ACTOR, "EGALY", limit=0)
     limited = search.search(engine, ACTOR, shipment["reference"], limit=1)
     assert limited["results"]["shipment"]["truncated"] is False
+    make_shipment(engine)
+    make_shipment(engine)
+    capped = search.search(engine, ACTOR, "EGALY", limit=1)
+    entry = capped["results"]["shipment"]
+    assert entry["total"] == 3
+    assert len(entry["records"]) == 1
+    assert entry["truncated"] is True
+    assert "_hits" not in entry["records"][0]
