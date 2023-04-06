@@ -306,6 +306,66 @@ class Engine:
             exclude_child_states=exclude_child_states,
         )
 
+    def group_count_where_ref_in(
+        self,
+        actor: str,
+        entity_name: str,
+        group_field: str,
+        key_field: str,
+        other_name: str,
+        other_ref: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_count_where_ref_in(
+            catalog.entity(entity_name),
+            group_field,
+            key_field,
+            catalog.entity(other_name),
+            other_ref,
+        )
+
+    def chain_totals(
+        self,
+        actor: str,
+        child_name: str,
+        child_ref: str,
+        mid_name: str,
+        mid_ref: str,
+        target_name: str,
+        target_ref: str,
+        sum_field: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.chain_totals(
+            catalog.entity(child_name),
+            child_ref,
+            catalog.entity(mid_name),
+            mid_ref,
+            catalog.entity(target_name),
+            target_ref,
+            sum_field,
+        )
+
+    def ageing_buckets(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        total_field: str,
+        paid_field: str,
+        include_states: tuple[str, ...],
+        today: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.ageing_buckets(
+            catalog.entity(entity_name),
+            date_field,
+            total_field,
+            paid_field,
+            include_states,
+            today,
+        )
+
     def project(
         self,
         actor: str,
