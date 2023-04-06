@@ -59,6 +59,7 @@ from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_short_sea as _short_sea
 from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
@@ -275,5 +276,6 @@ for _module in (
     _machinery_equipment,
     _recycling_metals,
     _inland_waterway,
+    _short_sea,
 ):
     REGISTRY.update(_module.REGISTRY)
