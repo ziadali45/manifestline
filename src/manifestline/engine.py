@@ -238,6 +238,7 @@ class Engine:
         *,
         exclude_states: tuple[str, ...] = (),
         include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.group_count(
@@ -245,6 +246,7 @@ class Engine:
             field_name,
             exclude_states=exclude_states,
             include_states=include_states,
+            filters=filters,
         )
 
     def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
@@ -260,6 +262,7 @@ class Engine:
         *,
         exclude_states: tuple[str, ...] = (),
         include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.group_totals(
@@ -268,6 +271,7 @@ class Engine:
             sum_field,
             exclude_states=exclude_states,
             include_states=include_states,
+            filters=filters,
         )
 
     def field_totals(
@@ -277,10 +281,16 @@ class Engine:
         sum_fields: tuple[str, ...],
         *,
         include_states: tuple[str, ...] = (),
+        exclude_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.field_totals(
-            catalog.entity(entity_name), sum_fields, include_states=include_states
+            catalog.entity(entity_name),
+            sum_fields,
+            include_states=include_states,
+            exclude_states=exclude_states,
+            filters=filters,
         )
 
     def pair_totals(
