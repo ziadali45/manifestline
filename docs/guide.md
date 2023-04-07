@@ -1202,3 +1202,23 @@ manifestline --db demo.db report run inland-waterway-pipeline
 manifestline --db demo.db report run inland-waterway-freight-by-waterway
 manifestline --db demo.db report run inland-waterway-transit-costs
 ```
+
+## 66. Short sea shipping (short_sea)
+
+Worked short sea records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create short_sea_sailing --set reference=SSS-201 --set route_name="Alexandria Limassol" --set vessel_name="MV Levant Trader" --set teu_capacity=850 --set freight_cents=41200.00 --set sails_on=2027-05-03
+manifestline --db demo.db entity create short_sea_slot --set short_sea_sailing=short_sea_sailing-000001 --set code=SSL-44 --set shipper_name="Delta Textiles" --set teu_count=24 --set slot_rate_cents=685.00 --set booked_on=2027-04-28
+manifestline --db demo.db entity create port_rotation_call --set short_sea_sailing=short_sea_sailing-000001 --set code=PRC-12 --set port_name=Limassol --set call_sequence=2 --set eta_on=2027-05-05 --set dwell_hours=14 --set call_cost_cents=3920.00
+manifestline --db demo.db entity create short_sea_manifest --set short_sea_sailing=short_sea_sailing-000001 --set code=SSM-8 --set manifest_type=export --set line_count=137 --set gross_grams=486000000 --set filed_on=2027-05-02 --set filing_fee_cents=180.00
+manifestline --db demo.db entity create cabotage_permit --set short_sea_sailing=short_sea_sailing-000001 --set code=CBP-3 --set flag_state=Cyprus --set permit_type=coastal --set valid_from=2027-05-01 --set valid_to=2027-10-31 --set fee_cents=950.00
+manifestline --db demo.db entity create weather_routing_advice --set short_sea_sailing=short_sea_sailing-000001 --set code=WRA-19 --set sea_area="Eastern Mediterranean" --set wave_height_mm=2800 --set delay_hours=6 --set issued_on=2027-05-04 --set advisory_cents=125.00
+manifestline --db demo.db entity create short_sea_rate_filing --set short_sea_sailing=short_sea_sailing-000001 --set code=SRF-51 --set trade_lane="Egypt Cyprus" --set base_rate_cents=540.00 --set bunker_surcharge_cents=82.00 --set effective_on=2027-05-01 --set teu_minimum=10
+manifestline --db demo.db entity create short_sea_connection --set short_sea_sailing=short_sea_sailing-000001 --set code=SSC-26 --set connecting_vessel="MV Aegean Bridge" --set connection_port=Piraeus --set buffer_hours=18 --set guaranteed_on=2027-05-06 --set penalty_cents=1500.00
+manifestline --db demo.db entity transition short_sea_sailing short_sea_sailing-000001 loading
+manifestline --db demo.db report run short-sea-pipeline
+manifestline --db demo.db report run short-sea-freight-by-route
+manifestline --db demo.db report run short-sea-call-costs
+```
