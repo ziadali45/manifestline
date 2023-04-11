@@ -293,6 +293,31 @@ class Engine:
             filters=filters,
         )
 
+    def field_extremes(
+        self, actor: str, entity_name: str, field_name: str, *, filters: Row | None = None
+    ) -> tuple[int | None, int | None, int]:
+        self.authorize_read(actor)
+        return self.store.field_extremes(catalog.entity(entity_name), field_name, filters=filters)
+
+    def count_due(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        before: str,
+        *,
+        include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
+    ) -> int:
+        self.authorize_read(actor)
+        return self.store.count_due(
+            catalog.entity(entity_name),
+            date_field,
+            before,
+            include_states=include_states,
+            filters=filters,
+        )
+
     def pair_totals(
         self,
         actor: str,
