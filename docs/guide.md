@@ -1222,3 +1222,23 @@ manifestline --db demo.db report run short-sea-pipeline
 manifestline --db demo.db report run short-sea-freight-by-route
 manifestline --db demo.db report run short-sea-call-costs
 ```
+
+## 67. Ro-ro ferry (ro_ro_ferry)
+
+Worked ro-ro ferry records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ferry_sailing --set reference=FS-301 --set route_name="Safaga Duba" --set vessel_name="MV Red Sea Star" --set lane_metres=1450 --set freight_cents=29800.00 --set sails_on=2027-06-11
+manifestline --db demo.db entity create vehicle_deck_booking --set ferry_sailing=ferry_sailing-000001 --set code=VDB-77 --set vehicle_type=truck --set plate_number=EGY-4821 --set lane_metres=17 --set fare_cents=920.00 --set checkin_on=2027-06-11
+manifestline --db demo.db entity create driver_accompaniment --set ferry_sailing=ferry_sailing-000001 --set code=DAC-15 --set driver_name="K. Mansour" --set cabin_type=shared --set meal_count=3 --set supplement_cents=145.00 --set travels_on=2027-06-11
+manifestline --db demo.db entity create ferry_lane_allocation --set ferry_sailing=ferry_sailing-000001 --set code=FLA-4 --set deck_name="Main deck" --set allocated_metres=620 --set used_metres=588 --set allocated_on=2027-06-10 --set allocation_cents=4650.00
+manifestline --db demo.db entity create ramp_operation --set ferry_sailing=ferry_sailing-000001 --set code=RMP-21 --set ramp_name="Stern ramp" --set vehicles_loaded=96 --set loading_minutes=135 --set operated_on=2027-06-11 --set service_cents=780.00
+manifestline --db demo.db entity create ferry_delay_notice --set ferry_sailing=ferry_sailing-000001 --set code=FDN-9 --set cause=weather --set delay_minutes=210 --set passenger_count=340 --set notified_on=2027-06-11 --set compensation_cents=2650.00
+manifestline --db demo.db entity create unaccompanied_trailer --set ferry_sailing=ferry_sailing-000001 --set code=UAT-63 --set trailer_number=TRL-90417 --set drop_terminal="Safaga freight yard" --set pickup_terminal="Duba trailer park" --set storage_days=2 --set handling_cents=310.00 --set dropped_on=2027-06-09
+manifestline --db demo.db entity create ferry_port_dues --set ferry_sailing=ferry_sailing-000001 --set code=FPD-28 --set port_name=Safaga --set vehicle_count=118 --set dues_cents=2140.00 --set rebate_cents=160.00 --set assessed_on=2027-06-12
+manifestline --db demo.db entity transition ferry_sailing ferry_sailing-000001 boarding
+manifestline --db demo.db report run ro-ro-ferry-pipeline
+manifestline --db demo.db report run ro-ro-ferry-fares-by-route
+manifestline --db demo.db report run ro-ro-ferry-deck-costs
+```
