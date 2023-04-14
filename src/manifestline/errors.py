@@ -32,6 +32,7 @@ CODES = frozenset(
         "invalid_transition",
         "missing_field",
         "not_found",
+        "overpayment",
         "readonly_field",
         "schema_too_new",
         "schema_violation",
