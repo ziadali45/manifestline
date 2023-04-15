@@ -1242,3 +1242,23 @@ manifestline --db demo.db report run ro-ro-ferry-pipeline
 manifestline --db demo.db report run ro-ro-ferry-fares-by-route
 manifestline --db demo.db report run ro-ro-ferry-deck-costs
 ```
+
+## 68. Intermodal transport (intermodal)
+
+Worked intermodal records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create intermodal_journey --set reference=IMJ-401 --set origin_terminal="Alexandria rail terminal" --set destination_terminal="Munich Riem" --set mode_sequence="sea rail road" --set freight_cents=35600.00 --set starts_on=2027-07-05
+manifestline --db demo.db entity create mode_transfer_event --set intermodal_journey=intermodal_journey-000001 --set code=MTE-33 --set from_mode=sea --set to_mode=rail --set terminal_name="Trieste intermodal terminal" --set handling_minutes=48 --set transferred_on=2027-07-09 --set lift_cents=640.00
+manifestline --db demo.db entity create rail_road_handover --set intermodal_journey=intermodal_journey-000001 --set code=RRH-17 --set handover_point="Verona Quadrante Europa" --set wagon_number=WGN-881204 --set truck_plate=IT-7742-K --set handed_over_on=2027-07-11 --set fee_cents=295.00
+manifestline --db demo.db entity create intermodal_unit_check --set intermodal_journey=intermodal_journey-000001 --set code=IUC-52 --set unit_number=MSKU-481920-6 --set check_type=seal --set defect_count=0 --set checked_on=2027-07-09 --set fee_cents=85.00
+manifestline --db demo.db entity create terminal_dwell_record --set intermodal_journey=intermodal_journey-000001 --set code=TDR-24 --set terminal_name="Munich Riem" --set dwell_hours=39 --set free_hours=24 --set arrived_on=2027-07-12 --set storage_cents=225.00
+manifestline --db demo.db entity create combined_transport_document --set intermodal_journey=intermodal_journey-000001 --set code=CTD-11 --set document_type=through_bill --set issuer_name="Nile Intermodal BV" --set issued_on=2027-07-05 --set copies_count=3 --set fee_cents=190.00
+manifestline --db demo.db entity create intermodal_capacity_reservation --set intermodal_journey=intermodal_journey-000001 --set code=ICR-38 --set operator_name="Alpine Rail Cargo" --set slots_reserved=40 --set slots_used=37 --set reserved_on=2027-07-01 --set reservation_cents=5200.00
+manifestline --db demo.db entity create modal_delay_claim --set intermodal_journey=intermodal_journey-000001 --set code=MDC-7 --set responsible_mode=rail --set delay_hours=26 --set evidence_count=5 --set claimed_cents=1870.00 --set filed_on=2027-07-15
+manifestline --db demo.db entity transition intermodal_journey intermodal_journey-000001 booked
+manifestline --db demo.db report run intermodal-pipeline
+manifestline --db demo.db report run intermodal-freight-by-mode-sequence
+manifestline --db demo.db report run intermodal-transfer-costs
+```
