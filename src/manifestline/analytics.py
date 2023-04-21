@@ -75,11 +75,6 @@ def carrier_scorecard(engine: Engine, actor: str) -> list[dict[str, Any]]:
     exception_legs = engine.group_count_where_ref_in(
         actor, "shipment_leg", "carrier", "shipment", "exception_case", "shipment"
     )
-    legs = {("unknown" if key == "None" else key): value for key, value in legs.items()}
-    arrived = {("unknown" if key == "None" else key): value for key, value in arrived.items()}
-    exception_legs = {
-        ("unknown" if key == "None" else key): value for key, value in exception_legs.items()
-    }
     return [
         {
             "carrier": carrier,
