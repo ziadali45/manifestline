@@ -1262,3 +1262,23 @@ manifestline --db demo.db report run intermodal-pipeline
 manifestline --db demo.db report run intermodal-freight-by-mode-sequence
 manifestline --db demo.db report run intermodal-transfer-costs
 ```
+
+## 69. Ship agency (ship_agency)
+
+Worked ship agency records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create agency_port_call --set reference=APC-501 --set vessel_name="MV Nile Harvest" --set port_name=Alexandria --set principal_name="Harvest Shipping SA" --set crew_count=21 --set agency_fee_cents=4850.00 --set eta_on=2027-08-14
+manifestline --db demo.db entity create disbursement_account --set agency_port_call=agency_port_call-000001 --set code=DA-88 --set currency_code=USD --set voucher_count=26 --set estimated_cents=18400.00 --set final_cents=17925.00 --set submitted_on=2027-08-20
+manifestline --db demo.db entity create crew_change_order --set agency_port_call=agency_port_call-000001 --set code=CCO-13 --set agent_name="Portside Crew Services" --set joining_count=4 --set leaving_count=4 --set change_on=2027-08-15 --set service_cents=960.00
+manifestline --db demo.db entity create husbandry_service --set agency_port_call=agency_port_call-000001 --set code=HS-41 --set service_type=provisions --set supplier_name="Med Supply Co" --set quantity_count=18 --set ordered_on=2027-08-14 --set cost_cents=1320.00
+manifestline --db demo.db entity create port_clearance_filing --set agency_port_call=agency_port_call-000001 --set code=PCF-29 --set authority_name="Alexandria Port Authority" --set filing_type=arrival --set document_count=11 --set filed_on=2027-08-13 --set fee_cents=540.00
+manifestline --db demo.db entity create advance_funding_request --set agency_port_call=agency_port_call-000001 --set code=AFR-6 --set bank_reference=TT-884120 --set tranche_count=2 --set requested_cents=19000.00 --set received_cents=19000.00 --set requested_on=2027-08-10
+manifestline --db demo.db entity create statement_of_facts --set agency_port_call=agency_port_call-000001 --set code=SOF-35 --set prepared_by="R. Aziz" --set events_count=42 --set delay_minutes=95 --set signed_on=2027-08-18 --set fee_cents=275.00
+manifestline --db demo.db entity create agency_appointment --set agency_port_call=agency_port_call-000001 --set code=AAP-2 --set principal_name="Harvest Shipping SA" --set scope=full --set appointed_on=2027-08-01 --set expires_on=2028-07-31 --set retainer_cents=7200.00
+manifestline --db demo.db entity transition agency_port_call agency_port_call-000001 pre_arrival
+manifestline --db demo.db report run ship-agency-pipeline
+manifestline --db demo.db report run ship-agency-fees-by-port
+manifestline --db demo.db report run ship-agency-disbursement-costs
+```
