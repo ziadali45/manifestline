@@ -1,0 +1,177 @@
+"""Outcome tests for the inland_waterway catalogue area."""
+
+from conftest import ACTOR
+from manifestline.engine import Engine
+from manifestline.reports_inland_waterway import (
+    inland_waterway_freight_by_waterway,
+    inland_waterway_pipeline,
+    inland_waterway_transit_costs,
+)
+
+
+def test_barge_voyage_behaviour(behaviour) -> None:
+    behaviour(
+        "barge_voyage",
+        "arrived>loading",
+        reference="BV-101",
+        waterway="Rhine",
+        origin_terminal="Duisburg",
+        destination_terminal="Basel",
+        cargo_tonnes=1850,
+        freight_cents=2840000,
+        departs_on="2027-04-06",
+    )
+
+
+def test_lock_transit_behaviour(behaviour) -> None:
+    behaviour(
+        "lock_transit",
+        "cleared>queued",
+        code="LK-14",
+        lock_name="Iffezheim Lock",
+        scheduled_on="2027-04-08",
+        waiting_minutes=75,
+        chamber_length_mm=270000,
+        lock_fee_cents=46000,
+    )
+
+
+def test_towage_assignment_behaviour(behaviour) -> None:
+    behaviour(
+        "towage_assignment",
+        "released>coupled",
+        code="TW-22",
+        tug_name="MV Herkules",
+        tow_distance_km=142,
+        bollard_pull_tonnes=38,
+        hire_cents=315000,
+        starts_on="2027-04-06",
+    )
+
+
+def test_river_gauge_reading_behaviour(behaviour) -> None:
+    behaviour(
+        "river_gauge_reading",
+        "closed>reviewed",
+        code="RG-31",
+        gauge_station="Kaub gauge",
+        water_level_mm=1120,
+        draught_limit_mm=2100,
+        recorded_on="2027-04-07",
+        low_water_surcharge_cents=98000,
+    )
+
+
+def test_barge_hold_survey_behaviour(behaviour) -> None:
+    behaviour(
+        "barge_hold_survey",
+        "rectified>passed",
+        code="BHS-9",
+        surveyor="J. Verhoeven",
+        hold_count=4,
+        defect_count=1,
+        surveyed_on="2027-04-05",
+        fee_cents=27500,
+    )
+
+
+def test_canal_toll_assessment_behaviour(behaviour) -> None:
+    behaviour(
+        "canal_toll_assessment",
+        "paid>confirmed",
+        code="CTA-6",
+        canal_name="Kiel Canal",
+        passage_count=2,
+        toll_cents=124000,
+        assessed_on="2027-04-09",
+    )
+
+
+def test_barge_coupling_record_behaviour(behaviour) -> None:
+    behaviour(
+        "barge_coupling_record",
+        "decoupled>coupled",
+        code="BCR-18",
+        barge_name="Duwbak 47",
+        coupling_minutes=55,
+        crew_count=5,
+        coupled_on="2027-04-06",
+        service_cents=42000,
+    )
+
+
+def test_inland_port_call_behaviour(behaviour) -> None:
+    behaviour(
+        "inland_port_call",
+        "departed>berthed",
+        code="IPC-27",
+        port_name="Mannheim",
+        berth_code="M-12",
+        arrived_on="2027-04-10",
+        dwell_hours=31,
+        port_dues_cents=68500,
+    )
+
+
+def test_inland_waterway_reports_exact(engine: Engine, seed) -> None:
+    parent = seed(
+        "barge_voyage",
+        reference="BV-R1",
+        waterway="Rhine",
+        origin_terminal="Duisburg",
+        destination_terminal="Basel",
+        freight_cents=2840000,
+    )
+    cancelled = seed(
+        "barge_voyage",
+        reference="BV-R2",
+        waterway="Danube",
+        origin_terminal="Vienna",
+        destination_terminal="Budapest",
+        freight_cents=960000,
+    )
+    engine.transition(ACTOR, "barge_voyage", cancelled["id"], "cancelled")
+    child = seed(
+        "lock_transit",
+        barge_voyage=parent["id"],
+        code="LK-R1",
+        lock_name="Iffezheim Lock",
+        waiting_minutes=75,
+        lock_fee_cents=46000,
+    )
+    engine.transition(ACTOR, "lock_transit", child["id"], "queued")
+    engine.transition(ACTOR, "lock_transit", child["id"], "transiting")
+    engine.transition(ACTOR, "lock_transit", child["id"], "cleared")
+    seed(
+        "canal_toll_assessment",
+        barge_voyage=parent["id"],
+        code="CTA-R1",
+        canal_name="Kiel Canal",
+        toll_cents=124000,
+    )
+    assert inland_waterway_pipeline(engine, ACTOR) == {
+        "voyages_by_state": {
+            "planned": 1,
+            "cancelled": 1,
+        },
+        "lock_transits_by_state": {
+            "cleared": 1,
+        },
+        "port_calls_by_state": {},
+    }
+    assert inland_waterway_freight_by_waterway(engine, ACTOR) == {
+        "freight_cents_by_waterway": {
+            "Rhine": 2840000,
+        },
+        "freight_total_cents": 3800000,
+        "freight_known": 2,
+    }
+    assert inland_waterway_transit_costs(engine, ACTOR) == {
+        "cleared_lock_totals": {
+            "lock_fee_cents": 46000,
+            "waiting_minutes": 75,
+        },
+        "toll_cents_by_state": {
+            "assessed": 124000,
+        },
+    }
