@@ -1182,3 +1182,23 @@ manifestline --db demo.db check run pharma-quarantined
 manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set part_grams=300000 --set total_grams=1000000
 manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620 --set excise_bp=0
 ```
+
+## 65. Inland waterway (inland_waterway)
+
+Worked inland waterway records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create barge_voyage --set reference=BV-101 --set waterway=Rhine --set origin_terminal=Duisburg --set destination_terminal=Basel --set cargo_tonnes=1850 --set freight_cents=28400.00 --set departs_on=2027-04-06
+manifestline --db demo.db entity create lock_transit --set barge_voyage=barge_voyage-000001 --set code=LK-14 --set lock_name="Iffezheim Lock" --set scheduled_on=2027-04-08 --set waiting_minutes=75 --set chamber_length_mm=270000 --set lock_fee_cents=460.00
+manifestline --db demo.db entity create towage_assignment --set barge_voyage=barge_voyage-000001 --set code=TW-22 --set tug_name="MV Herkules" --set tow_distance_km=142 --set bollard_pull_tonnes=38 --set hire_cents=3150.00 --set starts_on=2027-04-06
+manifestline --db demo.db entity create river_gauge_reading --set barge_voyage=barge_voyage-000001 --set code=RG-31 --set gauge_station="Kaub gauge" --set water_level_mm=1120 --set draught_limit_mm=2100 --set recorded_on=2027-04-07 --set low_water_surcharge_cents=980.00
+manifestline --db demo.db entity create barge_hold_survey --set barge_voyage=barge_voyage-000001 --set code=BHS-9 --set surveyor="J. Verhoeven" --set hold_count=4 --set defect_count=1 --set surveyed_on=2027-04-05 --set fee_cents=275.00
+manifestline --db demo.db entity create canal_toll_assessment --set barge_voyage=barge_voyage-000001 --set code=CTA-6 --set canal_name="Kiel Canal" --set passage_count=2 --set toll_cents=1240.00 --set assessed_on=2027-04-09
+manifestline --db demo.db entity create barge_coupling_record --set barge_voyage=barge_voyage-000001 --set code=BCR-18 --set barge_name="Duwbak 47" --set coupling_minutes=55 --set crew_count=5 --set coupled_on=2027-04-06 --set service_cents=420.00
+manifestline --db demo.db entity create inland_port_call --set barge_voyage=barge_voyage-000001 --set code=IPC-27 --set port_name=Mannheim --set berth_code=M-12 --set arrived_on=2027-04-10 --set dwell_hours=31 --set port_dues_cents=685.00
+manifestline --db demo.db entity transition barge_voyage barge_voyage-000001 loading
+manifestline --db demo.db report run inland-waterway-pipeline
+manifestline --db demo.db report run inland-waterway-freight-by-waterway
+manifestline --db demo.db report run inland-waterway-transit-costs
+```
