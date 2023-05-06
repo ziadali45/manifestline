@@ -1302,3 +1302,23 @@ manifestline --db demo.db report run bunkering-pipeline
 manifestline --db demo.db report run bunkering-spend-by-fuel-grade
 manifestline --db demo.db report run bunkering-survey-costs
 ```
+
+## 71. Marine salvage
+
+Worked salvage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create salvage_case --set reference=SALV-101 --set vessel_name="MV Coral Trader" --set casualty_kind=grounding --set location="Ras Gharib reef" --set salved_value_cents=18500000.00 --set award_bp=12.50 --set reported_on=2027-04-02
+manifestline --db demo.db entity create salvage_tug_deployment --set salvage_case=salvage_case-000001 --set code=STD-21 --set tug_name="Ocean Guardian" --set bollard_pull_tonnes=185 --set day_rate_cents=42000.00 --set deployed_on=2027-04-03
+manifestline --db demo.db entity create wreck_survey --set salvage_case=salvage_case-000001 --set code=WS-8 --set surveyor="L. Mansour" --set depth_mm=18400 --set visibility_mm=6500 --set surveyed_on=2027-04-04 --set fee_cents=9750.00
+manifestline --db demo.db entity create refloat_plan --set salvage_case=salvage_case-000001 --set reference=RFP-3 --set method=lightering --set tide_window_hours=7 --set planned_on=2027-04-06 --set estimated_cents=640000.00
+manifestline --db demo.db entity create salvage_security --set salvage_case=salvage_case-000001 --set reference=SEC-44 --set security_kind=club_letter --set amount_cents=2312500.00 --set posted_on=2027-04-05 --set expires_on=2027-10-05
+manifestline --db demo.db entity create pollution_containment --set salvage_case=salvage_case-000001 --set code=POL-6 --set boom_length_mm=850000 --set recovered_grams=4200000 --set deployed_on=2027-04-03 --set cost_cents=188000.00
+manifestline --db demo.db entity create salvage_award_assessment --set salvage_case=salvage_case-000001 --set reference=SAA-2 --set claimed_cents=2312500.00 --set awarded_cents=1984000.00 --set hearing_on=2027-09-14 --set arbitrator="J. Whitcombe"
+manifestline --db demo.db entity create casualty_cargo_discharge --set salvage_case=salvage_case-000001 --set code=CCD-17 --set packages_count=640 --set discharged_on=2027-04-09 --set handling_cents=127500.00
+manifestline --db demo.db entity transition salvage_case salvage_case-000001 contracted
+manifestline --db demo.db report run salvage-pipeline
+manifestline --db demo.db report run salvage-value-by-casualty
+manifestline --db demo.db report run salvage-costs
+```
