@@ -49,6 +49,7 @@ from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
 from manifestline import reports_mining_logistics as _mining_logistics
+from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_operations as _operations
 from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
@@ -287,5 +288,6 @@ for _module in (
     _ship_agency,
     _bunkering,
     _marine_salvage,
+    _offshore_supply,
 ):
     REGISTRY.update(_module.REGISTRY)
