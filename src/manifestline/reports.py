@@ -43,6 +43,7 @@ from manifestline import reports_gas_cargo as _gas_cargo
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_inland_waterway as _inland_waterway
+from manifestline import reports_intermodal as _intermodal
 from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_mining_logistics as _mining_logistics
@@ -279,5 +280,6 @@ for _module in (
     _inland_waterway,
     _short_sea,
     _ro_ro_ferry,
+    _intermodal,
 ):
     REGISTRY.update(_module.REGISTRY)
