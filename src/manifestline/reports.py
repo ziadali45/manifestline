@@ -72,6 +72,7 @@ from manifestline import reports_tank_containers as _tank_containers
 from manifestline import reports_tariff_classification as _tariff_classification
 from manifestline import reports_textile_garments as _textile_garments
 from manifestline import reports_timber_forest as _timber_forest
+from manifestline import reports_towage as _towage
 from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline import reports_valuables as _valuables
@@ -289,5 +290,6 @@ for _module in (
     _bunkering,
     _marine_salvage,
     _offshore_supply,
+    _towage,
 ):
     REGISTRY.update(_module.REGISTRY)
