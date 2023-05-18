@@ -1342,3 +1342,23 @@ manifestline --db demo.db report run offshore-pipeline
 manifestline --db demo.db report run offshore-charter-by-platform
 manifestline --db demo.db report run offshore-costs
 ```
+
+## 73. Towage
+
+Worked towage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create towage_job --set reference=TOW-501 --set vessel_name="MV Sphinx Bulk" --set tug_name="Alexandria Star" --set tow_kind=harbour --set bollard_pull_tonnes=72 --set towage_cents=68500.00 --set tow_on=2027-06-03
+manifestline --db demo.db entity create tug_dispatch --set towage_job=towage_job-000001 --set code=TD-64 --set tug_name="Alexandria Star" --set transit_minutes=38 --set dispatched_on=2027-06-03 --set callout_cents=9500.00
+manifestline --db demo.db entity create tow_wire_inspection --set towage_job=towage_job-000001 --set code=TWI-12 --set wire_length_mm=220000 --set breaking_strain_tonnes=310 --set inspected_on=2027-06-01 --set fee_cents=2750.00
+manifestline --db demo.db entity create berthing_assist --set towage_job=towage_job-000001 --set reference=BA-29 --set berth="Alexandria berth 14" --set assist_minutes=74 --set assist_on=2027-06-03 --set charge_cents=34000.00
+manifestline --db demo.db entity create towage_delay --set towage_job=towage_job-000001 --set reference=TDL-4 --set delay_minutes=96 --set cause=berth_not_ready --set reported_on=2027-06-03 --set demurrage_cents=11800.00
+manifestline --db demo.db entity create escort_tug_assignment --set towage_job=towage_job-000001 --set code=ETA-18 --set escort_zone="western harbour approach" --set escort_hours=5 --set assigned_on=2027-06-03 --set escort_cents=29000.00
+manifestline --db demo.db entity create towage_invoice_line --set towage_job=towage_job-000001 --set reference=TIL-501-1 --set description="harbour towage, two tugs" --set amount_cents=68500.00 --set issued_on=2027-06-04 --set due_on=2027-07-04
+manifestline --db demo.db entity create tug_fuel_bunker --set towage_job=towage_job-000001 --set code=TFB-77 --set litres_count=18400 --set unit_price_cents=0.86 --set bunkered_on=2027-06-02 --set supplier="Misr Petroleum bunkering"
+manifestline --db demo.db entity transition towage_job towage_job-000001 dispatched
+manifestline --db demo.db report run towage-pipeline
+manifestline --db demo.db report run towage-revenue-by-kind
+manifestline --db demo.db report run towage-charges
+```
