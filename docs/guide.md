@@ -1362,3 +1362,23 @@ manifestline --db demo.db report run towage-pipeline
 manifestline --db demo.db report run towage-revenue-by-kind
 manifestline --db demo.db report run towage-charges
 ```
+
+## 74. Pilotage
+
+Worked pilotage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pilotage_assignment --set reference=PIL-701 --set vessel_name="MV Damietta Queen" --set pilot_name="Capt. S. Farouk" --set port_name=Damietta --set draught_mm=14200 --set pilotage_cents=52400.00 --set pilot_on=2027-06-15
+manifestline --db demo.db entity create pilot_boarding --set pilotage_assignment=pilotage_assignment-000001 --set code=PB-33 --set launch_name="Pilot Launch 4" --set boarding_minutes=27 --set boarding_on=2027-06-15 --set launch_cents=4200.00
+manifestline --db demo.db entity create pilot_exemption_certificate --set pilotage_assignment=pilotage_assignment-000001 --set reference=PEC-9 --set master_name="Capt. E. Novak" --set exam_score_bp=88.00 --set granted_on=2027-06-20 --set fee_cents=1500.00
+manifestline --db demo.db entity create pilotage_delay --set pilotage_assignment=pilotage_assignment-000001 --set reference=PDL-6 --set delay_minutes=53 --set cause=fog --set reported_on=2027-06-15 --set charge_cents=6100.00
+manifestline --db demo.db entity create vessel_traffic_clearance --set pilotage_assignment=pilotage_assignment-000001 --set code=VTC-52 --set channel="Damietta approach channel" --set clearance_minutes=18 --set cleared_on=2027-06-15 --set fee_cents=950.00
+manifestline --db demo.db entity create pilot_roster_shift --set pilotage_assignment=pilotage_assignment-000001 --set code=PRS-14 --set pilot_name="Capt. S. Farouk" --set shift_hours=12 --set shift_on=2027-06-15 --set allowance_cents=3800.00
+manifestline --db demo.db entity create pilotage_tariff_line --set pilotage_assignment=pilotage_assignment-000001 --set reference=PTL-2027-A --set vessel_class="bulk carrier over 40000 gt" --set rate_cents=52400.00 --set effective_on=2027-01-01 --set gross_tonnage_count=42800
+manifestline --db demo.db entity create pilot_incident_report --set pilotage_assignment=pilotage_assignment-000001 --set reference=PIR-3 --set incident_kind=near_miss --set filed_on=2027-06-16 --set damage_cents=0.00 --set witness_count=4
+manifestline --db demo.db entity transition pilotage_assignment pilotage_assignment-000001 confirmed
+manifestline --db demo.db report run pilotage-pipeline
+manifestline --db demo.db report run pilotage-fees-by-port
+manifestline --db demo.db report run pilotage-costs
+```
