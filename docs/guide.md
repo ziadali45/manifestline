@@ -1282,3 +1282,23 @@ manifestline --db demo.db report run ship-agency-pipeline
 manifestline --db demo.db report run ship-agency-fees-by-port
 manifestline --db demo.db report run ship-agency-disbursement-costs
 ```
+
+## 70. Bunkering (bunkering)
+
+Worked bunkering records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bunker_delivery --set reference=BD-601 --set vessel_name="MV Suez Trader" --set port_name="Port Said" --set fuel_grade=vlsfo --set quantity_tonnes=1450 --set total_cents=812000.00 --set delivery_on=2027-09-02
+manifestline --db demo.db entity create bunker_quantity_survey --set bunker_delivery=bunker_delivery-000001 --set code=BQS-16 --set surveyor_name="H. Farouk" --set measured_tonnes=1442 --set variance_tonnes=8 --set surveyed_on=2027-09-02 --set fee_cents=680.00
+manifestline --db demo.db entity create fuel_sample_record --set bunker_delivery=bunker_delivery-000001 --set code=FSR-23 --set sample_seal=SEAL-77120 --set lab_name="Marine Fuels Laboratory" --set sulphur_bp=4.80 --set taken_on=2027-09-02 --set test_cents=415.00
+manifestline --db demo.db entity create bunker_delivery_note --set bunker_delivery=bunker_delivery-000001 --set code=BDN-57 --set supplier_name="Canal Bunkering Co" --set signed_by="Chief Engineer" --set copies_count=4 --set issued_on=2027-09-02 --set fee_cents=120.00
+manifestline --db demo.db entity create fuel_quality_claim --set bunker_delivery=bunker_delivery-000001 --set code=FQC-10 --set claim_type=short_delivery --set evidence_count=6 --set lab_reference=LAB-2291 --set claimed_cents=4480.00 --set filed_on=2027-09-09
+manifestline --db demo.db entity create barge_bunkering_operation --set bunker_delivery=bunker_delivery-000001 --set code=BBO-34 --set bunker_barge="Barge Canal 9" --set pumping_hours=7 --set hose_count=2 --set started_on=2027-09-02 --set service_cents=1850.00
+manifestline --db demo.db entity create bunker_price_fixing --set bunker_delivery=bunker_delivery-000001 --set code=BPF-45 --set pricing_basis=index_linked --set price_per_tonne_cents=560.00 --set valid_days=5 --set fixed_on=2027-08-30 --set hedge_cents=2400.00
+manifestline --db demo.db entity create sludge_removal_order --set bunker_delivery=bunker_delivery-000001 --set code=SRO-19 --set contractor_name="Port Waste Services" --set sludge_tonnes=12 --set certificate_number=CERT-5521 --set removed_on=2027-09-03 --set cost_cents=980.00
+manifestline --db demo.db entity transition bunker_delivery bunker_delivery-000001 confirmed
+manifestline --db demo.db report run bunkering-pipeline
+manifestline --db demo.db report run bunkering-spend-by-fuel-grade
+manifestline --db demo.db report run bunkering-survey-costs
+```
