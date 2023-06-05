@@ -55,6 +55,7 @@ from manifestline import reports_operations as _operations
 from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
+from manifestline import reports_pallet_pooling as _pallet_pooling
 from manifestline import reports_paper_pulp as _paper_pulp
 from manifestline import reports_pharma_gdp as _pharma_gdp
 from manifestline import reports_pilotage as _pilotage
@@ -295,5 +296,6 @@ for _module in (
     _towage,
     _pilotage,
     _empty_repositioning,
+    _pallet_pooling,
 ):
     REGISTRY.update(_module.REGISTRY)
