@@ -26,6 +26,7 @@ from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_cross_border_parcels as _cross_border_parcels
 from manifestline import reports_cross_trade as _cross_trade
 from manifestline import reports_customer_onboarding as _customer_onboarding
+from manifestline import reports_dangerous_goods as _dangerous_goods
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_dry_bulk as _dry_bulk
 from manifestline import reports_electronic_bl as _electronic_bl
@@ -297,5 +298,6 @@ for _module in (
     _pilotage,
     _empty_repositioning,
     _pallet_pooling,
+    _dangerous_goods,
 ):
     REGISTRY.update(_module.REGISTRY)
