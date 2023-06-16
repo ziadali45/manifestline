@@ -1422,3 +1422,23 @@ manifestline --db demo.db report run pallet-pooling-pipeline
 manifestline --db demo.db report run pallet-pooling-deposits-by-kind
 manifestline --db demo.db report run pallet-pooling-flows
 ```
+
+## 77. Dangerous goods (dangerous_goods)
+
+Worked dangerous-goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hazmat_consignment --set reference=DG-100 --set hazard_class=flammable --set un_number=UN1203 --set packing_group=II --set net_mass_grams=18400000 --set freight_cents=3650.00 --set load_on=2027-04-06
+manifestline --db demo.db entity create dg_classification_review --set hazmat_consignment=hazmat_consignment-000001 --set code=DGC-11 --set substance_name="acetone solution" --set subsidiary_risk="none recorded" --set review_fee_cents=185.00 --set reviewed_on=2027-04-01 --set flashpoint_celsius="-18"
+manifestline --db demo.db entity create hazmat_package_check --set hazmat_consignment=hazmat_consignment-000001 --set code=HPC-22 --set package_type=drum --set package_count=48 --set defect_count=2 --set check_fee_cents=124.00 --set checked_on=2027-04-02
+manifestline --db demo.db entity create dg_segregation_plan --set hazmat_consignment=hazmat_consignment-000001 --set code=DSP-5 --set stowage_category=b --set separation_metres=6 --set incompatible_count=3 --set planning_cents=98.00 --set planned_on=2027-04-03
+manifestline --db demo.db entity create dg_placard_record --set hazmat_consignment=hazmat_consignment-000001 --set code=DPL-8 --set placard_class="class 3" --set placard_count=4 --set label_cents=36.00 --set affixed_on=2027-04-04
+manifestline --db demo.db entity create dg_emergency_response --set hazmat_consignment=hazmat_consignment-000001 --set code=DER-3 --set incident_type=leak --set response_minutes=55 --set cleanup_cents=1420.00 --set raised_on=2027-04-07
+manifestline --db demo.db entity create dg_competency_record --set hazmat_consignment=hazmat_consignment-000001 --set code=DCT-19 --set trainee_name="L. Farouk" --set course_hours=16 --set score_bp=9200 --set course_cents=275.00 --set assessed_on=2027-03-20
+manifestline --db demo.db entity create dg_acceptance_check --set hazmat_consignment=hazmat_consignment-000001 --set code=DAC-41 --set document_count=6 --set discrepancy_count=0 --set acceptance_cents=73.00 --set checked_on=2027-04-05
+manifestline --db demo.db entity transition hazmat_consignment hazmat_consignment-000001 accepted
+manifestline --db demo.db report run dangerous-goods-pipeline
+manifestline --db demo.db report run dangerous-goods-freight-by-hazard-class
+manifestline --db demo.db report run dangerous-goods-incident-costs
+```
