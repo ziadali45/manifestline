@@ -1322,3 +1322,23 @@ manifestline --db demo.db report run salvage-pipeline
 manifestline --db demo.db report run salvage-value-by-casualty
 manifestline --db demo.db report run salvage-costs
 ```
+
+## 72. Offshore supply
+
+Worked offshore supply records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create offshore_supply_run --set reference=OSR-301 --set platform_name="Zohr jacket A" --set supply_vessel="PSV Nile Wave" --set deck_cargo_grams=486000000 --set charter_cents=385000.00 --set sailing_on=2027-05-11
+manifestline --db demo.db entity create platform_cargo_item --set offshore_supply_run=offshore_supply_run-000001 --set code=PCI-88 --set description="drill pipe bundle" --set weight_grams=18400000 --set lift_count=4 --set manifested_on=2027-05-10 --set value_cents=92000.00
+manifestline --db demo.db entity create offshore_crew_transfer --set offshore_supply_run=offshore_supply_run-000001 --set reference=OCT-19 --set passenger_count=14 --set transfer_kind=helicopter --set transfer_on=2027-05-12 --set fare_cents=19600.00
+manifestline --db demo.db entity create deck_container_stow --set offshore_supply_run=offshore_supply_run-000001 --set code=DCS-42 --set bay="deck bay 3" --set lashing_count=16 --set stowed_on=2027-05-10 --set handling_cents=6400.00
+manifestline --db demo.db entity create rig_fuel_delivery --set offshore_supply_run=offshore_supply_run-000001 --set reference=RFD-7 --set fuel_kind=marine_gas_oil --set litres_count=92000 --set delivered_on=2027-05-12 --set amount_cents=78200.00
+manifestline --db demo.db entity create offshore_waste_backload --set offshore_supply_run=offshore_supply_run-000001 --set code=OWB-23 --set waste_kind=drill_cuttings --set weight_grams=26500000 --set declared_on=2027-05-13 --set disposal_cents=14300.00
+manifestline --db demo.db entity create platform_standby_charge --set offshore_supply_run=offshore_supply_run-000001 --set reference=PSC-5 --set standby_hours=11 --set weather_kind=swell --set accrued_on=2027-05-12 --set amount_cents=24750.00
+manifestline --db demo.db entity create supply_vessel_inspection --set offshore_supply_run=offshore_supply_run-000001 --set code=SVI-31 --set inspector="R. Adeyemi" --set inspected_on=2027-05-09 --set defect_count=2 --set fee_cents=5100.00
+manifestline --db demo.db entity transition offshore_supply_run offshore_supply_run-000001 loading
+manifestline --db demo.db report run offshore-pipeline
+manifestline --db demo.db report run offshore-charter-by-platform
+manifestline --db demo.db report run offshore-costs
+```
