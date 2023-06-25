@@ -1442,3 +1442,23 @@ manifestline --db demo.db report run dangerous-goods-pipeline
 manifestline --db demo.db report run dangerous-goods-freight-by-hazard-class
 manifestline --db demo.db report run dangerous-goods-incident-costs
 ```
+
+## 78. Customs transit (customs_transit)
+
+Worked customs-transit records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create transit_declaration --set reference=TRN-200 --set procedure=t1 --set office_of_departure="EGALY customs" --set office_of_destination="DEHAM customs" --set duty_at_risk_cents=19200.00 --set time_limit_days=14 --set lodged_on=2027-05-03
+manifestline --db demo.db entity create transit_guarantee --set transit_declaration=transit_declaration-000001 --set code=TGR-14 --set guarantor="Nile Surety" --set guarantee_type=comprehensive --set ceiling_cents=90000.00 --set premium_cents=675.00 --set issued_on=2027-05-02
+manifestline --db demo.db entity create transit_seal_check --set transit_declaration=transit_declaration-000001 --set code=TSC-31 --set seal_number=SL-90210 --set seal_count=2 --set check_fee_cents=45.00 --set checked_on=2027-05-08
+manifestline --db demo.db entity create transit_route_deviation --set transit_declaration=transit_declaration-000001 --set code=TRD-6 --set deviation_type=route_change --set extra_kilometres=118 --set fine_cents=250.00 --set reported_on=2027-05-10
+manifestline --db demo.db entity create transit_office_passage --set transit_declaration=transit_declaration-000001 --set code=TOP-47 --set office="PLGDN transit office" --set waiting_minutes=95 --set endorsement_cents=32.00 --set passed_on=2027-05-11
+manifestline --db demo.db entity create transit_discharge_record --set transit_declaration=transit_declaration-000001 --set code=TDR-58 --set discharge_office="DEHAM customs" --set package_count=640 --set shortage_count=0 --set handling_cents=158.00 --set discharged_on=2027-05-17
+manifestline --db demo.db entity create transit_debt_notice --set transit_declaration=transit_declaration-000001 --set code=TDN-9 --set debtor="principal trader" --set duty_cents=3120.00 --set interest_cents=93.60 --set notice_on=2027-05-24
+manifestline --db demo.db entity create transit_escort_order --set transit_declaration=transit_declaration-000001 --set code=TEO-23 --set escort_type=customs --set officer_count=2 --set escort_cents=880.00 --set escort_on=2027-05-09
+manifestline --db demo.db entity transition transit_declaration transit_declaration-000001 accepted
+manifestline --db demo.db report run customs-transit-pipeline
+manifestline --db demo.db report run customs-transit-duty-by-procedure
+manifestline --db demo.db report run customs-transit-escort-costs
+```
