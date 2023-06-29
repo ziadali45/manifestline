@@ -1462,3 +1462,23 @@ manifestline --db demo.db report run customs-transit-pipeline
 manifestline --db demo.db report run customs-transit-duty-by-procedure
 manifestline --db demo.db report run customs-transit-escort-costs
 ```
+
+## 79. Free trade zone (free_trade_zone)
+
+Worked free-trade-zone records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ftz_admission --set reference=FTZ-300 --set zone_name="East Port Said FTZ" --set goods_description="consumer electronics" --set package_count=1240 --set customs_value_cents=285000.00 --set storage_cents=960.00 --set admitted_on=2027-06-01
+manifestline --db demo.db entity create ftz_manipulation_permit --set ftz_admission=ftz_admission-000001 --set code=FMP-17 --set operation=relabelling --set worker_count=9 --set permit_cents=210.00 --set starts_on=2027-06-05
+manifestline --db demo.db entity create ftz_inventory_count --set ftz_admission=ftz_admission-000001 --set code=FIC-44 --set counted_packages=1238 --set variance_packages=2 --set count_fee_cents=340.00 --set counted_on=2027-06-12
+manifestline --db demo.db entity create ftz_withdrawal_order --set ftz_admission=ftz_admission-000001 --set code=FWO-62 --set destination=re_export --set package_count=410 --set duty_cents=0.00 --set withdrawal_on=2027-06-20
+manifestline --db demo.db entity create ftz_zone_transfer --set ftz_admission=ftz_admission-000001 --set code=FZT-28 --set receiving_zone="Alexandria FTZ" --set vehicle_count=3 --set transfer_cents=1320.00 --set transfer_on=2027-06-22
+manifestline --db demo.db entity create ftz_operator_licence --set ftz_admission=ftz_admission-000001 --set code=FOL-5 --set operator_name="Delta Zone Logistics" --set warehouse_sqm=4200 --set licence_cents=4500.00 --set granted_on=2027-01-15 --set expires_on=2028-01-14
+manifestline --db demo.db entity create ftz_destruction_record --set ftz_admission=ftz_admission-000001 --set code=FDR-13 --set method=shredding --set package_count=86 --set destruction_cents=575.00 --set destroyed_on=2027-06-25
+manifestline --db demo.db entity create ftz_gate_pass --set ftz_admission=ftz_admission-000001 --set code=FGP-91 --set vehicle_plate=PSD-4471 --set gate_fee_cents=18.00 --set pass_on=2027-06-03
+manifestline --db demo.db entity transition ftz_admission ftz_admission-000001 admitted
+manifestline --db demo.db report run free-trade-zone-pipeline
+manifestline --db demo.db report run free-trade-zone-value-by-zone
+manifestline --db demo.db report run free-trade-zone-operation-costs
+```
