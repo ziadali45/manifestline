@@ -30,6 +30,7 @@ from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_dry_bulk as _dry_bulk
 from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_electronics_logistics as _electronics_logistics
+from manifestline import reports_empty_repositioning as _empty_repositioning
 from manifestline import reports_energy_projects as _energy_projects
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
@@ -293,5 +294,6 @@ for _module in (
     _offshore_supply,
     _towage,
     _pilotage,
+    _empty_repositioning,
 ):
     REGISTRY.update(_module.REGISTRY)
