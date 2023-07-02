@@ -1482,3 +1482,23 @@ manifestline --db demo.db report run free-trade-zone-pipeline
 manifestline --db demo.db report run free-trade-zone-value-by-zone
 manifestline --db demo.db report run free-trade-zone-operation-costs
 ```
+
+## 80. Ballast water (ballast_water)
+
+Worked ballast-water records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ballast_water_plan --set reference=BWP-400 --set vessel_name="MV Nile Star" --set method=d2_treatment --set tank_count=12 --set capacity_cbm=18400 --set plan_cents=2600.00 --set approved_on=2027-07-01
+manifestline --db demo.db entity create ballast_treatment_run --set ballast_water_plan=ballast_water_plan-000001 --set code=BTR-36 --set system_type=uv --set volume_cbm=6200 --set energy_kwh=1480 --set treatment_cents=415.00 --set run_on=2027-07-09
+manifestline --db demo.db entity create ballast_sampling_record --set ballast_water_plan=ballast_water_plan-000001 --set code=BSR-52 --set tank_name="No.3 port" --set organisms_per_cbm=4 --set sample_fee_cents=289.00 --set sampled_on=2027-07-11
+manifestline --db demo.db entity create ballast_discharge_log --set ballast_water_plan=ballast_water_plan-000001 --set code=BDL-67 --set port_name=Alexandria --set volume_cbm=5400 --set discharge_cents=198.00 --set discharged_on=2027-07-12
+manifestline --db demo.db entity create ballast_exemption_request --set ballast_water_plan=ballast_water_plan-000001 --set code=BER-8 --set route_name="Alexandria to Limassol" --set risk_score_bp=1250 --set application_cents=640.00 --set submitted_on=2027-07-05
+manifestline --db demo.db entity create ballast_tank_inspection --set ballast_water_plan=ballast_water_plan-000001 --set code=BTI-74 --set tank_name=forepeak --set coating_condition=fair --set defect_count=3 --set inspection_cents=527.50 --set inspected_on=2027-07-15
+manifestline --db demo.db entity create ballast_record_book_entry --set ballast_water_plan=ballast_water_plan-000001 --set code=BRB-101 --set officer_name="Chief Officer R. Amin" --set entry_count=26 --set admin_cents=24.00 --set entered_on=2027-07-13
+manifestline --db demo.db entity create ballast_uptake_record --set ballast_water_plan=ballast_water_plan-000001 --set code=BUR-29 --set port_name="Port Said" --set volume_cbm=7100 --set uptake_cents=163.00 --set uptake_on=2027-07-07
+manifestline --db demo.db entity transition ballast_water_plan ballast_water_plan-000001 approved
+manifestline --db demo.db report run ballast-water-pipeline
+manifestline --db demo.db report run ballast-water-plan-cost-by-method
+manifestline --db demo.db report run ballast-water-treatment-costs
+```
