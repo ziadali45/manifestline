@@ -1382,3 +1382,23 @@ manifestline --db demo.db report run pilotage-pipeline
 manifestline --db demo.db report run pilotage-fees-by-port
 manifestline --db demo.db report run pilotage-costs
 ```
+
+## 75. Empty repositioning
+
+Worked empty repositioning records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create empty_repositioning_plan --set reference=ERP-901 --set origin_depot="Alexandria empty park" --set destination_depot="Sokhna depot" --set container_count=240 --set reposition_cents=864000.00 --set start_on=2027-07-01
+manifestline --db demo.db entity create empty_container_move --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=ECM-118 --set equipment_kind=dry --set move_on=2027-07-02 --set haulage_cents=3600.00 --set transit_days=2
+manifestline --db demo.db entity create depot_surplus_snapshot --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=DSS-26 --set depot_name="Alexandria empty park" --set surplus_count=1180 --set recorded_on=2027-06-28 --set storage_cents=59000.00
+manifestline --db demo.db entity create repositioning_vessel_slot --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=RVS-41 --set vessel_name="MV Levant Express" --set slot_count=180 --set sailing_on=2027-07-05 --set slot_cents=270000.00
+manifestline --db demo.db entity create empty_lease_return --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=ELR-63 --set damage_count=3 --set return_on=2027-07-03 --set repair_cents=1450.00
+manifestline --db demo.db entity create container_deficit_forecast --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=CDF-2027-W28 --set forecast_week=2027-W28 --set deficit_count=310 --set forecast_on=2027-06-29 --set shortage_cents=124000.00
+manifestline --db demo.db entity create repositioning_rail_block --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=RRB-15 --set train_reference="ENR freight 4471" --set wagon_count=32 --set depart_on=2027-07-04 --set rail_cents=192000.00
+manifestline --db demo.db entity create depot_gate_appointment --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=DGA-204 --set truck_plate=ALX-4821 --set appointment_on=2027-07-02 --set gate_minutes=22 --set gate_cents=75.00
+manifestline --db demo.db entity transition empty_repositioning_plan empty_repositioning_plan-000001 approved
+manifestline --db demo.db report run empty-repositioning-pipeline
+manifestline --db demo.db report run empty-repositioning-cost-by-origin
+manifestline --db demo.db report run empty-repositioning-moves
+```
