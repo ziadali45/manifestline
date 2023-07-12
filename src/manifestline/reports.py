@@ -30,6 +30,7 @@ from manifestline import reports_cross_trade as _cross_trade
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_customs_transit as _customs_transit
 from manifestline import reports_dangerous_goods as _dangerous_goods
+from manifestline import reports_defence_freight as _defence_freight
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_dry_bulk as _dry_bulk
 from manifestline import reports_electronic_bl as _electronic_bl
@@ -307,5 +308,6 @@ for _module in (
     _free_trade_zone,
     _ballast_water,
     _crew_change,
+    _defence_freight,
 ):
     REGISTRY.update(_module.REGISTRY)
