@@ -25,7 +25,7 @@ def test_init_health_catalog(db: str, capsys: pytest.CaptureFixture[str]) -> Non
     assert "status: ok" in out
     assert run(db, "--json", "health") == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["entities"] == 728
+    assert payload["entities"] == 736
     assert run(db, "catalog") == 0
     assert "shipper" in capsys.readouterr().out
     assert run(db, "metrics") == 0
@@ -60,7 +60,7 @@ def test_report_check_calc(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(db, "report", "list") == 0
     assert "catalogue-summary" in capsys.readouterr().out
     assert run(db, "report", "run", "catalogue-summary") == 0
-    assert json.loads(capsys.readouterr().out)["entities"] == 728
+    assert json.loads(capsys.readouterr().out)["entities"] == 736
     assert run(db, "check", "list") == 0
     capsys.readouterr()
     assert run(db, "check", "run", "all", "--today", "2027-01-15") == 0
