@@ -1402,3 +1402,23 @@ manifestline --db demo.db report run empty-repositioning-pipeline
 manifestline --db demo.db report run empty-repositioning-cost-by-origin
 manifestline --db demo.db report run empty-repositioning-moves
 ```
+
+## 76. Pallet pooling
+
+Worked pallet pooling records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pallet_pool_account --set reference=PPA-1101 --set customer_name="Delta Foods Egypt" --set pallet_kind=euro --set balance_count=1450 --set deposit_cents=217500.00 --set opened_on=2027-07-10
+manifestline --db demo.db entity create pallet_issue --set pallet_pool_account=pallet_pool_account-000001 --set code=PIS-318 --set issued_count=420 --set issue_on=2027-07-12 --set issue_cents=18900.00 --set depot_name="6th of October pallet depot"
+manifestline --db demo.db entity create pallet_return --set pallet_pool_account=pallet_pool_account-000001 --set reference=PRT-271 --set returned_count=386 --set damaged_count=11 --set return_on=2027-07-20 --set credit_cents=17370.00
+manifestline --db demo.db entity create pallet_repair_batch --set pallet_pool_account=pallet_pool_account-000001 --set code=PRB-58 --set repair_count=140 --set board_count=390 --set repaired_on=2027-07-22 --set repair_cents=4620.00
+manifestline --db demo.db entity create pallet_loss_claim --set pallet_pool_account=pallet_pool_account-000001 --set reference=PLC-17 --set lost_count=64 --set claim_cents=9600.00 --set raised_on=2027-07-25 --set evidence="gate logs and driver signatures"
+manifestline --db demo.db entity create pallet_stocktake --set pallet_pool_account=pallet_pool_account-000001 --set code=PST-9 --set depot_name="6th of October pallet depot" --set counted_count=28420 --set variance_count=37 --set counted_on=2027-07-31 --set stocktake_cents=2400.00
+manifestline --db demo.db entity create pallet_hire_invoice_line --set pallet_pool_account=pallet_pool_account-000001 --set reference=PHI-1101-1 --set pallet_count=1450 --set hire_days=31 --set amount_cents=20227.50 --set issued_on=2027-08-01
+manifestline --db demo.db entity create pallet_quality_grade --set pallet_pool_account=pallet_pool_account-000001 --set code=PQG-44 --set grade_kind=a_grade --set sample_count=200 --set graded_on=2027-07-18 --set grading_cents=880.00
+manifestline --db demo.db entity transition pallet_pool_account pallet_pool_account-000001 active
+manifestline --db demo.db report run pallet-pooling-pipeline
+manifestline --db demo.db report run pallet-pooling-deposits-by-kind
+manifestline --db demo.db report run pallet-pooling-flows
+```
