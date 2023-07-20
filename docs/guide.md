@@ -1522,3 +1522,23 @@ manifestline --db demo.db report run crew-change-pipeline
 manifestline --db demo.db report run crew-change-agency-by-port
 manifestline --db demo.db report run crew-change-travel-costs
 ```
+
+## 82. Defence freight (defence_freight)
+
+Worked defence-freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create defence_consignment --set reference=DFC-600 --set cargo_category=vehicles --set classification=restricted --set unit_count=18 --set freight_cents=12400.00 --set move_on=2027-09-06
+manifestline --db demo.db entity create defence_movement_order --set defence_consignment=defence_consignment-000001 --set code=DMO-24 --set route_name="depot to embarkation port" --set convoy_vehicles=9 --set movement_cents=4860.00 --set starts_on=2027-09-06
+manifestline --db demo.db entity create defence_escort_plan --set defence_consignment=defence_consignment-000001 --set code=DEP-15 --set escort_level=combined --set personnel_count=24 --set escort_cents=3100.00 --set deployed_on=2027-09-06
+manifestline --db demo.db entity create defence_security_clearance --set defence_consignment=defence_consignment-000001 --set code=DSC-40 --set holder_name="K. Ibrahim" --set clearance_level=restricted --set vetting_cents=420.00 --set granted_on=2027-08-28
+manifestline --db demo.db entity create defence_packing_inspection --set defence_consignment=defence_consignment-000001 --set code=DPI-56 --set standard=mil_std --set crate_count=132 --set defect_count=1 --set inspection_cents=684.00 --set inspected_on=2027-09-03
+manifestline --db demo.db entity create defence_route_clearance --set defence_consignment=defence_consignment-000001 --set code=DRC-31 --set bridge_limit_grams=45000000 --set route_kilometres=286 --set survey_cents=975.00 --set surveyed_on=2027-09-01
+manifestline --db demo.db entity create defence_custody_transfer --set defence_consignment=defence_consignment-000001 --set code=DCT-63 --set receiving_unit="logistics battalion" --set seal_count=18 --set transfer_cents=126.00 --set transferred_on=2027-09-08
+manifestline --db demo.db entity create defence_delivery_receipt --set defence_consignment=defence_consignment-000001 --set code=DDR-70 --set received_units=18 --set shortage_units=0 --set receipt_cents=84.00 --set received_on=2027-09-10
+manifestline --db demo.db entity transition defence_consignment defence_consignment-000001 cleared
+manifestline --db demo.db report run defence-freight-pipeline
+manifestline --db demo.db report run defence-freight-by-category
+manifestline --db demo.db report run defence-freight-escort-costs
+```
