@@ -13,6 +13,7 @@ from typing import Any
 from manifestline import (
     analytics,
     analytics_lanes,
+    analytics_marine,
     analytics_practice,
     backup,
     calculators,
@@ -190,6 +191,13 @@ def build_parser() -> argparse.ArgumentParser:
         "bonded-duty-position",
         "feeder-rotation-position",
         "exhibition-reexport-position",
+        "barge-voyage-position",
+        "short-sea-sailing-position",
+        "ferry-sailing-position",
+        "intermodal-journey-position",
+        "agency-port-call-position",
+        "bunker-delivery-position",
+        "salvage-case-position",
     ):
         item = service_sub.add_parser(name)
         item.add_argument("id")
@@ -376,6 +384,13 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "tank-fleet-health": analytics_lanes.tank_fleet_health,
             "bonded-duty-exposure": analytics_lanes.bonded_duty_exposure,
             "feeder-network-load": analytics_lanes.feeder_network_load,
+            "inland-waterway-health": analytics_marine.inland_waterway_health,
+            "short-sea-network-health": analytics_marine.short_sea_network_health,
+            "ferry-network-health": analytics_marine.ferry_network_health,
+            "intermodal-network-health": analytics_marine.intermodal_network_health,
+            "ship-agency-health": analytics_marine.ship_agency_health,
+            "bunkering-health": analytics_marine.bunkering_health,
+            "marine-salvage-health": analytics_marine.marine_salvage_health,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))

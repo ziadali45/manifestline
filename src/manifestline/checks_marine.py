@@ -1,0 +1,118 @@
+"""Marine checks over the inland, coastal, ferry and salvage areas."""
+
+from __future__ import annotations
+
+from manifestline.checks_common import check_registry
+
+REGISTRY = check_registry(
+    (
+        (
+            "state",
+            "barge-hold-surveys-failed",
+            "barge_hold_survey",
+            ("failed",),
+            "barge hold survey {code} failed",
+            ("code",),
+        ),
+        (
+            "stale",
+            "lock-transits-overdue",
+            "lock_transit",
+            ("booked", "queued"),
+            "scheduled_on",
+            "lock transit {code} still {state} since {scheduled_on}",
+            ("code",),
+            0,
+        ),
+        (
+            "state",
+            "short-sea-manifests-rejected",
+            "short_sea_manifest",
+            ("rejected",),
+            "short sea manifest {code} rejected",
+            ("code",),
+        ),
+        (
+            "stale",
+            "cabotage-permits-expired",
+            "cabotage_permit",
+            ("granted",),
+            "valid_to",
+            "cabotage permit {code} expired {valid_to}",
+            ("code",),
+            0,
+        ),
+        (
+            "state",
+            "ferry-deck-no-shows",
+            "vehicle_deck_booking",
+            ("no_show",),
+            "vehicle deck booking {code} no show",
+            ("code",),
+        ),
+        (
+            "stale",
+            "unaccompanied-trailers-stored",
+            "unaccompanied_trailer",
+            ("stored",),
+            "dropped_on",
+            "unaccompanied trailer {code} stored since {dropped_on}",
+            ("code",),
+            0,
+        ),
+        (
+            "state",
+            "intermodal-unit-checks-failed",
+            "intermodal_unit_check",
+            ("failed",),
+            "intermodal unit check {code} failed",
+            ("code",),
+        ),
+        (
+            "stale",
+            "intermodal-capacity-held",
+            "intermodal_capacity_reservation",
+            ("held",),
+            "reserved_on",
+            "intermodal capacity {code} held since {reserved_on}",
+            ("code",),
+            0,
+        ),
+        (
+            "state",
+            "disbursement-accounts-queried",
+            "disbursement_account",
+            ("queried",),
+            "disbursement account {code} queried",
+            ("code",),
+        ),
+        (
+            "stale",
+            "agency-appointments-expired",
+            "agency_appointment",
+            ("active",),
+            "expires_on",
+            "agency appointment {code} expired {expires_on}",
+            ("code",),
+            0,
+        ),
+        (
+            "state",
+            "fuel-quality-claims-open",
+            "fuel_quality_claim",
+            ("filed", "investigating"),
+            "fuel quality claim {code} still {state}",
+            ("code",),
+        ),
+        (
+            "stale",
+            "salvage-security-expired",
+            "salvage_security",
+            ("posted", "verified"),
+            "expires_on",
+            "salvage security {reference} expired {expires_on}",
+            ("reference",),
+            0,
+        ),
+    )
+)

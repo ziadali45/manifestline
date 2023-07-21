@@ -10,6 +10,7 @@ from typing import Any
 from manifestline import (
     services,
     services_lanes,
+    services_marine,
     services_operations,
     services_practice,
     services_quality,
@@ -129,6 +130,18 @@ def dispatch_service(
         "exhibition-reexport-position",
     }:
         payload = getattr(services_lanes, sub.replace("-", "_"))(engine, actor, args.id)
+        emit(args, payload, render_record(payload))
+        return 0
+    elif sub in {
+        "barge-voyage-position",
+        "short-sea-sailing-position",
+        "ferry-sailing-position",
+        "intermodal-journey-position",
+        "agency-port-call-position",
+        "bunker-delivery-position",
+        "salvage-case-position",
+    }:
+        payload = getattr(services_marine, sub.replace("-", "_"))(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "credit-position":
