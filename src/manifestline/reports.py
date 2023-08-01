@@ -40,6 +40,7 @@ from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
 from manifestline import reports_fine_art as _fine_art
+from manifestline import reports_free_trade_zone as _free_trade_zone
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
@@ -301,5 +302,6 @@ for _module in (
     _pallet_pooling,
     _dangerous_goods,
     _customs_transit,
+    _free_trade_zone,
 ):
     REGISTRY.update(_module.REGISTRY)
