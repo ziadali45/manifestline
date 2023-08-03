@@ -28,7 +28,9 @@ ReportFunc = Callable[[Engine, str], dict[str, Any]]
 _NAME = r"[a-z][a-z0-9_]*"
 _COUNT = re.compile(rf"^({_NAME})=count:({_NAME})\.({_NAME})$")
 _TOTALS = re.compile(rf"^({_NAME})=totals:({_NAME})\.({_NAME}):({_NAME})(?::!([a-z_,]+))?$")
-_FIELD_TOTALS = re.compile(rf"^({_NAME})=field_totals:({_NAME})\(([{_NAME},]+)\)(?::([a-z_,]+))?$")
+_FIELD_TOTALS = re.compile(
+    rf"^({_NAME})=field_totals:({_NAME})\(({_NAME}(?:,{_NAME})*)\)(?::([a-z_,]+))?$"
+)
 _MONEY = re.compile(rf"^({_NAME})=money:({_NAME})\.({_NAME})(?::({_NAME}))?$")
 
 
