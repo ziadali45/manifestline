@@ -1502,3 +1502,23 @@ manifestline --db demo.db report run ballast-water-pipeline
 manifestline --db demo.db report run ballast-water-plan-cost-by-method
 manifestline --db demo.db report run ballast-water-treatment-costs
 ```
+
+## 81. Crew change (crew_change)
+
+Worked crew-change records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create crew_change_request --set reference=CCR-500 --set vessel_name="MV Nile Star" --set port_name="Port Said" --set joining_count=7 --set leaving_count=7 --set agency_cents=1840.00 --set change_on=2027-08-14
+manifestline --db demo.db entity create crew_visa_application --set crew_change_request=crew_change_request-000001 --set code=CVA-33 --set seafarer_name="J. Santos" --set nationality=PH --set visa_type=transit --set visa_cents=145.00 --set submitted_on=2027-08-02
+manifestline --db demo.db entity create crew_travel_order --set crew_change_request=crew_change_request-000001 --set code=CTO-48 --set mode=flight --set passenger_count=7 --set fare_cents=3920.00 --set travel_on=2027-08-13
+manifestline --db demo.db entity create crew_medical_certificate --set crew_change_request=crew_change_request-000001 --set code=CMC-21 --set seafarer_name="A. Rahman" --set clinic_name="Harbour Clinic" --set exam_cents=98.00 --set examined_on=2027-08-04 --set expires_on=2029-08-03
+manifestline --db demo.db entity create crew_sign_on_record --set crew_change_request=crew_change_request-000001 --set code=CSO-77 --set seafarer_name="M. Okafor" --set rank_name="second engineer" --set advance_cents=600.00 --set signed_on=2027-08-14
+manifestline --db demo.db entity create crew_sign_off_record --set crew_change_request=crew_change_request-000001 --set code=CSF-78 --set seafarer_name="P. Novak" --set rank_name="chief officer" --set balance_cents=8450.00 --set signed_off_on=2027-08-14
+manifestline --db demo.db entity create crew_handover_note --set crew_change_request=crew_change_request-000001 --set code=CHN-12 --set department=engine --set open_item_count=11 --set briefing_minutes=150 --set handover_cents=0.00 --set briefed_on=2027-08-15
+manifestline --db demo.db entity create crew_repatriation_case --set crew_change_request=crew_change_request-000001 --set code=CRC-9 --set reason=medical --set ticket_cents=1185.00 --set hotel_nights=2 --set opened_on=2027-08-16
+manifestline --db demo.db entity transition crew_change_request crew_change_request-000001 approved
+manifestline --db demo.db report run crew-change-pipeline
+manifestline --db demo.db report run crew-change-agency-by-port
+manifestline --db demo.db report run crew-change-travel-costs
+```
