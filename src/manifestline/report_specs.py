@@ -82,9 +82,9 @@ def _entry_value(engine: Engine, actor: str, entry: tuple[Any, ...]) -> dict[str
     raise refuse("bad_value", f"unknown report entry kind: {kind!r}")
 
 
-def spec_report(entries: tuple[str | tuple[Any, ...], ...]) -> ReportFunc:
+def spec_report(entries: tuple[str, ...]) -> ReportFunc:
     """Build one report function from its spec-table entries."""
-    parsed = tuple(_parse(entry) if isinstance(entry, str) else entry for entry in entries)
+    parsed = tuple(_parse(entry) for entry in entries)
 
     def run(engine: Engine, actor: str) -> dict[str, Any]:
         result: dict[str, Any] = {}
@@ -95,15 +95,6 @@ def spec_report(entries: tuple[str | tuple[Any, ...], ...]) -> ReportFunc:
     return run
 
 
-def spec_registry(
-    specs: Mapping[str, tuple[str, ...]]
-    | tuple[tuple[str, tuple[str | tuple[Any, ...], ...]], ...],
-) -> dict[str, ReportFunc]:
+def spec_registry(specs: Mapping[str, tuple[str, ...]]) -> dict[str, ReportFunc]:
     """Build a name-to-report registry from a spec table."""
-    items = specs.items() if isinstance(specs, Mapping) else specs
-    registry: dict[str, ReportFunc] = {}
-    for name, entries in items:
-        if name in registry:
-            raise refuse("bad_value", f"duplicate report spec: {name!r}")
-        registry[name] = spec_report(entries)
-    return registry
+    return {name: spec_report(entries) for name, entries in specs.items()}
