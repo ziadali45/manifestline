@@ -5,55 +5,56 @@ from __future__ import annotations
 from conftest import ACTOR
 from manifestline import services_marine
 from manifestline.engine import Engine
-
-
-def _move(engine: Engine, entity: str, row: dict, *states: str) -> None:
-    for state in states:
-        engine.transition(ACTOR, entity, row["id"], state)
+from marine_seeds import (
+    advance_funding_request,
+    agency_port_call,
+    barge_hold_survey,
+    barge_voyage,
+    bunker_delivery,
+    bunker_quantity_survey,
+    cabotage_permit,
+    canal_toll_assessment,
+    casualty_cargo_discharge,
+    crew_change_order,
+    disbursement_account,
+    ferry_delay_notice,
+    ferry_port_dues,
+    ferry_sailing,
+    fuel_quality_claim,
+    husbandry_service,
+    intermodal_capacity_reservation,
+    intermodal_journey,
+    intermodal_unit_check,
+    lock_transit,
+    modal_delay_claim,
+    mode_transfer_event,
+    pollution_containment,
+    port_clearance_filing,
+    port_rotation_call,
+    river_gauge_reading,
+    salvage_award_assessment,
+    salvage_case,
+    salvage_security,
+    salvage_tug_deployment,
+    short_sea_connection,
+    short_sea_manifest,
+    short_sea_sailing,
+    short_sea_slot,
+    sludge_removal_order,
+    unaccompanied_trailer,
+    vehicle_deck_booking,
+)
 
 
 def test_barge_voyage_position(engine: Engine, seed) -> None:
-    voyage = seed(
-        "barge_voyage", reference="BV-1", waterway="Rhine", cargo_tonnes=900, freight_cents=450000
-    )
-    lock = seed(
-        "lock_transit",
-        barge_voyage=voyage["id"],
-        code="LT-1",
-        waiting_minutes=40,
-        lock_fee_cents=12000,
-    )
-    _move(engine, "lock_transit", lock, "queued", "transiting", "cleared")
-    missed = seed(
-        "lock_transit",
-        barge_voyage=voyage["id"],
-        code="LT-2",
-        waiting_minutes=25,
-        lock_fee_cents=9000,
-    )
-    _move(engine, "lock_transit", missed, "missed")
-    toll = seed("canal_toll_assessment", barge_voyage=voyage["id"], code="CT-1", toll_cents=30000)
-    _move(engine, "canal_toll_assessment", toll, "confirmed", "paid")
-    disputed = seed(
-        "canal_toll_assessment", barge_voyage=voyage["id"], code="CT-2", toll_cents=7000
-    )
-    _move(engine, "canal_toll_assessment", disputed, "disputed")
-    survey = seed("barge_hold_survey", barge_voyage=voyage["id"], code="BHS-1")
-    _move(engine, "barge_hold_survey", survey, "failed")
-    gauge = seed(
-        "river_gauge_reading",
-        barge_voyage=voyage["id"],
-        code="RG-1",
-        low_water_surcharge_cents=5500,
-    )
-    _move(engine, "river_gauge_reading", gauge, "restricted")
-    reviewed = seed(
-        "river_gauge_reading",
-        barge_voyage=voyage["id"],
-        code="RG-2",
-        low_water_surcharge_cents=9999,
-    )
-    _move(engine, "river_gauge_reading", reviewed, "reviewed")
+    voyage = barge_voyage(engine, seed, (), "BV-1", "Rhine", 900, 450000)
+    lock_transit(engine, seed, ("queued", "transiting", "cleared"), voyage["id"], "LT-1", 40, 12000)
+    lock_transit(engine, seed, ("missed",), voyage["id"], "LT-2", 25, 9000)
+    canal_toll_assessment(engine, seed, ("confirmed", "paid"), voyage["id"], "CT-1", 30000)
+    canal_toll_assessment(engine, seed, ("disputed",), voyage["id"], "CT-2", 7000)
+    barge_hold_survey(engine, seed, ("failed",), voyage["id"], "BHS-1")
+    river_gauge_reading(engine, seed, ("restricted",), voyage["id"], "RG-1", 5500)
+    river_gauge_reading(engine, seed, ("reviewed",), voyage["id"], "RG-2", 9999)
     position = services_marine.barge_voyage_position(engine, ACTOR, voyage["id"])
     assert position["waterway"] == "Rhine"
     assert position["lock_transits"] == 2
@@ -70,45 +71,19 @@ def test_barge_voyage_position(engine: Engine, seed) -> None:
 
 
 def test_short_sea_sailing_position(engine: Engine, seed) -> None:
-    sailing = seed(
-        "short_sea_sailing",
-        reference="SS-1",
-        route_name="Rotterdam-Hull",
-        teu_capacity=200,
-        freight_cents=800000,
-    )
-    slot = seed("short_sea_slot", short_sea_sailing=sailing["id"], code="SL-1", teu_count=120)
-    _move(engine, "short_sea_slot", slot, "confirmed", "loaded")
-    rolled = seed("short_sea_slot", short_sea_sailing=sailing["id"], code="SL-2", teu_count=30)
-    _move(engine, "short_sea_slot", rolled, "confirmed", "rolled")
+    sailing = short_sea_sailing(engine, seed, (), "SS-1", "Rotterdam-Hull", 200, 800000)
+    short_sea_slot(engine, seed, ("confirmed", "loaded"), sailing["id"], "SL-1", 120)
+    short_sea_slot(engine, seed, ("confirmed", "rolled"), sailing["id"], "SL-2", 30)
     seed("short_sea_slot", short_sea_sailing=sailing["id"], code="SL-3", teu_count=10)
-    manifest = seed(
-        "short_sea_manifest",
-        short_sea_sailing=sailing["id"],
-        code="SM-1",
-        manifest_type="export",
-        line_count=14,
-        gross_grams=2500000,
+    short_sea_manifest(
+        engine, seed, ("filed", "accepted"), sailing["id"], "SM-1", "export", 14, 2500000
     )
-    _move(engine, "short_sea_manifest", manifest, "filed", "accepted")
-    rejected = seed(
-        "short_sea_manifest", short_sea_sailing=sailing["id"], code="SM-2", manifest_type="import"
-    )
-    _move(engine, "short_sea_manifest", rejected, "filed", "rejected")
-    permit = seed("cabotage_permit", short_sea_sailing=sailing["id"], code="CP-1")
-    _move(engine, "cabotage_permit", permit, "under_review", "granted")
-    refused = seed("cabotage_permit", short_sea_sailing=sailing["id"], code="CP-2")
-    _move(engine, "cabotage_permit", refused, "under_review", "refused")
-    connection = seed(
-        "short_sea_connection", short_sea_sailing=sailing["id"], code="SC-1", penalty_cents=15000
-    )
-    _move(engine, "short_sea_connection", connection, "protected", "missed")
-    connected = seed(
-        "short_sea_connection", short_sea_sailing=sailing["id"], code="SC-2", penalty_cents=8888
-    )
-    _move(engine, "short_sea_connection", connected, "protected", "connected")
-    call = seed("port_rotation_call", short_sea_sailing=sailing["id"], code="PR-1")
-    _move(engine, "port_rotation_call", call, "skipped")
+    short_sea_manifest(engine, seed, ("filed", "rejected"), sailing["id"], "SM-2", "import")
+    cabotage_permit(engine, seed, ("under_review", "granted"), sailing["id"], "CP-1")
+    cabotage_permit(engine, seed, ("under_review", "refused"), sailing["id"], "CP-2")
+    short_sea_connection(engine, seed, ("protected", "missed"), sailing["id"], "SC-1", 15000)
+    short_sea_connection(engine, seed, ("protected", "connected"), sailing["id"], "SC-2", 8888)
+    port_rotation_call(engine, seed, ("skipped",), sailing["id"], "PR-1")
     position = services_marine.short_sea_sailing_position(engine, ACTOR, sailing["id"])
     assert position["slots"] == 3
     assert position["loaded_teu"] == 120
@@ -125,49 +100,24 @@ def test_short_sea_sailing_position(engine: Engine, seed) -> None:
 
 
 def test_ferry_sailing_position(engine: Engine, seed) -> None:
-    sailing = seed(
-        "ferry_sailing",
-        reference="FY-1",
-        route_name="Holyhead-Dublin",
-        lane_metres=1000,
-        freight_cents=600000,
+    sailing = ferry_sailing(engine, seed, (), "FY-1", "Holyhead-Dublin", 1000, 600000)
+    vehicle_deck_booking(
+        engine, seed, ("checked_in", "boarded"), sailing["id"], "VD-1", "truck", 400, 90000
     )
-    truck = seed(
-        "vehicle_deck_booking",
-        ferry_sailing=sailing["id"],
-        code="VD-1",
-        vehicle_type="truck",
-        lane_metres=400,
-        fare_cents=90000,
+    vehicle_deck_booking(
+        engine,
+        seed,
+        ("checked_in", "boarded", "landed"),
+        sailing["id"],
+        "VD-2",
+        "trailer",
+        300,
+        70000,
     )
-    _move(engine, "vehicle_deck_booking", truck, "checked_in", "boarded")
-    trailer = seed(
-        "vehicle_deck_booking",
-        ferry_sailing=sailing["id"],
-        code="VD-2",
-        vehicle_type="trailer",
-        lane_metres=300,
-        fare_cents=70000,
+    vehicle_deck_booking(engine, seed, ("no_show",), sailing["id"], "VD-3", "car", 50, 5000)
+    ferry_delay_notice(
+        engine, seed, ("acknowledged", "settled"), sailing["id"], "FD-1", "weather", 45, 20000
     )
-    _move(engine, "vehicle_deck_booking", trailer, "checked_in", "boarded", "landed")
-    car = seed(
-        "vehicle_deck_booking",
-        ferry_sailing=sailing["id"],
-        code="VD-3",
-        vehicle_type="car",
-        lane_metres=50,
-        fare_cents=5000,
-    )
-    _move(engine, "vehicle_deck_booking", car, "no_show")
-    delay = seed(
-        "ferry_delay_notice",
-        ferry_sailing=sailing["id"],
-        code="FD-1",
-        cause="weather",
-        delay_minutes=45,
-        compensation_cents=20000,
-    )
-    _move(engine, "ferry_delay_notice", delay, "acknowledged", "settled")
     seed(
         "ferry_delay_notice",
         ferry_sailing=sailing["id"],
@@ -176,16 +126,8 @@ def test_ferry_sailing_position(engine: Engine, seed) -> None:
         delay_minutes=15,
         compensation_cents=7777,
     )
-    dues = seed(
-        "ferry_port_dues",
-        ferry_sailing=sailing["id"],
-        code="FPD-1",
-        dues_cents=50000,
-        rebate_cents=5000,
-    )
-    _move(engine, "ferry_port_dues", dues, "confirmed", "paid")
-    stored = seed("unaccompanied_trailer", ferry_sailing=sailing["id"], code="UT-1")
-    _move(engine, "unaccompanied_trailer", stored, "stored")
+    ferry_port_dues(engine, seed, ("confirmed", "paid"), sailing["id"], "FPD-1", 50000, 5000)
+    unaccompanied_trailer(engine, seed, ("stored",), sailing["id"], "UT-1")
     position = services_marine.ferry_sailing_position(engine, ACTOR, sailing["id"])
     assert position["deck_bookings"] == 3
     assert position["bookings_by_vehicle_type"] == {"truck": 1, "trailer": 1, "car": 1}
@@ -200,45 +142,15 @@ def test_ferry_sailing_position(engine: Engine, seed) -> None:
 
 
 def test_intermodal_journey_position(engine: Engine, seed) -> None:
-    journey = seed(
-        "intermodal_journey", reference="IJ-1", mode_sequence="rail-road", freight_cents=350000
+    journey = intermodal_journey(engine, seed, (), "IJ-1", "rail-road", 350000)
+    mode_transfer_event(
+        engine, seed, ("lifting", "transferred"), journey["id"], "MT-1", "rail", "road", 90, 12000
     )
-    transfer = seed(
-        "mode_transfer_event",
-        intermodal_journey=journey["id"],
-        code="MT-1",
-        from_mode="rail",
-        to_mode="road",
-        handling_minutes=90,
-        lift_cents=12000,
+    mode_transfer_event(
+        engine, seed, ("delayed",), journey["id"], "MT-2", "barge", "rail", 999, 8888
     )
-    _move(engine, "mode_transfer_event", transfer, "lifting", "transferred")
-    delayed = seed(
-        "mode_transfer_event",
-        intermodal_journey=journey["id"],
-        code="MT-2",
-        from_mode="barge",
-        to_mode="rail",
-        handling_minutes=999,
-        lift_cents=8888,
-    )
-    _move(engine, "mode_transfer_event", delayed, "delayed")
-    check = seed(
-        "intermodal_unit_check",
-        intermodal_journey=journey["id"],
-        code="UC-1",
-        check_type="damage",
-        defect_count=3,
-    )
-    _move(engine, "intermodal_unit_check", check, "failed")
-    passed = seed(
-        "intermodal_unit_check",
-        intermodal_journey=journey["id"],
-        code="UC-2",
-        check_type="seal",
-        defect_count=0,
-    )
-    _move(engine, "intermodal_unit_check", passed, "passed")
+    intermodal_unit_check(engine, seed, ("failed",), journey["id"], "UC-1", "damage", 3)
+    intermodal_unit_check(engine, seed, ("passed",), journey["id"], "UC-2", "seal", 0)
     seed(
         "terminal_dwell_record",
         intermodal_journey=journey["id"],
@@ -255,22 +167,10 @@ def test_intermodal_journey_position(engine: Engine, seed) -> None:
         free_hours=10,
         storage_cents=2000,
     )
-    capacity = seed(
-        "intermodal_capacity_reservation",
-        intermodal_journey=journey["id"],
-        code="IC-1",
-        slots_reserved=40,
-        slots_used=30,
+    intermodal_capacity_reservation(engine, seed, ("confirmed",), journey["id"], "IC-1", 40, 30)
+    intermodal_capacity_reservation(
+        engine, seed, ("confirmed", "used"), journey["id"], "IC-2", 10, 10
     )
-    _move(engine, "intermodal_capacity_reservation", capacity, "confirmed")
-    used = seed(
-        "intermodal_capacity_reservation",
-        intermodal_journey=journey["id"],
-        code="IC-2",
-        slots_reserved=10,
-        slots_used=10,
-    )
-    _move(engine, "intermodal_capacity_reservation", used, "confirmed", "used")
     seed(
         "modal_delay_claim",
         intermodal_journey=journey["id"],
@@ -279,24 +179,17 @@ def test_intermodal_journey_position(engine: Engine, seed) -> None:
         claimed_cents=25000,
         delay_hours=12,
     )
-    investigating = seed(
-        "modal_delay_claim",
-        intermodal_journey=journey["id"],
-        code="MC-2",
-        responsible_mode="terminal",
-        claimed_cents=5000,
-        delay_hours=3,
+    modal_delay_claim(engine, seed, ("investigating",), journey["id"], "MC-2", "terminal", 5000, 3)
+    modal_delay_claim(
+        engine,
+        seed,
+        ("investigating", "accepted", "paid"),
+        journey["id"],
+        "MC-3",
+        "road",
+        99999,
+        99,
     )
-    _move(engine, "modal_delay_claim", investigating, "investigating")
-    paid = seed(
-        "modal_delay_claim",
-        intermodal_journey=journey["id"],
-        code="MC-3",
-        responsible_mode="road",
-        claimed_cents=99999,
-        delay_hours=99,
-    )
-    _move(engine, "modal_delay_claim", paid, "investigating", "accepted", "paid")
     position = services_marine.intermodal_journey_position(engine, ACTOR, journey["id"])
     assert position["transfers"] == 2
     assert position["delayed_transfers"] == 1
@@ -313,61 +206,21 @@ def test_intermodal_journey_position(engine: Engine, seed) -> None:
 
 
 def test_agency_port_call_position(engine: Engine, seed) -> None:
-    call = seed(
-        "agency_port_call",
-        reference="AP-1",
-        vessel_name="Aurora",
-        port_name="Rotterdam",
-        agency_fee_cents=75000,
+    call = agency_port_call(engine, seed, (), "AP-1", "Aurora", "Rotterdam", 75000)
+    disbursement_account(
+        engine, seed, ("submitted", "approved"), call["id"], "DA-1", 200000, 215000
     )
-    account = seed(
-        "disbursement_account",
-        agency_port_call=call["id"],
-        code="DA-1",
-        estimated_cents=200000,
-        final_cents=215000,
+    disbursement_account(
+        engine, seed, ("submitted", "approved", "settled"), call["id"], "DA-2", 100000, 95000
     )
-    _move(engine, "disbursement_account", account, "submitted", "approved")
-    settled = seed(
-        "disbursement_account",
-        agency_port_call=call["id"],
-        code="DA-2",
-        estimated_cents=100000,
-        final_cents=95000,
+    disbursement_account(engine, seed, ("submitted", "queried"), call["id"], "DA-3", 111, 222)
+    advance_funding_request(
+        engine, seed, ("approved", "funded"), call["id"], "AF-1", 300000, 270000
     )
-    _move(engine, "disbursement_account", settled, "submitted", "approved", "settled")
-    queried = seed(
-        "disbursement_account",
-        agency_port_call=call["id"],
-        code="DA-3",
-        estimated_cents=111,
-        final_cents=222,
+    advance_funding_request(
+        engine, seed, ("approved", "funded", "reconciled"), call["id"], "AF-2", 50000, 50000
     )
-    _move(engine, "disbursement_account", queried, "submitted", "queried")
-    funding = seed(
-        "advance_funding_request",
-        agency_port_call=call["id"],
-        code="AF-1",
-        requested_cents=300000,
-        received_cents=270000,
-    )
-    _move(engine, "advance_funding_request", funding, "approved", "funded")
-    reconciled = seed(
-        "advance_funding_request",
-        agency_port_call=call["id"],
-        code="AF-2",
-        requested_cents=50000,
-        received_cents=50000,
-    )
-    _move(engine, "advance_funding_request", reconciled, "approved", "funded", "reconciled")
-    crew = seed(
-        "crew_change_order",
-        agency_port_call=call["id"],
-        code="CC-1",
-        joining_count=6,
-        leaving_count=4,
-    )
-    _move(engine, "crew_change_order", crew, "arranged", "completed")
+    crew_change_order(engine, seed, ("arranged", "completed"), call["id"], "CC-1", 6, 4)
     seed(
         "crew_change_order",
         agency_port_call=call["id"],
@@ -375,22 +228,12 @@ def test_agency_port_call_position(engine: Engine, seed) -> None:
         joining_count=99,
         leaving_count=99,
     )
-    husbandry = seed(
-        "husbandry_service",
-        agency_port_call=call["id"],
-        code="HS-1",
-        service_type="provisions",
-        cost_cents=18000,
+    husbandry_service(
+        engine, seed, ("delivered", "invoiced"), call["id"], "HS-1", "provisions", 18000
     )
-    _move(engine, "husbandry_service", husbandry, "delivered", "invoiced")
-    closed = seed(
-        "husbandry_service",
-        agency_port_call=call["id"],
-        code="HS-2",
-        service_type="repairs",
-        cost_cents=12000,
+    husbandry_service(
+        engine, seed, ("delivered", "invoiced", "closed"), call["id"], "HS-2", "repairs", 12000
     )
-    _move(engine, "husbandry_service", closed, "delivered", "invoiced", "closed")
     seed(
         "husbandry_service",
         agency_port_call=call["id"],
@@ -398,10 +241,7 @@ def test_agency_port_call_position(engine: Engine, seed) -> None:
         service_type="stores",
         cost_cents=7777,
     )
-    filing = seed(
-        "port_clearance_filing", agency_port_call=call["id"], code="PC-1", filing_type="health"
-    )
-    _move(engine, "port_clearance_filing", filing, "filed", "rejected")
+    port_clearance_filing(engine, seed, ("filed", "rejected"), call["id"], "PC-1", "health")
     position = services_marine.agency_port_call_position(engine, ACTOR, call["id"])
     assert position["queried_disbursements"] == 1
     assert position["disbursement_variance_cents"] == 10000
@@ -414,29 +254,11 @@ def test_agency_port_call_position(engine: Engine, seed) -> None:
 
 
 def test_bunker_delivery_position(engine: Engine, seed) -> None:
-    delivery = seed(
-        "bunker_delivery",
-        reference="BD-1",
-        fuel_grade="vlsfo",
-        quantity_tonnes=500,
-        total_cents=26000000,
+    delivery = bunker_delivery(engine, seed, (), "BD-1", "vlsfo", 500, 26000000)
+    bunker_quantity_survey(engine, seed, ("measured", "reported"), delivery["id"], "BQ-1", 495, 5)
+    bunker_quantity_survey(
+        engine, seed, ("measured", "reported", "disputed"), delivery["id"], "BQ-2", 480, 20
     )
-    survey = seed(
-        "bunker_quantity_survey",
-        bunker_delivery=delivery["id"],
-        code="BQ-1",
-        measured_tonnes=495,
-        variance_tonnes=5,
-    )
-    _move(engine, "bunker_quantity_survey", survey, "measured", "reported")
-    disputed = seed(
-        "bunker_quantity_survey",
-        bunker_delivery=delivery["id"],
-        code="BQ-2",
-        measured_tonnes=480,
-        variance_tonnes=20,
-    )
-    _move(engine, "bunker_quantity_survey", disputed, "measured", "reported", "disputed")
     seed("fuel_sample_record", bunker_delivery=delivery["id"], code="FS-1", sulphur_bp=450)
     seed("fuel_sample_record", bunker_delivery=delivery["id"], code="FS-2", sulphur_bp=480)
     seed(
@@ -446,38 +268,20 @@ def test_bunker_delivery_position(engine: Engine, seed) -> None:
         claim_type="off_spec",
         claimed_cents=40000,
     )
-    investigating = seed(
-        "fuel_quality_claim",
-        bunker_delivery=delivery["id"],
-        code="FQ-2",
-        claim_type="density",
-        claimed_cents=10000,
+    fuel_quality_claim(engine, seed, ("investigating",), delivery["id"], "FQ-2", "density", 10000)
+    fuel_quality_claim(
+        engine,
+        seed,
+        ("investigating", "accepted", "settled"),
+        delivery["id"],
+        "FQ-3",
+        "contamination",
+        99999,
     )
-    _move(engine, "fuel_quality_claim", investigating, "investigating")
-    settled = seed(
-        "fuel_quality_claim",
-        bunker_delivery=delivery["id"],
-        code="FQ-3",
-        claim_type="contamination",
-        claimed_cents=99999,
+    sludge_removal_order(engine, seed, ("scheduled", "removed"), delivery["id"], "SR-1", 12, 9000)
+    sludge_removal_order(
+        engine, seed, ("scheduled", "removed", "certified"), delivery["id"], "SR-2", 3, 2500
     )
-    _move(engine, "fuel_quality_claim", settled, "investigating", "accepted", "settled")
-    sludge = seed(
-        "sludge_removal_order",
-        bunker_delivery=delivery["id"],
-        code="SR-1",
-        sludge_tonnes=12,
-        cost_cents=9000,
-    )
-    _move(engine, "sludge_removal_order", sludge, "scheduled", "removed")
-    certified = seed(
-        "sludge_removal_order",
-        bunker_delivery=delivery["id"],
-        code="SR-2",
-        sludge_tonnes=3,
-        cost_cents=2500,
-    )
-    _move(engine, "sludge_removal_order", certified, "scheduled", "removed", "certified")
     position = services_marine.bunker_delivery_position(engine, ACTOR, delivery["id"])
     assert position["fuel_grade"] == "vlsfo"
     assert position["measured_tonnes"] == 495
@@ -493,61 +297,25 @@ def test_bunker_delivery_position(engine: Engine, seed) -> None:
 
 
 def test_salvage_case_position(engine: Engine, seed) -> None:
-    case = seed(
-        "salvage_case",
-        reference="SV-1",
-        casualty_kind="grounding",
-        salved_value_cents=10000000,
-        award_bp=1500,
+    case = salvage_case(engine, seed, (), "SV-1", "grounding", 10000000, 1500)
+    salvage_tug_deployment(engine, seed, ("sailing", "on_station"), case["id"], "TG-1", 120, 450000)
+    salvage_tug_deployment(engine, seed, ("sailing",), case["id"], "TG-2", 99, 999)
+    salvage_security(
+        engine, seed, ("posted", "verified"), case["id"], "SEC-1", "bank_guarantee", 2000000
     )
-    tug = seed(
-        "salvage_tug_deployment",
-        salvage_case=case["id"],
-        code="TG-1",
-        bollard_pull_tonnes=120,
-        day_rate_cents=450000,
+    salvage_security(engine, seed, ("posted",), case["id"], "SEC-2", "cash_deposit", 500000)
+    salvage_security(
+        engine,
+        seed,
+        ("posted", "verified", "forfeited"),
+        case["id"],
+        "SEC-3",
+        "club_letter",
+        111000,
     )
-    _move(engine, "salvage_tug_deployment", tug, "sailing", "on_station")
-    sailing = seed(
-        "salvage_tug_deployment",
-        salvage_case=case["id"],
-        code="TG-2",
-        bollard_pull_tonnes=99,
-        day_rate_cents=999,
+    salvage_award_assessment(
+        engine, seed, ("heard", "awarded"), case["id"], "SA-1", 1800000, 1350000
     )
-    _move(engine, "salvage_tug_deployment", sailing, "sailing")
-    security = seed(
-        "salvage_security",
-        salvage_case=case["id"],
-        reference="SEC-1",
-        security_kind="bank_guarantee",
-        amount_cents=2000000,
-    )
-    _move(engine, "salvage_security", security, "posted", "verified")
-    posted = seed(
-        "salvage_security",
-        salvage_case=case["id"],
-        reference="SEC-2",
-        security_kind="cash_deposit",
-        amount_cents=500000,
-    )
-    _move(engine, "salvage_security", posted, "posted")
-    forfeited = seed(
-        "salvage_security",
-        salvage_case=case["id"],
-        reference="SEC-3",
-        security_kind="club_letter",
-        amount_cents=111000,
-    )
-    _move(engine, "salvage_security", forfeited, "posted", "verified", "forfeited")
-    award = seed(
-        "salvage_award_assessment",
-        salvage_case=case["id"],
-        reference="SA-1",
-        claimed_cents=1800000,
-        awarded_cents=1350000,
-    )
-    _move(engine, "salvage_award_assessment", award, "heard", "awarded")
     seed(
         "salvage_award_assessment",
         salvage_case=case["id"],
@@ -555,38 +323,17 @@ def test_salvage_case_position(engine: Engine, seed) -> None:
         claimed_cents=999,
         awarded_cents=888,
     )
-    containment = seed(
-        "pollution_containment",
-        salvage_case=case["id"],
-        code="POL-1",
-        recovered_grams=4000000,
-        cost_cents=60000,
+    pollution_containment(engine, seed, ("booming",), case["id"], "POL-1", 4000000, 60000)
+    pollution_containment(
+        engine, seed, ("booming", "skimming"), case["id"], "POL-2", 1000000, 40000
     )
-    _move(engine, "pollution_containment", containment, "booming")
-    skimming = seed(
-        "pollution_containment",
-        salvage_case=case["id"],
-        code="POL-2",
-        recovered_grams=1000000,
-        cost_cents=40000,
+    pollution_containment(
+        engine, seed, ("booming", "skimming", "stood_down"), case["id"], "POL-3", 999, 999
     )
-    _move(engine, "pollution_containment", skimming, "booming", "skimming")
-    stood_down = seed(
-        "pollution_containment",
-        salvage_case=case["id"],
-        code="POL-3",
-        recovered_grams=999,
-        cost_cents=999,
+    casualty_cargo_discharge(engine, seed, ("stripping", "ashore"), case["id"], "CD-1", 240)
+    casualty_cargo_discharge(
+        engine, seed, ("stripping", "ashore", "cleared"), case["id"], "CD-2", 60
     )
-    _move(engine, "pollution_containment", stood_down, "booming", "skimming", "stood_down")
-    discharge = seed(
-        "casualty_cargo_discharge", salvage_case=case["id"], code="CD-1", packages_count=240
-    )
-    _move(engine, "casualty_cargo_discharge", discharge, "stripping", "ashore")
-    cleared = seed(
-        "casualty_cargo_discharge", salvage_case=case["id"], code="CD-2", packages_count=60
-    )
-    _move(engine, "casualty_cargo_discharge", cleared, "stripping", "ashore", "cleared")
     seed("casualty_cargo_discharge", salvage_case=case["id"], code="CD-3", packages_count=999)
     position = services_marine.salvage_case_position(engine, ACTOR, case["id"])
     assert position["implied_award_cents"] == 1500000
