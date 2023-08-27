@@ -14,6 +14,7 @@ from manifestline import (
     analytics,
     analytics_lanes,
     analytics_marine,
+    analytics_marine2,
     analytics_practice,
     backup,
     calculators,
@@ -198,6 +199,17 @@ def build_parser() -> argparse.ArgumentParser:
         "agency-port-call-position",
         "bunker-delivery-position",
         "salvage-case-position",
+        "offshore-supply-run-position",
+        "towage-job-position",
+        "pilotage-assignment-position",
+        "empty-repositioning-plan-position",
+        "pallet-pool-account-position",
+        "hazmat-consignment-position",
+        "transit-declaration-position",
+        "ftz-admission-position",
+        "ballast-water-plan-position",
+        "crew-change-request-position",
+        "defence-consignment-position",
     ):
         item = service_sub.add_parser(name)
         item.add_argument("id")
@@ -391,6 +403,17 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
             "ship-agency-health": analytics_marine.ship_agency_health,
             "bunkering-health": analytics_marine.bunkering_health,
             "marine-salvage-health": analytics_marine.marine_salvage_health,
+            "offshore-supply-health": analytics_marine2.offshore_supply_health,
+            "towage-health": analytics_marine2.towage_health,
+            "pilotage-health": analytics_marine2.pilotage_health,
+            "empty-repositioning-health": analytics_marine2.empty_repositioning_health,
+            "pallet-pooling-health": analytics_marine2.pallet_pooling_health,
+            "dangerous-goods-health": analytics_marine2.dangerous_goods_health,
+            "customs-transit-health": analytics_marine2.customs_transit_health,
+            "free-trade-zone-health": analytics_marine2.free_trade_zone_health,
+            "ballast-water-health": analytics_marine2.ballast_water_health,
+            "crew-change-health": analytics_marine2.crew_change_health,
+            "defence-freight-health": analytics_marine2.defence_freight_health,
         }
         payload = funcs[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
