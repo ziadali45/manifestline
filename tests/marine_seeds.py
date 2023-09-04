@@ -637,3 +637,684 @@ def vehicle_deck_booking(
     for state in states:
         engine.transition(ACTOR, "vehicle_deck_booking", row["id"], state)
     return row
+
+
+def ballast_discharge_log(engine, seed, states, ballast_water_plan=None, volume_cbm=None):
+    """Seed a ballast discharge log row and apply ``states``."""
+    fields = {"ballast_water_plan": ballast_water_plan, "volume_cbm": volume_cbm}
+    row = seed("ballast_discharge_log", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ballast_discharge_log", row["id"], state)
+    return row
+
+
+def ballast_sampling_record(engine, seed, states, ballast_water_plan=None, organisms_per_cbm=None):
+    """Seed a ballast sampling record row and apply ``states``."""
+    fields = {"ballast_water_plan": ballast_water_plan, "organisms_per_cbm": organisms_per_cbm}
+    row = seed("ballast_sampling_record", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ballast_sampling_record", row["id"], state)
+    return row
+
+
+def ballast_tank_inspection(
+    engine, seed, states, ballast_water_plan=None, coating_condition=None, defect_count=None
+):
+    """Seed a ballast tank inspection row and apply ``states``."""
+    fields = {
+        "ballast_water_plan": ballast_water_plan,
+        "coating_condition": coating_condition,
+        "defect_count": defect_count,
+    }
+    row = seed("ballast_tank_inspection", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ballast_tank_inspection", row["id"], state)
+    return row
+
+
+def ballast_treatment_run(
+    engine,
+    seed,
+    states,
+    ballast_water_plan=None,
+    system_type=None,
+    volume_cbm=None,
+    treatment_cents=None,
+):
+    """Seed a ballast treatment run row and apply ``states``."""
+    fields = {
+        "ballast_water_plan": ballast_water_plan,
+        "system_type": system_type,
+        "volume_cbm": volume_cbm,
+        "treatment_cents": treatment_cents,
+    }
+    row = seed("ballast_treatment_run", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ballast_treatment_run", row["id"], state)
+    return row
+
+
+def ballast_water_plan(engine, seed, states, reference=None, method=None, capacity_cbm=None):
+    """Seed a ballast water plan row and apply ``states``."""
+    fields = {"reference": reference, "method": method, "capacity_cbm": capacity_cbm}
+    row = seed("ballast_water_plan", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ballast_water_plan", row["id"], state)
+    return row
+
+
+def container(engine, seed, states, number=None, equipment_type=None):
+    """Seed a container row and apply ``states``."""
+    fields = {"number": number, "equipment_type": equipment_type}
+    row = seed("container", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "container", row["id"], state)
+    return row
+
+
+def container_deficit_forecast(
+    engine, seed, states, empty_repositioning_plan=None, deficit_count=None
+):
+    """Seed a container deficit forecast row and apply ``states``."""
+    fields = {"empty_repositioning_plan": empty_repositioning_plan, "deficit_count": deficit_count}
+    row = seed("container_deficit_forecast", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "container_deficit_forecast", row["id"], state)
+    return row
+
+
+def crew_change_request(
+    engine, seed, states, reference=None, port_name=None, joining_count=None, leaving_count=None
+):
+    """Seed a crew change request row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "port_name": port_name,
+        "joining_count": joining_count,
+        "leaving_count": leaving_count,
+    }
+    row = seed("crew_change_request", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "crew_change_request", row["id"], state)
+    return row
+
+
+def crew_medical_certificate(engine, seed, states, crew_change_request=None):
+    """Seed a crew medical certificate row and apply ``states``."""
+    fields = {"crew_change_request": crew_change_request}
+    row = seed("crew_medical_certificate", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "crew_medical_certificate", row["id"], state)
+    return row
+
+
+def crew_sign_off_record(engine, seed, states, crew_change_request=None, balance_cents=None):
+    """Seed a crew sign off record row and apply ``states``."""
+    fields = {"crew_change_request": crew_change_request, "balance_cents": balance_cents}
+    row = seed("crew_sign_off_record", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "crew_sign_off_record", row["id"], state)
+    return row
+
+
+def crew_travel_order(
+    engine, seed, states, crew_change_request=None, mode=None, passenger_count=None, fare_cents=None
+):
+    """Seed a crew travel order row and apply ``states``."""
+    fields = {
+        "crew_change_request": crew_change_request,
+        "mode": mode,
+        "passenger_count": passenger_count,
+        "fare_cents": fare_cents,
+    }
+    row = seed("crew_travel_order", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "crew_travel_order", row["id"], state)
+    return row
+
+
+def crew_visa_application(engine, seed, states, crew_change_request=None, visa_type=None):
+    """Seed a crew visa application row and apply ``states``."""
+    fields = {"crew_change_request": crew_change_request, "visa_type": visa_type}
+    row = seed("crew_visa_application", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "crew_visa_application", row["id"], state)
+    return row
+
+
+def defence_consignment(
+    engine,
+    seed,
+    states,
+    reference=None,
+    cargo_category=None,
+    classification=None,
+    unit_count=None,
+    freight_cents=None,
+):
+    """Seed a defence consignment row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "cargo_category": cargo_category,
+        "classification": classification,
+        "unit_count": unit_count,
+        "freight_cents": freight_cents,
+    }
+    row = seed("defence_consignment", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_consignment", row["id"], state)
+    return row
+
+
+def defence_delivery_receipt(
+    engine, seed, states, defence_consignment=None, received_units=None, shortage_units=None
+):
+    """Seed a defence delivery receipt row and apply ``states``."""
+    fields = {
+        "defence_consignment": defence_consignment,
+        "received_units": received_units,
+        "shortage_units": shortage_units,
+    }
+    row = seed("defence_delivery_receipt", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_delivery_receipt", row["id"], state)
+    return row
+
+
+def defence_escort_plan(
+    engine, seed, states, defence_consignment=None, escort_level=None, personnel_count=None
+):
+    """Seed a defence escort plan row and apply ``states``."""
+    fields = {
+        "defence_consignment": defence_consignment,
+        "escort_level": escort_level,
+        "personnel_count": personnel_count,
+    }
+    row = seed("defence_escort_plan", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_escort_plan", row["id"], state)
+    return row
+
+
+def defence_movement_order(engine, seed, states, defence_consignment=None, convoy_vehicles=None):
+    """Seed a defence movement order row and apply ``states``."""
+    fields = {"defence_consignment": defence_consignment, "convoy_vehicles": convoy_vehicles}
+    row = seed("defence_movement_order", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_movement_order", row["id"], state)
+    return row
+
+
+def defence_packing_inspection(
+    engine, seed, states, defence_consignment=None, standard=None, defect_count=None
+):
+    """Seed a defence packing inspection row and apply ``states``."""
+    fields = {
+        "defence_consignment": defence_consignment,
+        "standard": standard,
+        "defect_count": defect_count,
+    }
+    row = seed("defence_packing_inspection", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_packing_inspection", row["id"], state)
+    return row
+
+
+def defence_route_clearance(engine, seed, states, defence_consignment=None, route_kilometres=None):
+    """Seed a defence route clearance row and apply ``states``."""
+    fields = {"defence_consignment": defence_consignment, "route_kilometres": route_kilometres}
+    row = seed("defence_route_clearance", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "defence_route_clearance", row["id"], state)
+    return row
+
+
+def dg_acceptance_check(engine, seed, states, hazmat_consignment=None, discrepancy_count=None):
+    """Seed a dg acceptance check row and apply ``states``."""
+    fields = {"hazmat_consignment": hazmat_consignment, "discrepancy_count": discrepancy_count}
+    row = seed("dg_acceptance_check", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "dg_acceptance_check", row["id"], state)
+    return row
+
+
+def dg_emergency_response(
+    engine, seed, states, hazmat_consignment=None, incident_type=None, cleanup_cents=None
+):
+    """Seed a dg emergency response row and apply ``states``."""
+    fields = {
+        "hazmat_consignment": hazmat_consignment,
+        "incident_type": incident_type,
+        "cleanup_cents": cleanup_cents,
+    }
+    row = seed("dg_emergency_response", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "dg_emergency_response", row["id"], state)
+    return row
+
+
+def empty_container_move(
+    engine,
+    seed,
+    states,
+    empty_repositioning_plan=None,
+    container=None,
+    equipment_kind=None,
+    haulage_cents=None,
+):
+    """Seed a empty container move row and apply ``states``."""
+    fields = {
+        "empty_repositioning_plan": empty_repositioning_plan,
+        "container": container,
+        "equipment_kind": equipment_kind,
+        "haulage_cents": haulage_cents,
+    }
+    row = seed("empty_container_move", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "empty_container_move", row["id"], state)
+    return row
+
+
+def empty_repositioning_plan(
+    engine, seed, states, reference=None, container_count=None, reposition_cents=None
+):
+    """Seed a empty repositioning plan row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "container_count": container_count,
+        "reposition_cents": reposition_cents,
+    }
+    row = seed("empty_repositioning_plan", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "empty_repositioning_plan", row["id"], state)
+    return row
+
+
+def ftz_admission(
+    engine,
+    seed,
+    states,
+    reference=None,
+    zone_name=None,
+    package_count=None,
+    customs_value_cents=None,
+):
+    """Seed a ftz admission row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "zone_name": zone_name,
+        "package_count": package_count,
+        "customs_value_cents": customs_value_cents,
+    }
+    row = seed("ftz_admission", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ftz_admission", row["id"], state)
+    return row
+
+
+def ftz_inventory_count(engine, seed, states, ftz_admission=None, variance_packages=None):
+    """Seed a ftz inventory count row and apply ``states``."""
+    fields = {"ftz_admission": ftz_admission, "variance_packages": variance_packages}
+    row = seed("ftz_inventory_count", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ftz_inventory_count", row["id"], state)
+    return row
+
+
+def ftz_operator_licence(engine, seed, states, ftz_admission=None, expires_on=None):
+    """Seed a ftz operator licence row and apply ``states``."""
+    fields = {"ftz_admission": ftz_admission, "expires_on": expires_on}
+    row = seed("ftz_operator_licence", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ftz_operator_licence", row["id"], state)
+    return row
+
+
+def ftz_withdrawal_order(
+    engine, seed, states, ftz_admission=None, destination=None, package_count=None, duty_cents=None
+):
+    """Seed a ftz withdrawal order row and apply ``states``."""
+    fields = {
+        "ftz_admission": ftz_admission,
+        "destination": destination,
+        "package_count": package_count,
+        "duty_cents": duty_cents,
+    }
+    row = seed("ftz_withdrawal_order", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "ftz_withdrawal_order", row["id"], state)
+    return row
+
+
+def hazmat_consignment(
+    engine,
+    seed,
+    states,
+    reference=None,
+    hazard_class=None,
+    un_number=None,
+    net_mass_grams=None,
+    freight_cents=None,
+):
+    """Seed a hazmat consignment row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "hazard_class": hazard_class,
+        "un_number": un_number,
+        "net_mass_grams": net_mass_grams,
+        "freight_cents": freight_cents,
+    }
+    row = seed("hazmat_consignment", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "hazmat_consignment", row["id"], state)
+    return row
+
+
+def hazmat_package_check(
+    engine,
+    seed,
+    states,
+    hazmat_consignment=None,
+    package_type=None,
+    package_count=None,
+    defect_count=None,
+):
+    """Seed a hazmat package check row and apply ``states``."""
+    fields = {
+        "hazmat_consignment": hazmat_consignment,
+        "package_type": package_type,
+        "package_count": package_count,
+        "defect_count": defect_count,
+    }
+    row = seed("hazmat_package_check", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "hazmat_package_check", row["id"], state)
+    return row
+
+
+def offshore_crew_transfer(
+    engine, seed, states, offshore_supply_run=None, passenger_count=None, transfer_kind=None
+):
+    """Seed a offshore crew transfer row and apply ``states``."""
+    fields = {
+        "offshore_supply_run": offshore_supply_run,
+        "passenger_count": passenger_count,
+        "transfer_kind": transfer_kind,
+    }
+    row = seed("offshore_crew_transfer", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "offshore_crew_transfer", row["id"], state)
+    return row
+
+
+def offshore_supply_run(
+    engine, seed, states, reference=None, platform_name=None, charter_cents=None
+):
+    """Seed a offshore supply run row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "platform_name": platform_name,
+        "charter_cents": charter_cents,
+    }
+    row = seed("offshore_supply_run", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "offshore_supply_run", row["id"], state)
+    return row
+
+
+def pallet_hire_invoice_line(
+    engine,
+    seed,
+    states,
+    pallet_pool_account=None,
+    pallet_count=None,
+    hire_days=None,
+    amount_cents=None,
+):
+    """Seed a pallet hire invoice line row and apply ``states``."""
+    fields = {
+        "pallet_pool_account": pallet_pool_account,
+        "pallet_count": pallet_count,
+        "hire_days": hire_days,
+        "amount_cents": amount_cents,
+    }
+    row = seed("pallet_hire_invoice_line", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pallet_hire_invoice_line", row["id"], state)
+    return row
+
+
+def pallet_issue(engine, seed, states, pallet_pool_account=None, issued_count=None):
+    """Seed a pallet issue row and apply ``states``."""
+    fields = {"pallet_pool_account": pallet_pool_account, "issued_count": issued_count}
+    row = seed("pallet_issue", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pallet_issue", row["id"], state)
+    return row
+
+
+def pallet_loss_claim(
+    engine, seed, states, pallet_pool_account=None, lost_count=None, claim_cents=None
+):
+    """Seed a pallet loss claim row and apply ``states``."""
+    fields = {
+        "pallet_pool_account": pallet_pool_account,
+        "lost_count": lost_count,
+        "claim_cents": claim_cents,
+    }
+    row = seed("pallet_loss_claim", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pallet_loss_claim", row["id"], state)
+    return row
+
+
+def pallet_pool_account(engine, seed, states, reference=None, pallet_kind=None, balance_count=None):
+    """Seed a pallet pool account row and apply ``states``."""
+    fields = {"reference": reference, "pallet_kind": pallet_kind, "balance_count": balance_count}
+    row = seed("pallet_pool_account", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pallet_pool_account", row["id"], state)
+    return row
+
+
+def pallet_return(engine, seed, states, pallet_pool_account=None, returned_count=None):
+    """Seed a pallet return row and apply ``states``."""
+    fields = {"pallet_pool_account": pallet_pool_account, "returned_count": returned_count}
+    row = seed("pallet_return", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pallet_return", row["id"], state)
+    return row
+
+
+def pilot_boarding(engine, seed, states, pilotage_assignment=None):
+    """Seed a pilot boarding row and apply ``states``."""
+    fields = {"pilotage_assignment": pilotage_assignment}
+    row = seed("pilot_boarding", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pilot_boarding", row["id"], state)
+    return row
+
+
+def pilot_incident_report(
+    engine, seed, states, pilotage_assignment=None, incident_kind=None, damage_cents=None
+):
+    """Seed a pilot incident report row and apply ``states``."""
+    fields = {
+        "pilotage_assignment": pilotage_assignment,
+        "incident_kind": incident_kind,
+        "damage_cents": damage_cents,
+    }
+    row = seed("pilot_incident_report", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pilot_incident_report", row["id"], state)
+    return row
+
+
+def pilotage_assignment(engine, seed, states, reference=None, port_name=None, pilotage_cents=None):
+    """Seed a pilotage assignment row and apply ``states``."""
+    fields = {"reference": reference, "port_name": port_name, "pilotage_cents": pilotage_cents}
+    row = seed("pilotage_assignment", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pilotage_assignment", row["id"], state)
+    return row
+
+
+def pilotage_delay(engine, seed, states, pilotage_assignment=None, delay_minutes=None, cause=None):
+    """Seed a pilotage delay row and apply ``states``."""
+    fields = {
+        "pilotage_assignment": pilotage_assignment,
+        "delay_minutes": delay_minutes,
+        "cause": cause,
+    }
+    row = seed("pilotage_delay", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "pilotage_delay", row["id"], state)
+    return row
+
+
+def platform_cargo_item(
+    engine, seed, states, offshore_supply_run=None, weight_grams=None, value_cents=None
+):
+    """Seed a platform cargo item row and apply ``states``."""
+    fields = {
+        "offshore_supply_run": offshore_supply_run,
+        "weight_grams": weight_grams,
+        "value_cents": value_cents,
+    }
+    row = seed("platform_cargo_item", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "platform_cargo_item", row["id"], state)
+    return row
+
+
+def platform_standby_charge(
+    engine, seed, states, offshore_supply_run=None, standby_hours=None, amount_cents=None
+):
+    """Seed a platform standby charge row and apply ``states``."""
+    fields = {
+        "offshore_supply_run": offshore_supply_run,
+        "standby_hours": standby_hours,
+        "amount_cents": amount_cents,
+    }
+    row = seed("platform_standby_charge", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "platform_standby_charge", row["id"], state)
+    return row
+
+
+def repositioning_vessel_slot(engine, seed, states, empty_repositioning_plan=None, slot_count=None):
+    """Seed a repositioning vessel slot row and apply ``states``."""
+    fields = {"empty_repositioning_plan": empty_repositioning_plan, "slot_count": slot_count}
+    row = seed("repositioning_vessel_slot", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "repositioning_vessel_slot", row["id"], state)
+    return row
+
+
+def towage_delay(engine, seed, states, towage_job=None, delay_minutes=None, cause=None):
+    """Seed a towage delay row and apply ``states``."""
+    fields = {"towage_job": towage_job, "delay_minutes": delay_minutes, "cause": cause}
+    row = seed("towage_delay", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "towage_delay", row["id"], state)
+    return row
+
+
+def towage_invoice_line(engine, seed, states, towage_job=None, amount_cents=None, due_on=None):
+    """Seed a towage invoice line row and apply ``states``."""
+    fields = {"towage_job": towage_job, "amount_cents": amount_cents, "due_on": due_on}
+    row = seed("towage_invoice_line", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "towage_invoice_line", row["id"], state)
+    return row
+
+
+def towage_job(engine, seed, states, reference=None, tow_kind=None, bollard_pull_tonnes=None):
+    """Seed a towage job row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "tow_kind": tow_kind,
+        "bollard_pull_tonnes": bollard_pull_tonnes,
+    }
+    row = seed("towage_job", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "towage_job", row["id"], state)
+    return row
+
+
+def transit_debt_notice(
+    engine, seed, states, transit_declaration=None, duty_cents=None, interest_cents=None
+):
+    """Seed a transit debt notice row and apply ``states``."""
+    fields = {
+        "transit_declaration": transit_declaration,
+        "duty_cents": duty_cents,
+        "interest_cents": interest_cents,
+    }
+    row = seed("transit_debt_notice", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "transit_debt_notice", row["id"], state)
+    return row
+
+
+def transit_declaration(
+    engine, seed, states, reference=None, procedure=None, duty_at_risk_cents=None
+):
+    """Seed a transit declaration row and apply ``states``."""
+    fields = {
+        "reference": reference,
+        "procedure": procedure,
+        "duty_at_risk_cents": duty_at_risk_cents,
+    }
+    row = seed("transit_declaration", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "transit_declaration", row["id"], state)
+    return row
+
+
+def transit_discharge_record(
+    engine, seed, states, transit_declaration=None, package_count=None, shortage_count=None
+):
+    """Seed a transit discharge record row and apply ``states``."""
+    fields = {
+        "transit_declaration": transit_declaration,
+        "package_count": package_count,
+        "shortage_count": shortage_count,
+    }
+    row = seed("transit_discharge_record", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "transit_discharge_record", row["id"], state)
+    return row
+
+
+def transit_guarantee(engine, seed, states, transit_declaration=None, ceiling_cents=None):
+    """Seed a transit guarantee row and apply ``states``."""
+    fields = {"transit_declaration": transit_declaration, "ceiling_cents": ceiling_cents}
+    row = seed("transit_guarantee", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "transit_guarantee", row["id"], state)
+    return row
+
+
+def transit_route_deviation(
+    engine, seed, states, transit_declaration=None, deviation_type=None, fine_cents=None
+):
+    """Seed a transit route deviation row and apply ``states``."""
+    fields = {
+        "transit_declaration": transit_declaration,
+        "deviation_type": deviation_type,
+        "fine_cents": fine_cents,
+    }
+    row = seed("transit_route_deviation", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "transit_route_deviation", row["id"], state)
+    return row
+
+
+def tug_dispatch(engine, seed, states, towage_job=None):
+    """Seed a tug dispatch row and apply ``states``."""
+    fields = {"towage_job": towage_job}
+    row = seed("tug_dispatch", **{k: v for k, v in fields.items() if v is not None})
+    for state in states:
+        engine.transition(ACTOR, "tug_dispatch", row["id"], state)
+    return row
