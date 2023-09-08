@@ -42,10 +42,10 @@ options:
 
 ```text
 usage: manifestline analytics [-h]
-                              {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio,pharma-lane-health,tank-fleet-health,bonded-duty-exposure,feeder-network-load}
+                              {audit-recovery-by-scope,ballast-water-health,bonded-duty-exposure,bunkering-health,carrier-scorecard,client-profitability,credit-hold-exposure,crew-change-health,customs-transit-health,dangerous-goods-health,defence-freight-health,empty-repositioning-health,feeder-network-load,ferry-network-health,free-trade-zone-health,inland-waterway-health,intermodal-network-health,lane-performance,lease-portfolio,marine-salvage-health,modal-mix,offshore-supply-health,onboarding-funnel,pallet-pooling-health,pharma-lane-health,pilotage-health,quote-win-rate,ship-agency-health,short-sea-network-health,tank-fleet-health,towage-health}
 
 positional arguments:
-  {lane-performance,client-profitability,carrier-scorecard,quote-win-rate,modal-mix,audit-recovery-by-scope,onboarding-funnel,credit-hold-exposure,lease-portfolio,pharma-lane-health,tank-fleet-health,bonded-duty-exposure,feeder-network-load}
+  {audit-recovery-by-scope,ballast-water-health,bonded-duty-exposure,bunkering-health,carrier-scorecard,client-profitability,credit-hold-exposure,crew-change-health,customs-transit-health,dangerous-goods-health,defence-freight-health,empty-repositioning-health,feeder-network-load,ferry-network-health,free-trade-zone-health,inland-waterway-health,intermodal-network-health,lane-performance,lease-portfolio,marine-salvage-health,modal-mix,offshore-supply-health,onboarding-funnel,pallet-pooling-health,pharma-lane-health,pilotage-health,quote-win-rate,ship-agency-health,short-sea-network-health,tank-fleet-health,towage-health}
 
 options:
   -h, --help            show this help message and exit

@@ -64,6 +64,41 @@ def _parse_sets(entity_name: str, sets: list[str]) -> dict[str, Any]:
     return payload
 
 
+ANALYTICS = {
+    "lane-performance": analytics.lane_performance,
+    "client-profitability": analytics.client_profitability,
+    "carrier-scorecard": analytics.carrier_scorecard,
+    "quote-win-rate": analytics.quote_win_rate,
+    "modal-mix": analytics_practice.modal_mix,
+    "audit-recovery-by-scope": analytics_practice.audit_recovery_by_scope,
+    "onboarding-funnel": analytics_practice.onboarding_funnel,
+    "credit-hold-exposure": analytics_practice.credit_hold_exposure,
+    "lease-portfolio": analytics_practice.lease_portfolio,
+    "pharma-lane-health": analytics_lanes.pharma_lane_health,
+    "tank-fleet-health": analytics_lanes.tank_fleet_health,
+    "bonded-duty-exposure": analytics_lanes.bonded_duty_exposure,
+    "feeder-network-load": analytics_lanes.feeder_network_load,
+    "inland-waterway-health": analytics_marine.inland_waterway_health,
+    "short-sea-network-health": analytics_marine.short_sea_network_health,
+    "ferry-network-health": analytics_marine.ferry_network_health,
+    "intermodal-network-health": analytics_marine.intermodal_network_health,
+    "ship-agency-health": analytics_marine.ship_agency_health,
+    "bunkering-health": analytics_marine.bunkering_health,
+    "marine-salvage-health": analytics_marine.marine_salvage_health,
+    "offshore-supply-health": analytics_marine2.offshore_supply_health,
+    "towage-health": analytics_marine2.towage_health,
+    "pilotage-health": analytics_marine2.pilotage_health,
+    "empty-repositioning-health": analytics_marine2.empty_repositioning_health,
+    "pallet-pooling-health": analytics_marine2.pallet_pooling_health,
+    "dangerous-goods-health": analytics_marine2.dangerous_goods_health,
+    "customs-transit-health": analytics_marine2.customs_transit_health,
+    "free-trade-zone-health": analytics_marine2.free_trade_zone_health,
+    "ballast-water-health": analytics_marine2.ballast_water_health,
+    "crew-change-health": analytics_marine2.crew_change_health,
+    "defence-freight-health": analytics_marine2.defence_freight_health,
+}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="manifestline",
@@ -245,24 +280,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("query")
     search_cmd.add_argument("--limit", type=int, default=20)
     analytics_cmd = sub.add_parser("analytics", help="freight analytics")
-    analytics_cmd.add_argument(
-        "name",
-        choices=[
-            "lane-performance",
-            "client-profitability",
-            "carrier-scorecard",
-            "quote-win-rate",
-            "modal-mix",
-            "audit-recovery-by-scope",
-            "onboarding-funnel",
-            "credit-hold-exposure",
-            "lease-portfolio",
-            "pharma-lane-health",
-            "tank-fleet-health",
-            "bonded-duty-exposure",
-            "feeder-network-load",
-        ],
-    )
+    analytics_cmd.add_argument("name", choices=sorted(ANALYTICS))
     audit = sub.add_parser("audit", help="audit trail")
     audit.add_argument("--limit", type=int, default=100)
     return parser
@@ -382,40 +400,7 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
         _emit(args, payload, render_json(payload))
         return 0 if payload["total"] else 1
     if command == "analytics":
-        funcs = {
-            "lane-performance": analytics.lane_performance,
-            "client-profitability": analytics.client_profitability,
-            "carrier-scorecard": analytics.carrier_scorecard,
-            "quote-win-rate": analytics.quote_win_rate,
-            "modal-mix": analytics_practice.modal_mix,
-            "audit-recovery-by-scope": analytics_practice.audit_recovery_by_scope,
-            "onboarding-funnel": analytics_practice.onboarding_funnel,
-            "credit-hold-exposure": analytics_practice.credit_hold_exposure,
-            "lease-portfolio": analytics_practice.lease_portfolio,
-            "pharma-lane-health": analytics_lanes.pharma_lane_health,
-            "tank-fleet-health": analytics_lanes.tank_fleet_health,
-            "bonded-duty-exposure": analytics_lanes.bonded_duty_exposure,
-            "feeder-network-load": analytics_lanes.feeder_network_load,
-            "inland-waterway-health": analytics_marine.inland_waterway_health,
-            "short-sea-network-health": analytics_marine.short_sea_network_health,
-            "ferry-network-health": analytics_marine.ferry_network_health,
-            "intermodal-network-health": analytics_marine.intermodal_network_health,
-            "ship-agency-health": analytics_marine.ship_agency_health,
-            "bunkering-health": analytics_marine.bunkering_health,
-            "marine-salvage-health": analytics_marine.marine_salvage_health,
-            "offshore-supply-health": analytics_marine2.offshore_supply_health,
-            "towage-health": analytics_marine2.towage_health,
-            "pilotage-health": analytics_marine2.pilotage_health,
-            "empty-repositioning-health": analytics_marine2.empty_repositioning_health,
-            "pallet-pooling-health": analytics_marine2.pallet_pooling_health,
-            "dangerous-goods-health": analytics_marine2.dangerous_goods_health,
-            "customs-transit-health": analytics_marine2.customs_transit_health,
-            "free-trade-zone-health": analytics_marine2.free_trade_zone_health,
-            "ballast-water-health": analytics_marine2.ballast_water_health,
-            "crew-change-health": analytics_marine2.crew_change_health,
-            "defence-freight-health": analytics_marine2.defence_freight_health,
-        }
-        payload = funcs[args.name](engine, actor)
+        payload = ANALYTICS[args.name](engine, actor)
         _emit(args, payload, render_json(payload))
         return 0
     if command == "audit":
