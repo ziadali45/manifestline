@@ -12,33 +12,11 @@ from manifestline.engine import Engine
 from manifestline.errors import DomainError
 
 SPECS = (
-    (
-        "state",
-        "alarms-escalated",
-        "reefer_alarm",
-        ("escalated",),
-        "{severity} alarm escalated",
-        ("severity",),
-    ),
-    (
-        "stale",
-        "licences-expired",
-        "export_licence",
-        ("granted",),
-        "valid_to",
-        "licence {number} expired {valid_to} still granted",
-        ("number",),
-        0,
-    ),
-    (
-        "missing_ref",
-        "bookings-without-shipment",
-        "booking",
-        ("confirmed",),
-        "shipment",
-        "booking",
-        "confirmed booking has no shipment",
-    ),
+    "alarms-escalated=state:reefer_alarm(escalated):{severity} alarm escalated",
+    "licences-expired=stale:export_licence(granted)@valid_to+0:"
+    "licence {number} expired {valid_to} still granted",
+    "bookings-without-shipment=missing_ref:booking(confirmed)>shipment.booking:"
+    "confirmed booking has no shipment",
 )
 TODAY = date(2027, 6, 1)
 
@@ -65,6 +43,6 @@ def test_check_specs_exact(engine: Engine) -> None:
 
 def test_check_registry_refuses_bad_specs() -> None:
     with pytest.raises(DomainError):
-        check_registry((("nope", "x"),))
+        check_registry(("nope=x:y(z):detail",))
     with pytest.raises(DomainError):
         check_registry((SPECS[0], SPECS[0]))
