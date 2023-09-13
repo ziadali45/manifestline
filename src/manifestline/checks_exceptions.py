@@ -10,23 +10,11 @@ from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
 SPECS = (
-    (
-        "state",
-        "containers-awaiting-return",
-        "container",
-        ("discharged",),
-        "container {number} discharged, not returned",
-        ("number",),
-    ),
-    ("state", "milestones-missed", "milestone", ("missed",), "{kind} milestone missed", ("kind",)),
-    (
-        "state",
-        "declarations-unreleased",
-        "customs_declaration",
-        ("accepted",),
-        "declaration {reference} accepted, not released",
-        ("reference",),
-    ),
+    "containers-awaiting-return=state:container(discharged):"
+    "container {number} discharged, not returned",
+    "milestones-missed=state:milestone(missed):{kind} milestone missed",
+    "declarations-unreleased=state:customs_declaration(accepted):"
+    "declaration {reference} accepted, not released",
 )
 
 
