@@ -1,51 +1,15 @@
 """End-to-end CLI scenarios: offshore, towage, pilotage and allied positions."""
 
-import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
-from conftest import cli_create_args
-from manifestline.cli import main
-
-Capsys = pytest.CaptureFixture[str]
+from cli_marine_helpers import Capsys, _analytics, _move, _position, _seed
 
 
 @pytest.fixture()
 def db(tmp_path: Path) -> str:
     return str(tmp_path / "marine3.db")
-
-
-def run(db: str, *args: str) -> int:
-    return main(["--db", db, *args])
-
-
-def _json(capsys: Capsys) -> Any:
-    return json.loads(capsys.readouterr().out)
-
-
-def _seed(db: str, capsys: Capsys, entity: str, spec: str) -> dict[str, Any]:
-    """Create from a pipe-separated field=value spec (values may hold spaces)."""
-    fields = dict(pair.split("=", 1) for pair in spec.split("|"))
-    assert run(db, "--json", *cli_create_args(entity, **fields)) == 0, entity
-    return _json(capsys)
-
-
-def _move(db: str, capsys: Capsys, entity: str, record_id: str, *targets: str) -> None:
-    for target in targets:
-        assert run(db, "--json", "entity", "transition", entity, record_id, target) == 0
-        assert _json(capsys)["state"] == target
-
-
-def _position(db: str, capsys: Capsys, name: str, record_id: str) -> Any:
-    assert run(db, "--json", "service", name, record_id) == 0, name
-    return _json(capsys)
-
-
-def _analytics(db: str, capsys: Capsys, name: str) -> Any:
-    assert run(db, "--json", "analytics", name) == 0, name
-    return _json(capsys)
 
 
 def test_offshore_supply_run_position_and_health(db: str, capsys: Capsys) -> None:

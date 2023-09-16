@@ -1,15 +1,11 @@
 """End-to-end CLI refusals and recovery: marine2 positions, checks, search."""
 
-import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
+from cli_marine_helpers import Capsys, _analytics, _error, _json, _move, _position, _seed, run
 from conftest import cli_create_args
-from manifestline.cli import main
-
-Capsys = pytest.CaptureFixture[str]
 
 MARINE2_CHECKS = {
     "offshore-standby-disputed",
@@ -34,40 +30,6 @@ MARINE2_CHECKS = {
 @pytest.fixture()
 def db(tmp_path: Path) -> str:
     return str(tmp_path / "marine4.db")
-
-
-def run(db: str, *args: str) -> int:
-    return main(["--db", db, *args])
-
-
-def _json(capsys: Capsys) -> Any:
-    return json.loads(capsys.readouterr().out)
-
-
-def _error(capsys: Capsys) -> Any:
-    return json.loads(capsys.readouterr().err)
-
-
-def _seed(db: str, capsys: Capsys, entity: str, spec: str) -> dict[str, Any]:
-    fields = dict(pair.split("=", 1) for pair in spec.split("|"))
-    assert run(db, "--json", *cli_create_args(entity, **fields)) == 0, entity
-    return _json(capsys)
-
-
-def _move(db: str, capsys: Capsys, entity: str, record_id: str, *targets: str) -> None:
-    for target in targets:
-        assert run(db, "--json", "entity", "transition", entity, record_id, target) == 0
-        assert _json(capsys)["state"] == target
-
-
-def _position(db: str, capsys: Capsys, name: str, record_id: str) -> Any:
-    assert run(db, "--json", "service", name, record_id) == 0, name
-    return _json(capsys)
-
-
-def _analytics(db: str, capsys: Capsys, name: str) -> Any:
-    assert run(db, "--json", "analytics", name) == 0, name
-    return _json(capsys)
 
 
 def test_unknown_position_ids_refused_then_ftz_position(db: str, capsys: Capsys) -> None:
@@ -293,7 +255,7 @@ def test_duplicate_crew_reference_refused_then_position(db: str, capsys: Capsys)
 
 def test_marine2_checks_listed_and_run(db: str, capsys: Capsys) -> None:
     assert run(db, "check", "list") == 0
-    assert MARINE2_CHECKS <= set(capsys.readouterr().out.splitlines())
+    assert set(capsys.readouterr().out.splitlines()) >= MARINE2_CHECKS
     account = _seed(
         db,
         capsys,
