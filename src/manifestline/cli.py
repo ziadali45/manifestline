@@ -419,10 +419,7 @@ def _entity(args: argparse.Namespace, engine: Engine, actor: str) -> int:
         return 0
     if sub == "list":
         filters = {"state": args.state} if args.state else {}
-        rows = engine.list_rows(actor, args.entity, filters)
-        total = len(rows)
-        if args.limit is not None:
-            rows = rows[: args.limit]
+        total, rows = engine.list_page(actor, args.entity, filters, limit=args.limit)
         payload = {"total": total, "records": rows}
         if args.table:
             text = render_table(rows, ["id", "state", "created_at"])
