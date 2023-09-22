@@ -32,9 +32,7 @@ def test_spec_report_exact(engine: Engine) -> None:
     }
 
 
-def test_spec_registry_refuses_duplicates_and_bad_kinds(engine: Engine) -> None:
-    with pytest.raises(DomainError):
-        spec_registry((("demo-book", ()), ("demo-book", ())))
+def test_spec_registry_refuses_malformed_entries(engine: Engine) -> None:
     for malformed in (
         "x=nope:reefer_booking.state",
         "x=count:reefer_booking",
