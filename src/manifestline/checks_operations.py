@@ -10,56 +10,15 @@ from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
 
 SPECS = (
-    (
-        "missing_ref",
-        "bookings-without-shipment",
-        "booking",
-        ("confirmed",),
-        "shipment",
-        "booking",
-        "confirmed booking has no shipment",
-    ),
-    (
-        "stale",
-        "shipments-past-eta",
-        "shipment",
-        ("in_transit",),
-        "eta",
-        "eta {eta} still in transit",
-        (),
-        0,
-    ),
-    ("state", "duty-unpaid", "duty_assessment", ("assessed",), "assessed duty not paid", ()),
-    ("state", "exams-held", "customs_exam", ("held",), "customs exam held", ()),
-    (
-        "stale",
-        "delivery-orders-expired",
-        "delivery_order",
-        ("issued",),
-        "expires_on",
-        "expired {expires_on}",
-        (),
-        0,
-    ),
-    (
-        "missing_ref",
-        "dg-without-declaration",
-        "dangerous_goods",
-        ("approved",),
-        "dg_declaration",
-        "dangerous_goods",
-        "approved dangerous goods without declaration",
-    ),
-    (
-        "stale",
-        "consolidations-stale",
-        "consolidation",
-        ("open",),
-        "closes_on",
-        "closes {closes_on} still open",
-        (),
-        0,
-    ),
+    "bookings-without-shipment=missing_ref:booking(confirmed)>shipment.booking:"
+    "confirmed booking has no shipment",
+    "shipments-past-eta=stale:shipment(in_transit)@eta+0:eta {eta} still in transit",
+    "duty-unpaid=state:duty_assessment(assessed):assessed duty not paid",
+    "exams-held=state:customs_exam(held):customs exam held",
+    "delivery-orders-expired=stale:delivery_order(issued)@expires_on+0:expired {expires_on}",
+    "dg-without-declaration=missing_ref:dangerous_goods(approved)>dg_declaration.dangerous_goods:"
+    "approved dangerous goods without declaration",
+    "consolidations-stale=stale:consolidation(open)@closes_on+0:closes {closes_on} still open",
 )
 
 

@@ -6,73 +6,18 @@ from manifestline.checks_common import check_registry
 
 REGISTRY = check_registry(
     (
-        (
-            "state",
-            "pharma-quarantined",
-            "pharma_shipment",
-            ("quarantined",),
-            "pharma shipment {reference} quarantined",
-            ("reference",),
-        ),
-        (
-            "state",
-            "tank-tests-failed",
-            "tank_periodic_test",
-            ("failed",),
-            "tank periodic test {code} failed",
-            ("code",),
-        ),
-        (
-            "state",
-            "vehicle-damage-open",
-            "vehicle_damage_report",
-            ("reported", "assessed"),
-            "vehicle damage {reference} still {state}",
-            ("reference",),
-        ),
-        (
-            "state",
-            "compound-storage-overdue",
-            "compound_storage",
-            ("overdue",),
-            "compound storage {code} overdue",
-            ("code",),
-        ),
-        (
-            "state",
-            "feeder-services-suspended",
-            "feeder_service",
-            ("suspended",),
-            "feeder service {code} suspended",
-            ("code",),
-        ),
-        (
-            "stale",
-            "bond-guarantees-expired",
-            "bond_guarantee_record",
-            ("active",),
-            "expiry_on",
-            "bond guarantee {reference} expired {expiry_on}",
-            ("reference",),
-            0,
-        ),
-        (
-            "stale",
-            "exhibition-reexports-due",
-            "exhibition_customs_entry",
-            ("cleared",),
-            "reexport_due_on",
-            "exhibition entry {reference} re-export due {reexport_due_on}",
-            ("reference",),
-            0,
-        ),
-        (
-            "state",
-            "relief-distributions-suspended",
-            "relief_distribution_record",
-            ("suspended",),
-            "relief distribution {reference} suspended",
-            ("reference",),
-        ),
+        "pharma-quarantined=state:pharma_shipment(quarantined):"
+        "pharma shipment {reference} quarantined",
+        "tank-tests-failed=state:tank_periodic_test(failed):tank periodic test {code} failed",
+        "vehicle-damage-open=state:vehicle_damage_report(reported,assessed):"
+        "vehicle damage {reference} still {state}",
+        "compound-storage-overdue=state:compound_storage(overdue):compound storage {code} overdue",
+        "feeder-services-suspended=state:feeder_service(suspended):feeder service {code} suspended",
+        "bond-guarantees-expired=stale:bond_guarantee_record(active)@expiry_on+0:"
+        "bond guarantee {reference} expired {expiry_on}",
+        "exhibition-reexports-due=stale:exhibition_customs_entry(cleared)@reexport_due_on+0:"
+        "exhibition entry {reference} re-export due {reexport_due_on}",
+        "relief-distributions-suspended=state:relief_distribution_record(suspended):"
+        "relief distribution {reference} suspended",
     )
 )

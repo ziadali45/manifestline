@@ -19,6 +19,7 @@ from typing import Any
 
 from manifestline.declarations import INTEGER_KINDS, Entity
 from manifestline.errors import refuse
+from manifestline.store_aggregates import AggregateQueries
 
 SCHEMA_VERSION = 1
 Row = dict[str, Any]
@@ -28,7 +29,7 @@ def _column_type(kind: str) -> str:
     return "INTEGER" if kind in INTEGER_KINDS else "TEXT"
 
 
-class Store:
+class Store(AggregateQueries):
     """Owns the SQLite connection and all SQL primitives."""
 
     def __init__(self, path: str | Path) -> None:
@@ -157,6 +158,12 @@ class Store:
         self.conn.execute(
             f"CREATE INDEX IF NOT EXISTS idx_{entity.name}_state ON {entity.name}(state)"
         )
+        for item in entity.fields:
+            if item.kind == "ref":
+                self.conn.execute(
+                    f"CREATE INDEX IF NOT EXISTS idx_{entity.name}_{item.name} "
+                    f"ON {entity.name}({item.name})"
+                )
 
     def next_id(self, entity_name: str) -> str:
         row = self.conn.execute(
@@ -195,7 +202,7 @@ class Store:
         ).fetchone()
         return dict(row) if row is not None else None
 
-    def find(self, entity: Entity, filters: Row) -> list[Row]:
+    def find(self, entity: Entity, filters: Row, limit: int | None = None) -> list[Row]:
         clauses, params = [], []
         for name, value in filters.items():
             if name not in {"id", "state"} and not entity.has_field(name):
@@ -206,10 +213,26 @@ class Store:
                 clauses.append(f"{name} = ?")
                 params.append(value)
         where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = self.conn.execute(
-            f"SELECT * FROM {entity.name}{where} ORDER BY id", params
-        ).fetchall()
+        sql = f"SELECT * FROM {entity.name}{where} ORDER BY id"
+        if limit is not None:
+            sql += " LIMIT ?"
+            params = [*params, limit]
+        rows = self.conn.execute(sql, params).fetchall()
         return [dict(row) for row in rows]
+
+    def count_filtered(self, entity: Entity, filters: Row) -> int:
+        clauses, params = [], []
+        for name, value in filters.items():
+            if name not in {"id", "state"} and not entity.has_field(name):
+                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
+            if value is None:
+                clauses.append(f"{name} IS NULL")
+            else:
+                clauses.append(f"{name} = ?")
+                params.append(value)
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        row = self.conn.execute(f"SELECT COUNT(*) FROM {entity.name}{where}", params).fetchone()
+        return int(row[0])
 
     def find_in(self, entity: Entity, field_name: str, values: Sequence[Any]) -> list[Row]:
         if field_name not in {"id", "state"} and not entity.has_field(field_name):
@@ -221,106 +244,13 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def group_count(
-        self,
-        entity: Entity,
-        field_name: str,
-        *,
-        exclude_states: Sequence[str] = (),
-        include_states: Sequence[str] = (),
-    ) -> dict[str, int]:
-        if field_name != "state" and not entity.has_field(field_name):
-            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
-        clauses, params = [], []
-        if exclude_states:
-            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(exclude_states)))
-        if include_states:
-            clauses.append("state IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(include_states)))
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = self.conn.execute(
-            f"SELECT {field_name} AS k, COUNT(*) AS n FROM {entity.name}{where} "
-            f"GROUP BY {field_name}",
-            params,
-        ).fetchall()
-        return {str(row["k"]): int(row["n"]) for row in rows}
-
-    def money_totals(self, entity: Entity, field_name: str) -> tuple[int, int]:
-        """(sum, known_count) for an integer field, aggregated in SQL."""
-        if not entity.has_field(field_name):
-            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
-        row = self.conn.execute(
-            f"SELECT COALESCE(SUM({field_name}), 0) AS total, "
-            f"COUNT({field_name}) AS known FROM {entity.name}"
-        ).fetchone()
-        return int(row["total"]), int(row["known"])
-
-    def _checked(self, entity: Entity, field_name: str) -> str:
-        if field_name not in {"id", "state"} and not entity.has_field(field_name):
-            raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
-        return field_name
-
-    def group_totals(
-        self,
-        entity: Entity,
-        group_field: str,
-        sum_field: str,
-        *,
-        exclude_states: Sequence[str] = (),
-        include_states: Sequence[str] = (),
-    ) -> dict[str, int]:
-        """SUM(sum_field) grouped by group_field, aggregated in SQL."""
-        self._checked(entity, group_field)
-        self._checked(entity, sum_field)
-        clauses, params = [], []
-        if exclude_states:
-            clauses.append("state NOT IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(exclude_states)))
-        if include_states:
-            clauses.append("state IN (SELECT value FROM json_each(?))")
-            params.append(json.dumps(list(include_states)))
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = self.conn.execute(
-            f"SELECT {group_field} AS k, COALESCE(SUM({sum_field}), 0) AS total "
-            f"FROM {entity.name}{where} GROUP BY {group_field}",
-            params,
-        ).fetchall()
-        return {str(row["k"]): int(row["total"]) for row in rows}
-
-    def field_totals(
-        self,
-        entity: Entity,
-        sum_fields: Sequence[str],
-        *,
-        include_states: Sequence[str] = (),
-    ) -> dict[str, int]:
-        """SUM of each named integer field in one SQL pass."""
-        for name in sum_fields:
-            self._checked(entity, name)
-        selects = ", ".join(f"COALESCE(SUM({name}), 0) AS {name}" for name in sum_fields)
-        where, params = "", []
-        if include_states:
-            where = " WHERE state IN (SELECT value FROM json_each(?))"
-            params.append(json.dumps(list(include_states)))
-        row = self.conn.execute(f"SELECT {selects} FROM {entity.name}{where}", params).fetchone()
-        return {name: int(row[name]) for name in sum_fields}
-
     def project(
         self, entity: Entity, columns: Sequence[str], filters: Row | None = None
     ) -> list[Row]:
         """Selected columns only, for scans that need a narrow slice."""
         for name in columns:
             self._checked(entity, name)
-        clauses, params = [], []
-        for name, value in (filters or {}).items():
-            self._checked(entity, name)
-            if value is None:
-                clauses.append(f"{name} IS NULL")
-            else:
-                clauses.append(f"{name} = ?")
-                params.append(value)
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        where, params = self._where(entity, filters=filters)
         rows = self.conn.execute(
             f"SELECT {', '.join(columns)} FROM {entity.name}{where} ORDER BY id",
             params,
@@ -360,20 +290,34 @@ class Store:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def search_rows(self, entity: Entity, field_names: list[str], pattern: str) -> list[Row]:
-        """LIKE search over declared text-like fields; pattern is bound."""
+    def search_rows(
+        self, entity: Entity, field_names: list[str], pattern: str, limit: int
+    ) -> tuple[int, list[Row]]:
+        """LIKE search over declared text-like fields; pattern is bound.
+
+        Returns (total hits, first ``limit`` rows) from one query: the
+        window count keeps truncation explicit without fetching every
+        matching row into Python.
+        """
         allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
         unknown = [name for name in field_names if name not in allowed]
         if unknown:
             raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
         if not field_names:
-            return []
+            return 0, []
         clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
         rows = self.conn.execute(
-            f"SELECT * FROM {entity.name} WHERE {clauses} ORDER BY id",
-            [pattern] * len(field_names),
+            f"SELECT *, COUNT(*) OVER () AS _hits FROM {entity.name} "
+            f"WHERE {clauses} ORDER BY id LIMIT ?",
+            [*([pattern] * len(field_names)), limit],
         ).fetchall()
-        return [dict(row) for row in rows]
+        total = int(rows[0]["_hits"]) if rows else 0
+        records = []
+        for row in rows:
+            record = dict(row)
+            record.pop("_hits")
+            records.append(record)
+        return total, records
 
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
