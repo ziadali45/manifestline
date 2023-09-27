@@ -13,16 +13,12 @@ from manifestline.validation import format_cents
 def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
     """Container states plus shipments past ETA still not delivered."""
     today = today or date.today()
-    exposed = []
-    for shipment in engine.project(actor, "shipment", ("id", "state", "eta")):
-        if shipment["state"] in {"delivered", "closed"}:
-            continue
-        eta = shipment.get("eta")
-        if eta and date.fromisoformat(str(eta)) < today:
-            position = services_operations.detention_position(
-                engine, actor, str(shipment["id"]), today=today
-            )
-            exposed.append(position)
+    overdue = [
+        str(row["id"])
+        for row in engine.rows_due(actor, "shipment", "eta", today.isoformat(), exclusive=True)
+        if row["state"] not in {"delivered", "closed"}
+    ]
+    exposed = services_operations.detention_positions(engine, actor, overdue, today=today)
     total = sum(int(item["charge_cents"] or 0) for item in exposed)
     return {
         "containers_by_state": engine.group_count(actor, "container", "state"),

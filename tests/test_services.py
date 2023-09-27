@@ -71,6 +71,20 @@ def test_issue_and_pay_invoice(engine: Engine) -> None:
         )
 
 
+def test_overpayment_refused_before_write(engine: Engine) -> None:
+    invoice = make_invoice(engine, total_cents=50_000)
+    services.issue_invoice(engine, ACTOR, invoice["id"])
+    with pytest.raises(DomainError) as caught:
+        services.record_payment(
+            engine, ACTOR, invoice["id"], 50_001, paid_on="2027-01-10", method="cash"
+        )
+    assert caught.value.code == "overpayment"
+    row = engine.get(ACTOR, "invoice", invoice["id"])
+    assert row["state"] == "issued"
+    assert not row["paid_cents"]
+    assert engine.list_rows(ACTOR, "payment") == []
+
+
 def test_screen_party_hit_and_clear(engine: Engine) -> None:
     clear = services.screen_party(engine, ACTOR, "Acme Exports", today=date(2026, 12, 27))
     assert clear["state"] == "clear"

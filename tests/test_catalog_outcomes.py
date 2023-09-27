@@ -25,8 +25,8 @@ def test_every_area_report(engine: Engine, area: str) -> None:
 def test_registries_are_populated() -> None:
     assert len(reports.REGISTRY) >= 30
     assert len(checks.REGISTRY) >= 25
-    assert len(catalog.ENTITIES) == 592
-    assert len(catalog.AREAS) == 74
+    assert len(catalog.ENTITIES) == 736
+    assert len(catalog.AREAS) == 92
 
 
 def test_all_refs_resolve() -> None:
@@ -34,3 +34,13 @@ def test_all_refs_resolve() -> None:
         for item in entity.fields:
             if item.kind == "ref":
                 assert item.ref in catalog.BY_NAME
+
+
+def test_list_page_bounds_in_sql(engine, seed) -> None:
+    for index in range(5):
+        seed("barge_voyage", reference=f"BV-P{index}", waterway="Rhine")
+    total, page = engine.list_page(ACTOR, "barge_voyage", {}, limit=2)
+    assert total == 5
+    assert [row["reference"] for row in page] == ["BV-P0", "BV-P1"]
+    total, page = engine.list_page("operator", "barge_voyage", {"state": "planned"}, limit=None)
+    assert total == 5 and len(page) == 5

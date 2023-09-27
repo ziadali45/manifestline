@@ -24,11 +24,37 @@ def test_lane_performance(engine: Engine) -> None:
             "cost_cents": 180_000,
         },
     )
+    second = make_shipment(engine, gross_grams=500_000)
+    for amount in (60_000, 40_000):
+        engine.create(
+            ACTOR,
+            "charge",
+            {"shipment": second["id"], "kind": "handling", "amount_cents": amount},
+        )
+    waived = engine.create(
+        ACTOR,
+        "charge",
+        {"shipment": second["id"], "kind": "other", "amount_cents": 999_000},
+    )
+    engine.transition(ACTOR, "charge", waived["id"], "waived")
+    make_shipment(engine, origin="EGPSD", destination="NLRTM", gross_grams=250_000)
     lanes = analytics.lane_performance(engine, ACTOR)
-    assert len(lanes) == 1
-    assert lanes[0]["origin"] == "EGALY"
-    assert lanes[0]["revenue_cents"] == 240_000
-    assert lanes[0]["gross_grams"] == 1_000_000
+    assert lanes == [
+        {
+            "origin": "EGALY",
+            "destination": "DEHAM",
+            "shipments": 2,
+            "revenue_cents": 340_000,
+            "gross_grams": 1_500_000,
+        },
+        {
+            "origin": "EGPSD",
+            "destination": "NLRTM",
+            "shipments": 1,
+            "revenue_cents": 0,
+            "gross_grams": 250_000,
+        },
+    ]
 
 
 def test_client_profitability(engine: Engine) -> None:
@@ -110,3 +136,11 @@ def test_search_finds_and_escapes(engine: Engine) -> None:
         search.search(engine, ACTOR, "EGALY", limit=0)
     limited = search.search(engine, ACTOR, shipment["reference"], limit=1)
     assert limited["results"]["shipment"]["truncated"] is False
+    make_shipment(engine)
+    make_shipment(engine)
+    capped = search.search(engine, ACTOR, "EGALY", limit=1)
+    entry = capped["results"]["shipment"]
+    assert entry["total"] == 3
+    assert len(entry["records"]) == 1
+    assert entry["truncated"] is True
+    assert "_hits" not in entry["records"][0]

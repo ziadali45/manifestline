@@ -31,12 +31,12 @@ def search(engine: Engine, actor: str, query: str, *, limit: int = 20) -> dict[s
         text_fields = [item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}]
         if not text_fields:
             continue
-        rows = engine.store.search_rows(entity, text_fields, pattern)
-        if rows:
-            total += len(rows)
+        hits, rows = engine.store.search_rows(entity, text_fields, pattern, limit)
+        if hits:
+            total += hits
             results[entity.name] = {
-                "total": len(rows),
-                "records": rows[:limit],
-                "truncated": len(rows) > limit,
+                "total": hits,
+                "records": rows,
+                "truncated": hits > limit,
             }
     return {"query": query, "total": total, "results": results}

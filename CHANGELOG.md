@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.4.0
+
+- Eighteen marine and allied areas (inland waterway, short sea, ro-ro,
+  intermodal, ship agency, bunkering, salvage, offshore supply,
+  towage, pilotage, empty repositioning, pallet pooling, dangerous
+  goods, customs transit, free trade zone, ballast water, crew change
+  and defence freight): 736 record types across 92 areas, 349
+  reports, 82 checks and 98 calculators.
+- Position services and network analytics for every marine and allied
+  area, wired into the CLI with one shared analytics registry so
+  parser choices and dispatch cannot drift.
+- Report and check spec tables compacted to entry strings parsed with
+  typed refusals; lane and marine aggregations join in SQL through
+  bound aggregate primitives instead of whole-table Python scans.
+- Invoice overpayment refused before writing; reference-field indexes
+  for joins and group totals; search hits bounded in SQL.
+
 ## 0.3.0
 
 - Thirty-six trade-lane areas (breakbulk, feeder, cross-trade, bonded,

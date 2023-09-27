@@ -1,4 +1,8 @@
-"""Practice-area cross-record services: cold chain, audit, onboarding, credit."""
+"""Practice-area cross-record services: cold chain, audit, onboarding, credit.
+
+Totals aggregate in SQL through bound parent filters; Python only
+combines the aggregated figures into positions.
+"""
 
 from __future__ import annotations
 
@@ -13,43 +17,47 @@ from manifestline.validation import ratio_bp
 def reefer_excursion_position(engine: Engine, actor: str, reefer_booking_id: str) -> dict[str, Any]:
     """Temperature-log deviations and open breaches for one reefer booking."""
     booking = engine.get(actor, "reefer_booking", reefer_booking_id)
-    logs = engine.project(
-        actor,
-        "temperature_log",
-        ("state", "deviation_tenths"),
-        {"reefer_booking": reefer_booking_id},
+    logs = engine.group_count(
+        actor, "temperature_log", "state", filters={"reefer_booking": reefer_booking_id}
     )
-    deviations = [int(row["deviation_tenths"] or 0) for row in logs]
-    breaches = engine.project(
+    _lo, max_deviation, _known = engine.field_extremes(
+        actor, "temperature_log", "deviation_tenths", filters={"reefer_booking": reefer_booking_id}
+    )
+    breaches = engine.group_count(
+        actor, "cold_chain_breach", "state", filters={"reefer_booking": reefer_booking_id}
+    )
+    at_risk = engine.field_totals(
         actor,
         "cold_chain_breach",
-        ("state", "cargo_value_cents"),
-        {"reefer_booking": reefer_booking_id},
+        ("cargo_value_cents",),
+        include_states=("detected", "investigating"),
+        filters={"reefer_booking": reefer_booking_id},
     )
-    open_breaches = [row for row in breaches if row["state"] in {"detected", "investigating"}]
     return {
         "reefer_booking": reefer_booking_id,
         "commodity": booking["commodity"],
-        "logs": len(logs),
-        "flagged_logs": sum(1 for row in logs if row["state"] == "flagged"),
-        "max_deviation_tenths": max(deviations) if deviations else None,
-        "open_breaches": len(open_breaches),
-        "cargo_at_risk_cents": sum(int(row["cargo_value_cents"] or 0) for row in open_breaches),
+        "logs": sum(logs.values()),
+        "flagged_logs": logs.get("flagged", 0),
+        "max_deviation_tenths": max_deviation,
+        "open_breaches": breaches.get("detected", 0) + breaches.get("investigating", 0),
+        "cargo_at_risk_cents": at_risk["cargo_value_cents"],
     }
 
 
 def audit_recovery_position(engine: Engine, actor: str, audit_case_id: str) -> dict[str, Any]:
     """Billed versus contracted and recovered amounts for one audit case."""
     case = engine.get(actor, "audit_case", audit_case_id)
-    discrepancies = engine.project(
+    totals = engine.field_totals(
         actor,
         "rate_discrepancy",
-        ("id", "billed_cents", "contracted_cents"),
-        {"audit_case": audit_case_id},
+        ("billed_cents", "contracted_cents"),
+        filters={"audit_case": audit_case_id},
     )
-    billed = sum(int(row["billed_cents"] or 0) for row in discrepancies)
-    contracted = sum(int(row["contracted_cents"] or 0) for row in discrepancies)
+    billed, contracted = totals["billed_cents"], totals["contracted_cents"]
     overcharged = billed - contracted
+    discrepancies = engine.project(
+        actor, "rate_discrepancy", ("id",), {"audit_case": audit_case_id}
+    )
     discrepancy_ids = [str(row["id"]) for row in discrepancies]
     claims = (
         engine.find_in(actor, "overcharge_claim", "rate_discrepancy", discrepancy_ids)
@@ -72,24 +80,27 @@ def audit_recovery_position(engine: Engine, actor: str, audit_case_id: str) -> d
 def onboarding_readiness(engine: Engine, actor: str, onboarding_case_id: str) -> dict[str, Any]:
     """Checklist and document completion for one onboarding case."""
     case = engine.get(actor, "onboarding_case", onboarding_case_id)
-    items = engine.project(
-        actor, "onboarding_checklist_item", ("state",), {"onboarding_case": onboarding_case_id}
+    items = engine.group_count(
+        actor,
+        "onboarding_checklist_item",
+        "state",
+        filters={"onboarding_case": onboarding_case_id},
     )
-    documents = engine.project(
-        actor, "kyc_document", ("state",), {"onboarding_case": onboarding_case_id}
+    documents = engine.group_count(
+        actor, "kyc_document", "state", filters={"onboarding_case": onboarding_case_id}
     )
-    done_items = sum(1 for row in items if row["state"] in {"done", "waived"})
-    verified_docs = sum(1 for row in documents if row["state"] == "verified")
-    total = len(items) + len(documents)
+    done_items = items.get("done", 0) + items.get("waived", 0)
+    verified_docs = documents.get("verified", 0)
+    total = sum(items.values()) + sum(documents.values())
     complete = done_items + verified_docs
     return {
         "onboarding_case": onboarding_case_id,
         "reference": case["reference"],
         "state": case["state"],
         "checklist_done": done_items,
-        "checklist_total": len(items),
+        "checklist_total": sum(items.values()),
         "documents_verified": verified_docs,
-        "documents_total": len(documents),
+        "documents_total": sum(documents.values()),
         "readiness_bp": ratio_bp(complete, total),
         "ready": total > 0 and complete == total,
     }
@@ -100,22 +111,33 @@ def credit_exposure_position(
 ) -> dict[str, Any]:
     """Outstanding, active holds and headroom for one client account."""
     position = services.credit_position(engine, actor, client_account_id)
-    holds = engine.project(
+    active_states = ("placed", "under_review", "escalated")
+    holds = engine.group_count(
         actor,
         "credit_hold",
-        ("state", "held_cents", "review_on"),
-        {"client_account": client_account_id},
+        "state",
+        include_states=active_states,
+        filters={"client_account": client_account_id},
     )
-    active = [row for row in holds if row["state"] in {"placed", "under_review", "escalated"}]
-    overdue_reviews = sum(
-        1
-        for row in active
-        if row.get("review_on") and date.fromisoformat(str(row["review_on"])) < today
+    held = engine.field_totals(
+        actor,
+        "credit_hold",
+        ("held_cents",),
+        include_states=active_states,
+        filters={"client_account": client_account_id},
+    )
+    overdue_reviews = engine.count_due(
+        actor,
+        "credit_hold",
+        "review_on",
+        today.isoformat(),
+        include_states=active_states,
+        filters={"client_account": client_account_id},
     )
     return {
         "client_account": client_account_id,
         **position,
-        "active_holds": len(active),
-        "held_cents": sum(int(row["held_cents"] or 0) for row in active),
+        "active_holds": sum(holds.values()),
+        "held_cents": held["held_cents"],
         "overdue_reviews": overdue_reviews,
     }
