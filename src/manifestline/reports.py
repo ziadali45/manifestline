@@ -229,7 +229,8 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
         func = REGISTRY[name]
     except KeyError:
         raise refuse("bad_value", f"unknown report: {name!r}") from None
-    return func(engine, actor)
+    with engine.read_seat(actor):
+        return func(engine, actor)
 
 
 for _module in (
