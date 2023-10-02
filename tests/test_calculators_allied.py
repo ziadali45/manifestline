@@ -2,19 +2,13 @@
 
 import pytest
 
+from manifestline import calculators
 from manifestline.calculators_allied import REGISTRY
-from manifestline.errors import DomainError, refuse
+from manifestline.errors import DomainError
 
 
 def _run(name: str, **values: int) -> int | list[int] | None:
-    calculator = REGISTRY[name]
-    missing = [param for param in calculator.params if param not in values]
-    extra = [key for key in values if key not in calculator.params]
-    if missing:
-        raise refuse("missing_field", f"missing parameters: {', '.join(missing)}")
-    if extra:
-        raise refuse("unknown_field", f"unknown parameters: {', '.join(extra)}")
-    return calculator.func(*(values[param] for param in calculator.params))
+    return calculators.run(name, values)
 
 
 def test_registry_names_and_params() -> None:
