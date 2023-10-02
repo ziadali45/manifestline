@@ -1542,3 +1542,52 @@ manifestline --db demo.db report run defence-freight-pipeline
 manifestline --db demo.db report run defence-freight-by-category
 manifestline --db demo.db report run defence-freight-escort-costs
 ```
+
+## 83. Marine and allied positions, analytics and checks
+
+The worked records from the inland-waterway through defence-freight
+sections feed cross-record positions, network analytics, reconciliation
+checks and the marine calculators.
+
+```bash
+manifestline --db demo.db service barge-voyage-position barge_voyage-000001
+manifestline --db demo.db service short-sea-sailing-position short_sea_sailing-000001
+manifestline --db demo.db service ferry-sailing-position ferry_sailing-000001
+manifestline --db demo.db service intermodal-journey-position intermodal_journey-000001
+manifestline --db demo.db service agency-port-call-position agency_port_call-000001
+manifestline --db demo.db service bunker-delivery-position bunker_delivery-000001
+manifestline --db demo.db service salvage-case-position salvage_case-000001
+manifestline --db demo.db service offshore-supply-run-position offshore_supply_run-000001
+manifestline --db demo.db service towage-job-position towage_job-000001
+manifestline --db demo.db service pilotage-assignment-position pilotage_assignment-000001
+manifestline --db demo.db service empty-repositioning-plan-position empty_repositioning_plan-000001
+manifestline --db demo.db service pallet-pool-account-position pallet_pool_account-000001
+manifestline --db demo.db service hazmat-consignment-position hazmat_consignment-000001
+manifestline --db demo.db service transit-declaration-position transit_declaration-000001
+manifestline --db demo.db service ftz-admission-position ftz_admission-000001
+manifestline --db demo.db service ballast-water-plan-position ballast_water_plan-000001
+manifestline --db demo.db service crew-change-request-position crew_change_request-000001
+manifestline --db demo.db service defence-consignment-position defence_consignment-000001
+manifestline --db demo.db analytics inland-waterway-health
+manifestline --db demo.db analytics short-sea-network-health
+manifestline --db demo.db analytics ferry-network-health
+manifestline --db demo.db analytics intermodal-network-health
+manifestline --db demo.db analytics ship-agency-health
+manifestline --db demo.db analytics bunkering-health
+manifestline --db demo.db analytics marine-salvage-health
+manifestline --db demo.db analytics offshore-supply-health
+manifestline --db demo.db analytics towage-health
+manifestline --db demo.db analytics pilotage-health
+manifestline --db demo.db analytics empty-repositioning-health
+manifestline --db demo.db analytics pallet-pooling-health
+manifestline --db demo.db analytics dangerous-goods-health
+manifestline --db demo.db analytics customs-transit-health
+manifestline --db demo.db analytics free-trade-zone-health
+manifestline --db demo.db analytics ballast-water-health
+manifestline --db demo.db analytics crew-change-health
+manifestline --db demo.db analytics defence-freight-health
+manifestline --db demo.db check list
+manifestline --db demo.db calc run barge-tonne-km --set tonnes=1200 --set kilometres=340 --set rate_cents=2 --set lock_cents=45000
+manifestline --db demo.db calc run short-sea-slot --set slots=40 --set base_cents=125000 --set bunker_bp=350 --set peak_bp=500
+manifestline --db demo.db calc run ro-ro-lane-metres --set vehicles=18 --set length_mm=12500 --set gap_mm=600
+```
