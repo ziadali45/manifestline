@@ -202,8 +202,15 @@ class Store(AggregateQueries):
         ).fetchone()
         return dict(row) if row is not None else None
 
-    def find(self, entity: Entity, filters: Row, limit: int | None = None) -> list[Row]:
-        clauses, params = [], []
+    @staticmethod
+    def _filter_where(entity: Entity, filters: Row) -> tuple[str, list[Any]]:
+        """Bound-parameter WHERE fragment for equality filters.
+
+        Field names are validated against the declaration (closed
+        shape); values are always bound, never interpolated.
+        """
+        clauses: list[str] = []
+        params: list[Any] = []
         for name, value in filters.items():
             if name not in {"id", "state"} and not entity.has_field(name):
                 raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
@@ -213,6 +220,10 @@ class Store(AggregateQueries):
                 clauses.append(f"{name} = ?")
                 params.append(value)
         where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        return where, params
+
+    def find(self, entity: Entity, filters: Row, limit: int | None = None) -> list[Row]:
+        where, params = self._filter_where(entity, filters)
         sql = f"SELECT * FROM {entity.name}{where} ORDER BY id"
         if limit is not None:
             sql += " LIMIT ?"
@@ -221,16 +232,7 @@ class Store(AggregateQueries):
         return [dict(row) for row in rows]
 
     def count_filtered(self, entity: Entity, filters: Row) -> int:
-        clauses, params = [], []
-        for name, value in filters.items():
-            if name not in {"id", "state"} and not entity.has_field(name):
-                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
-            if value is None:
-                clauses.append(f"{name} IS NULL")
-            else:
-                clauses.append(f"{name} = ?")
-                params.append(value)
-        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        where, params = self._filter_where(entity, filters)
         row = self.conn.execute(f"SELECT COUNT(*) FROM {entity.name}{where}", params).fetchone()
         return int(row[0])
 
