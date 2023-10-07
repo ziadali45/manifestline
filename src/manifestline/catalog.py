@@ -15,6 +15,7 @@ from manifestline import (
     catalog_breakbulk,
     catalog_bunkering,
     catalog_carriers,
+    catalog_cement_aggregates,
     catalog_charges,
     catalog_chemical_logistics,
     catalog_coffee_cocoa,
@@ -42,6 +43,7 @@ from manifestline import (
     catalog_exhibition_freight,
     catalog_export_controls,
     catalog_feeder_services,
+    catalog_film_production,
     catalog_finance_ops,
     catalog_fine_art,
     catalog_free_trade_zone,
@@ -60,6 +62,7 @@ from manifestline import (
     catalog_mining_logistics,
     catalog_offshore_supply,
     catalog_operations,
+    catalog_orchestra_touring,
     catalog_origin_certification,
     catalog_overseas_agents,
     catalog_packaging,
@@ -82,6 +85,7 @@ from manifestline import (
     catalog_ship_agency,
     catalog_shipments,
     catalog_short_sea,
+    catalog_sports_event,
     catalog_staffing,
     catalog_steel_products,
     catalog_survey_inspection,
@@ -194,6 +198,10 @@ _MODULES = (
     catalog_ballast_water,
     catalog_crew_change,
     catalog_defence_freight,
+    catalog_orchestra_touring,
+    catalog_sports_event,
+    catalog_film_production,
+    catalog_cement_aggregates,
 )
 
 ENTITIES: tuple[Entity, ...] = tuple(

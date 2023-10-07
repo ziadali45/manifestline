@@ -19,6 +19,7 @@ from manifestline import reports_ballast_water as _ballast_water
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_bunkering as _bunkering
+from manifestline import reports_cement_aggregates as _cement_aggregates
 from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_coffee_cocoa as _coffee_cocoa
 from manifestline import reports_construction_logistics as _construction_logistics
@@ -42,6 +43,7 @@ from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
+from manifestline import reports_film_production as _film_production
 from manifestline import reports_fine_art as _fine_art
 from manifestline import reports_free_trade_zone as _free_trade_zone
 from manifestline import reports_freight_audit as _freight_audit
@@ -58,6 +60,7 @@ from manifestline import reports_marine_salvage as _marine_salvage
 from manifestline import reports_mining_logistics as _mining_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_operations as _operations
+from manifestline import reports_orchestra_touring as _orchestra_touring
 from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
@@ -75,6 +78,7 @@ from manifestline import reports_ro_ro_ferry as _ro_ro_ferry
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_ship_agency as _ship_agency
 from manifestline import reports_short_sea as _short_sea
+from manifestline import reports_sports_event as _sports_event
 from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
@@ -310,5 +314,9 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _orchestra_touring,
+    _sports_event,
+    _film_production,
+    _cement_aggregates,
 ):
     REGISTRY.update(_module.REGISTRY)
