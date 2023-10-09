@@ -13,6 +13,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
+from manifestline import catalog
 from manifestline.engine import Engine, now_iso
 from manifestline.errors import refuse
 from manifestline.store import SCHEMA_VERSION, Store
@@ -70,6 +71,7 @@ def restore_backup(engine: Engine, actor: str, source: str | Path) -> Path:
         if os.name == "posix":
             live_path.chmod(0o600)
         engine.store.adopt(Store(live_path))
+        engine.store.initialise(catalog.ENTITIES)
         with engine.store.transaction():
             engine.store.audit(
                 actor, "backup.restore", "database", str(src), "backup restored", now_iso()

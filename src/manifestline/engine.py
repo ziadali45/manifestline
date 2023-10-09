@@ -41,10 +41,10 @@ class Engine:
     def _staff(self) -> list[Row]:
         return self.store.find(catalog.entity("staff_member"), {})
 
-    def _actor_row(self, actor: str) -> Row | None:
+    def _actor_row(self, actor: str, staff: list[Row]) -> Row | None:
         if not actor or not actor.strip():
             raise refuse("actor_required", "an actor is required for every operation")
-        for row in self._staff():
+        for row in staff:
             if row["code"] == actor or row["name"] == actor:
                 return row
         return None
@@ -55,7 +55,7 @@ class Engine:
             if not actor or not actor.strip():
                 raise refuse("actor_required", "an actor is required")
             return  # single-operator mode until first admin registers
-        row = self._actor_row(actor)
+        row = self._actor_row(actor, staff)
         if row is None:
             raise refuse("forbidden", f"actor {actor!r} is not registered staff")
         if row["state"] != "active":
@@ -152,6 +152,15 @@ class Engine:
         self.authorize_read(actor)
         entity = catalog.entity(entity_name)
         return self.store.find(entity, filters or {})
+
+    def list_page(
+        self, actor: str, entity_name: str, filters: Row | None = None, limit: int | None = None
+    ) -> tuple[int, list[Row]]:
+        """One page plus the full filtered total, both computed in SQL."""
+        self.authorize_read(actor)
+        entity = catalog.entity(entity_name)
+        total = self.store.count_filtered(entity, filters or {})
+        return total, self.store.find(entity, filters or {}, limit=limit)
 
     def all_rows(self, actor: str, entity_name: str) -> list[Row]:
         """Export path; still passes the read seat."""

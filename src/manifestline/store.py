@@ -202,7 +202,7 @@ class Store(AggregateQueries):
         ).fetchone()
         return dict(row) if row is not None else None
 
-    def find(self, entity: Entity, filters: Row) -> list[Row]:
+    def find(self, entity: Entity, filters: Row, limit: int | None = None) -> list[Row]:
         clauses, params = [], []
         for name, value in filters.items():
             if name not in {"id", "state"} and not entity.has_field(name):
@@ -213,10 +213,26 @@ class Store(AggregateQueries):
                 clauses.append(f"{name} = ?")
                 params.append(value)
         where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = self.conn.execute(
-            f"SELECT * FROM {entity.name}{where} ORDER BY id", params
-        ).fetchall()
+        sql = f"SELECT * FROM {entity.name}{where} ORDER BY id"
+        if limit is not None:
+            sql += " LIMIT ?"
+            params = [*params, limit]
+        rows = self.conn.execute(sql, params).fetchall()
         return [dict(row) for row in rows]
+
+    def count_filtered(self, entity: Entity, filters: Row) -> int:
+        clauses, params = [], []
+        for name, value in filters.items():
+            if name not in {"id", "state"} and not entity.has_field(name):
+                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
+            if value is None:
+                clauses.append(f"{name} IS NULL")
+            else:
+                clauses.append(f"{name} = ?")
+                params.append(value)
+        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+        row = self.conn.execute(f"SELECT COUNT(*) FROM {entity.name}{where}", params).fetchone()
+        return int(row[0])
 
     def find_in(self, entity: Entity, field_name: str, values: Sequence[Any]) -> list[Row]:
         if field_name not in {"id", "state"} and not entity.has_field(field_name):
