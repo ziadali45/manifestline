@@ -41,7 +41,7 @@ def test_gitignore_covers_required_patterns() -> None:
         "*.log",
         "__pycache__/",
         ".pytest_cache/",
-        ".flake8_cache/",
+        ".ruff_cache/",
         ".mypy_cache/",
         ".coverage",
         "htmlcov/",

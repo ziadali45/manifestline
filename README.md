@@ -145,7 +145,7 @@ pip install -e . --all-groups
 make gate
 ```
 
-The gate runs flake8, mypy strict, the duplication checker, pip-audit
+The gate runs ruff, mypy strict, the duplication checker, pip-audit
 and the test suite with coverage. See `CONTRIBUTING.md`.
 
 ## Security

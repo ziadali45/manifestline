@@ -12,7 +12,7 @@ pip install -e . --all-groups
 make gate
 ```
 
-Runs flake8 (lint + format check), mypy strict, the duplication
+Runs ruff (lint + format check), mypy strict, the duplication
 checker, pip-audit, and pytest with coverage. The coverage floor in
 the Makefile and CI only ratchets up as tests land.
 

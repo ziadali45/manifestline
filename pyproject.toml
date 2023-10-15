@@ -30,22 +30,22 @@ dev = [
     "pip-audit>=1.0",
     "pytest>=8.0",
     "pytest-cov>=3.0",
-    "flake8>=4.0",
+    "ruff>=0.1",
     "types-jsonschema>=3.2",
 ]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/manifestline"]
 
-[tool.flake8]
+[tool.ruff]
 line-length = 100
 target-version = "py311"
 src = ["src", "tests", "tools"]
 
-[tool.flake8.lint]
+[tool.ruff]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
-[tool.flake8.per-file-ignores]
+[tool.ruff.per-file-ignores]
 
 [tool.mypy]
 python_version = "3.11"
