@@ -1591,3 +1591,23 @@ manifestline --db demo.db calc run barge-tonne-km --set tonnes=1200 --set kilome
 manifestline --db demo.db calc run short-sea-slot --set slots=40 --set base_cents=125000 --set bunker_bp=350 --set peak_bp=500
 manifestline --db demo.db calc run ro-ro-lane-metres --set vehicles=18 --set length_mm=12500 --set gap_mm=600
 ```
+
+## 84. Cement and aggregates (cement_aggregates)
+
+Worked cement-aggregates records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cement_consignment --set reference=CCA-710 --set material=ready_mix --set grade=c30 --set load_grams=28400000 --set freight_cents=9650.00 --set pour_on=2027-10-06
+manifestline --db demo.db entity create cement_silo_allocation --set cement_consignment=cement_consignment-000001 --set code=CSA-18 --set silo_name="silo four" --set capacity_grams=90000000 --set allocated_grams=42000000 --set handling_cents=1875.00 --set allocated_on=2027-10-04
+manifestline --db demo.db entity create aggregate_quarry_dispatch --set cement_consignment=cement_consignment-000001 --set code=AQD-42 --set quarry_name="north quarry" --set stone_size_mm=20 --set truck_count=14 --set dispatch_cents=6420.00 --set dispatch_on=2027-10-05
+manifestline --db demo.db entity create cement_mixer_rotation --set cement_consignment=cement_consignment-000001 --set code=CMR-09 --set mix_type=high_strength --set mixer_count=6 --set rotation_minutes=95 --set hire_cents=3480.00 --set rotation_on=2027-10-06
+manifestline --db demo.db entity create aggregate_quality_test --set cement_consignment=cement_consignment-000001 --set code=AQT-77 --set test_type=compressive --set sample_grams=15000 --set result_bp=9650 --set test_cents=524.00 --set tested_on=2027-10-07
+manifestline --db demo.db entity create cement_bagging_run --set cement_consignment=cement_consignment-000001 --set code=CBR-31 --set bag_count=2400 --set bag_weight_grams=25000 --set pallet_count=48 --set bagging_cents=2760.00 --set bagged_on=2027-10-08
+manifestline --db demo.db entity create aggregate_weighbridge_ticket --set cement_consignment=cement_consignment-000001 --set code=AWT-55 --set vehicle_plate=TRK-4821 --set gross_grams=44000000 --set tare_grams=13800000 --set weighing_cents=96.00 --set weighed_on=2027-10-05
+manifestline --db demo.db entity create cement_pour_schedule --set cement_consignment=cement_consignment-000001 --set code=CPS-26 --set site_name="riverside tower" --set pump_count=2 --set pour_cubic_metres=186 --set pour_cents=12950.00 --set pour_starts_on=2027-10-09
+manifestline --db demo.db entity transition cement_consignment cement_consignment-000001 batched
+manifestline --db demo.db report run cement-aggregates-pipeline
+manifestline --db demo.db report run cement-aggregates-by-material
+manifestline --db demo.db report run cement-aggregates-silo-costs
+```
