@@ -1631,3 +1631,23 @@ manifestline --db demo.db report run film-production-pipeline
 manifestline --db demo.db report run film-production-by-department
 manifestline --db demo.db report run film-production-camera-costs
 ```
+
+## 86. Sports event (sports_event)
+
+Worked sports-event records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sports_event_consignment --set reference=SPT-540 --set discipline=athletics --set crate_count=58 --set freight_cents=13420.00 --set event_on=2027-08-15
+manifestline --db demo.db entity create sports_timing_system --set sports_event_consignment=sports_event_consignment-000001 --set code=STS-21 --set system_type=photo_finish --set lane_count=9 --set sensor_count=36 --set timing_cents=6920.00 --set installed_on=2027-08-14
+manifestline --db demo.db entity create sports_broadcast_compound --set sports_event_consignment=sports_event_consignment-000001 --set code=SBC-44 --set camera_positions=27 --set cable_length_mm=240000 --set compound_cents=9180.00 --set build_on=2027-08-12
+manifestline --db demo.db entity create sports_anti_doping_kit --set sports_event_consignment=sports_event_consignment-000001 --set code=SAD-68 --set sample_type=both --set sample_count=42 --set kit_weight_grams=18500 --set courier_cents=674.00 --set collected_on=2027-08-15
+manifestline --db demo.db entity create sports_medal_ceremony --set sports_event_consignment=sports_event_consignment-000001 --set code=SMC-15 --set medal_count=36 --set podium_width_mm=3600 --set ceremony_cents=1585.00 --set ceremony_on=2027-08-16
+manifestline --db demo.db entity create sports_ticket_scanner_batch --set sports_event_consignment=sports_event_consignment-000001 --set code=STB-73 --set scanner_count=84 --set gate_count=12 --set scanner_cents=4410.00 --set deployed_on=2027-08-15
+manifestline --db demo.db entity create sports_pitch_preparation --set sports_event_consignment=sports_event_consignment-000001 --set code=SPP-29 --set surface=hybrid --set grass_height_mm=24 --set line_count=18 --set preparation_cents=2290.00 --set prepared_on=2027-08-14
+manifestline --db demo.db entity create sports_athlete_transport --set sports_event_consignment=sports_event_consignment-000001 --set code=SAT-57 --set route_name="village to stadium" --set athlete_count=64 --set vehicle_count=4 --set transport_cents=3180.00 --set departs_on=2027-08-15
+manifestline --db demo.db entity transition sports_event_consignment sports_event_consignment-000001 packed
+manifestline --db demo.db report run sports-event-pipeline
+manifestline --db demo.db report run sports-event-by-discipline
+manifestline --db demo.db report run sports-event-timing-costs
+```
