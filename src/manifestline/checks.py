@@ -231,13 +231,15 @@ def run_check(engine: Engine, actor: str, name: str, *, today: date) -> list[dic
         func = REGISTRY[name]
     except KeyError:
         raise refuse("bad_value", f"unknown check: {name!r}") from None
-    return func(engine, actor, today)
+    with engine.read_seat(actor):
+        return func(engine, actor, today)
 
 
 def run_all(engine: Engine, actor: str, *, today: date) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
-    for name in sorted(REGISTRY):
-        findings.extend(run_check(engine, actor, name, today=today))
+    with engine.read_seat(actor):
+        for name in sorted(REGISTRY):
+            findings.extend(run_check(engine, actor, name, today=today))
     return findings
 
 
