@@ -8,6 +8,8 @@ guard test fails if a helper is added without wiring.
 from __future__ import annotations
 
 from manifestline import calculators_freight as _freight
+from manifestline import calculators_allied as _allied
+from manifestline import calculators_marine as _marine
 from manifestline import calculators_practice as _practice
 from manifestline import calculators_services as _services
 from manifestline import calculators_trade as _trade
@@ -202,3 +204,5 @@ REGISTRY.update(
 )
 REGISTRY.update(_practice.REGISTRY)
 REGISTRY.update(_trade.REGISTRY)
+REGISTRY.update(_marine.REGISTRY)
+REGISTRY.update(_allied.REGISTRY)

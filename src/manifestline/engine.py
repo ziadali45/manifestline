@@ -41,10 +41,10 @@ class Engine:
     def _staff(self) -> list[Row]:
         return self.store.find(catalog.entity("staff_member"), {})
 
-    def _actor_row(self, actor: str) -> Row | None:
+    def _actor_row(self, actor: str, staff: list[Row]) -> Row | None:
         if not actor or not actor.strip():
             raise refuse("actor_required", "an actor is required for every operation")
-        for row in self._staff():
+        for row in staff:
             if row["code"] == actor or row["name"] == actor:
                 return row
         return None
@@ -55,7 +55,7 @@ class Engine:
             if not actor or not actor.strip():
                 raise refuse("actor_required", "an actor is required")
             return  # single-operator mode until first admin registers
-        row = self._actor_row(actor)
+        row = self._actor_row(actor, staff)
         if row is None:
             raise refuse("forbidden", f"actor {actor!r} is not registered staff")
         if row["state"] != "active":
@@ -153,6 +153,15 @@ class Engine:
         entity = catalog.entity(entity_name)
         return self.store.find(entity, filters or {})
 
+    def list_page(
+        self, actor: str, entity_name: str, filters: Row | None = None, limit: int | None = None
+    ) -> tuple[int, list[Row]]:
+        """One page plus the full filtered total, both computed in SQL."""
+        self.authorize_read(actor)
+        entity = catalog.entity(entity_name)
+        total = self.store.count_filtered(entity, filters or {})
+        return total, self.store.find(entity, filters or {}, limit=limit)
+
     def all_rows(self, actor: str, entity_name: str) -> list[Row]:
         """Export path; still passes the read seat."""
         return self.list_rows(actor, entity_name)
@@ -238,6 +247,7 @@ class Engine:
         *,
         exclude_states: tuple[str, ...] = (),
         include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.group_count(
@@ -245,6 +255,7 @@ class Engine:
             field_name,
             exclude_states=exclude_states,
             include_states=include_states,
+            filters=filters,
         )
 
     def money_totals(self, actor: str, entity_name: str, field_name: str) -> tuple[int, int]:
@@ -260,6 +271,7 @@ class Engine:
         *,
         exclude_states: tuple[str, ...] = (),
         include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.group_totals(
@@ -268,6 +280,7 @@ class Engine:
             sum_field,
             exclude_states=exclude_states,
             include_states=include_states,
+            filters=filters,
         )
 
     def field_totals(
@@ -277,10 +290,124 @@ class Engine:
         sum_fields: tuple[str, ...],
         *,
         include_states: tuple[str, ...] = (),
+        exclude_states: tuple[str, ...] = (),
+        filters: Row | None = None,
     ) -> dict[str, int]:
         self.authorize_read(actor)
         return self.store.field_totals(
-            catalog.entity(entity_name), sum_fields, include_states=include_states
+            catalog.entity(entity_name),
+            sum_fields,
+            include_states=include_states,
+            exclude_states=exclude_states,
+            filters=filters,
+        )
+
+    def field_extremes(
+        self, actor: str, entity_name: str, field_name: str, *, filters: Row | None = None
+    ) -> tuple[int | None, int | None, int]:
+        self.authorize_read(actor)
+        return self.store.field_extremes(catalog.entity(entity_name), field_name, filters=filters)
+
+    def count_due(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        before: str,
+        *,
+        include_states: tuple[str, ...] = (),
+        filters: Row | None = None,
+    ) -> int:
+        self.authorize_read(actor)
+        return self.store.count_due(
+            catalog.entity(entity_name),
+            date_field,
+            before,
+            include_states=include_states,
+            filters=filters,
+        )
+
+    def pair_totals(
+        self,
+        actor: str,
+        parent_name: str,
+        group_fields: tuple[str, str],
+        child_name: str,
+        child_ref: str,
+        child_sum: str,
+        parent_sum: str,
+        *,
+        exclude_child_states: tuple[str, ...] = (),
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.pair_totals(
+            catalog.entity(parent_name),
+            group_fields,
+            catalog.entity(child_name),
+            child_ref,
+            child_sum,
+            parent_sum,
+            exclude_child_states=exclude_child_states,
+        )
+
+    def group_count_where_ref_in(
+        self,
+        actor: str,
+        entity_name: str,
+        group_field: str,
+        key_field: str,
+        other_name: str,
+        other_ref: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_count_where_ref_in(
+            catalog.entity(entity_name),
+            group_field,
+            key_field,
+            catalog.entity(other_name),
+            other_ref,
+        )
+
+    def chain_totals(
+        self,
+        actor: str,
+        child_name: str,
+        child_ref: str,
+        mid_name: str,
+        mid_ref: str,
+        target_name: str,
+        target_ref: str,
+        sum_field: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.chain_totals(
+            catalog.entity(child_name),
+            child_ref,
+            catalog.entity(mid_name),
+            mid_ref,
+            catalog.entity(target_name),
+            target_ref,
+            sum_field,
+        )
+
+    def ageing_buckets(
+        self,
+        actor: str,
+        entity_name: str,
+        date_field: str,
+        total_field: str,
+        paid_field: str,
+        include_states: tuple[str, ...],
+        today: str,
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.ageing_buckets(
+            catalog.entity(entity_name),
+            date_field,
+            total_field,
+            paid_field,
+            include_states,
+            today,
         )
 
     def project(

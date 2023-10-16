@@ -1182,3 +1182,412 @@ manifestline --db demo.db check run pharma-quarantined
 manifestline --db demo.db calc run consolidation-share --set total_cents=120000 --set part_grams=300000 --set total_grams=1000000
 manifestline --db demo.db calc run tariff-duty --set customs_value_cents=2500000 --set duty_bp=620 --set excise_bp=0
 ```
+
+## 65. Inland waterway (inland_waterway)
+
+Worked inland waterway records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create barge_voyage --set reference=BV-101 --set waterway=Rhine --set origin_terminal=Duisburg --set destination_terminal=Basel --set cargo_tonnes=1850 --set freight_cents=28400.00 --set departs_on=2027-04-06
+manifestline --db demo.db entity create lock_transit --set barge_voyage=barge_voyage-000001 --set code=LK-14 --set lock_name="Iffezheim Lock" --set scheduled_on=2027-04-08 --set waiting_minutes=75 --set chamber_length_mm=270000 --set lock_fee_cents=460.00
+manifestline --db demo.db entity create towage_assignment --set barge_voyage=barge_voyage-000001 --set code=TW-22 --set tug_name="MV Herkules" --set tow_distance_km=142 --set bollard_pull_tonnes=38 --set hire_cents=3150.00 --set starts_on=2027-04-06
+manifestline --db demo.db entity create river_gauge_reading --set barge_voyage=barge_voyage-000001 --set code=RG-31 --set gauge_station="Kaub gauge" --set water_level_mm=1120 --set draught_limit_mm=2100 --set recorded_on=2027-04-07 --set low_water_surcharge_cents=980.00
+manifestline --db demo.db entity create barge_hold_survey --set barge_voyage=barge_voyage-000001 --set code=BHS-9 --set surveyor="J. Verhoeven" --set hold_count=4 --set defect_count=1 --set surveyed_on=2027-04-05 --set fee_cents=275.00
+manifestline --db demo.db entity create canal_toll_assessment --set barge_voyage=barge_voyage-000001 --set code=CTA-6 --set canal_name="Kiel Canal" --set passage_count=2 --set toll_cents=1240.00 --set assessed_on=2027-04-09
+manifestline --db demo.db entity create barge_coupling_record --set barge_voyage=barge_voyage-000001 --set code=BCR-18 --set barge_name="Duwbak 47" --set coupling_minutes=55 --set crew_count=5 --set coupled_on=2027-04-06 --set service_cents=420.00
+manifestline --db demo.db entity create inland_port_call --set barge_voyage=barge_voyage-000001 --set code=IPC-27 --set port_name=Mannheim --set berth_code=M-12 --set arrived_on=2027-04-10 --set dwell_hours=31 --set port_dues_cents=685.00
+manifestline --db demo.db entity transition barge_voyage barge_voyage-000001 loading
+manifestline --db demo.db report run inland-waterway-pipeline
+manifestline --db demo.db report run inland-waterway-freight-by-waterway
+manifestline --db demo.db report run inland-waterway-transit-costs
+```
+
+## 66. Short sea shipping (short_sea)
+
+Worked short sea records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create short_sea_sailing --set reference=SSS-201 --set route_name="Alexandria Limassol" --set vessel_name="MV Levant Trader" --set teu_capacity=850 --set freight_cents=41200.00 --set sails_on=2027-05-03
+manifestline --db demo.db entity create short_sea_slot --set short_sea_sailing=short_sea_sailing-000001 --set code=SSL-44 --set shipper_name="Delta Textiles" --set teu_count=24 --set slot_rate_cents=685.00 --set booked_on=2027-04-28
+manifestline --db demo.db entity create port_rotation_call --set short_sea_sailing=short_sea_sailing-000001 --set code=PRC-12 --set port_name=Limassol --set call_sequence=2 --set eta_on=2027-05-05 --set dwell_hours=14 --set call_cost_cents=3920.00
+manifestline --db demo.db entity create short_sea_manifest --set short_sea_sailing=short_sea_sailing-000001 --set code=SSM-8 --set manifest_type=export --set line_count=137 --set gross_grams=486000000 --set filed_on=2027-05-02 --set filing_fee_cents=180.00
+manifestline --db demo.db entity create cabotage_permit --set short_sea_sailing=short_sea_sailing-000001 --set code=CBP-3 --set flag_state=Cyprus --set permit_type=coastal --set valid_from=2027-05-01 --set valid_to=2027-10-31 --set fee_cents=950.00
+manifestline --db demo.db entity create weather_routing_advice --set short_sea_sailing=short_sea_sailing-000001 --set code=WRA-19 --set sea_area="Eastern Mediterranean" --set wave_height_mm=2800 --set delay_hours=6 --set issued_on=2027-05-04 --set advisory_cents=125.00
+manifestline --db demo.db entity create short_sea_rate_filing --set short_sea_sailing=short_sea_sailing-000001 --set code=SRF-51 --set trade_lane="Egypt Cyprus" --set base_rate_cents=540.00 --set bunker_surcharge_cents=82.00 --set effective_on=2027-05-01 --set teu_minimum=10
+manifestline --db demo.db entity create short_sea_connection --set short_sea_sailing=short_sea_sailing-000001 --set code=SSC-26 --set connecting_vessel="MV Aegean Bridge" --set connection_port=Piraeus --set buffer_hours=18 --set guaranteed_on=2027-05-06 --set penalty_cents=1500.00
+manifestline --db demo.db entity transition short_sea_sailing short_sea_sailing-000001 loading
+manifestline --db demo.db report run short-sea-pipeline
+manifestline --db demo.db report run short-sea-freight-by-route
+manifestline --db demo.db report run short-sea-call-costs
+```
+
+## 67. Ro-ro ferry (ro_ro_ferry)
+
+Worked ro-ro ferry records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ferry_sailing --set reference=FS-301 --set route_name="Safaga Duba" --set vessel_name="MV Red Sea Star" --set lane_metres=1450 --set freight_cents=29800.00 --set sails_on=2027-06-11
+manifestline --db demo.db entity create vehicle_deck_booking --set ferry_sailing=ferry_sailing-000001 --set code=VDB-77 --set vehicle_type=truck --set plate_number=EGY-4821 --set lane_metres=17 --set fare_cents=920.00 --set checkin_on=2027-06-11
+manifestline --db demo.db entity create driver_accompaniment --set ferry_sailing=ferry_sailing-000001 --set code=DAC-15 --set driver_name="K. Mansour" --set cabin_type=shared --set meal_count=3 --set supplement_cents=145.00 --set travels_on=2027-06-11
+manifestline --db demo.db entity create ferry_lane_allocation --set ferry_sailing=ferry_sailing-000001 --set code=FLA-4 --set deck_name="Main deck" --set allocated_metres=620 --set used_metres=588 --set allocated_on=2027-06-10 --set allocation_cents=4650.00
+manifestline --db demo.db entity create ramp_operation --set ferry_sailing=ferry_sailing-000001 --set code=RMP-21 --set ramp_name="Stern ramp" --set vehicles_loaded=96 --set loading_minutes=135 --set operated_on=2027-06-11 --set service_cents=780.00
+manifestline --db demo.db entity create ferry_delay_notice --set ferry_sailing=ferry_sailing-000001 --set code=FDN-9 --set cause=weather --set delay_minutes=210 --set passenger_count=340 --set notified_on=2027-06-11 --set compensation_cents=2650.00
+manifestline --db demo.db entity create unaccompanied_trailer --set ferry_sailing=ferry_sailing-000001 --set code=UAT-63 --set trailer_number=TRL-90417 --set drop_terminal="Safaga freight yard" --set pickup_terminal="Duba trailer park" --set storage_days=2 --set handling_cents=310.00 --set dropped_on=2027-06-09
+manifestline --db demo.db entity create ferry_port_dues --set ferry_sailing=ferry_sailing-000001 --set code=FPD-28 --set port_name=Safaga --set vehicle_count=118 --set dues_cents=2140.00 --set rebate_cents=160.00 --set assessed_on=2027-06-12
+manifestline --db demo.db entity transition ferry_sailing ferry_sailing-000001 boarding
+manifestline --db demo.db report run ro-ro-ferry-pipeline
+manifestline --db demo.db report run ro-ro-ferry-fares-by-route
+manifestline --db demo.db report run ro-ro-ferry-deck-costs
+```
+
+## 68. Intermodal transport (intermodal)
+
+Worked intermodal records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create intermodal_journey --set reference=IMJ-401 --set origin_terminal="Alexandria rail terminal" --set destination_terminal="Munich Riem" --set mode_sequence="sea rail road" --set freight_cents=35600.00 --set starts_on=2027-07-05
+manifestline --db demo.db entity create mode_transfer_event --set intermodal_journey=intermodal_journey-000001 --set code=MTE-33 --set from_mode=sea --set to_mode=rail --set terminal_name="Trieste intermodal terminal" --set handling_minutes=48 --set transferred_on=2027-07-09 --set lift_cents=640.00
+manifestline --db demo.db entity create rail_road_handover --set intermodal_journey=intermodal_journey-000001 --set code=RRH-17 --set handover_point="Verona Quadrante Europa" --set wagon_number=WGN-881204 --set truck_plate=IT-7742-K --set handed_over_on=2027-07-11 --set fee_cents=295.00
+manifestline --db demo.db entity create intermodal_unit_check --set intermodal_journey=intermodal_journey-000001 --set code=IUC-52 --set unit_number=MSKU-481920-6 --set check_type=seal --set defect_count=0 --set checked_on=2027-07-09 --set fee_cents=85.00
+manifestline --db demo.db entity create terminal_dwell_record --set intermodal_journey=intermodal_journey-000001 --set code=TDR-24 --set terminal_name="Munich Riem" --set dwell_hours=39 --set free_hours=24 --set arrived_on=2027-07-12 --set storage_cents=225.00
+manifestline --db demo.db entity create combined_transport_document --set intermodal_journey=intermodal_journey-000001 --set code=CTD-11 --set document_type=through_bill --set issuer_name="Nile Intermodal BV" --set issued_on=2027-07-05 --set copies_count=3 --set fee_cents=190.00
+manifestline --db demo.db entity create intermodal_capacity_reservation --set intermodal_journey=intermodal_journey-000001 --set code=ICR-38 --set operator_name="Alpine Rail Cargo" --set slots_reserved=40 --set slots_used=37 --set reserved_on=2027-07-01 --set reservation_cents=5200.00
+manifestline --db demo.db entity create modal_delay_claim --set intermodal_journey=intermodal_journey-000001 --set code=MDC-7 --set responsible_mode=rail --set delay_hours=26 --set evidence_count=5 --set claimed_cents=1870.00 --set filed_on=2027-07-15
+manifestline --db demo.db entity transition intermodal_journey intermodal_journey-000001 booked
+manifestline --db demo.db report run intermodal-pipeline
+manifestline --db demo.db report run intermodal-freight-by-mode-sequence
+manifestline --db demo.db report run intermodal-transfer-costs
+```
+
+## 69. Ship agency (ship_agency)
+
+Worked ship agency records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create agency_port_call --set reference=APC-501 --set vessel_name="MV Nile Harvest" --set port_name=Alexandria --set principal_name="Harvest Shipping SA" --set crew_count=21 --set agency_fee_cents=4850.00 --set eta_on=2027-08-14
+manifestline --db demo.db entity create disbursement_account --set agency_port_call=agency_port_call-000001 --set code=DA-88 --set currency_code=USD --set voucher_count=26 --set estimated_cents=18400.00 --set final_cents=17925.00 --set submitted_on=2027-08-20
+manifestline --db demo.db entity create crew_change_order --set agency_port_call=agency_port_call-000001 --set code=CCO-13 --set agent_name="Portside Crew Services" --set joining_count=4 --set leaving_count=4 --set change_on=2027-08-15 --set service_cents=960.00
+manifestline --db demo.db entity create husbandry_service --set agency_port_call=agency_port_call-000001 --set code=HS-41 --set service_type=provisions --set supplier_name="Med Supply Co" --set quantity_count=18 --set ordered_on=2027-08-14 --set cost_cents=1320.00
+manifestline --db demo.db entity create port_clearance_filing --set agency_port_call=agency_port_call-000001 --set code=PCF-29 --set authority_name="Alexandria Port Authority" --set filing_type=arrival --set document_count=11 --set filed_on=2027-08-13 --set fee_cents=540.00
+manifestline --db demo.db entity create advance_funding_request --set agency_port_call=agency_port_call-000001 --set code=AFR-6 --set bank_reference=TT-884120 --set tranche_count=2 --set requested_cents=19000.00 --set received_cents=19000.00 --set requested_on=2027-08-10
+manifestline --db demo.db entity create statement_of_facts --set agency_port_call=agency_port_call-000001 --set code=SOF-35 --set prepared_by="R. Aziz" --set events_count=42 --set delay_minutes=95 --set signed_on=2027-08-18 --set fee_cents=275.00
+manifestline --db demo.db entity create agency_appointment --set agency_port_call=agency_port_call-000001 --set code=AAP-2 --set principal_name="Harvest Shipping SA" --set scope=full --set appointed_on=2027-08-01 --set expires_on=2028-07-31 --set retainer_cents=7200.00
+manifestline --db demo.db entity transition agency_port_call agency_port_call-000001 pre_arrival
+manifestline --db demo.db report run ship-agency-pipeline
+manifestline --db demo.db report run ship-agency-fees-by-port
+manifestline --db demo.db report run ship-agency-disbursement-costs
+```
+
+## 70. Bunkering (bunkering)
+
+Worked bunkering records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bunker_delivery --set reference=BD-601 --set vessel_name="MV Suez Trader" --set port_name="Port Said" --set fuel_grade=vlsfo --set quantity_tonnes=1450 --set total_cents=812000.00 --set delivery_on=2027-09-02
+manifestline --db demo.db entity create bunker_quantity_survey --set bunker_delivery=bunker_delivery-000001 --set code=BQS-16 --set surveyor_name="H. Farouk" --set measured_tonnes=1442 --set variance_tonnes=8 --set surveyed_on=2027-09-02 --set fee_cents=680.00
+manifestline --db demo.db entity create fuel_sample_record --set bunker_delivery=bunker_delivery-000001 --set code=FSR-23 --set sample_seal=SEAL-77120 --set lab_name="Marine Fuels Laboratory" --set sulphur_bp=4.80 --set taken_on=2027-09-02 --set test_cents=415.00
+manifestline --db demo.db entity create bunker_delivery_note --set bunker_delivery=bunker_delivery-000001 --set code=BDN-57 --set supplier_name="Canal Bunkering Co" --set signed_by="Chief Engineer" --set copies_count=4 --set issued_on=2027-09-02 --set fee_cents=120.00
+manifestline --db demo.db entity create fuel_quality_claim --set bunker_delivery=bunker_delivery-000001 --set code=FQC-10 --set claim_type=short_delivery --set evidence_count=6 --set lab_reference=LAB-2291 --set claimed_cents=4480.00 --set filed_on=2027-09-09
+manifestline --db demo.db entity create barge_bunkering_operation --set bunker_delivery=bunker_delivery-000001 --set code=BBO-34 --set bunker_barge="Barge Canal 9" --set pumping_hours=7 --set hose_count=2 --set started_on=2027-09-02 --set service_cents=1850.00
+manifestline --db demo.db entity create bunker_price_fixing --set bunker_delivery=bunker_delivery-000001 --set code=BPF-45 --set pricing_basis=index_linked --set price_per_tonne_cents=560.00 --set valid_days=5 --set fixed_on=2027-08-30 --set hedge_cents=2400.00
+manifestline --db demo.db entity create sludge_removal_order --set bunker_delivery=bunker_delivery-000001 --set code=SRO-19 --set contractor_name="Port Waste Services" --set sludge_tonnes=12 --set certificate_number=CERT-5521 --set removed_on=2027-09-03 --set cost_cents=980.00
+manifestline --db demo.db entity transition bunker_delivery bunker_delivery-000001 confirmed
+manifestline --db demo.db report run bunkering-pipeline
+manifestline --db demo.db report run bunkering-spend-by-fuel-grade
+manifestline --db demo.db report run bunkering-survey-costs
+```
+
+## 71. Marine salvage
+
+Worked salvage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create salvage_case --set reference=SALV-101 --set vessel_name="MV Coral Trader" --set casualty_kind=grounding --set location="Ras Gharib reef" --set salved_value_cents=18500000.00 --set award_bp=12.50 --set reported_on=2027-04-02
+manifestline --db demo.db entity create salvage_tug_deployment --set salvage_case=salvage_case-000001 --set code=STD-21 --set tug_name="Ocean Guardian" --set bollard_pull_tonnes=185 --set day_rate_cents=42000.00 --set deployed_on=2027-04-03
+manifestline --db demo.db entity create wreck_survey --set salvage_case=salvage_case-000001 --set code=WS-8 --set surveyor="L. Mansour" --set depth_mm=18400 --set visibility_mm=6500 --set surveyed_on=2027-04-04 --set fee_cents=9750.00
+manifestline --db demo.db entity create refloat_plan --set salvage_case=salvage_case-000001 --set reference=RFP-3 --set method=lightering --set tide_window_hours=7 --set planned_on=2027-04-06 --set estimated_cents=640000.00
+manifestline --db demo.db entity create salvage_security --set salvage_case=salvage_case-000001 --set reference=SEC-44 --set security_kind=club_letter --set amount_cents=2312500.00 --set posted_on=2027-04-05 --set expires_on=2027-10-05
+manifestline --db demo.db entity create pollution_containment --set salvage_case=salvage_case-000001 --set code=POL-6 --set boom_length_mm=850000 --set recovered_grams=4200000 --set deployed_on=2027-04-03 --set cost_cents=188000.00
+manifestline --db demo.db entity create salvage_award_assessment --set salvage_case=salvage_case-000001 --set reference=SAA-2 --set claimed_cents=2312500.00 --set awarded_cents=1984000.00 --set hearing_on=2027-09-14 --set arbitrator="J. Whitcombe"
+manifestline --db demo.db entity create casualty_cargo_discharge --set salvage_case=salvage_case-000001 --set code=CCD-17 --set packages_count=640 --set discharged_on=2027-04-09 --set handling_cents=127500.00
+manifestline --db demo.db entity transition salvage_case salvage_case-000001 contracted
+manifestline --db demo.db report run salvage-pipeline
+manifestline --db demo.db report run salvage-value-by-casualty
+manifestline --db demo.db report run salvage-costs
+```
+
+## 72. Offshore supply
+
+Worked offshore supply records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create offshore_supply_run --set reference=OSR-301 --set platform_name="Zohr jacket A" --set supply_vessel="PSV Nile Wave" --set deck_cargo_grams=486000000 --set charter_cents=385000.00 --set sailing_on=2027-05-11
+manifestline --db demo.db entity create platform_cargo_item --set offshore_supply_run=offshore_supply_run-000001 --set code=PCI-88 --set description="drill pipe bundle" --set weight_grams=18400000 --set lift_count=4 --set manifested_on=2027-05-10 --set value_cents=92000.00
+manifestline --db demo.db entity create offshore_crew_transfer --set offshore_supply_run=offshore_supply_run-000001 --set reference=OCT-19 --set passenger_count=14 --set transfer_kind=helicopter --set transfer_on=2027-05-12 --set fare_cents=19600.00
+manifestline --db demo.db entity create deck_container_stow --set offshore_supply_run=offshore_supply_run-000001 --set code=DCS-42 --set bay="deck bay 3" --set lashing_count=16 --set stowed_on=2027-05-10 --set handling_cents=6400.00
+manifestline --db demo.db entity create rig_fuel_delivery --set offshore_supply_run=offshore_supply_run-000001 --set reference=RFD-7 --set fuel_kind=marine_gas_oil --set litres_count=92000 --set delivered_on=2027-05-12 --set amount_cents=78200.00
+manifestline --db demo.db entity create offshore_waste_backload --set offshore_supply_run=offshore_supply_run-000001 --set code=OWB-23 --set waste_kind=drill_cuttings --set weight_grams=26500000 --set declared_on=2027-05-13 --set disposal_cents=14300.00
+manifestline --db demo.db entity create platform_standby_charge --set offshore_supply_run=offshore_supply_run-000001 --set reference=PSC-5 --set standby_hours=11 --set weather_kind=swell --set accrued_on=2027-05-12 --set amount_cents=24750.00
+manifestline --db demo.db entity create supply_vessel_inspection --set offshore_supply_run=offshore_supply_run-000001 --set code=SVI-31 --set inspector="R. Adeyemi" --set inspected_on=2027-05-09 --set defect_count=2 --set fee_cents=5100.00
+manifestline --db demo.db entity transition offshore_supply_run offshore_supply_run-000001 loading
+manifestline --db demo.db report run offshore-pipeline
+manifestline --db demo.db report run offshore-charter-by-platform
+manifestline --db demo.db report run offshore-costs
+```
+
+## 73. Towage
+
+Worked towage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create towage_job --set reference=TOW-501 --set vessel_name="MV Sphinx Bulk" --set tug_name="Alexandria Star" --set tow_kind=harbour --set bollard_pull_tonnes=72 --set towage_cents=68500.00 --set tow_on=2027-06-03
+manifestline --db demo.db entity create tug_dispatch --set towage_job=towage_job-000001 --set code=TD-64 --set tug_name="Alexandria Star" --set transit_minutes=38 --set dispatched_on=2027-06-03 --set callout_cents=9500.00
+manifestline --db demo.db entity create tow_wire_inspection --set towage_job=towage_job-000001 --set code=TWI-12 --set wire_length_mm=220000 --set breaking_strain_tonnes=310 --set inspected_on=2027-06-01 --set fee_cents=2750.00
+manifestline --db demo.db entity create berthing_assist --set towage_job=towage_job-000001 --set reference=BA-29 --set berth="Alexandria berth 14" --set assist_minutes=74 --set assist_on=2027-06-03 --set charge_cents=34000.00
+manifestline --db demo.db entity create towage_delay --set towage_job=towage_job-000001 --set reference=TDL-4 --set delay_minutes=96 --set cause=berth_not_ready --set reported_on=2027-06-03 --set demurrage_cents=11800.00
+manifestline --db demo.db entity create escort_tug_assignment --set towage_job=towage_job-000001 --set code=ETA-18 --set escort_zone="western harbour approach" --set escort_hours=5 --set assigned_on=2027-06-03 --set escort_cents=29000.00
+manifestline --db demo.db entity create towage_invoice_line --set towage_job=towage_job-000001 --set reference=TIL-501-1 --set description="harbour towage, two tugs" --set amount_cents=68500.00 --set issued_on=2027-06-04 --set due_on=2027-07-04
+manifestline --db demo.db entity create tug_fuel_bunker --set towage_job=towage_job-000001 --set code=TFB-77 --set litres_count=18400 --set unit_price_cents=0.86 --set bunkered_on=2027-06-02 --set supplier="Misr Petroleum bunkering"
+manifestline --db demo.db entity transition towage_job towage_job-000001 dispatched
+manifestline --db demo.db report run towage-pipeline
+manifestline --db demo.db report run towage-revenue-by-kind
+manifestline --db demo.db report run towage-charges
+```
+
+## 74. Pilotage
+
+Worked pilotage records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pilotage_assignment --set reference=PIL-701 --set vessel_name="MV Damietta Queen" --set pilot_name="Capt. S. Farouk" --set port_name=Damietta --set draught_mm=14200 --set pilotage_cents=52400.00 --set pilot_on=2027-06-15
+manifestline --db demo.db entity create pilot_boarding --set pilotage_assignment=pilotage_assignment-000001 --set code=PB-33 --set launch_name="Pilot Launch 4" --set boarding_minutes=27 --set boarding_on=2027-06-15 --set launch_cents=4200.00
+manifestline --db demo.db entity create pilot_exemption_certificate --set pilotage_assignment=pilotage_assignment-000001 --set reference=PEC-9 --set master_name="Capt. E. Novak" --set exam_score_bp=88.00 --set granted_on=2027-06-20 --set fee_cents=1500.00
+manifestline --db demo.db entity create pilotage_delay --set pilotage_assignment=pilotage_assignment-000001 --set reference=PDL-6 --set delay_minutes=53 --set cause=fog --set reported_on=2027-06-15 --set charge_cents=6100.00
+manifestline --db demo.db entity create vessel_traffic_clearance --set pilotage_assignment=pilotage_assignment-000001 --set code=VTC-52 --set channel="Damietta approach channel" --set clearance_minutes=18 --set cleared_on=2027-06-15 --set fee_cents=950.00
+manifestline --db demo.db entity create pilot_roster_shift --set pilotage_assignment=pilotage_assignment-000001 --set code=PRS-14 --set pilot_name="Capt. S. Farouk" --set shift_hours=12 --set shift_on=2027-06-15 --set allowance_cents=3800.00
+manifestline --db demo.db entity create pilotage_tariff_line --set pilotage_assignment=pilotage_assignment-000001 --set reference=PTL-2027-A --set vessel_class="bulk carrier over 40000 gt" --set rate_cents=52400.00 --set effective_on=2027-01-01 --set gross_tonnage_count=42800
+manifestline --db demo.db entity create pilot_incident_report --set pilotage_assignment=pilotage_assignment-000001 --set reference=PIR-3 --set incident_kind=near_miss --set filed_on=2027-06-16 --set damage_cents=0.00 --set witness_count=4
+manifestline --db demo.db entity transition pilotage_assignment pilotage_assignment-000001 confirmed
+manifestline --db demo.db report run pilotage-pipeline
+manifestline --db demo.db report run pilotage-fees-by-port
+manifestline --db demo.db report run pilotage-costs
+```
+
+## 75. Empty repositioning
+
+Worked empty repositioning records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create empty_repositioning_plan --set reference=ERP-901 --set origin_depot="Alexandria empty park" --set destination_depot="Sokhna depot" --set container_count=240 --set reposition_cents=864000.00 --set start_on=2027-07-01
+manifestline --db demo.db entity create empty_container_move --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=ECM-118 --set equipment_kind=dry --set move_on=2027-07-02 --set haulage_cents=3600.00 --set transit_days=2
+manifestline --db demo.db entity create depot_surplus_snapshot --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=DSS-26 --set depot_name="Alexandria empty park" --set surplus_count=1180 --set recorded_on=2027-06-28 --set storage_cents=59000.00
+manifestline --db demo.db entity create repositioning_vessel_slot --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=RVS-41 --set vessel_name="MV Levant Express" --set slot_count=180 --set sailing_on=2027-07-05 --set slot_cents=270000.00
+manifestline --db demo.db entity create empty_lease_return --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=ELR-63 --set damage_count=3 --set return_on=2027-07-03 --set repair_cents=1450.00
+manifestline --db demo.db entity create container_deficit_forecast --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=CDF-2027-W28 --set forecast_week=2027-W28 --set deficit_count=310 --set forecast_on=2027-06-29 --set shortage_cents=124000.00
+manifestline --db demo.db entity create repositioning_rail_block --set empty_repositioning_plan=empty_repositioning_plan-000001 --set code=RRB-15 --set train_reference="ENR freight 4471" --set wagon_count=32 --set depart_on=2027-07-04 --set rail_cents=192000.00
+manifestline --db demo.db entity create depot_gate_appointment --set empty_repositioning_plan=empty_repositioning_plan-000001 --set reference=DGA-204 --set truck_plate=ALX-4821 --set appointment_on=2027-07-02 --set gate_minutes=22 --set gate_cents=75.00
+manifestline --db demo.db entity transition empty_repositioning_plan empty_repositioning_plan-000001 approved
+manifestline --db demo.db report run empty-repositioning-pipeline
+manifestline --db demo.db report run empty-repositioning-cost-by-origin
+manifestline --db demo.db report run empty-repositioning-moves
+```
+
+## 76. Pallet pooling
+
+Worked pallet pooling records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pallet_pool_account --set reference=PPA-1101 --set customer_name="Delta Foods Egypt" --set pallet_kind=euro --set balance_count=1450 --set deposit_cents=217500.00 --set opened_on=2027-07-10
+manifestline --db demo.db entity create pallet_issue --set pallet_pool_account=pallet_pool_account-000001 --set code=PIS-318 --set issued_count=420 --set issue_on=2027-07-12 --set issue_cents=18900.00 --set depot_name="6th of October pallet depot"
+manifestline --db demo.db entity create pallet_return --set pallet_pool_account=pallet_pool_account-000001 --set reference=PRT-271 --set returned_count=386 --set damaged_count=11 --set return_on=2027-07-20 --set credit_cents=17370.00
+manifestline --db demo.db entity create pallet_repair_batch --set pallet_pool_account=pallet_pool_account-000001 --set code=PRB-58 --set repair_count=140 --set board_count=390 --set repaired_on=2027-07-22 --set repair_cents=4620.00
+manifestline --db demo.db entity create pallet_loss_claim --set pallet_pool_account=pallet_pool_account-000001 --set reference=PLC-17 --set lost_count=64 --set claim_cents=9600.00 --set raised_on=2027-07-25 --set evidence="gate logs and driver signatures"
+manifestline --db demo.db entity create pallet_stocktake --set pallet_pool_account=pallet_pool_account-000001 --set code=PST-9 --set depot_name="6th of October pallet depot" --set counted_count=28420 --set variance_count=37 --set counted_on=2027-07-31 --set stocktake_cents=2400.00
+manifestline --db demo.db entity create pallet_hire_invoice_line --set pallet_pool_account=pallet_pool_account-000001 --set reference=PHI-1101-1 --set pallet_count=1450 --set hire_days=31 --set amount_cents=20227.50 --set issued_on=2027-08-01
+manifestline --db demo.db entity create pallet_quality_grade --set pallet_pool_account=pallet_pool_account-000001 --set code=PQG-44 --set grade_kind=a_grade --set sample_count=200 --set graded_on=2027-07-18 --set grading_cents=880.00
+manifestline --db demo.db entity transition pallet_pool_account pallet_pool_account-000001 active
+manifestline --db demo.db report run pallet-pooling-pipeline
+manifestline --db demo.db report run pallet-pooling-deposits-by-kind
+manifestline --db demo.db report run pallet-pooling-flows
+```
+
+## 77. Dangerous goods (dangerous_goods)
+
+Worked dangerous-goods records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hazmat_consignment --set reference=DG-100 --set hazard_class=flammable --set un_number=UN1203 --set packing_group=II --set net_mass_grams=18400000 --set freight_cents=3650.00 --set load_on=2027-04-06
+manifestline --db demo.db entity create dg_classification_review --set hazmat_consignment=hazmat_consignment-000001 --set code=DGC-11 --set substance_name="acetone solution" --set subsidiary_risk="none recorded" --set review_fee_cents=185.00 --set reviewed_on=2027-04-01 --set flashpoint_celsius="-18"
+manifestline --db demo.db entity create hazmat_package_check --set hazmat_consignment=hazmat_consignment-000001 --set code=HPC-22 --set package_type=drum --set package_count=48 --set defect_count=2 --set check_fee_cents=124.00 --set checked_on=2027-04-02
+manifestline --db demo.db entity create dg_segregation_plan --set hazmat_consignment=hazmat_consignment-000001 --set code=DSP-5 --set stowage_category=b --set separation_metres=6 --set incompatible_count=3 --set planning_cents=98.00 --set planned_on=2027-04-03
+manifestline --db demo.db entity create dg_placard_record --set hazmat_consignment=hazmat_consignment-000001 --set code=DPL-8 --set placard_class="class 3" --set placard_count=4 --set label_cents=36.00 --set affixed_on=2027-04-04
+manifestline --db demo.db entity create dg_emergency_response --set hazmat_consignment=hazmat_consignment-000001 --set code=DER-3 --set incident_type=leak --set response_minutes=55 --set cleanup_cents=1420.00 --set raised_on=2027-04-07
+manifestline --db demo.db entity create dg_competency_record --set hazmat_consignment=hazmat_consignment-000001 --set code=DCT-19 --set trainee_name="L. Farouk" --set course_hours=16 --set score_bp=9200 --set course_cents=275.00 --set assessed_on=2027-03-20
+manifestline --db demo.db entity create dg_acceptance_check --set hazmat_consignment=hazmat_consignment-000001 --set code=DAC-41 --set document_count=6 --set discrepancy_count=0 --set acceptance_cents=73.00 --set checked_on=2027-04-05
+manifestline --db demo.db entity transition hazmat_consignment hazmat_consignment-000001 accepted
+manifestline --db demo.db report run dangerous-goods-pipeline
+manifestline --db demo.db report run dangerous-goods-freight-by-hazard-class
+manifestline --db demo.db report run dangerous-goods-incident-costs
+```
+
+## 78. Customs transit (customs_transit)
+
+Worked customs-transit records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create transit_declaration --set reference=TRN-200 --set procedure=t1 --set office_of_departure="EGALY customs" --set office_of_destination="DEHAM customs" --set duty_at_risk_cents=19200.00 --set time_limit_days=14 --set lodged_on=2027-05-03
+manifestline --db demo.db entity create transit_guarantee --set transit_declaration=transit_declaration-000001 --set code=TGR-14 --set guarantor="Nile Surety" --set guarantee_type=comprehensive --set ceiling_cents=90000.00 --set premium_cents=675.00 --set issued_on=2027-05-02
+manifestline --db demo.db entity create transit_seal_check --set transit_declaration=transit_declaration-000001 --set code=TSC-31 --set seal_number=SL-90210 --set seal_count=2 --set check_fee_cents=45.00 --set checked_on=2027-05-08
+manifestline --db demo.db entity create transit_route_deviation --set transit_declaration=transit_declaration-000001 --set code=TRD-6 --set deviation_type=route_change --set extra_kilometres=118 --set fine_cents=250.00 --set reported_on=2027-05-10
+manifestline --db demo.db entity create transit_office_passage --set transit_declaration=transit_declaration-000001 --set code=TOP-47 --set office="PLGDN transit office" --set waiting_minutes=95 --set endorsement_cents=32.00 --set passed_on=2027-05-11
+manifestline --db demo.db entity create transit_discharge_record --set transit_declaration=transit_declaration-000001 --set code=TDR-58 --set discharge_office="DEHAM customs" --set package_count=640 --set shortage_count=0 --set handling_cents=158.00 --set discharged_on=2027-05-17
+manifestline --db demo.db entity create transit_debt_notice --set transit_declaration=transit_declaration-000001 --set code=TDN-9 --set debtor="principal trader" --set duty_cents=3120.00 --set interest_cents=93.60 --set notice_on=2027-05-24
+manifestline --db demo.db entity create transit_escort_order --set transit_declaration=transit_declaration-000001 --set code=TEO-23 --set escort_type=customs --set officer_count=2 --set escort_cents=880.00 --set escort_on=2027-05-09
+manifestline --db demo.db entity transition transit_declaration transit_declaration-000001 accepted
+manifestline --db demo.db report run customs-transit-pipeline
+manifestline --db demo.db report run customs-transit-duty-by-procedure
+manifestline --db demo.db report run customs-transit-escort-costs
+```
+
+## 79. Free trade zone (free_trade_zone)
+
+Worked free-trade-zone records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ftz_admission --set reference=FTZ-300 --set zone_name="East Port Said FTZ" --set goods_description="consumer electronics" --set package_count=1240 --set customs_value_cents=285000.00 --set storage_cents=960.00 --set admitted_on=2027-06-01
+manifestline --db demo.db entity create ftz_manipulation_permit --set ftz_admission=ftz_admission-000001 --set code=FMP-17 --set operation=relabelling --set worker_count=9 --set permit_cents=210.00 --set starts_on=2027-06-05
+manifestline --db demo.db entity create ftz_inventory_count --set ftz_admission=ftz_admission-000001 --set code=FIC-44 --set counted_packages=1238 --set variance_packages=2 --set count_fee_cents=340.00 --set counted_on=2027-06-12
+manifestline --db demo.db entity create ftz_withdrawal_order --set ftz_admission=ftz_admission-000001 --set code=FWO-62 --set destination=re_export --set package_count=410 --set duty_cents=0.00 --set withdrawal_on=2027-06-20
+manifestline --db demo.db entity create ftz_zone_transfer --set ftz_admission=ftz_admission-000001 --set code=FZT-28 --set receiving_zone="Alexandria FTZ" --set vehicle_count=3 --set transfer_cents=1320.00 --set transfer_on=2027-06-22
+manifestline --db demo.db entity create ftz_operator_licence --set ftz_admission=ftz_admission-000001 --set code=FOL-5 --set operator_name="Delta Zone Logistics" --set warehouse_sqm=4200 --set licence_cents=4500.00 --set granted_on=2027-01-15 --set expires_on=2028-01-14
+manifestline --db demo.db entity create ftz_destruction_record --set ftz_admission=ftz_admission-000001 --set code=FDR-13 --set method=shredding --set package_count=86 --set destruction_cents=575.00 --set destroyed_on=2027-06-25
+manifestline --db demo.db entity create ftz_gate_pass --set ftz_admission=ftz_admission-000001 --set code=FGP-91 --set vehicle_plate=PSD-4471 --set gate_fee_cents=18.00 --set pass_on=2027-06-03
+manifestline --db demo.db entity transition ftz_admission ftz_admission-000001 admitted
+manifestline --db demo.db report run free-trade-zone-pipeline
+manifestline --db demo.db report run free-trade-zone-value-by-zone
+manifestline --db demo.db report run free-trade-zone-operation-costs
+```
+
+## 80. Ballast water (ballast_water)
+
+Worked ballast-water records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ballast_water_plan --set reference=BWP-400 --set vessel_name="MV Nile Star" --set method=d2_treatment --set tank_count=12 --set capacity_cbm=18400 --set plan_cents=2600.00 --set approved_on=2027-07-01
+manifestline --db demo.db entity create ballast_treatment_run --set ballast_water_plan=ballast_water_plan-000001 --set code=BTR-36 --set system_type=uv --set volume_cbm=6200 --set energy_kwh=1480 --set treatment_cents=415.00 --set run_on=2027-07-09
+manifestline --db demo.db entity create ballast_sampling_record --set ballast_water_plan=ballast_water_plan-000001 --set code=BSR-52 --set tank_name="No.3 port" --set organisms_per_cbm=4 --set sample_fee_cents=289.00 --set sampled_on=2027-07-11
+manifestline --db demo.db entity create ballast_discharge_log --set ballast_water_plan=ballast_water_plan-000001 --set code=BDL-67 --set port_name=Alexandria --set volume_cbm=5400 --set discharge_cents=198.00 --set discharged_on=2027-07-12
+manifestline --db demo.db entity create ballast_exemption_request --set ballast_water_plan=ballast_water_plan-000001 --set code=BER-8 --set route_name="Alexandria to Limassol" --set risk_score_bp=1250 --set application_cents=640.00 --set submitted_on=2027-07-05
+manifestline --db demo.db entity create ballast_tank_inspection --set ballast_water_plan=ballast_water_plan-000001 --set code=BTI-74 --set tank_name=forepeak --set coating_condition=fair --set defect_count=3 --set inspection_cents=527.50 --set inspected_on=2027-07-15
+manifestline --db demo.db entity create ballast_record_book_entry --set ballast_water_plan=ballast_water_plan-000001 --set code=BRB-101 --set officer_name="Chief Officer R. Amin" --set entry_count=26 --set admin_cents=24.00 --set entered_on=2027-07-13
+manifestline --db demo.db entity create ballast_uptake_record --set ballast_water_plan=ballast_water_plan-000001 --set code=BUR-29 --set port_name="Port Said" --set volume_cbm=7100 --set uptake_cents=163.00 --set uptake_on=2027-07-07
+manifestline --db demo.db entity transition ballast_water_plan ballast_water_plan-000001 approved
+manifestline --db demo.db report run ballast-water-pipeline
+manifestline --db demo.db report run ballast-water-plan-cost-by-method
+manifestline --db demo.db report run ballast-water-treatment-costs
+```
+
+## 81. Crew change (crew_change)
+
+Worked crew-change records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create crew_change_request --set reference=CCR-500 --set vessel_name="MV Nile Star" --set port_name="Port Said" --set joining_count=7 --set leaving_count=7 --set agency_cents=1840.00 --set change_on=2027-08-14
+manifestline --db demo.db entity create crew_visa_application --set crew_change_request=crew_change_request-000001 --set code=CVA-33 --set seafarer_name="J. Santos" --set nationality=PH --set visa_type=transit --set visa_cents=145.00 --set submitted_on=2027-08-02
+manifestline --db demo.db entity create crew_travel_order --set crew_change_request=crew_change_request-000001 --set code=CTO-48 --set mode=flight --set passenger_count=7 --set fare_cents=3920.00 --set travel_on=2027-08-13
+manifestline --db demo.db entity create crew_medical_certificate --set crew_change_request=crew_change_request-000001 --set code=CMC-21 --set seafarer_name="A. Rahman" --set clinic_name="Harbour Clinic" --set exam_cents=98.00 --set examined_on=2027-08-04 --set expires_on=2029-08-03
+manifestline --db demo.db entity create crew_sign_on_record --set crew_change_request=crew_change_request-000001 --set code=CSO-77 --set seafarer_name="M. Okafor" --set rank_name="second engineer" --set advance_cents=600.00 --set signed_on=2027-08-14
+manifestline --db demo.db entity create crew_sign_off_record --set crew_change_request=crew_change_request-000001 --set code=CSF-78 --set seafarer_name="P. Novak" --set rank_name="chief officer" --set balance_cents=8450.00 --set signed_off_on=2027-08-14
+manifestline --db demo.db entity create crew_handover_note --set crew_change_request=crew_change_request-000001 --set code=CHN-12 --set department=engine --set open_item_count=11 --set briefing_minutes=150 --set handover_cents=0.00 --set briefed_on=2027-08-15
+manifestline --db demo.db entity create crew_repatriation_case --set crew_change_request=crew_change_request-000001 --set code=CRC-9 --set reason=medical --set ticket_cents=1185.00 --set hotel_nights=2 --set opened_on=2027-08-16
+manifestline --db demo.db entity transition crew_change_request crew_change_request-000001 approved
+manifestline --db demo.db report run crew-change-pipeline
+manifestline --db demo.db report run crew-change-agency-by-port
+manifestline --db demo.db report run crew-change-travel-costs
+```
+
+## 82. Defence freight (defence_freight)
+
+Worked defence-freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create defence_consignment --set reference=DFC-600 --set cargo_category=vehicles --set classification=restricted --set unit_count=18 --set freight_cents=12400.00 --set move_on=2027-09-06
+manifestline --db demo.db entity create defence_movement_order --set defence_consignment=defence_consignment-000001 --set code=DMO-24 --set route_name="depot to embarkation port" --set convoy_vehicles=9 --set movement_cents=4860.00 --set starts_on=2027-09-06
+manifestline --db demo.db entity create defence_escort_plan --set defence_consignment=defence_consignment-000001 --set code=DEP-15 --set escort_level=combined --set personnel_count=24 --set escort_cents=3100.00 --set deployed_on=2027-09-06
+manifestline --db demo.db entity create defence_security_clearance --set defence_consignment=defence_consignment-000001 --set code=DSC-40 --set holder_name="K. Ibrahim" --set clearance_level=restricted --set vetting_cents=420.00 --set granted_on=2027-08-28
+manifestline --db demo.db entity create defence_packing_inspection --set defence_consignment=defence_consignment-000001 --set code=DPI-56 --set standard=mil_std --set crate_count=132 --set defect_count=1 --set inspection_cents=684.00 --set inspected_on=2027-09-03
+manifestline --db demo.db entity create defence_route_clearance --set defence_consignment=defence_consignment-000001 --set code=DRC-31 --set bridge_limit_grams=45000000 --set route_kilometres=286 --set survey_cents=975.00 --set surveyed_on=2027-09-01
+manifestline --db demo.db entity create defence_custody_transfer --set defence_consignment=defence_consignment-000001 --set code=DCT-63 --set receiving_unit="logistics battalion" --set seal_count=18 --set transfer_cents=126.00 --set transferred_on=2027-09-08
+manifestline --db demo.db entity create defence_delivery_receipt --set defence_consignment=defence_consignment-000001 --set code=DDR-70 --set received_units=18 --set shortage_units=0 --set receipt_cents=84.00 --set received_on=2027-09-10
+manifestline --db demo.db entity transition defence_consignment defence_consignment-000001 cleared
+manifestline --db demo.db report run defence-freight-pipeline
+manifestline --db demo.db report run defence-freight-by-category
+manifestline --db demo.db report run defence-freight-escort-costs
+```
+
+## 83. Marine and allied positions, analytics and checks
+
+The worked records from the inland-waterway through defence-freight
+sections feed cross-record positions, network analytics, reconciliation
+checks and the marine calculators.
+
+```bash
+manifestline --db demo.db service barge-voyage-position barge_voyage-000001
+manifestline --db demo.db service short-sea-sailing-position short_sea_sailing-000001
+manifestline --db demo.db service ferry-sailing-position ferry_sailing-000001
+manifestline --db demo.db service intermodal-journey-position intermodal_journey-000001
+manifestline --db demo.db service agency-port-call-position agency_port_call-000001
+manifestline --db demo.db service bunker-delivery-position bunker_delivery-000001
+manifestline --db demo.db service salvage-case-position salvage_case-000001
+manifestline --db demo.db service offshore-supply-run-position offshore_supply_run-000001
+manifestline --db demo.db service towage-job-position towage_job-000001
+manifestline --db demo.db service pilotage-assignment-position pilotage_assignment-000001
+manifestline --db demo.db service empty-repositioning-plan-position empty_repositioning_plan-000001
+manifestline --db demo.db service pallet-pool-account-position pallet_pool_account-000001
+manifestline --db demo.db service hazmat-consignment-position hazmat_consignment-000001
+manifestline --db demo.db service transit-declaration-position transit_declaration-000001
+manifestline --db demo.db service ftz-admission-position ftz_admission-000001
+manifestline --db demo.db service ballast-water-plan-position ballast_water_plan-000001
+manifestline --db demo.db service crew-change-request-position crew_change_request-000001
+manifestline --db demo.db service defence-consignment-position defence_consignment-000001
+manifestline --db demo.db analytics inland-waterway-health
+manifestline --db demo.db analytics short-sea-network-health
+manifestline --db demo.db analytics ferry-network-health
+manifestline --db demo.db analytics intermodal-network-health
+manifestline --db demo.db analytics ship-agency-health
+manifestline --db demo.db analytics bunkering-health
+manifestline --db demo.db analytics marine-salvage-health
+manifestline --db demo.db analytics offshore-supply-health
+manifestline --db demo.db analytics towage-health
+manifestline --db demo.db analytics pilotage-health
+manifestline --db demo.db analytics empty-repositioning-health
+manifestline --db demo.db analytics pallet-pooling-health
+manifestline --db demo.db analytics dangerous-goods-health
+manifestline --db demo.db analytics customs-transit-health
+manifestline --db demo.db analytics free-trade-zone-health
+manifestline --db demo.db analytics ballast-water-health
+manifestline --db demo.db analytics crew-change-health
+manifestline --db demo.db analytics defence-freight-health
+manifestline --db demo.db check list
+manifestline --db demo.db calc run barge-tonne-km --set tonnes=1200 --set kilometres=340 --set rate_cents=2 --set lock_cents=45000
+manifestline --db demo.db calc run short-sea-slot --set slots=40 --set base_cents=125000 --set bunker_bp=350 --set peak_bp=500
+manifestline --db demo.db calc run ro-ro-lane-metres --set vehicles=18 --set length_mm=12500 --set gap_mm=600
+```

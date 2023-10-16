@@ -134,3 +134,21 @@ def test_milestone_forecast(engine: Engine) -> None:
     )
     assert result["due_by_kind"] == {"arrived": 1}
     assert result["already_overdue"] == 1
+
+
+def test_detention_positions_batched_exact(engine: Engine) -> None:
+    first = make_shipment(engine, eta="2027-01-01")
+    second = make_shipment(engine, eta="2027-01-20")
+    make(engine, "container", shipment=first["id"], number="MSKU1000001")
+    make(engine, "container", shipment=first["id"], number="MSKU1000002")
+    positions = services_operations.detention_positions(
+        engine, ACTOR, [first["id"], second["id"]], today=date(2027, 1, 21)
+    )
+    # First: 20 days used, 7 free, 13 chargeable at tier rates per box.
+    per_box = 7 * 7_500 + 6 * 12_500
+    assert positions[0]["containers"] == 2
+    assert positions[0]["days_used"] == 20
+    assert positions[0]["charge_cents"] == per_box * 2
+    assert positions[1]["containers"] == 0
+    assert positions[1]["charge_cents"] == 0
+    assert services_operations.detention_positions(engine, ACTOR, [], today=date(2027, 1, 21)) == []

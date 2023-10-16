@@ -98,6 +98,12 @@ def record_payment(
         invoice = engine.get(actor, "invoice", invoice_id)
         if invoice["state"] not in {"issued", "part_paid", "overdue"}:
             raise refuse("state_conflict", f"invoice is {invoice['state']}")
+        outstanding = int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
+        if amount_cents > outstanding:
+            raise refuse(
+                "overpayment",
+                f"payment {amount_cents} exceeds outstanding {outstanding}",
+            )
         payment = engine.create(
             actor,
             "payment",

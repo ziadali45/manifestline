@@ -4,15 +4,9 @@ from __future__ import annotations
 
 from manifestline.calc_common import Calculator
 from manifestline.calc_common import calc as _calc
-from manifestline.errors import refuse
+from manifestline.calc_common import non_negative as _non_negative
 from manifestline.validation import apply_bp, ratio_bp
 from manifestline.validation import positive as _positive
-
-
-def _non_negative(**values: int) -> None:
-    for name, value in values.items():
-        if value < 0:
-            raise refuse("bad_value", f"{name} cannot be negative")
 
 
 def consolidation_share_cents(total_cents: int, part_grams: int, total_grams: int) -> int:
