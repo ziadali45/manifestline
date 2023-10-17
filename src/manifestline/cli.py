@@ -217,35 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
     forecast = service_sub.add_parser("milestone-forecast")
     forecast.add_argument("--today")
     forecast.add_argument("--horizon-days", type=int, default=14)
-    for name in (
-        "reefer-excursion-position",
-        "audit-recovery-position",
-        "onboarding-readiness",
-        "pharma-excursion-position",
-        "tank-maintenance-position",
-        "vehicle-damage-position",
-        "bonded-duty-position",
-        "feeder-rotation-position",
-        "exhibition-reexport-position",
-        "barge-voyage-position",
-        "short-sea-sailing-position",
-        "ferry-sailing-position",
-        "intermodal-journey-position",
-        "agency-port-call-position",
-        "bunker-delivery-position",
-        "salvage-case-position",
-        "offshore-supply-run-position",
-        "towage-job-position",
-        "pilotage-assignment-position",
-        "empty-repositioning-plan-position",
-        "pallet-pool-account-position",
-        "hazmat-consignment-position",
-        "transit-declaration-position",
-        "ftz-admission-position",
-        "ballast-water-plan-position",
-        "crew-change-request-position",
-        "defence-consignment-position",
-    ):
+    for name in cli_services.POSITION_SERVICES:
         item = service_sub.add_parser(name)
         item.add_argument("id")
     exposure = service_sub.add_parser("credit-exposure-position")
