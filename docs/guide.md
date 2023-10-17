@@ -1651,3 +1651,23 @@ manifestline --db demo.db report run sports-event-pipeline
 manifestline --db demo.db report run sports-event-by-discipline
 manifestline --db demo.db report run sports-event-timing-costs
 ```
+
+## 87. Orchestra touring (orchestra_touring)
+
+Worked orchestra-touring records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create orchestra_tour_consignment --set reference=ORC-260 --set ensemble=full_orchestra --set case_count=96 --set freight_cents=15280.00 --set tour_on=2027-09-19
+manifestline --db demo.db entity create orchestra_instrument_case --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OIC-33 --set instrument="double bass" --set case_weight_grams=28500 --set case_length_mm=1950 --set handling_cents=864.00 --set packed_on=2027-09-18
+manifestline --db demo.db entity create orchestra_stage_riser --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OSR-47 --set riser_count=18 --set riser_height_mm=400 --set hire_cents=1965.00 --set assembled_on=2027-09-19
+manifestline --db demo.db entity create orchestra_sheet_music_set --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OSM-81 --set work_title="Symphony No. 9" --set part_count=64 --set page_count=1120 --set printing_cents=583.00 --set distributed_on=2027-09-18
+manifestline --db demo.db entity create orchestra_acoustic_shell --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OAS-25 --set panel_count=14 --set panel_height_mm=6200 --set install_cents=4280.00 --set installed_on=2027-09-19
+manifestline --db demo.db entity create orchestra_musician_transfer --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OMT-59 --set hotel_name="grand hotel" --set musician_count=78 --set coach_count=2 --set transfer_cents=2740.00 --set departs_on=2027-09-19
+manifestline --db demo.db entity create orchestra_rehearsal_booking --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=ORB-16 --set hall_name="concert hall" --set session=dress --set chair_count=92 --set hall_cents=3150.00 --set rehearsal_on=2027-09-19
+manifestline --db demo.db entity create orchestra_tuning_service --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OTS-70 --set technician="M. Alvarez" --set piano_count=2 --set deviation_bp=35 --set tuning_cents=420.00 --set tuned_on=2027-09-19
+manifestline --db demo.db entity transition orchestra_tour_consignment orchestra_tour_consignment-000001 packed
+manifestline --db demo.db report run orchestra-touring-pipeline
+manifestline --db demo.db report run orchestra-touring-by-ensemble
+manifestline --db demo.db report run orchestra-touring-instrument-costs
+```
