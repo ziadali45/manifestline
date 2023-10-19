@@ -2,7 +2,7 @@
 
 import pytest
 
-from conftest import ACTOR, make, make_invoice, make_shipment
+from conftest import ACTOR, EXPECTED_ENTITIES, make, make_invoice, make_shipment
 from manifestline import reports, services
 from manifestline.engine import Engine
 from manifestline.errors import DomainError
@@ -14,7 +14,7 @@ def test_area_and_catalogue_reports(engine: Engine) -> None:
     assert payload["entities"]["shipment"]["records"] == 1
     assert payload["entities"]["shipment"]["by_state"] == {"booked": 1}
     summary = reports.run_report(engine, ACTOR, "catalogue-summary")
-    assert summary["entities"] == 768
+    assert summary["entities"] == EXPECTED_ENTITIES
     assert summary["records"] >= 3
 
 
