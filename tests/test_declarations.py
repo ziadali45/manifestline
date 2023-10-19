@@ -2,15 +2,15 @@
 
 import pytest
 
-from conftest import refuses
+from conftest import EXPECTED_AREAS, EXPECTED_ENTITIES, refuses
 from manifestline import catalog
 from manifestline.declarations import Entity, Field, cents, declare, enum, flow, ref, text
 
 
 def test_catalogue_is_valid_and_complete() -> None:
     assert catalog.validate_catalog() == []
-    assert len(catalog.ENTITIES) == 768
-    assert len(catalog.AREAS) == 96
+    assert len(catalog.ENTITIES) == EXPECTED_ENTITIES
+    assert len(catalog.AREAS) == EXPECTED_AREAS
     for area in catalog.AREAS:
         assert len(catalog.by_area(area)) == 8
 

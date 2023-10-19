@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import make_shipper
+from conftest import EXPECTED_ENTITIES, make_shipper
 from manifestline import observability
 from manifestline.config import Config
 from manifestline.engine import Engine
@@ -15,7 +15,7 @@ def test_health_and_metrics(engine: Engine) -> None:
     make_shipper(engine)
     payload = observability.health(engine)
     assert payload["status"] == "ok"
-    assert payload["entities"] == 768
+    assert payload["entities"] == EXPECTED_ENTITIES
     assert payload["records"] == 1
     text = observability.metrics_text(engine)
     assert "manifestline_records" in text

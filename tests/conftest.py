@@ -16,6 +16,9 @@ from manifestline.engine import Engine
 from manifestline.store import Store
 
 ACTOR = "operator"
+# Pinned catalogue size: bumped in the same commit as a new area.
+EXPECTED_ENTITIES = 768
+EXPECTED_AREAS = 96
 _counter = itertools.count(1)
 
 
