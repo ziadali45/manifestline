@@ -58,6 +58,7 @@ from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
 from manifestline import reports_mining_logistics as _mining_logistics
+from manifestline import reports_motorsport_logistics as _motorsport_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_operations as _operations
 from manifestline import reports_orchestra_touring as _orchestra_touring
@@ -76,6 +77,7 @@ from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_ro_ro_ferry as _ro_ro_ferry
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_satellite_freight as _satellite_freight
 from manifestline import reports_ship_agency as _ship_agency
 from manifestline import reports_short_sea as _short_sea
 from manifestline import reports_sports_event as _sports_event
@@ -314,6 +316,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _satellite_freight,
+    _motorsport_logistics,
     _orchestra_touring,
     _sports_event,
     _film_production,
