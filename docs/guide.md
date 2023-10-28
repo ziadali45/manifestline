@@ -1691,3 +1691,23 @@ manifestline --db demo.db report run motorsport-logistics-pipeline
 manifestline --db demo.db report run motorsport-logistics-by-series
 manifestline --db demo.db report run motorsport-logistics-tyre-costs
 ```
+
+## 89. Satellite freight (satellite_freight)
+
+Worked satellite-freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create satellite_consignment --set reference=SAT-220 --set mission_class=leo --set payload_kind=satellite --set module_count=3 --set freight_cents=486000.00 --set ship_on=2027-10-04
+manifestline --db demo.db entity create satellite_cleanroom_pack --set satellite_consignment=satellite_consignment-000001 --set code=SCP-11 --set cleanliness=iso6 --set bag_count=5 --set humidity_bp=3200 --set pack_cents=9150.00 --set sealed_on=2027-10-02
+manifestline --db demo.db entity create satellite_shock_logger --set satellite_consignment=satellite_consignment-000001 --set code=SSL-28 --set logger_position="base ring aft face" --set sample_count=86400 --set alarm_count=2 --set logger_cents=1840.00 --set armed_on=2027-10-03
+manifestline --db demo.db entity create satellite_propellant_drum --set satellite_consignment=satellite_consignment-000001 --set code=SPD-36 --set propellant=xenon --set drum_count=2 --set drum_weight_grams=84000 --set propellant_cents=33750.00 --set certified_on=2027-09-27
+manifestline --db demo.db entity create satellite_ground_kit --set satellite_consignment=satellite_consignment-000001 --set code=SGK-44 --set kit_kind=antenna --set antenna_diameter_mm=7400 --set crate_count=7 --set kit_cents=26800.00 --set installed_on=2027-10-11
+manifestline --db demo.db entity create satellite_launch_slot --set satellite_consignment=satellite_consignment-000001 --set code=SLS-63 --set vehicle=rideshare --set mass_grams=485000 --set fairing_diameter_mm=2600 --set slot_cents=195000.00 --set launch_on=2027-11-18
+manifestline --db demo.db entity create satellite_thermal_cover --set satellite_consignment=satellite_consignment-000001 --set code=STC-17 --set material=mli --set panel_count=24 --set thickness_mm=12 --set cover_cents=12600.00 --set fitted_on=2027-09-30
+manifestline --db demo.db entity create satellite_recovery_plan --set satellite_consignment=satellite_consignment-000001 --set code=SRP-52 --set scenario=transport_accident --set crew_count=9 --set response_minutes=45 --set plan_cents=3900.00 --set exercised_on=2027-09-24
+manifestline --db demo.db entity transition satellite_consignment satellite_consignment-000001 cleanroom_packed
+manifestline --db demo.db report run satellite-freight-pipeline
+manifestline --db demo.db report run satellite-freight-by-mission-class
+manifestline --db demo.db report run satellite-freight-launch-slot-costs
+```
