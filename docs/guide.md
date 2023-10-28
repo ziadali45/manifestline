@@ -1671,3 +1671,23 @@ manifestline --db demo.db report run orchestra-touring-pipeline
 manifestline --db demo.db report run orchestra-touring-by-ensemble
 manifestline --db demo.db report run orchestra-touring-instrument-costs
 ```
+
+## 88. Motorsport logistics (motorsport_logistics)
+
+Worked motorsport-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create motorsport_consignment --set reference=MSP-410 --set series=endurance --set cargo_kind=race_car --set crate_count=26 --set freight_cents=98400.00 --set ship_on=2027-06-14
+manifestline --db demo.db entity create motorsport_carnet --set motorsport_consignment=motorsport_consignment-000001 --set code=MCA-18 --set issuing_chamber="motorsport federation office" --set vehicle_count=4 --set border_crossings=6 --set guarantee_cents=25000.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create motorsport_tyre_set --set motorsport_consignment=motorsport_consignment-000001 --set code=MTY-72 --set compound=medium --set set_count=14 --set tread_depth_mm=7 --set tyre_cents=19600.00 --set fitted_on=2027-06-18
+manifestline --db demo.db entity create motorsport_pit_kit --set motorsport_consignment=motorsport_consignment-000001 --set code=MPK-33 --set kit_kind=pit_wall --set case_count=18 --set case_weight_grams=1240000 --set kit_cents=8450.00 --set packed_on=2027-06-13
+manifestline --db demo.db entity create motorsport_fuel_rig --set motorsport_consignment=motorsport_consignment-000001 --set code=MFR-09 --set fuel_grade=race_102 --set drum_count=12 --set litres_count=2400 --set ullage_bp=450 --set rig_cents=6720.00 --set filled_on=2027-06-15
+manifestline --db demo.db entity create motorsport_spares_case --set motorsport_consignment=motorsport_consignment-000001 --set code=MSC-54 --set part_family=gearbox --set part_count=9 --set case_weight_grams=386000 --set case_cents=11250.00 --set dispatched_on=2027-06-14
+manifestline --db demo.db entity create motorsport_catering_load --set motorsport_consignment=motorsport_consignment-000001 --set code=MCL-21 --set service_style=hospitality --set covers_count=180 --set coolbox_count=16 --set catering_cents=4380.00 --set service_on=2027-06-19
+manifestline --db demo.db entity create motorsport_return_leg --set motorsport_consignment=motorsport_consignment-000001 --set code=MRL-47 --set return_mode=air --set pallet_count=22 --set damage_count=0 --set return_cents=72100.00 --set departs_on=2027-06-22
+manifestline --db demo.db entity transition motorsport_consignment motorsport_consignment-000001 packed
+manifestline --db demo.db report run motorsport-logistics-pipeline
+manifestline --db demo.db report run motorsport-logistics-by-series
+manifestline --db demo.db report run motorsport-logistics-tyre-costs
+```
