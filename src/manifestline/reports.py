@@ -16,6 +16,7 @@ from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
 from manifestline import reports_ballast_water as _ballast_water
+from manifestline import reports_battery_logistics as _battery_logistics
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_bunkering as _bunkering
@@ -52,6 +53,7 @@ from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_gas_cargo as _gas_cargo
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
+from manifestline import reports_hydrogen_logistics as _hydrogen_logistics
 from manifestline import reports_inland_waterway as _inland_waterway
 from manifestline import reports_intermodal as _intermodal
 from manifestline import reports_luxury_goods as _luxury_goods
@@ -316,6 +318,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _hydrogen_logistics,
+    _battery_logistics,
     _satellite_freight,
     _motorsport_logistics,
     _orchestra_touring,
