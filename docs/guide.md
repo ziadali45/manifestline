@@ -1711,3 +1711,23 @@ manifestline --db demo.db report run satellite-freight-pipeline
 manifestline --db demo.db report run satellite-freight-by-mission-class
 manifestline --db demo.db report run satellite-freight-launch-slot-costs
 ```
+
+## 90. Battery logistics (battery_logistics)
+
+Worked battery-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create traction_battery_consignment --set reference=BAT-530 --set chemistry=lfp --set form_factor=pack --set unit_count=48 --set freight_cents=12400.00 --set ship_on=2027-08-09
+manifestline --db demo.db entity create traction_battery_soc_check --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BSC-14 --set pack_count=48 --set target_soc_bp=3000 --set measured_soc_bp=2840 --set check_cents=960.00 --set measured_on=2027-08-07
+manifestline --db demo.db entity create traction_battery_thermal_case --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BTC-29 --set case_kind=steel --set insulation_mm=40 --set vent_count=4 --set case_cents=3150.00 --set packed_on=2027-08-08
+manifestline --db demo.db entity create traction_battery_quarantine --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BTQ-08 --set damage_kind=swelling --set quarantined_units=3 --set sensor_count=6 --set quarantine_cents=1420.00 --set isolated_on=2027-08-06
+manifestline --db demo.db entity create traction_battery_recycling_batch --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BRC-41 --set recycler_name="North Loop Recycling" --set batch_weight_grams=2850000 --set recovery_bp=9200 --set recycling_cents=4280.00 --set collected_on=2027-08-16
+manifestline --db demo.db entity create traction_battery_second_life --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BSL-66 --set grade=b --set module_count=36 --set capacity_bp=7800 --set assessment_cents=2160.00 --set tested_on=2027-08-12
+manifestline --db demo.db entity create traction_battery_fire_kit --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BFK-19 --set agent=vermiculite --set canister_count=8 --set blanket_length_mm=3000 --set kit_cents=880.00 --set inspected_on=2027-08-05
+manifestline --db demo.db entity create traction_battery_return_shipment --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BRS-73 --set return_reason=warranty --set pallet_count=6 --set refund_bp=6500 --set return_cents=2640.00 --set collected_on=2027-08-20
+manifestline --db demo.db entity transition traction_battery_consignment traction_battery_consignment-000001 inspected
+manifestline --db demo.db report run battery-logistics-pipeline
+manifestline --db demo.db report run battery-logistics-by-chemistry
+manifestline --db demo.db report run battery-logistics-second-life-costs
+```
