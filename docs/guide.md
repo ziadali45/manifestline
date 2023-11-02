@@ -1611,3 +1611,23 @@ manifestline --db demo.db report run cement-aggregates-pipeline
 manifestline --db demo.db report run cement-aggregates-by-material
 manifestline --db demo.db report run cement-aggregates-silo-costs
 ```
+
+## 85. Film production (film_production)
+
+Worked film-production records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create film_shipment --set reference=FLM-320 --set department=camera --set case_count=34 --set freight_cents=11850.00 --set call_on=2027-11-02
+manifestline --db demo.db entity create film_camera_package --set film_shipment=film_shipment-000001 --set code=FCP-12 --set camera_body="ARRI Alexa 35" --set format=digital --set lens_count=9 --set rental_cents=8450.00 --set checkout_on=2027-11-02
+manifestline --db demo.db entity create film_location_permit --set film_shipment=film_shipment-000001 --set code=FLP-48 --set location_name="harbourfront square" --set jurisdiction="city council" --set crew_count=86 --set permit_cents=2650.00 --set valid_from=2027-11-04
+manifestline --db demo.db entity create film_costume_rail --set film_shipment=film_shipment-000001 --set code=FCR-27 --set period=period --set garment_count=142 --set rail_length_mm=4200 --set laundry_cents=738.00 --set fitted_on=2027-11-01
+manifestline --db demo.db entity create film_generator_hire --set film_shipment=film_shipment-000001 --set code=FGH-63 --set output_kw=120 --set cable_length_mm=85000 --set hire_cents=3920.00 --set delivered_on=2027-11-03
+manifestline --db demo.db entity create film_stunt_rigging --set film_shipment=film_shipment-000001 --set code=FSR-19 --set rig_type=wire --set performer_count=5 --set rigging_cents=5175.00 --set rehearsal_on=2027-11-05
+manifestline --db demo.db entity create film_dailies_transfer --set film_shipment=film_shipment-000001 --set code=FDT-84 --set codec=raw --set card_count=18 --set transfer_minutes=240 --set transfer_cents=456.00 --set recorded_on=2027-11-06
+manifestline --db demo.db entity create film_set_catering_run --set film_shipment=film_shipment-000001 --set code=FSC-36 --set meal_type=lunch --set meal_count=118 --set dietary_count=23 --set catering_cents=2945.00 --set service_on=2027-11-06
+manifestline --db demo.db entity transition film_shipment film_shipment-000001 packed
+manifestline --db demo.db report run film-production-pipeline
+manifestline --db demo.db report run film-production-by-department
+manifestline --db demo.db report run film-production-camera-costs
+```
