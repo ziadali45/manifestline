@@ -1731,3 +1731,23 @@ manifestline --db demo.db report run battery-logistics-pipeline
 manifestline --db demo.db report run battery-logistics-by-chemistry
 manifestline --db demo.db report run battery-logistics-second-life-costs
 ```
+
+## 91. Hydrogen logistics (hydrogen_logistics)
+
+Worked hydrogen-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hydrogen_consignment --set reference=HYD-610 --set carrier_form=compressed_gas --set end_use=refuelling --set vessel_count=18 --set freight_cents=18600.00 --set ship_on=2027-07-12
+manifestline --db demo.db entity create hydrogen_tube_trailer_inspection --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HTT-23 --set tube_count=9 --set wall_thickness_mm=18 --set defect_count=1 --set inspection_cents=1740.00 --set inspected_on=2027-07-08
+manifestline --db demo.db entity create hydrogen_liquefaction_batch --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HLB-31 --set feed_grams=4200000 --set boiloff_bp=35 --set tank_count=2 --set liquefaction_cents=6930.00 --set liquefied_on=2027-07-10
+manifestline --db demo.db entity create hydrogen_refuelling_delivery --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HRD-48 --set station_name="Harbour Road refuelling station" --set dispensed_grams=380000 --set hose_count=2 --set delivery_cents=1290.00 --set delivered_on=2027-07-13
+manifestline --db demo.db entity create hydrogen_leak_test --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HLT-57 --set method=helium_sniffer --set joint_count=42 --set leak_rate_bp=2 --set test_cents=860.00 --set tested_on=2027-07-09
+manifestline --db demo.db entity create hydrogen_boiloff_record --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HBR-16 --set vented_grams=12500 --set recovery_bp=8800 --set vent_count=3 --set handling_cents=410.00 --set recorded_on=2027-07-14
+manifestline --db demo.db entity create hydrogen_cylinder_bundle --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HCB-84 --set valve_kind=cga350 --set cylinder_count=16 --set bundle_weight_grams=960000 --set bundle_cents=2380.00 --set filled_on=2027-07-11
+manifestline --db demo.db entity create hydrogen_purity_certificate --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HPC-39 --set grade=fuel_cell --set sample_count=4 --set impurity_bp=5 --set certificate_cents=620.00 --set sampled_on=2027-07-09
+manifestline --db demo.db entity transition hydrogen_consignment hydrogen_consignment-000001 filled
+manifestline --db demo.db report run hydrogen-logistics-pipeline
+manifestline --db demo.db report run hydrogen-logistics-by-carrier-form
+manifestline --db demo.db report run hydrogen-logistics-bundle-costs
+```
