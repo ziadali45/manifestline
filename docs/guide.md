@@ -1751,3 +1751,23 @@ manifestline --db demo.db report run hydrogen-logistics-pipeline
 manifestline --db demo.db report run hydrogen-logistics-by-carrier-form
 manifestline --db demo.db report run hydrogen-logistics-bundle-costs
 ```
+
+## 92. Carbon capture (carbon_capture)
+
+Worked carbon-capture records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create co2_capture_consignment --set reference=CC-410 --set source_type=post_combustion --set capture_medium=amine --set shipment_grams=18400000 --set freight_cents=9650.00 --set load_on=2027-10-04
+manifestline --db demo.db entity create co2_pipeline_booking --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CPB-18 --set pipeline_name="north trunk line" --set inlet_purity_bp=9850 --set booked_grams=17500000 --set booking_cents=4120.00 --set window_on=2027-10-05
+manifestline --db demo.db entity create co2_purity_assay --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CPA-27 --set assay_method=chromatography --set impurity_count=3 --set assay_cents=284.00 --set sampled_on=2027-10-03
+manifestline --db demo.db entity create co2_storage_injection --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CSI-09 --set well_name="saline aquifer well 4" --set well_depth_mm=2450000 --set injected_grams=17900000 --set injection_cents=5380.00 --set injected_on=2027-10-09
+manifestline --db demo.db entity create co2_monitoring_survey --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CMS-33 --set survey_type=seismic --set sensor_count=240 --set plume_radius_mm=1850000 --set survey_cents=1275.00 --set surveyed_on=2027-10-12
+manifestline --db demo.db entity create co2_credit_issuance --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CCI-51 --set registry_name="voluntary carbon registry" --set credit_count=18400 --set vintage_year=2027 --set issuance_cents=692.00 --set issued_on=2027-11-02
+manifestline --db demo.db entity create co2_leak_response --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CLR-06 --set severity=minor --set vented_grams=42000 --set response_cents=913.00 --set detected_on=2027-10-07
+manifestline --db demo.db entity create co2_compressor_service --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CCS-44 --set compressor_tag="booster compressor B2" --set downtime_hours=36 --set seal_kit_count=4 --set service_cents=1568.00 --set serviced_on=2027-10-15
+manifestline --db demo.db entity transition co2_capture_consignment co2_capture_consignment-000001 loaded
+manifestline --db demo.db report run carbon-capture-pipeline
+manifestline --db demo.db report run carbon-capture-by-source
+manifestline --db demo.db report run carbon-capture-injection-costs
+```
