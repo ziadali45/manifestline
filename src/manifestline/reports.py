@@ -58,6 +58,7 @@ from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_hydrogen_logistics as _hydrogen_logistics
 from manifestline import reports_inland_waterway as _inland_waterway
 from manifestline import reports_intermodal as _intermodal
+from manifestline import reports_laboratory_samples as _laboratory_samples
 from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
@@ -79,6 +80,7 @@ from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
+from manifestline import reports_retail_seasonal as _retail_seasonal
 from manifestline import reports_ro_ro_ferry as _ro_ro_ferry
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_satellite_freight as _satellite_freight
@@ -320,6 +322,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _retail_seasonal,
+    _laboratory_samples,
     _hospital_equipment,
     _carbon_capture,
     _hydrogen_logistics,
