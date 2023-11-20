@@ -1811,3 +1811,23 @@ manifestline --db demo.db report run laboratory-samples-pipeline
 manifestline --db demo.db report run laboratory-samples-by-type
 manifestline --db demo.db report run laboratory-samples-assay-costs
 ```
+
+## 95. Retail seasonal (retail_seasonal)
+
+Worked retail-seasonal records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create seasonal_retail_consignment --set reference=SR-540 --set season=christmas --set channel=stores --set carton_count=3200 --set freight_cents=17300.00 --set launch_on=2027-11-15
+manifestline --db demo.db entity create seasonal_store_allocation --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SSA-14 --set region_name="northern region" --set allocated_cartons=840 --set allocation_cents=2960.00 --set allocated_on=2027-10-20
+manifestline --db demo.db entity create seasonal_display_unit --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SDU-38 --set display_type=gondola_end --set store_count=126 --set display_cents=4410.00 --set installed_on=2027-11-10
+manifestline --db demo.db entity create seasonal_markdown_plan --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SMP-47 --set trigger=end_of_season --set markdown_bp=4000 --set markdown_cents=9180.00 --set starts_on=2027-12-27
+manifestline --db demo.db entity create seasonal_pop_up_site --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SPS-22 --set site_name="harbour market hall" --set trading_days=38 --set rent_cents=12500.00 --set opens_on=2027-11-20
+manifestline --db demo.db entity create seasonal_returns_batch --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SRB-71 --set return_reason=unsold --set returned_units=1950 --set handling_cents=1834.00 --set returned_on=2028-01-12
+manifestline --db demo.db entity create seasonal_staffing_rota --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SSR-85 --set store_name="city centre flagship" --set seasonal_hires=34 --set training_hours=272 --set rota_cents=7640.00 --set starts_on=2027-11-01
+manifestline --db demo.db entity create seasonal_packaging_run --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SPR-60 --set pack_format=gift_set --set pack_count=48000 --set packaging_cents=5296.00 --set packed_on=2027-10-28
+manifestline --db demo.db entity transition seasonal_retail_consignment seasonal_retail_consignment-000001 produced
+manifestline --db demo.db report run retail-seasonal-pipeline
+manifestline --db demo.db report run retail-seasonal-by-season
+manifestline --db demo.db report run retail-seasonal-display-costs
+```
