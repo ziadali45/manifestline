@@ -1791,3 +1791,23 @@ manifestline --db demo.db report run hospital-equipment-pipeline
 manifestline --db demo.db report run hospital-equipment-by-category
 manifestline --db demo.db report run hospital-equipment-contract-costs
 ```
+
+## 94. Laboratory samples (laboratory_samples)
+
+Worked laboratory-samples records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lab_sample_consignment --set reference=LS-315 --set sample_type=blood --set hazard_class=biohazard --set vial_count=480 --set freight_cents=2860.00 --set dispatch_on=2027-08-23
+manifestline --db demo.db entity create lab_accession_record --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LAR-41 --set bench_name="haematology bench 3" --set aliquot_count=960 --set accession_cents=374.00 --set accessioned_on=2027-08-24
+manifestline --db demo.db entity create lab_assay_run --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LAS-77 --set assay_type=pcr --set replicate_count=384 --set assay_cents=5126.00 --set run_on=2027-08-25
+manifestline --db demo.db entity create lab_cold_chain_log --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LCL-19 --set logger_tag="temperature logger T-08" --set excursion_minutes=0 --set cold_chain_cents=128.00 --set logged_on=2027-08-24
+manifestline --db demo.db entity create lab_reagent_lot --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRL-52 --set reagent_name="extraction buffer kit" --set lot_grams=12500 --set reagent_cents=2439.00 --set expires_on=2028-02-29
+manifestline --db demo.db entity create lab_custody_handover --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LCH-26 --set courier_name="Northgate medical couriers" --set seal_count=8 --set handover_cents=219.00 --set handed_on=2027-08-23
+manifestline --db demo.db entity create lab_retention_disposal --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRD-68 --set disposal_method=incineration --set retained_days=90 --set disposal_cents=461.00 --set disposed_on=2027-11-22
+manifestline --db demo.db entity create lab_result_report --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRR-93 --set reporting_scientist="Dr. L. Haddad" --set finding_count=17 --set report_cents=685.00 --set issued_on=2027-08-27
+manifestline --db demo.db entity transition lab_sample_consignment lab_sample_consignment-000001 collected
+manifestline --db demo.db report run laboratory-samples-pipeline
+manifestline --db demo.db report run laboratory-samples-by-type
+manifestline --db demo.db report run laboratory-samples-assay-costs
+```
