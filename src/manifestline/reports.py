@@ -13,6 +13,7 @@ from typing import Any
 from manifestline import catalog
 from manifestline import reports_agri_bulk as _agri_bulk
 from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_aircraft_engines as _aircraft_engines
 from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
 from manifestline import reports_ballast_water as _ballast_water
@@ -99,6 +100,7 @@ from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline import reports_valuables as _valuables
 from manifestline import reports_waste_shipments as _waste_shipments
 from manifestline import reports_wine_spirits as _wine_spirits
+from manifestline import reports_yacht_transport as _yacht_transport
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -322,6 +324,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _aircraft_engines,
+    _yacht_transport,
     _retail_seasonal,
     _laboratory_samples,
     _hospital_equipment,
