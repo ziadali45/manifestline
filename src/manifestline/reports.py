@@ -20,6 +20,7 @@ from manifestline import reports_battery_logistics as _battery_logistics
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_bunkering as _bunkering
+from manifestline import reports_carbon_capture as _carbon_capture
 from manifestline import reports_cement_aggregates as _cement_aggregates
 from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_coffee_cocoa as _coffee_cocoa
@@ -51,6 +52,7 @@ from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_gas_cargo as _gas_cargo
+from manifestline import reports_hospital_equipment as _hospital_equipment
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_hydrogen_logistics as _hydrogen_logistics
@@ -318,6 +320,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _hospital_equipment,
+    _carbon_capture,
     _hydrogen_logistics,
     _battery_logistics,
     _satellite_freight,
