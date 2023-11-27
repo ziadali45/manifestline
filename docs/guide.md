@@ -1831,3 +1831,23 @@ manifestline --db demo.db report run retail-seasonal-pipeline
 manifestline --db demo.db report run retail-seasonal-by-season
 manifestline --db demo.db report run retail-seasonal-display-costs
 ```
+
+## 96. Yacht transport (yacht_transport)
+
+Worked yacht-transport records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create yacht_shipment --set reference=YT-410 --set vessel_type=motor_yacht --set hull_material=grp --set length_mm=18400 --set beam_mm=5200 --set displacement_grams=28500000 --set freight_cents=38500.00 --set sail_on=2027-10-04
+manifestline --db demo.db entity create yacht_cradle_plan --set yacht_shipment=yacht_shipment-000001 --set code=YCP-18 --set cradle_type=steel_frame --set support_count=8 --set pad_count=24 --set cradle_cents=6400.00 --set fitted_on=2027-10-01
+manifestline --db demo.db entity create yacht_rigging_plan --set yacht_shipment=yacht_shipment-000001 --set code=YRP-07 --set rig_scope=full_rig --set mast_length_mm=24300 --set spar_count=6 --set rigging_cents=4850.00 --set dismantled_on=2027-09-29
+manifestline --db demo.db entity create yacht_marine_survey --set yacht_shipment=yacht_shipment-000001 --set code=YMS-33 --set survey_scope=full_condition --set defect_count=3 --set moisture_bp=1240 --set survey_cents=1950.00 --set surveyed_on=2027-09-25
+manifestline --db demo.db entity create yacht_customs_entry --set yacht_shipment=yacht_shipment-000001 --set code=YCE-52 --set regime=temporary_admission --set declared_value_cents=920000.00 --set duty_bp=0 --set entry_cents=880.00 --set lodged_on=2027-10-02
+manifestline --db demo.db entity create yacht_berth_booking --set yacht_shipment=yacht_shipment-000001 --set code=YBB-21 --set marina_name="Port Adriano" --set berth_length_mm=20000 --set shore_power_amps=63 --set berth_cents=1425.00 --set arrives_on=2027-10-18
+manifestline --db demo.db entity create yacht_crew_delivery --set yacht_shipment=yacht_shipment-000001 --set code=YCD-09 --set skipper_name="M. Alvarez" --set crew_count=3 --set passage_days=6 --set delivery_cents=7200.00 --set departs_on=2027-10-12
+manifestline --db demo.db entity create yacht_handover_inspection --set yacht_shipment=yacht_shipment-000001 --set code=YHI-44 --set condition=minor_wear --set snag_count=5 --set fuel_bp=7800 --set handover_cents=360.00 --set inspected_on=2027-10-19
+manifestline --db demo.db entity transition yacht_shipment yacht_shipment-000001 prepared
+manifestline --db demo.db report run yacht-transport-pipeline
+manifestline --db demo.db report run yacht-transport-by-vessel-type
+manifestline --db demo.db report run yacht-transport-cradle-costs
+```
