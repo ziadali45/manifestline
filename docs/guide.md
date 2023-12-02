@@ -1771,3 +1771,23 @@ manifestline --db demo.db report run carbon-capture-pipeline
 manifestline --db demo.db report run carbon-capture-by-source
 manifestline --db demo.db report run carbon-capture-injection-costs
 ```
+
+## 93. Hospital equipment (hospital_equipment)
+
+Worked hospital-equipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hospital_equipment_consignment --set reference=HE-720 --set equipment_category=imaging --set priority=urgent --set unit_count=6 --set freight_cents=12450.00 --set delivery_on=2027-09-14
+manifestline --db demo.db entity create hospital_installation_plan --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HIP-21 --set ward_name="radiology suite 2" --set engineer_count=5 --set installation_cents=6840.00 --set install_on=2027-09-16
+manifestline --db demo.db entity create hospital_sterilisation_cycle --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HSC-88 --set method=autoclave --set load_count=42 --set sterilisation_cents=193.00 --set cycle_on=2027-09-17
+manifestline --db demo.db entity create hospital_calibration_record --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HCR-37 --set device_tag="patient monitor PM-114" --set tolerance_bp=150 --set calibration_cents=427.00 --set calibrated_on=2027-09-18
+manifestline --db demo.db entity create hospital_maintenance_contract --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HMC-12 --set provider_name="MedServe engineering" --set cover_level=comprehensive --set visit_count=24 --set contract_cents=18900.00 --set starts_on=2027-10-01
+manifestline --db demo.db entity create hospital_loan_unit --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HLU-59 --set borrowing_ward="intensive care unit" --set loan_days=21 --set deposit_cents=2500.00 --set loaned_on=2027-09-20
+manifestline --db demo.db entity create hospital_decommissioning --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HDC-30 --set disposal_route=resale --set asset_count=11 --set recovered_cents=3175.00 --set removed_on=2027-09-25
+manifestline --db demo.db entity create hospital_acceptance_test --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HAT-64 --set test_standard=iec60601 --set fault_count=2 --set test_cents=958.00 --set tested_on=2027-09-15
+manifestline --db demo.db entity transition hospital_equipment_consignment hospital_equipment_consignment-000001 dispatched
+manifestline --db demo.db report run hospital-equipment-pipeline
+manifestline --db demo.db report run hospital-equipment-by-category
+manifestline --db demo.db report run hospital-equipment-contract-costs
+```
