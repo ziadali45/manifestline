@@ -1871,3 +1871,23 @@ manifestline --db demo.db report run aircraft-engines-pipeline
 manifestline --db demo.db report run aircraft-engines-by-family
 manifestline --db demo.db report run aircraft-engines-stand-costs
 ```
+
+## 98. Crane hire (crane_hire)
+
+Worked crane-hire records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create crane_hire_booking --set reference=CH-305 --set crane_class=mobile --set capacity_grams=130000000 --set boom_length_mm=60000 --set hire_cents=48500.00 --set starts_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_site_assessment --set crane_hire_booking=crane_hire_booking-000001 --set code=CHS-22 --set access_route="north gate, hardstanding B" --set ground_pressure_kpa=180 --set overhead_obstructions=2 --set assessment_cents=1650.00 --set surveyed_on=2027-11-29
+manifestline --db demo.db entity create crane_hire_operator_assignment --set crane_hire_booking=crane_hire_booking-000001 --set code=CHO-58 --set operator_name="D. Murphy" --set licence_class=cpcs_blue --set shift_hours=10 --set operator_cents=685.00 --set shift_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_ground_check --set crane_hire_booking=crane_hire_booking-000001 --set code=CHG-31 --set mat_type=steel_plate --set mat_count=6 --set settlement_mm=4 --set ground_cents=920.00 --set checked_on=2027-12-03
+manifestline --db demo.db entity create crane_hire_rigging_kit --set crane_hire_booking=crane_hire_booking-000001 --set code=CHR-74 --set sling_type=chain --set sling_count=4 --set rated_load_grams=20000000 --set rigging_cents=540.00 --set issued_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_exclusion_zone --set crane_hire_booking=crane_hire_booking-000001 --set code=CHZ-17 --set zone_radius_mm=35000 --set barrier_count=42 --set marshal_count=3 --set zone_cents=385.00 --set marked_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_wind_watch --set crane_hire_booking=crane_hire_booking-000001 --set code=CHW-40 --set anemometer_height_mm=52000 --set gust_limit_kmh=38 --set peak_gust_kmh=29 --set watch_cents=240.00 --set watched_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_offhire_record --set crane_hire_booking=crane_hire_booking-000001 --set code=CHD-66 --set damage_items=1 --set fuel_bp=6400 --set overtime_hours=3 --set offhire_cents=1275.00 --set returned_on=2027-12-11
+manifestline --db demo.db entity transition crane_hire_booking crane_hire_booking-000001 quoted
+manifestline --db demo.db report run crane-hire-pipeline
+manifestline --db demo.db report run crane-hire-by-class
+manifestline --db demo.db report run crane-hire-operator-costs
+```
