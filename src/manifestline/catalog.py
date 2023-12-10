@@ -7,6 +7,7 @@ from dataclasses import replace
 from manifestline import (
     catalog_agri_bulk,
     catalog_air_cargo,
+    catalog_aircraft_engines,
     catalog_animal_health,
     catalog_automotive_logistics,
     catalog_ballast_water,
@@ -109,6 +110,7 @@ from manifestline import (
     catalog_valuables,
     catalog_waste_shipments,
     catalog_wine_spirits,
+    catalog_yacht_transport,
 )
 from manifestline.declarations import Entity
 from manifestline.errors import refuse
@@ -206,6 +208,8 @@ _MODULES = (
     catalog_ballast_water,
     catalog_crew_change,
     catalog_defence_freight,
+    catalog_aircraft_engines,
+    catalog_yacht_transport,
     catalog_retail_seasonal,
     catalog_laboratory_samples,
     catalog_hospital_equipment,
