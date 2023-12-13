@@ -20,7 +20,7 @@ def _analytics_choices() -> list[str]:
 
 def test_analytics_choices_match_dispatch() -> None:
     assert _analytics_choices() == sorted(ANALYTICS)
-    assert len(ANALYTICS) == 31
+    assert len(ANALYTICS) == 39
 
 
 def test_marine_analytics_reachable() -> None:

@@ -15,6 +15,7 @@ from manifestline import (
     services_operations,
     services_practice,
     services_quality,
+    services_specialist,
     services_trade,
 )
 from manifestline.engine import Engine
@@ -53,6 +54,14 @@ POSITION_SERVICES = {
     "ballast-water-plan-position": services_marine2,
     "crew-change-request-position": services_marine2,
     "defence-consignment-position": services_marine2,
+    "cement-consignment-position": services_specialist,
+    "film-shipment-position": services_specialist,
+    "sports-event-consignment-position": services_specialist,
+    "orchestra-tour-consignment-position": services_specialist,
+    "motorsport-consignment-position": services_specialist,
+    "satellite-consignment-position": services_specialist,
+    "traction-battery-consignment-position": services_specialist,
+    "hydrogen-consignment-position": services_specialist,
 }
 
 
