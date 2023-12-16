@@ -1851,3 +1851,23 @@ manifestline --db demo.db report run yacht-transport-pipeline
 manifestline --db demo.db report run yacht-transport-by-vessel-type
 manifestline --db demo.db report run yacht-transport-cradle-costs
 ```
+
+## 97. Aircraft engines (aircraft_engines)
+
+Worked aircraft-engine records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create aero_engine_consignment --set reference=AE-720 --set engine_family=turbofan --set thrust_class=narrowbody --set module_count=5 --set dry_weight_grams=2400000 --set freight_cents=27500.00 --set ships_on=2027-11-08
+manifestline --db demo.db entity create aero_engine_stand_allocation --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AES-14 --set stand_type=transport_stand --set stand_weight_grams=1450000 --set caster_count=4 --set stand_cents=3900.00 --set allocated_on=2027-11-03
+manifestline --db demo.db entity create aero_engine_borescope_report --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEB-28 --set inspection_stage=pre_dispatch --set blade_defect_count=2 --set ports_inspected=18 --set borescope_cents=2650.00 --set scoped_on=2027-11-01
+manifestline --db demo.db entity create aero_engine_preservation_record --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEP-61 --set method=oil_inhibition --set humidity_bp=3200 --set desiccant_bags=40 --set preservation_cents=1180.00 --set preserved_on=2027-11-05
+manifestline --db demo.db entity create aero_engine_export_clearance --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEC-37 --set control_regime=dual_use --set licence_valid_days=365 --set screening_hits=0 --set clearance_cents=940.00 --set licensed_on=2027-10-27
+manifestline --db demo.db entity create aero_engine_shock_monitor --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEM-83 --set device_type=shock_tilt --set tilt_threshold_bp=4500 --set battery_bp=9600 --set monitor_cents=475.00 --set fitted_on=2027-11-07
+manifestline --db demo.db entity create aero_engine_test_cell_slot --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AET-19 --set test_type=acceptance --set run_minutes=95 --set fuel_burn_grams=1850000 --set test_cents=12400.00 --set tested_on=2027-11-15
+manifestline --db demo.db entity create aero_engine_release_note --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AER-46 --set release_form=dual_release --set certifying_staff="J. Okafor" --set page_count=12 --set release_cents=285.00 --set issued_on=2027-11-16
+manifestline --db demo.db entity transition aero_engine_consignment aero_engine_consignment-000001 prepared
+manifestline --db demo.db report run aircraft-engines-pipeline
+manifestline --db demo.db report run aircraft-engines-by-family
+manifestline --db demo.db report run aircraft-engines-stand-costs
+```
