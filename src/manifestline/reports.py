@@ -27,6 +27,7 @@ from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_coffee_cocoa as _coffee_cocoa
 from manifestline import reports_construction_logistics as _construction_logistics
 from manifestline import reports_container_leasing as _container_leasing
+from manifestline import reports_crane_hire as _crane_hire
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_crew_change as _crew_change
 from manifestline import reports_cross_border_parcels as _cross_border_parcels
@@ -64,6 +65,7 @@ from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
 from manifestline import reports_mining_logistics as _mining_logistics
+from manifestline import reports_modular_housing as _modular_housing
 from manifestline import reports_motorsport_logistics as _motorsport_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_operations as _operations
@@ -324,6 +326,8 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _modular_housing,
+    _crane_hire,
     _aircraft_engines,
     _yacht_transport,
     _retail_seasonal,
