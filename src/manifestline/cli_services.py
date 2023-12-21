@@ -18,6 +18,7 @@ from manifestline import (
     services_specialist,
     services_trade,
 )
+from manifestline.config import Config
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.render import render_record
@@ -72,14 +73,16 @@ def dispatch_service(
     *,
     emit: Callable[[argparse.Namespace, Any, str], None],
     today: Callable[[str | None], date],
+    config: Config | None = None,
 ) -> int:
+    config = config or Config()
     sub: str = args.service_command
     if sub == "confirm-booking":
         row = services.confirm_booking(engine, actor, args.id)
     elif sub == "accept-quote":
         row = services.accept_quote(engine, actor, args.id, today=today(args.today))
     elif sub == "assess-duty":
-        row = services.assess_duty(engine, actor, args.id)
+        row = services.assess_duty(engine, actor, args.id, vat_bp=config.vat_bp)
     elif sub == "issue-invoice":
         row = services.issue_invoice(engine, actor, args.id)
     elif sub == "close-consolidation":
@@ -128,7 +131,11 @@ def dispatch_service(
         )
     elif sub == "detention-position":
         payload = services_operations.detention_position(
-            engine, actor, args.id, today=today(args.today), free_days=args.free_days
+            engine,
+            actor,
+            args.id,
+            today=today(args.today),
+            free_days=config.detention_free_days if args.free_days is None else args.free_days,
         )
         emit(args, payload, render_record(payload))
         return 0

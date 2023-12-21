@@ -79,6 +79,8 @@ staff member for attribution and authorisation.
 | `MANIFESTLINE_DB` | SQLite database path | `./manifestline.db` |
 | `MANIFESTLINE_LOG_LEVEL` | DEBUG/INFO/WARNING/ERROR | `INFO` |
 | `MANIFESTLINE_SENTRY_DSN` | Optional error-tracking DSN | unset |
+| `MANIFESTLINE_VAT_BP` | VAT rate in basis points | `2000` |
+| `MANIFESTLINE_DETENTION_FREE_DAYS` | Detention free days | `7` |
 
 See `.env.example`. Secrets come from the environment only.
 

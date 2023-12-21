@@ -50,3 +50,21 @@ def test_error_tracking_initialises_with_dsn(monkeypatch) -> None:
     config = Config(sentry_dsn="https://public@example.invalid/1")
     assert observability.init_error_tracking(config) is True
     assert calls == {"dsn": "https://public@example.invalid/1", "traces_sample_rate": 0.0}
+
+
+def test_config_rates_from_env() -> None:
+    config = Config.from_env(
+        {"MANIFESTLINE_VAT_BP": "500", "MANIFESTLINE_DETENTION_FREE_DAYS": "3"}
+    )
+    assert config.vat_bp == 500
+    assert config.detention_free_days == 3
+    assert Config.from_env({}).vat_bp == 2000
+    assert Config.from_env({}).detention_free_days == 7
+    for env in (
+        {"MANIFESTLINE_VAT_BP": "lots"},
+        {"MANIFESTLINE_VAT_BP": "10001"},
+        {"MANIFESTLINE_VAT_BP": "-1"},
+        {"MANIFESTLINE_DETENTION_FREE_DAYS": "-2"},
+    ):
+        with pytest.raises(DomainError):
+            Config.from_env(env)
