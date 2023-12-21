@@ -2,50 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any
 
+from manifestline.analytics_common import Scope as _Scope
 from manifestline.engine import Engine
 from manifestline.validation import ratio_bp
-
-
-@dataclass(frozen=True)
-class _Scope:
-    """Engine aggregates bound to one actor."""
-
-    engine: Engine
-    actor: str
-
-    def count(self, entity: str, field: str = "state") -> dict[str, int]:
-        return self.engine.group_count(self.actor, entity, field)
-
-    def totals(
-        self,
-        entity: str,
-        fields: tuple[str, ...],
-        include: tuple[str, ...] = (),
-        exclude: tuple[str, ...] = (),
-    ) -> dict[str, int]:
-        return self.engine.field_totals(
-            self.actor, entity, fields, include_states=include, exclude_states=exclude
-        )
-
-    def group(
-        self,
-        entity: str,
-        field: str,
-        sum_field: str,
-        include: tuple[str, ...] = (),
-        exclude: tuple[str, ...] = (),
-    ) -> dict[str, int]:
-        return self.engine.group_totals(
-            self.actor,
-            entity,
-            field,
-            sum_field,
-            include_states=include,
-            exclude_states=exclude,
-        )
 
 
 def cement_aggregates_health(engine: Engine, actor: str) -> dict[str, Any]:
