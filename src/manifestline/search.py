@@ -25,18 +25,21 @@ def search(engine: Engine, actor: str, query: str, *, limit: int = 20) -> dict[s
     if limit <= 0:
         raise refuse("bad_value", "limit must be positive")
     pattern = f"%{_escape_like(query.strip())}%"
+    searchable = [
+        (entity, [item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}])
+        for entity in catalog.ENTITIES
+    ]
+    found = engine.store.search_all(searchable, pattern, limit)
     results: dict[str, Any] = {}
     total = 0
     for entity in catalog.ENTITIES:
-        text_fields = [item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}]
-        if not text_fields:
+        if entity.name not in found:
             continue
-        hits, rows = engine.store.search_rows(entity, text_fields, pattern, limit)
-        if hits:
-            total += hits
-            results[entity.name] = {
-                "total": hits,
-                "records": rows,
-                "truncated": hits > limit,
-            }
+        hits, ids = found[entity.name]
+        total += hits
+        results[entity.name] = {
+            "total": hits,
+            "records": engine.store.find_in(entity, "id", ids),
+            "truncated": hits > limit,
+        }
     return {"query": query, "total": total, "results": results}
