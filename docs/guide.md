@@ -1891,3 +1891,23 @@ manifestline --db demo.db report run crane-hire-pipeline
 manifestline --db demo.db report run crane-hire-by-class
 manifestline --db demo.db report run crane-hire-operator-costs
 ```
+
+## 99. Modular housing (modular_housing)
+
+Worked modular-housing records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create modular_home_shipment --set reference=MH-118 --set home_type=detached --set module_count=4 --set module_length_mm=12800 --set freight_cents=19600.00 --set dispatch_on=2028-01-17
+manifestline --db demo.db entity create modular_module_manifest --set modular_home_shipment=modular_home_shipment-000001 --set code=MMM-25 --set room_type=kitchen --set fixture_count=18 --set module_weight_grams=14200000 --set manifest_cents=460.00 --set sealed_on=2028-01-14
+manifestline --db demo.db entity create modular_foundation_readiness --set modular_home_shipment=modular_home_shipment-000001 --set code=MFR-39 --set foundation_type=screw_pile --set level_tolerance_mm=3 --set anchor_count=28 --set readiness_cents=1320.00 --set surveyed_on=2028-01-10
+manifestline --db demo.db entity create modular_set_day_plan --set modular_home_shipment=modular_home_shipment-000001 --set code=MSD-12 --set lift_sequence="modules 1-4, west to east" --set crane_hours=9 --set crew_count=11 --set set_cents=8450.00 --set set_on=2028-01-19
+manifestline --db demo.db entity create modular_escort_permit --set modular_home_shipment=modular_home_shipment-000001 --set code=MEP-47 --set route_class=wide_load --set escort_vehicles=2 --set route_kilometres=164 --set permit_cents=780.00 --set valid_on=2028-01-17
+manifestline --db demo.db entity create modular_utility_hookup --set modular_home_shipment=modular_home_shipment-000001 --set code=MUH-63 --set utility=electricity --set meter_reading_count=12480 --set trench_length_mm=18500 --set hookup_cents=2140.00 --set connected_on=2028-01-24
+manifestline --db demo.db entity create modular_weatherproofing_check --set modular_home_shipment=modular_home_shipment-000001 --set code=MWC-29 --set membrane_type=epdm --set joint_count=16 --set moisture_bp=980 --set weatherproofing_cents=965.00 --set checked_on=2028-01-21
+manifestline --db demo.db entity create modular_handover_pack --set modular_home_shipment=modular_home_shipment-000001 --set code=MHP-54 --set warranty_years=10 --set manual_count=6 --set key_count=8 --set handover_cents=315.00 --set issued_on=2028-01-28
+manifestline --db demo.db entity transition modular_home_shipment modular_home_shipment-000001 fabricated
+manifestline --db demo.db report run modular-housing-pipeline
+manifestline --db demo.db report run modular-housing-by-home-type
+manifestline --db demo.db report run modular-housing-set-costs
+```
