@@ -321,6 +321,62 @@ class Store(AggregateQueries):
             records.append(record)
         return total, records
 
+    def search_all(
+        self, searchable: Sequence[tuple[Entity, list[str]]], pattern: str, limit: int
+    ) -> dict[str, tuple[int, list[str]]]:
+        """Catalogue-wide LIKE search in chunked UNION ALL queries.
+
+        One branch per entity returns its hit total (window count) and
+        the first ``limit`` matching ids (row number); branches are
+        chunked so bound parameters stay under SQLite limits. Returns
+        entity name -> (total hits, matching ids) for entities with
+        hits only. Field names are validated against declarations;
+        the pattern is always bound.
+        """
+        branches: list[tuple[str, list[str]]] = []
+        for entity, field_names in searchable:
+            allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
+            unknown = [name for name in field_names if name not in allowed]
+            if unknown:
+                raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
+            if not field_names:
+                continue
+            clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
+            branches.append(
+                (
+                    f"SELECT '{entity.name}' AS entity, id, COUNT(*) OVER () AS hits, "
+                    f"ROW_NUMBER() OVER (ORDER BY id) AS rn FROM {entity.name} WHERE {clauses}",
+                    [pattern] * len(field_names),
+                )
+            )
+        found: dict[str, tuple[int, list[str]]] = {}
+        chunk: list[tuple[str, list[str]]] = []
+        chunk_params = 0
+
+        def flush() -> None:
+            if not chunk:
+                return
+            query = " UNION ALL ".join(branch for branch, _ in chunk)
+            params = [value for _, values in chunk for value in values]
+            rows = self.conn.execute(
+                f"SELECT entity, id, hits FROM ({query}) WHERE rn <= ? ORDER BY entity, id",
+                [*params, limit],
+            ).fetchall()
+            for row in rows:
+                name = str(row["entity"])
+                total, ids = found.get(name, (int(row["hits"]), []))
+                ids.append(str(row["id"]))
+                found[name] = (total, ids)
+
+        for branch in branches:
+            if chunk and chunk_params + len(branch[1]) > 400:
+                flush()
+                chunk, chunk_params = [], 0
+            chunk.append(branch)
+            chunk_params += len(branch[1])
+        flush()
+        return found
+
     def count(self, entity: Entity) -> int:
         row = self.conn.execute(f"SELECT COUNT(*) AS n FROM {entity.name}").fetchone()
         return int(row["n"])
