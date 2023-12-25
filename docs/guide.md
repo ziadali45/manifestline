@@ -1911,3 +1911,32 @@ manifestline --db demo.db report run modular-housing-pipeline
 manifestline --db demo.db report run modular-housing-by-home-type
 manifestline --db demo.db report run modular-housing-set-costs
 ```
+
+## 100. Specialist positions, analytics, checks and calculators
+
+The worked records from the cement through hydrogen sections feed
+cross-record positions, network analytics, reconciliation checks and
+the specialist calculators.
+
+```bash
+manifestline --db demo.db service cement-consignment-position cement_consignment-000001
+manifestline --db demo.db service film-shipment-position film_shipment-000001
+manifestline --db demo.db service sports-event-consignment-position sports_event_consignment-000001
+manifestline --db demo.db service orchestra-tour-consignment-position orchestra_tour_consignment-000001
+manifestline --db demo.db service motorsport-consignment-position motorsport_consignment-000001
+manifestline --db demo.db service satellite-consignment-position satellite_consignment-000001
+manifestline --db demo.db service traction-battery-consignment-position traction_battery_consignment-000001
+manifestline --db demo.db service hydrogen-consignment-position hydrogen_consignment-000001
+manifestline --db demo.db analytics cement-aggregates-health
+manifestline --db demo.db analytics film-production-health
+manifestline --db demo.db analytics sports-event-health
+manifestline --db demo.db analytics orchestra-touring-health
+manifestline --db demo.db analytics motorsport-logistics-health
+manifestline --db demo.db analytics satellite-freight-health
+manifestline --db demo.db analytics battery-logistics-health
+manifestline --db demo.db analytics hydrogen-logistics-health
+manifestline --db demo.db check list
+manifestline --db demo.db calc run cement-aggregate-load --set grams=28400000 --set rate_cents=3 --set moisture_bp=250 --set washout_cents=45000
+manifestline --db demo.db calc run film-equipment-trucks --set trucks=6 --set days=12 --set day_cents=185000 --set permit_bp=400
+manifestline --db demo.db calc run sports-event-freight --set crates=58 --set crate_cents=42000 --set screening_cents=96000 --set rush_bp=750
+```
