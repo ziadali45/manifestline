@@ -17,6 +17,7 @@ from manifestline import checks_marine2 as _marine2
 from manifestline import checks_operations as _operations
 from manifestline import checks_practice as _practice
 from manifestline import checks_quality as _quality
+from manifestline import checks_specialist as _specialist
 from manifestline import checks_trade as _trade
 from manifestline.checks_common import finding as _finding
 from manifestline.engine import Engine
@@ -243,5 +244,15 @@ def run_all(engine: Engine, actor: str, *, today: date) -> list[dict[str, Any]]:
     return findings
 
 
-for _module in (_operations, _trade, _quality, _exceptions, _practice, _lanes, _marine, _marine2):
+for _module in (
+    _operations,
+    _trade,
+    _quality,
+    _exceptions,
+    _practice,
+    _lanes,
+    _marine,
+    _marine2,
+    _specialist,
+):
     REGISTRY.update(_module.REGISTRY)
