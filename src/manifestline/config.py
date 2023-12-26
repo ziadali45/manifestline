@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,7 +37,9 @@ class Config:
         )
 
 
-def _env_int(source: dict[str, str], name: str, default: int, *, maximum: int | None = None) -> int:
+def _env_int(
+    source: Mapping[str, str], name: str, default: int, *, maximum: int | None = None
+) -> int:
     raw = source.get(name)
     if raw is None or not raw.strip():
         return default
