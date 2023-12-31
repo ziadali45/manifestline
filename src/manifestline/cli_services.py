@@ -16,6 +16,7 @@ from manifestline import (
     services_practice,
     services_quality,
     services_specialist,
+    services_specialist2,
     services_trade,
 )
 from manifestline.config import Config
@@ -63,6 +64,14 @@ POSITION_SERVICES = {
     "satellite-consignment-position": services_specialist,
     "traction-battery-consignment-position": services_specialist,
     "hydrogen-consignment-position": services_specialist,
+    "co2-capture-consignment-position": services_specialist2,
+    "hospital-equipment-consignment-position": services_specialist2,
+    "lab-sample-consignment-position": services_specialist2,
+    "seasonal-retail-consignment-position": services_specialist2,
+    "yacht-shipment-position": services_specialist2,
+    "aero-engine-consignment-position": services_specialist2,
+    "crane-hire-booking-position": services_specialist2,
+    "modular-home-shipment-position": services_specialist2,
 }
 
 
