@@ -16,6 +16,8 @@ from manifestline import (
     analytics_marine,
     analytics_marine2,
     analytics_practice,
+    analytics_specialist,
+    analytics_specialist2,
     backup,
     calculators,
     catalog,
@@ -96,6 +98,22 @@ ANALYTICS = {
     "ballast-water-health": analytics_marine2.ballast_water_health,
     "crew-change-health": analytics_marine2.crew_change_health,
     "defence-freight-health": analytics_marine2.defence_freight_health,
+    "cement-aggregates-health": analytics_specialist.cement_aggregates_health,
+    "film-production-health": analytics_specialist.film_production_health,
+    "sports-event-health": analytics_specialist.sports_event_health,
+    "orchestra-touring-health": analytics_specialist.orchestra_touring_health,
+    "motorsport-logistics-health": analytics_specialist.motorsport_logistics_health,
+    "satellite-freight-health": analytics_specialist.satellite_freight_health,
+    "battery-logistics-health": analytics_specialist.battery_logistics_health,
+    "hydrogen-logistics-health": analytics_specialist.hydrogen_logistics_health,
+    "carbon-capture-health": analytics_specialist2.carbon_capture_health,
+    "hospital-equipment-health": analytics_specialist2.hospital_equipment_health,
+    "laboratory-samples-health": analytics_specialist2.laboratory_samples_health,
+    "retail-seasonal-health": analytics_specialist2.retail_seasonal_health,
+    "yacht-transport-health": analytics_specialist2.yacht_transport_health,
+    "aircraft-engines-health": analytics_specialist2.aircraft_engines_health,
+    "crane-hire-health": analytics_specialist2.crane_hire_health,
+    "modular-housing-health": analytics_specialist2.modular_housing_health,
 }
 
 
@@ -209,7 +227,7 @@ def build_parser() -> argparse.ArgumentParser:
     detention = service_sub.add_parser("detention-position")
     detention.add_argument("id")
     detention.add_argument("--today")
-    detention.add_argument("--free-days", type=int, default=7)
+    detention.add_argument("--free-days", type=int, default=None)
     landed = service_sub.add_parser("landed-cost")
     landed.add_argument("id")
     dunning = service_sub.add_parser("dunning-ladder")
@@ -217,35 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
     forecast = service_sub.add_parser("milestone-forecast")
     forecast.add_argument("--today")
     forecast.add_argument("--horizon-days", type=int, default=14)
-    for name in (
-        "reefer-excursion-position",
-        "audit-recovery-position",
-        "onboarding-readiness",
-        "pharma-excursion-position",
-        "tank-maintenance-position",
-        "vehicle-damage-position",
-        "bonded-duty-position",
-        "feeder-rotation-position",
-        "exhibition-reexport-position",
-        "barge-voyage-position",
-        "short-sea-sailing-position",
-        "ferry-sailing-position",
-        "intermodal-journey-position",
-        "agency-port-call-position",
-        "bunker-delivery-position",
-        "salvage-case-position",
-        "offshore-supply-run-position",
-        "towage-job-position",
-        "pilotage-assignment-position",
-        "empty-repositioning-plan-position",
-        "pallet-pool-account-position",
-        "hazmat-consignment-position",
-        "transit-declaration-position",
-        "ftz-admission-position",
-        "ballast-water-plan-position",
-        "crew-change-request-position",
-        "defence-consignment-position",
-    ):
+    for name in cli_services.POSITION_SERVICES:
         item = service_sub.add_parser(name)
         item.add_argument("id")
     exposure = service_sub.add_parser("credit-exposure-position")
@@ -294,7 +284,7 @@ def _emit(args: argparse.Namespace, payload: Any, text: str) -> None:
     print(render_json(payload) if args.json else text)
 
 
-def dispatch(args: argparse.Namespace, engine: Engine) -> int:
+def dispatch(args: argparse.Namespace, engine: Engine, config: Config | None = None) -> int:
     actor: str = args.actor
     command: str = args.command
     if command == "init":
@@ -355,7 +345,9 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
         _emit(args, {"calculator": args.name, "result": calc_result}, str(calc_result))
         return 0
     if command == "service":
-        return cli_services.dispatch_service(args, engine, actor, emit=_emit, today=_today)
+        return cli_services.dispatch_service(
+            args, engine, actor, emit=_emit, today=_today, config=config or Config()
+        )
     if command == "diary":
         entries = diary.diary(
             engine, actor, today=_today(args.today), horizon_days=args.horizon_days
@@ -452,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
         db_path = Path(args.db) if args.db else config.db_path
         engine = Engine(Store(db_path))
         try:
-            return dispatch(args, engine)
+            return dispatch(args, engine, config)
         finally:
             engine.store.close()
     except DomainError as exc:

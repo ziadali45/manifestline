@@ -15,12 +15,64 @@ from manifestline import (
     services_operations,
     services_practice,
     services_quality,
+    services_specialist,
+    services_specialist2,
     services_trade,
 )
+from manifestline.config import Config
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.render import render_record
 from manifestline.validation import parse_cents
+
+# Position services take (engine, actor, record_id) and answer a payload.
+# This registry is the single home for their names: the CLI parser and
+# the dispatch below both derive from it.
+POSITION_SERVICES = {
+    "reefer-excursion-position": services_practice,
+    "audit-recovery-position": services_practice,
+    "onboarding-readiness": services_practice,
+    "pharma-excursion-position": services_lanes,
+    "tank-maintenance-position": services_lanes,
+    "vehicle-damage-position": services_lanes,
+    "bonded-duty-position": services_lanes,
+    "feeder-rotation-position": services_lanes,
+    "exhibition-reexport-position": services_lanes,
+    "barge-voyage-position": services_marine,
+    "short-sea-sailing-position": services_marine,
+    "ferry-sailing-position": services_marine,
+    "intermodal-journey-position": services_marine,
+    "agency-port-call-position": services_marine,
+    "bunker-delivery-position": services_marine,
+    "salvage-case-position": services_marine,
+    "offshore-supply-run-position": services_marine2,
+    "towage-job-position": services_marine2,
+    "pilotage-assignment-position": services_marine2,
+    "empty-repositioning-plan-position": services_marine2,
+    "pallet-pool-account-position": services_marine2,
+    "hazmat-consignment-position": services_marine2,
+    "transit-declaration-position": services_marine2,
+    "ftz-admission-position": services_marine2,
+    "ballast-water-plan-position": services_marine2,
+    "crew-change-request-position": services_marine2,
+    "defence-consignment-position": services_marine2,
+    "cement-consignment-position": services_specialist,
+    "film-shipment-position": services_specialist,
+    "sports-event-consignment-position": services_specialist,
+    "orchestra-tour-consignment-position": services_specialist,
+    "motorsport-consignment-position": services_specialist,
+    "satellite-consignment-position": services_specialist,
+    "traction-battery-consignment-position": services_specialist,
+    "hydrogen-consignment-position": services_specialist,
+    "co2-capture-consignment-position": services_specialist2,
+    "hospital-equipment-consignment-position": services_specialist2,
+    "lab-sample-consignment-position": services_specialist2,
+    "seasonal-retail-consignment-position": services_specialist2,
+    "yacht-shipment-position": services_specialist2,
+    "aero-engine-consignment-position": services_specialist2,
+    "crane-hire-booking-position": services_specialist2,
+    "modular-home-shipment-position": services_specialist2,
+}
 
 
 def dispatch_service(
@@ -30,14 +82,16 @@ def dispatch_service(
     *,
     emit: Callable[[argparse.Namespace, Any, str], None],
     today: Callable[[str | None], date],
+    config: Config | None = None,
 ) -> int:
+    config = config or Config()
     sub: str = args.service_command
     if sub == "confirm-booking":
         row = services.confirm_booking(engine, actor, args.id)
     elif sub == "accept-quote":
         row = services.accept_quote(engine, actor, args.id, today=today(args.today))
     elif sub == "assess-duty":
-        row = services.assess_duty(engine, actor, args.id)
+        row = services.assess_duty(engine, actor, args.id, vat_bp=config.vat_bp)
     elif sub == "issue-invoice":
         row = services.issue_invoice(engine, actor, args.id)
     elif sub == "close-consolidation":
@@ -86,7 +140,11 @@ def dispatch_service(
         )
     elif sub == "detention-position":
         payload = services_operations.detention_position(
-            engine, actor, args.id, today=today(args.today), free_days=args.free_days
+            engine,
+            actor,
+            args.id,
+            today=today(args.today),
+            free_days=config.detention_free_days if args.free_days is None else args.free_days,
         )
         emit(args, payload, render_record(payload))
         return 0
@@ -104,61 +162,15 @@ def dispatch_service(
         )
         emit(args, payload, render_record(payload))
         return 0
-    elif sub == "reefer-excursion-position":
-        payload = services_practice.reefer_excursion_position(engine, actor, args.id)
-        emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "audit-recovery-position":
-        payload = services_practice.audit_recovery_position(engine, actor, args.id)
-        emit(args, payload, render_record(payload))
-        return 0
-    elif sub == "onboarding-readiness":
-        payload = services_practice.onboarding_readiness(engine, actor, args.id)
-        emit(args, payload, render_record(payload))
-        return 0
     elif sub == "credit-exposure-position":
         payload = services_practice.credit_exposure_position(
             engine, actor, args.id, today=today(args.today)
         )
         emit(args, payload, render_record(payload))
         return 0
-    elif sub in {
-        "pharma-excursion-position",
-        "tank-maintenance-position",
-        "vehicle-damage-position",
-        "bonded-duty-position",
-        "feeder-rotation-position",
-        "exhibition-reexport-position",
-    }:
-        payload = getattr(services_lanes, sub.replace("-", "_"))(engine, actor, args.id)
-        emit(args, payload, render_record(payload))
-        return 0
-    elif sub in {
-        "barge-voyage-position",
-        "short-sea-sailing-position",
-        "ferry-sailing-position",
-        "intermodal-journey-position",
-        "agency-port-call-position",
-        "bunker-delivery-position",
-        "salvage-case-position",
-    }:
-        payload = getattr(services_marine, sub.replace("-", "_"))(engine, actor, args.id)
-        emit(args, payload, render_record(payload))
-        return 0
-    elif sub in {
-        "offshore-supply-run-position",
-        "towage-job-position",
-        "pilotage-assignment-position",
-        "empty-repositioning-plan-position",
-        "pallet-pool-account-position",
-        "hazmat-consignment-position",
-        "transit-declaration-position",
-        "ftz-admission-position",
-        "ballast-water-plan-position",
-        "crew-change-request-position",
-        "defence-consignment-position",
-    }:
-        payload = getattr(services_marine2, sub.replace("-", "_"))(engine, actor, args.id)
+    elif sub in POSITION_SERVICES:
+        module = POSITION_SERVICES[sub]
+        payload = getattr(module, sub.replace("-", "_"))(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "credit-position":

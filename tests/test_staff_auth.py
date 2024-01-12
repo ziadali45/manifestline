@@ -65,3 +65,46 @@ def test_portal_export_seat_excludes_viewer(engine: Engine) -> None:
     assert payload["client_account"]["code"] == "ACC-9"
     with refuses("forbidden"):
         portal.portal_export(engine, "view1", account["id"])
+
+
+def test_read_seat_authorises_once_per_run(engine: Engine) -> None:
+    from manifestline import checks, reports
+
+    _register(engine, ACTOR, "boss", "admin")
+    _register(engine, "boss", "view1", "viewer")
+    scans = 0
+    original = engine._staff
+
+    def counting() -> list:
+        nonlocal scans
+        scans += 1
+        return original()
+
+    engine._staff = counting  # type: ignore[method-assign]
+    result = reports.run_report(engine, "view1", "catalogue-summary")
+    assert result["entities"] > 0
+    assert scans == 1
+    scans = 0
+    from datetime import date
+
+    checks.run_all(engine, "view1", today=date(2027, 1, 15))
+    assert scans == 1
+
+
+def test_read_seat_does_not_cover_other_actors(engine: Engine) -> None:
+    _register(engine, ACTOR, "boss", "admin")
+    _register(engine, "boss", "view1", "viewer")
+    with engine.read_seat("view1"):
+        engine.authorize_read("view1")
+        with refuses("forbidden"):
+            engine.authorize_read("stranger")
+        with engine.read_seat("view1"):
+            engine.authorize_read("view1")
+    with refuses("forbidden"):
+        reports_run_stranger(engine)
+
+
+def reports_run_stranger(engine: Engine) -> None:
+    from manifestline import reports
+
+    reports.run_report(engine, "stranger", "catalogue-summary")
