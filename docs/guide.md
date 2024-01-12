@@ -1591,3 +1591,376 @@ manifestline --db demo.db calc run barge-tonne-km --set tonnes=1200 --set kilome
 manifestline --db demo.db calc run short-sea-slot --set slots=40 --set base_cents=125000 --set bunker_bp=350 --set peak_bp=500
 manifestline --db demo.db calc run ro-ro-lane-metres --set vehicles=18 --set length_mm=12500 --set gap_mm=600
 ```
+
+## 84. Cement and aggregates (cement_aggregates)
+
+Worked cement-aggregates records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cement_consignment --set reference=CCA-710 --set material=ready_mix --set grade=c30 --set load_grams=28400000 --set freight_cents=9650.00 --set pour_on=2027-10-06
+manifestline --db demo.db entity create cement_silo_allocation --set cement_consignment=cement_consignment-000001 --set code=CSA-18 --set silo_name="silo four" --set capacity_grams=90000000 --set allocated_grams=42000000 --set handling_cents=1875.00 --set allocated_on=2027-10-04
+manifestline --db demo.db entity create aggregate_quarry_dispatch --set cement_consignment=cement_consignment-000001 --set code=AQD-42 --set quarry_name="north quarry" --set stone_size_mm=20 --set truck_count=14 --set dispatch_cents=6420.00 --set dispatch_on=2027-10-05
+manifestline --db demo.db entity create cement_mixer_rotation --set cement_consignment=cement_consignment-000001 --set code=CMR-09 --set mix_type=high_strength --set mixer_count=6 --set rotation_minutes=95 --set hire_cents=3480.00 --set rotation_on=2027-10-06
+manifestline --db demo.db entity create aggregate_quality_test --set cement_consignment=cement_consignment-000001 --set code=AQT-77 --set test_type=compressive --set sample_grams=15000 --set result_bp=9650 --set test_cents=524.00 --set tested_on=2027-10-07
+manifestline --db demo.db entity create cement_bagging_run --set cement_consignment=cement_consignment-000001 --set code=CBR-31 --set bag_count=2400 --set bag_weight_grams=25000 --set pallet_count=48 --set bagging_cents=2760.00 --set bagged_on=2027-10-08
+manifestline --db demo.db entity create aggregate_weighbridge_ticket --set cement_consignment=cement_consignment-000001 --set code=AWT-55 --set vehicle_plate=TRK-4821 --set gross_grams=44000000 --set tare_grams=13800000 --set weighing_cents=96.00 --set weighed_on=2027-10-05
+manifestline --db demo.db entity create cement_pour_schedule --set cement_consignment=cement_consignment-000001 --set code=CPS-26 --set site_name="riverside tower" --set pump_count=2 --set pour_cubic_metres=186 --set pour_cents=12950.00 --set pour_starts_on=2027-10-09
+manifestline --db demo.db entity transition cement_consignment cement_consignment-000001 batched
+manifestline --db demo.db report run cement-aggregates-pipeline
+manifestline --db demo.db report run cement-aggregates-by-material
+manifestline --db demo.db report run cement-aggregates-silo-costs
+```
+
+## 85. Film production (film_production)
+
+Worked film-production records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create film_shipment --set reference=FLM-320 --set department=camera --set case_count=34 --set freight_cents=11850.00 --set call_on=2027-11-02
+manifestline --db demo.db entity create film_camera_package --set film_shipment=film_shipment-000001 --set code=FCP-12 --set camera_body="ARRI Alexa 35" --set format=digital --set lens_count=9 --set rental_cents=8450.00 --set checkout_on=2027-11-02
+manifestline --db demo.db entity create film_location_permit --set film_shipment=film_shipment-000001 --set code=FLP-48 --set location_name="harbourfront square" --set jurisdiction="city council" --set crew_count=86 --set permit_cents=2650.00 --set valid_from=2027-11-04
+manifestline --db demo.db entity create film_costume_rail --set film_shipment=film_shipment-000001 --set code=FCR-27 --set period=period --set garment_count=142 --set rail_length_mm=4200 --set laundry_cents=738.00 --set fitted_on=2027-11-01
+manifestline --db demo.db entity create film_generator_hire --set film_shipment=film_shipment-000001 --set code=FGH-63 --set output_kw=120 --set cable_length_mm=85000 --set hire_cents=3920.00 --set delivered_on=2027-11-03
+manifestline --db demo.db entity create film_stunt_rigging --set film_shipment=film_shipment-000001 --set code=FSR-19 --set rig_type=wire --set performer_count=5 --set rigging_cents=5175.00 --set rehearsal_on=2027-11-05
+manifestline --db demo.db entity create film_dailies_transfer --set film_shipment=film_shipment-000001 --set code=FDT-84 --set codec=raw --set card_count=18 --set transfer_minutes=240 --set transfer_cents=456.00 --set recorded_on=2027-11-06
+manifestline --db demo.db entity create film_set_catering_run --set film_shipment=film_shipment-000001 --set code=FSC-36 --set meal_type=lunch --set meal_count=118 --set dietary_count=23 --set catering_cents=2945.00 --set service_on=2027-11-06
+manifestline --db demo.db entity transition film_shipment film_shipment-000001 packed
+manifestline --db demo.db report run film-production-pipeline
+manifestline --db demo.db report run film-production-by-department
+manifestline --db demo.db report run film-production-camera-costs
+```
+
+## 86. Sports event (sports_event)
+
+Worked sports-event records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sports_event_consignment --set reference=SPT-540 --set discipline=athletics --set crate_count=58 --set freight_cents=13420.00 --set event_on=2027-08-15
+manifestline --db demo.db entity create sports_timing_system --set sports_event_consignment=sports_event_consignment-000001 --set code=STS-21 --set system_type=photo_finish --set lane_count=9 --set sensor_count=36 --set timing_cents=6920.00 --set installed_on=2027-08-14
+manifestline --db demo.db entity create sports_broadcast_compound --set sports_event_consignment=sports_event_consignment-000001 --set code=SBC-44 --set camera_positions=27 --set cable_length_mm=240000 --set compound_cents=9180.00 --set build_on=2027-08-12
+manifestline --db demo.db entity create sports_anti_doping_kit --set sports_event_consignment=sports_event_consignment-000001 --set code=SAD-68 --set sample_type=both --set sample_count=42 --set kit_weight_grams=18500 --set courier_cents=674.00 --set collected_on=2027-08-15
+manifestline --db demo.db entity create sports_medal_ceremony --set sports_event_consignment=sports_event_consignment-000001 --set code=SMC-15 --set medal_count=36 --set podium_width_mm=3600 --set ceremony_cents=1585.00 --set ceremony_on=2027-08-16
+manifestline --db demo.db entity create sports_ticket_scanner_batch --set sports_event_consignment=sports_event_consignment-000001 --set code=STB-73 --set scanner_count=84 --set gate_count=12 --set scanner_cents=4410.00 --set deployed_on=2027-08-15
+manifestline --db demo.db entity create sports_pitch_preparation --set sports_event_consignment=sports_event_consignment-000001 --set code=SPP-29 --set surface=hybrid --set grass_height_mm=24 --set line_count=18 --set preparation_cents=2290.00 --set prepared_on=2027-08-14
+manifestline --db demo.db entity create sports_athlete_transport --set sports_event_consignment=sports_event_consignment-000001 --set code=SAT-57 --set route_name="village to stadium" --set athlete_count=64 --set vehicle_count=4 --set transport_cents=3180.00 --set departs_on=2027-08-15
+manifestline --db demo.db entity transition sports_event_consignment sports_event_consignment-000001 packed
+manifestline --db demo.db report run sports-event-pipeline
+manifestline --db demo.db report run sports-event-by-discipline
+manifestline --db demo.db report run sports-event-timing-costs
+```
+
+## 87. Orchestra touring (orchestra_touring)
+
+Worked orchestra-touring records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create orchestra_tour_consignment --set reference=ORC-260 --set ensemble=full_orchestra --set case_count=96 --set freight_cents=15280.00 --set tour_on=2027-09-19
+manifestline --db demo.db entity create orchestra_instrument_case --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OIC-33 --set instrument="double bass" --set case_weight_grams=28500 --set case_length_mm=1950 --set handling_cents=864.00 --set packed_on=2027-09-18
+manifestline --db demo.db entity create orchestra_stage_riser --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OSR-47 --set riser_count=18 --set riser_height_mm=400 --set hire_cents=1965.00 --set assembled_on=2027-09-19
+manifestline --db demo.db entity create orchestra_sheet_music_set --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OSM-81 --set work_title="Symphony No. 9" --set part_count=64 --set page_count=1120 --set printing_cents=583.00 --set distributed_on=2027-09-18
+manifestline --db demo.db entity create orchestra_acoustic_shell --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OAS-25 --set panel_count=14 --set panel_height_mm=6200 --set install_cents=4280.00 --set installed_on=2027-09-19
+manifestline --db demo.db entity create orchestra_musician_transfer --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OMT-59 --set hotel_name="grand hotel" --set musician_count=78 --set coach_count=2 --set transfer_cents=2740.00 --set departs_on=2027-09-19
+manifestline --db demo.db entity create orchestra_rehearsal_booking --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=ORB-16 --set hall_name="concert hall" --set session=dress --set chair_count=92 --set hall_cents=3150.00 --set rehearsal_on=2027-09-19
+manifestline --db demo.db entity create orchestra_tuning_service --set orchestra_tour_consignment=orchestra_tour_consignment-000001 --set code=OTS-70 --set technician="M. Alvarez" --set piano_count=2 --set deviation_bp=35 --set tuning_cents=420.00 --set tuned_on=2027-09-19
+manifestline --db demo.db entity transition orchestra_tour_consignment orchestra_tour_consignment-000001 packed
+manifestline --db demo.db report run orchestra-touring-pipeline
+manifestline --db demo.db report run orchestra-touring-by-ensemble
+manifestline --db demo.db report run orchestra-touring-instrument-costs
+```
+
+## 88. Motorsport logistics (motorsport_logistics)
+
+Worked motorsport-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create motorsport_consignment --set reference=MSP-410 --set series=endurance --set cargo_kind=race_car --set crate_count=26 --set freight_cents=98400.00 --set ship_on=2027-06-14
+manifestline --db demo.db entity create motorsport_carnet --set motorsport_consignment=motorsport_consignment-000001 --set code=MCA-18 --set issuing_chamber="motorsport federation office" --set vehicle_count=4 --set border_crossings=6 --set guarantee_cents=25000.00 --set valid_until=2027-12-31
+manifestline --db demo.db entity create motorsport_tyre_set --set motorsport_consignment=motorsport_consignment-000001 --set code=MTY-72 --set compound=medium --set set_count=14 --set tread_depth_mm=7 --set tyre_cents=19600.00 --set fitted_on=2027-06-18
+manifestline --db demo.db entity create motorsport_pit_kit --set motorsport_consignment=motorsport_consignment-000001 --set code=MPK-33 --set kit_kind=pit_wall --set case_count=18 --set case_weight_grams=1240000 --set kit_cents=8450.00 --set packed_on=2027-06-13
+manifestline --db demo.db entity create motorsport_fuel_rig --set motorsport_consignment=motorsport_consignment-000001 --set code=MFR-09 --set fuel_grade=race_102 --set drum_count=12 --set litres_count=2400 --set ullage_bp=450 --set rig_cents=6720.00 --set filled_on=2027-06-15
+manifestline --db demo.db entity create motorsport_spares_case --set motorsport_consignment=motorsport_consignment-000001 --set code=MSC-54 --set part_family=gearbox --set part_count=9 --set case_weight_grams=386000 --set case_cents=11250.00 --set dispatched_on=2027-06-14
+manifestline --db demo.db entity create motorsport_catering_load --set motorsport_consignment=motorsport_consignment-000001 --set code=MCL-21 --set service_style=hospitality --set covers_count=180 --set coolbox_count=16 --set catering_cents=4380.00 --set service_on=2027-06-19
+manifestline --db demo.db entity create motorsport_return_leg --set motorsport_consignment=motorsport_consignment-000001 --set code=MRL-47 --set return_mode=air --set pallet_count=22 --set damage_count=0 --set return_cents=72100.00 --set departs_on=2027-06-22
+manifestline --db demo.db entity transition motorsport_consignment motorsport_consignment-000001 packed
+manifestline --db demo.db report run motorsport-logistics-pipeline
+manifestline --db demo.db report run motorsport-logistics-by-series
+manifestline --db demo.db report run motorsport-logistics-tyre-costs
+```
+
+## 89. Satellite freight (satellite_freight)
+
+Worked satellite-freight records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create satellite_consignment --set reference=SAT-220 --set mission_class=leo --set payload_kind=satellite --set module_count=3 --set freight_cents=486000.00 --set ship_on=2027-10-04
+manifestline --db demo.db entity create satellite_cleanroom_pack --set satellite_consignment=satellite_consignment-000001 --set code=SCP-11 --set cleanliness=iso6 --set bag_count=5 --set humidity_bp=3200 --set pack_cents=9150.00 --set sealed_on=2027-10-02
+manifestline --db demo.db entity create satellite_shock_logger --set satellite_consignment=satellite_consignment-000001 --set code=SSL-28 --set logger_position="base ring aft face" --set sample_count=86400 --set alarm_count=2 --set logger_cents=1840.00 --set armed_on=2027-10-03
+manifestline --db demo.db entity create satellite_propellant_drum --set satellite_consignment=satellite_consignment-000001 --set code=SPD-36 --set propellant=xenon --set drum_count=2 --set drum_weight_grams=84000 --set propellant_cents=33750.00 --set certified_on=2027-09-27
+manifestline --db demo.db entity create satellite_ground_kit --set satellite_consignment=satellite_consignment-000001 --set code=SGK-44 --set kit_kind=antenna --set antenna_diameter_mm=7400 --set crate_count=7 --set kit_cents=26800.00 --set installed_on=2027-10-11
+manifestline --db demo.db entity create satellite_launch_slot --set satellite_consignment=satellite_consignment-000001 --set code=SLS-63 --set vehicle=rideshare --set mass_grams=485000 --set fairing_diameter_mm=2600 --set slot_cents=195000.00 --set launch_on=2027-11-18
+manifestline --db demo.db entity create satellite_thermal_cover --set satellite_consignment=satellite_consignment-000001 --set code=STC-17 --set material=mli --set panel_count=24 --set thickness_mm=12 --set cover_cents=12600.00 --set fitted_on=2027-09-30
+manifestline --db demo.db entity create satellite_recovery_plan --set satellite_consignment=satellite_consignment-000001 --set code=SRP-52 --set scenario=transport_accident --set crew_count=9 --set response_minutes=45 --set plan_cents=3900.00 --set exercised_on=2027-09-24
+manifestline --db demo.db entity transition satellite_consignment satellite_consignment-000001 cleanroom_packed
+manifestline --db demo.db report run satellite-freight-pipeline
+manifestline --db demo.db report run satellite-freight-by-mission-class
+manifestline --db demo.db report run satellite-freight-launch-slot-costs
+```
+
+## 90. Battery logistics (battery_logistics)
+
+Worked battery-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create traction_battery_consignment --set reference=BAT-530 --set chemistry=lfp --set form_factor=pack --set unit_count=48 --set freight_cents=12400.00 --set ship_on=2027-08-09
+manifestline --db demo.db entity create traction_battery_soc_check --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BSC-14 --set pack_count=48 --set target_soc_bp=3000 --set measured_soc_bp=2840 --set check_cents=960.00 --set measured_on=2027-08-07
+manifestline --db demo.db entity create traction_battery_thermal_case --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BTC-29 --set case_kind=steel --set insulation_mm=40 --set vent_count=4 --set case_cents=3150.00 --set packed_on=2027-08-08
+manifestline --db demo.db entity create traction_battery_quarantine --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BTQ-08 --set damage_kind=swelling --set quarantined_units=3 --set sensor_count=6 --set quarantine_cents=1420.00 --set isolated_on=2027-08-06
+manifestline --db demo.db entity create traction_battery_recycling_batch --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BRC-41 --set recycler_name="North Loop Recycling" --set batch_weight_grams=2850000 --set recovery_bp=9200 --set recycling_cents=4280.00 --set collected_on=2027-08-16
+manifestline --db demo.db entity create traction_battery_second_life --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BSL-66 --set grade=b --set module_count=36 --set capacity_bp=7800 --set assessment_cents=2160.00 --set tested_on=2027-08-12
+manifestline --db demo.db entity create traction_battery_fire_kit --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BFK-19 --set agent=vermiculite --set canister_count=8 --set blanket_length_mm=3000 --set kit_cents=880.00 --set inspected_on=2027-08-05
+manifestline --db demo.db entity create traction_battery_return_shipment --set traction_battery_consignment=traction_battery_consignment-000001 --set code=BRS-73 --set return_reason=warranty --set pallet_count=6 --set refund_bp=6500 --set return_cents=2640.00 --set collected_on=2027-08-20
+manifestline --db demo.db entity transition traction_battery_consignment traction_battery_consignment-000001 inspected
+manifestline --db demo.db report run battery-logistics-pipeline
+manifestline --db demo.db report run battery-logistics-by-chemistry
+manifestline --db demo.db report run battery-logistics-second-life-costs
+```
+
+## 91. Hydrogen logistics (hydrogen_logistics)
+
+Worked hydrogen-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hydrogen_consignment --set reference=HYD-610 --set carrier_form=compressed_gas --set end_use=refuelling --set vessel_count=18 --set freight_cents=18600.00 --set ship_on=2027-07-12
+manifestline --db demo.db entity create hydrogen_tube_trailer_inspection --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HTT-23 --set tube_count=9 --set wall_thickness_mm=18 --set defect_count=1 --set inspection_cents=1740.00 --set inspected_on=2027-07-08
+manifestline --db demo.db entity create hydrogen_liquefaction_batch --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HLB-31 --set feed_grams=4200000 --set boiloff_bp=35 --set tank_count=2 --set liquefaction_cents=6930.00 --set liquefied_on=2027-07-10
+manifestline --db demo.db entity create hydrogen_refuelling_delivery --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HRD-48 --set station_name="Harbour Road refuelling station" --set dispensed_grams=380000 --set hose_count=2 --set delivery_cents=1290.00 --set delivered_on=2027-07-13
+manifestline --db demo.db entity create hydrogen_leak_test --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HLT-57 --set method=helium_sniffer --set joint_count=42 --set leak_rate_bp=2 --set test_cents=860.00 --set tested_on=2027-07-09
+manifestline --db demo.db entity create hydrogen_boiloff_record --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HBR-16 --set vented_grams=12500 --set recovery_bp=8800 --set vent_count=3 --set handling_cents=410.00 --set recorded_on=2027-07-14
+manifestline --db demo.db entity create hydrogen_cylinder_bundle --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HCB-84 --set valve_kind=cga350 --set cylinder_count=16 --set bundle_weight_grams=960000 --set bundle_cents=2380.00 --set filled_on=2027-07-11
+manifestline --db demo.db entity create hydrogen_purity_certificate --set hydrogen_consignment=hydrogen_consignment-000001 --set code=HPC-39 --set grade=fuel_cell --set sample_count=4 --set impurity_bp=5 --set certificate_cents=620.00 --set sampled_on=2027-07-09
+manifestline --db demo.db entity transition hydrogen_consignment hydrogen_consignment-000001 filled
+manifestline --db demo.db report run hydrogen-logistics-pipeline
+manifestline --db demo.db report run hydrogen-logistics-by-carrier-form
+manifestline --db demo.db report run hydrogen-logistics-bundle-costs
+```
+
+## 92. Carbon capture (carbon_capture)
+
+Worked carbon-capture records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create co2_capture_consignment --set reference=CC-410 --set source_type=post_combustion --set capture_medium=amine --set shipment_grams=18400000 --set freight_cents=9650.00 --set load_on=2027-10-04
+manifestline --db demo.db entity create co2_pipeline_booking --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CPB-18 --set pipeline_name="north trunk line" --set inlet_purity_bp=9850 --set booked_grams=17500000 --set booking_cents=4120.00 --set window_on=2027-10-05
+manifestline --db demo.db entity create co2_purity_assay --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CPA-27 --set assay_method=chromatography --set impurity_count=3 --set assay_cents=284.00 --set sampled_on=2027-10-03
+manifestline --db demo.db entity create co2_storage_injection --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CSI-09 --set well_name="saline aquifer well 4" --set well_depth_mm=2450000 --set injected_grams=17900000 --set injection_cents=5380.00 --set injected_on=2027-10-09
+manifestline --db demo.db entity create co2_monitoring_survey --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CMS-33 --set survey_type=seismic --set sensor_count=240 --set plume_radius_mm=1850000 --set survey_cents=1275.00 --set surveyed_on=2027-10-12
+manifestline --db demo.db entity create co2_credit_issuance --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CCI-51 --set registry_name="voluntary carbon registry" --set credit_count=18400 --set vintage_year=2027 --set issuance_cents=692.00 --set issued_on=2027-11-02
+manifestline --db demo.db entity create co2_leak_response --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CLR-06 --set severity=minor --set vented_grams=42000 --set response_cents=913.00 --set detected_on=2027-10-07
+manifestline --db demo.db entity create co2_compressor_service --set co2_capture_consignment=co2_capture_consignment-000001 --set code=CCS-44 --set compressor_tag="booster compressor B2" --set downtime_hours=36 --set seal_kit_count=4 --set service_cents=1568.00 --set serviced_on=2027-10-15
+manifestline --db demo.db entity transition co2_capture_consignment co2_capture_consignment-000001 loaded
+manifestline --db demo.db report run carbon-capture-pipeline
+manifestline --db demo.db report run carbon-capture-by-source
+manifestline --db demo.db report run carbon-capture-injection-costs
+```
+
+## 93. Hospital equipment (hospital_equipment)
+
+Worked hospital-equipment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hospital_equipment_consignment --set reference=HE-720 --set equipment_category=imaging --set priority=urgent --set unit_count=6 --set freight_cents=12450.00 --set delivery_on=2027-09-14
+manifestline --db demo.db entity create hospital_installation_plan --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HIP-21 --set ward_name="radiology suite 2" --set engineer_count=5 --set installation_cents=6840.00 --set install_on=2027-09-16
+manifestline --db demo.db entity create hospital_sterilisation_cycle --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HSC-88 --set method=autoclave --set load_count=42 --set sterilisation_cents=193.00 --set cycle_on=2027-09-17
+manifestline --db demo.db entity create hospital_calibration_record --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HCR-37 --set device_tag="patient monitor PM-114" --set tolerance_bp=150 --set calibration_cents=427.00 --set calibrated_on=2027-09-18
+manifestline --db demo.db entity create hospital_maintenance_contract --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HMC-12 --set provider_name="MedServe engineering" --set cover_level=comprehensive --set visit_count=24 --set contract_cents=18900.00 --set starts_on=2027-10-01
+manifestline --db demo.db entity create hospital_loan_unit --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HLU-59 --set borrowing_ward="intensive care unit" --set loan_days=21 --set deposit_cents=2500.00 --set loaned_on=2027-09-20
+manifestline --db demo.db entity create hospital_decommissioning --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HDC-30 --set disposal_route=resale --set asset_count=11 --set recovered_cents=3175.00 --set removed_on=2027-09-25
+manifestline --db demo.db entity create hospital_acceptance_test --set hospital_equipment_consignment=hospital_equipment_consignment-000001 --set code=HAT-64 --set test_standard=iec60601 --set fault_count=2 --set test_cents=958.00 --set tested_on=2027-09-15
+manifestline --db demo.db entity transition hospital_equipment_consignment hospital_equipment_consignment-000001 dispatched
+manifestline --db demo.db report run hospital-equipment-pipeline
+manifestline --db demo.db report run hospital-equipment-by-category
+manifestline --db demo.db report run hospital-equipment-contract-costs
+```
+
+## 94. Laboratory samples (laboratory_samples)
+
+Worked laboratory-samples records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lab_sample_consignment --set reference=LS-315 --set sample_type=blood --set hazard_class=biohazard --set vial_count=480 --set freight_cents=2860.00 --set dispatch_on=2027-08-23
+manifestline --db demo.db entity create lab_accession_record --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LAR-41 --set bench_name="haematology bench 3" --set aliquot_count=960 --set accession_cents=374.00 --set accessioned_on=2027-08-24
+manifestline --db demo.db entity create lab_assay_run --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LAS-77 --set assay_type=pcr --set replicate_count=384 --set assay_cents=5126.00 --set run_on=2027-08-25
+manifestline --db demo.db entity create lab_cold_chain_log --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LCL-19 --set logger_tag="temperature logger T-08" --set excursion_minutes=0 --set cold_chain_cents=128.00 --set logged_on=2027-08-24
+manifestline --db demo.db entity create lab_reagent_lot --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRL-52 --set reagent_name="extraction buffer kit" --set lot_grams=12500 --set reagent_cents=2439.00 --set expires_on=2028-02-29
+manifestline --db demo.db entity create lab_custody_handover --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LCH-26 --set courier_name="Northgate medical couriers" --set seal_count=8 --set handover_cents=219.00 --set handed_on=2027-08-23
+manifestline --db demo.db entity create lab_retention_disposal --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRD-68 --set disposal_method=incineration --set retained_days=90 --set disposal_cents=461.00 --set disposed_on=2027-11-22
+manifestline --db demo.db entity create lab_result_report --set lab_sample_consignment=lab_sample_consignment-000001 --set code=LRR-93 --set reporting_scientist="Dr. L. Haddad" --set finding_count=17 --set report_cents=685.00 --set issued_on=2027-08-27
+manifestline --db demo.db entity transition lab_sample_consignment lab_sample_consignment-000001 collected
+manifestline --db demo.db report run laboratory-samples-pipeline
+manifestline --db demo.db report run laboratory-samples-by-type
+manifestline --db demo.db report run laboratory-samples-assay-costs
+```
+
+## 95. Retail seasonal (retail_seasonal)
+
+Worked retail-seasonal records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create seasonal_retail_consignment --set reference=SR-540 --set season=christmas --set channel=stores --set carton_count=3200 --set freight_cents=17300.00 --set launch_on=2027-11-15
+manifestline --db demo.db entity create seasonal_store_allocation --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SSA-14 --set region_name="northern region" --set allocated_cartons=840 --set allocation_cents=2960.00 --set allocated_on=2027-10-20
+manifestline --db demo.db entity create seasonal_display_unit --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SDU-38 --set display_type=gondola_end --set store_count=126 --set display_cents=4410.00 --set installed_on=2027-11-10
+manifestline --db demo.db entity create seasonal_markdown_plan --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SMP-47 --set trigger=end_of_season --set markdown_bp=4000 --set markdown_cents=9180.00 --set starts_on=2027-12-27
+manifestline --db demo.db entity create seasonal_pop_up_site --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SPS-22 --set site_name="harbour market hall" --set trading_days=38 --set rent_cents=12500.00 --set opens_on=2027-11-20
+manifestline --db demo.db entity create seasonal_returns_batch --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SRB-71 --set return_reason=unsold --set returned_units=1950 --set handling_cents=1834.00 --set returned_on=2028-01-12
+manifestline --db demo.db entity create seasonal_staffing_rota --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SSR-85 --set store_name="city centre flagship" --set seasonal_hires=34 --set training_hours=272 --set rota_cents=7640.00 --set starts_on=2027-11-01
+manifestline --db demo.db entity create seasonal_packaging_run --set seasonal_retail_consignment=seasonal_retail_consignment-000001 --set code=SPR-60 --set pack_format=gift_set --set pack_count=48000 --set packaging_cents=5296.00 --set packed_on=2027-10-28
+manifestline --db demo.db entity transition seasonal_retail_consignment seasonal_retail_consignment-000001 produced
+manifestline --db demo.db report run retail-seasonal-pipeline
+manifestline --db demo.db report run retail-seasonal-by-season
+manifestline --db demo.db report run retail-seasonal-display-costs
+```
+
+## 96. Yacht transport (yacht_transport)
+
+Worked yacht-transport records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create yacht_shipment --set reference=YT-410 --set vessel_type=motor_yacht --set hull_material=grp --set length_mm=18400 --set beam_mm=5200 --set displacement_grams=28500000 --set freight_cents=38500.00 --set sail_on=2027-10-04
+manifestline --db demo.db entity create yacht_cradle_plan --set yacht_shipment=yacht_shipment-000001 --set code=YCP-18 --set cradle_type=steel_frame --set support_count=8 --set pad_count=24 --set cradle_cents=6400.00 --set fitted_on=2027-10-01
+manifestline --db demo.db entity create yacht_rigging_plan --set yacht_shipment=yacht_shipment-000001 --set code=YRP-07 --set rig_scope=full_rig --set mast_length_mm=24300 --set spar_count=6 --set rigging_cents=4850.00 --set dismantled_on=2027-09-29
+manifestline --db demo.db entity create yacht_marine_survey --set yacht_shipment=yacht_shipment-000001 --set code=YMS-33 --set survey_scope=full_condition --set defect_count=3 --set moisture_bp=1240 --set survey_cents=1950.00 --set surveyed_on=2027-09-25
+manifestline --db demo.db entity create yacht_customs_entry --set yacht_shipment=yacht_shipment-000001 --set code=YCE-52 --set regime=temporary_admission --set declared_value_cents=920000.00 --set duty_bp=0 --set entry_cents=880.00 --set lodged_on=2027-10-02
+manifestline --db demo.db entity create yacht_berth_booking --set yacht_shipment=yacht_shipment-000001 --set code=YBB-21 --set marina_name="Port Adriano" --set berth_length_mm=20000 --set shore_power_amps=63 --set berth_cents=1425.00 --set arrives_on=2027-10-18
+manifestline --db demo.db entity create yacht_crew_delivery --set yacht_shipment=yacht_shipment-000001 --set code=YCD-09 --set skipper_name="M. Alvarez" --set crew_count=3 --set passage_days=6 --set delivery_cents=7200.00 --set departs_on=2027-10-12
+manifestline --db demo.db entity create yacht_handover_inspection --set yacht_shipment=yacht_shipment-000001 --set code=YHI-44 --set condition=minor_wear --set snag_count=5 --set fuel_bp=7800 --set handover_cents=360.00 --set inspected_on=2027-10-19
+manifestline --db demo.db entity transition yacht_shipment yacht_shipment-000001 prepared
+manifestline --db demo.db report run yacht-transport-pipeline
+manifestline --db demo.db report run yacht-transport-by-vessel-type
+manifestline --db demo.db report run yacht-transport-cradle-costs
+```
+
+## 97. Aircraft engines (aircraft_engines)
+
+Worked aircraft-engine records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create aero_engine_consignment --set reference=AE-720 --set engine_family=turbofan --set thrust_class=narrowbody --set module_count=5 --set dry_weight_grams=2400000 --set freight_cents=27500.00 --set ships_on=2027-11-08
+manifestline --db demo.db entity create aero_engine_stand_allocation --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AES-14 --set stand_type=transport_stand --set stand_weight_grams=1450000 --set caster_count=4 --set stand_cents=3900.00 --set allocated_on=2027-11-03
+manifestline --db demo.db entity create aero_engine_borescope_report --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEB-28 --set inspection_stage=pre_dispatch --set blade_defect_count=2 --set ports_inspected=18 --set borescope_cents=2650.00 --set scoped_on=2027-11-01
+manifestline --db demo.db entity create aero_engine_preservation_record --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEP-61 --set method=oil_inhibition --set humidity_bp=3200 --set desiccant_bags=40 --set preservation_cents=1180.00 --set preserved_on=2027-11-05
+manifestline --db demo.db entity create aero_engine_export_clearance --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEC-37 --set control_regime=dual_use --set licence_valid_days=365 --set screening_hits=0 --set clearance_cents=940.00 --set licensed_on=2027-10-27
+manifestline --db demo.db entity create aero_engine_shock_monitor --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AEM-83 --set device_type=shock_tilt --set tilt_threshold_bp=4500 --set battery_bp=9600 --set monitor_cents=475.00 --set fitted_on=2027-11-07
+manifestline --db demo.db entity create aero_engine_test_cell_slot --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AET-19 --set test_type=acceptance --set run_minutes=95 --set fuel_burn_grams=1850000 --set test_cents=12400.00 --set tested_on=2027-11-15
+manifestline --db demo.db entity create aero_engine_release_note --set aero_engine_consignment=aero_engine_consignment-000001 --set code=AER-46 --set release_form=dual_release --set certifying_staff="J. Okafor" --set page_count=12 --set release_cents=285.00 --set issued_on=2027-11-16
+manifestline --db demo.db entity transition aero_engine_consignment aero_engine_consignment-000001 prepared
+manifestline --db demo.db report run aircraft-engines-pipeline
+manifestline --db demo.db report run aircraft-engines-by-family
+manifestline --db demo.db report run aircraft-engines-stand-costs
+```
+
+## 98. Crane hire (crane_hire)
+
+Worked crane-hire records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create crane_hire_booking --set reference=CH-305 --set crane_class=mobile --set capacity_grams=130000000 --set boom_length_mm=60000 --set hire_cents=48500.00 --set starts_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_site_assessment --set crane_hire_booking=crane_hire_booking-000001 --set code=CHS-22 --set access_route="north gate, hardstanding B" --set ground_pressure_kpa=180 --set overhead_obstructions=2 --set assessment_cents=1650.00 --set surveyed_on=2027-11-29
+manifestline --db demo.db entity create crane_hire_operator_assignment --set crane_hire_booking=crane_hire_booking-000001 --set code=CHO-58 --set operator_name="D. Murphy" --set licence_class=cpcs_blue --set shift_hours=10 --set operator_cents=685.00 --set shift_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_ground_check --set crane_hire_booking=crane_hire_booking-000001 --set code=CHG-31 --set mat_type=steel_plate --set mat_count=6 --set settlement_mm=4 --set ground_cents=920.00 --set checked_on=2027-12-03
+manifestline --db demo.db entity create crane_hire_rigging_kit --set crane_hire_booking=crane_hire_booking-000001 --set code=CHR-74 --set sling_type=chain --set sling_count=4 --set rated_load_grams=20000000 --set rigging_cents=540.00 --set issued_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_exclusion_zone --set crane_hire_booking=crane_hire_booking-000001 --set code=CHZ-17 --set zone_radius_mm=35000 --set barrier_count=42 --set marshal_count=3 --set zone_cents=385.00 --set marked_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_wind_watch --set crane_hire_booking=crane_hire_booking-000001 --set code=CHW-40 --set anemometer_height_mm=52000 --set gust_limit_kmh=38 --set peak_gust_kmh=29 --set watch_cents=240.00 --set watched_on=2027-12-06
+manifestline --db demo.db entity create crane_hire_offhire_record --set crane_hire_booking=crane_hire_booking-000001 --set code=CHD-66 --set damage_items=1 --set fuel_bp=6400 --set overtime_hours=3 --set offhire_cents=1275.00 --set returned_on=2027-12-11
+manifestline --db demo.db entity transition crane_hire_booking crane_hire_booking-000001 quoted
+manifestline --db demo.db report run crane-hire-pipeline
+manifestline --db demo.db report run crane-hire-by-class
+manifestline --db demo.db report run crane-hire-operator-costs
+```
+
+## 99. Modular housing (modular_housing)
+
+Worked modular-housing records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create modular_home_shipment --set reference=MH-118 --set home_type=detached --set module_count=4 --set module_length_mm=12800 --set freight_cents=19600.00 --set dispatch_on=2028-01-17
+manifestline --db demo.db entity create modular_module_manifest --set modular_home_shipment=modular_home_shipment-000001 --set code=MMM-25 --set room_type=kitchen --set fixture_count=18 --set module_weight_grams=14200000 --set manifest_cents=460.00 --set sealed_on=2028-01-14
+manifestline --db demo.db entity create modular_foundation_readiness --set modular_home_shipment=modular_home_shipment-000001 --set code=MFR-39 --set foundation_type=screw_pile --set level_tolerance_mm=3 --set anchor_count=28 --set readiness_cents=1320.00 --set surveyed_on=2028-01-10
+manifestline --db demo.db entity create modular_set_day_plan --set modular_home_shipment=modular_home_shipment-000001 --set code=MSD-12 --set lift_sequence="modules 1-4, west to east" --set crane_hours=9 --set crew_count=11 --set set_cents=8450.00 --set set_on=2028-01-19
+manifestline --db demo.db entity create modular_escort_permit --set modular_home_shipment=modular_home_shipment-000001 --set code=MEP-47 --set route_class=wide_load --set escort_vehicles=2 --set route_kilometres=164 --set permit_cents=780.00 --set valid_on=2028-01-17
+manifestline --db demo.db entity create modular_utility_hookup --set modular_home_shipment=modular_home_shipment-000001 --set code=MUH-63 --set utility=electricity --set meter_reading_count=12480 --set trench_length_mm=18500 --set hookup_cents=2140.00 --set connected_on=2028-01-24
+manifestline --db demo.db entity create modular_weatherproofing_check --set modular_home_shipment=modular_home_shipment-000001 --set code=MWC-29 --set membrane_type=epdm --set joint_count=16 --set moisture_bp=980 --set weatherproofing_cents=965.00 --set checked_on=2028-01-21
+manifestline --db demo.db entity create modular_handover_pack --set modular_home_shipment=modular_home_shipment-000001 --set code=MHP-54 --set warranty_years=10 --set manual_count=6 --set key_count=8 --set handover_cents=315.00 --set issued_on=2028-01-28
+manifestline --db demo.db entity transition modular_home_shipment modular_home_shipment-000001 fabricated
+manifestline --db demo.db report run modular-housing-pipeline
+manifestline --db demo.db report run modular-housing-by-home-type
+manifestline --db demo.db report run modular-housing-set-costs
+```
+
+## 100. Specialist positions, analytics, checks and calculators
+
+The worked records from the cement through hydrogen sections feed
+cross-record positions, network analytics, reconciliation checks and
+the specialist calculators.
+
+```bash
+manifestline --db demo.db service cement-consignment-position cement_consignment-000001
+manifestline --db demo.db service film-shipment-position film_shipment-000001
+manifestline --db demo.db service sports-event-consignment-position sports_event_consignment-000001
+manifestline --db demo.db service orchestra-tour-consignment-position orchestra_tour_consignment-000001
+manifestline --db demo.db service motorsport-consignment-position motorsport_consignment-000001
+manifestline --db demo.db service satellite-consignment-position satellite_consignment-000001
+manifestline --db demo.db service traction-battery-consignment-position traction_battery_consignment-000001
+manifestline --db demo.db service hydrogen-consignment-position hydrogen_consignment-000001
+manifestline --db demo.db analytics cement-aggregates-health
+manifestline --db demo.db analytics film-production-health
+manifestline --db demo.db analytics sports-event-health
+manifestline --db demo.db analytics orchestra-touring-health
+manifestline --db demo.db analytics motorsport-logistics-health
+manifestline --db demo.db analytics satellite-freight-health
+manifestline --db demo.db analytics battery-logistics-health
+manifestline --db demo.db analytics hydrogen-logistics-health
+manifestline --db demo.db check list
+manifestline --db demo.db calc run cement-aggregate-load --set grams=28400000 --set rate_cents=3 --set moisture_bp=250 --set washout_cents=45000
+manifestline --db demo.db calc run film-equipment-trucks --set trucks=6 --set days=12 --set day_cents=185000 --set permit_bp=400
+manifestline --db demo.db calc run sports-event-freight --set crates=58 --set crate_cents=42000 --set screening_cents=96000 --set rush_bp=750
+```
+
+## 101. Specialist2 positions and analytics
+
+The worked records from the carbon capture through modular housing
+sections feed the second set of cross-record positions and analytics.
+
+```bash
+manifestline --db demo.db service co2-capture-consignment-position co2_capture_consignment-000001
+manifestline --db demo.db service hospital-equipment-consignment-position hospital_equipment_consignment-000001
+manifestline --db demo.db service lab-sample-consignment-position lab_sample_consignment-000001
+manifestline --db demo.db service seasonal-retail-consignment-position seasonal_retail_consignment-000001
+manifestline --db demo.db service yacht-shipment-position yacht_shipment-000001
+manifestline --db demo.db service aero-engine-consignment-position aero_engine_consignment-000001
+manifestline --db demo.db service crane-hire-booking-position crane_hire_booking-000001
+manifestline --db demo.db service modular-home-shipment-position modular_home_shipment-000001
+manifestline --db demo.db analytics carbon-capture-health
+manifestline --db demo.db analytics hospital-equipment-health
+manifestline --db demo.db analytics laboratory-samples-health
+manifestline --db demo.db analytics retail-seasonal-health
+manifestline --db demo.db analytics yacht-transport-health
+manifestline --db demo.db analytics aircraft-engines-health
+manifestline --db demo.db analytics crane-hire-health
+manifestline --db demo.db analytics modular-housing-health
+```

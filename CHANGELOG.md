@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.5.0
+
+- Sixteen specialist freight areas (cement aggregates, film production,
+  sports events, orchestra touring, motorsport, satellite freight,
+  battery and hydrogen logistics, carbon capture, hospital equipment,
+  laboratory samples, seasonal retail, yacht transport, aircraft
+  engines, crane hire and modular housing): 864 record types across
+  108 areas, 413 reports, 98 checks and 114 calculators.
+- Specialist position services and health analytics for all sixteen
+  areas, wired through the shared service and analytics registries.
+- Report and check runs authorise once per run through a read seat;
+  catalogue search runs as chunked union queries with window counts.
+- VAT rate and detention free days are injected from configuration
+  with typed validation; CLI overrides still win.
+- Specialist and marine test scenarios share builder modules instead
+  of copied seeding.
+
 ## 0.4.0
 
 - Eighteen marine and allied areas (inland waterway, short sea, ro-ro,
