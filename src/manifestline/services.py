@@ -127,11 +127,38 @@ def record_payment(
         return payment
 
 
+def _name_tokens(name: str) -> frozenset[str]:
+    """Normalised name tokens: casefolded, punctuation split, suffixes kept."""
+    cleaned = "".join(ch if ch.isalnum() else " " for ch in name.casefold())
+    return frozenset(cleaned.split())
+
+
+def _name_score_bp(left: str, right: str) -> int:
+    """Token-overlap score in basis points; identical token sets score 10000."""
+    a, b = _name_tokens(left), _name_tokens(right)
+    if not a or not b:
+        return 0
+    return 10000 * len(a & b) // len(a | b)
+
+
+# A restricted-party match needs at least this token overlap; below it the
+# party clears, so a shared generic token ("ltd", "shipping") never hits.
+SCREEN_HIT_BP = 6000
+
+
 def screen_party(engine: Engine, actor: str, party_name: str, *, today: date) -> Row:
-    """Screen a party against the restricted-party list."""
+    """Screen a party against the restricted-party list.
+
+    Matching is token-based, so word order, punctuation and case do not
+    evade the list; the recorded score is the real overlap, not a constant.
+    """
     with engine.store.transaction():
         restricted = engine.list_rows(actor, "restricted_party", {"state": "active"})
-        hit = any(str(row["name"]).casefold() == party_name.casefold() for row in restricted)
+        scored = [
+            (_name_score_bp(str(row["name"]), party_name), str(row["name"])) for row in restricted
+        ]
+        best_score, best_name = max(scored, default=(0, ""))
+        hit = best_score >= SCREEN_HIT_BP
         check = engine.create(
             actor,
             "screening_check",
@@ -148,8 +175,8 @@ def screen_party(engine: Engine, actor: str, party_name: str, *, today: date) ->
                 "sanction_hit",
                 {
                     "screening_check": check["id"],
-                    "matched_name": party_name,
-                    "score_bp": 10000,
+                    "matched_name": best_name,
+                    "score_bp": best_score,
                 },
             )
         else:
