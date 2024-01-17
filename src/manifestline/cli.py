@@ -218,7 +218,7 @@ def build_parser() -> argparse.ArgumentParser:
     detention = service_sub.add_parser("detention-position")
     detention.add_argument("id")
     detention.add_argument("--today")
-    detention.add_argument("--free-days", type=int, default=7)
+    detention.add_argument("--free-days", type=int, default=None)
     landed = service_sub.add_parser("landed-cost")
     landed.add_argument("id")
     dunning = service_sub.add_parser("dunning-ladder")
@@ -275,7 +275,7 @@ def _emit(args: argparse.Namespace, payload: Any, text: str) -> None:
     print(render_json(payload) if args.json else text)
 
 
-def dispatch(args: argparse.Namespace, engine: Engine) -> int:
+def dispatch(args: argparse.Namespace, engine: Engine, config: Config | None = None) -> int:
     actor: str = args.actor
     command: str = args.command
     if command == "init":
@@ -336,7 +336,9 @@ def dispatch(args: argparse.Namespace, engine: Engine) -> int:
         _emit(args, {"calculator": args.name, "result": calc_result}, str(calc_result))
         return 0
     if command == "service":
-        return cli_services.dispatch_service(args, engine, actor, emit=_emit, today=_today)
+        return cli_services.dispatch_service(
+            args, engine, actor, emit=_emit, today=_today, config=config or Config()
+        )
     if command == "diary":
         entries = diary.diary(
             engine, actor, today=_today(args.today), horizon_days=args.horizon_days
@@ -433,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
         db_path = Path(args.db) if args.db else config.db_path
         engine = Engine(Store(db_path))
         try:
-            return dispatch(args, engine)
+            return dispatch(args, engine, config)
         finally:
             engine.store.close()
     except DomainError as exc:
