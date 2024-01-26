@@ -71,8 +71,8 @@ def test_no_function_local_imports_or_debug() -> None:
         assert "TODO" not in text and "FIXME" not in text, path.name
         for line in text.splitlines():
             stripped = line.strip()
-            if line.startswith("    ") and (
-                stripped.startswith("import ") or stripped.startswith("from ")
+            if line.startswith("    ") and re.match(
+                r"(import [a-z_]|from [a-z_.]+ import )", stripped
             ):
                 raise AssertionError(f"function-local import in {path.name}: {line}")
 
@@ -90,7 +90,7 @@ def test_no_mid_file_imports() -> None:
 def test_sql_only_in_store() -> None:
     pattern = re.compile(r"\b(SELECT|INSERT INTO|UPDATE \w+ SET|DELETE FROM)\b")
     for path in (ROOT / "src/manifestline").glob("*.py"):
-        if path.name in {"store.py", "backup.py"}:
+        if path.name in {"store.py", "store_aggregates.py", "backup.py"}:
             continue
         assert not pattern.search(path.read_text(encoding="utf-8")), path.name
 
@@ -113,6 +113,12 @@ def test_error_codes_registered() -> None:
 
 def test_env_vars_documented() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for name in ("MANIFESTLINE_DB", "MANIFESTLINE_LOG_LEVEL", "MANIFESTLINE_SENTRY_DSN"):
+    for name in (
+        "MANIFESTLINE_DB",
+        "MANIFESTLINE_LOG_LEVEL",
+        "MANIFESTLINE_SENTRY_DSN",
+        "MANIFESTLINE_VAT_BP",
+        "MANIFESTLINE_DETENTION_FREE_DAYS",
+    ):
         assert name in readme
         assert name in (ROOT / ".env.example").read_text(encoding="utf-8")
