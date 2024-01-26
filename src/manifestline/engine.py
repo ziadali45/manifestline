@@ -202,6 +202,14 @@ class Engine:
         total = self.store.count_filtered(entity, filters or {})
         return total, self.store.find(entity, filters or {}, limit=limit)
 
+    def count_filtered(self, actor: str, entity_name: str, filters: Row) -> int:
+        self.authorize_read(actor)
+        return self.store.count_filtered(catalog.entity(entity_name), filters)
+
+    def latest_row(self, actor: str, entity_name: str, filters: Row) -> Row | None:
+        self.authorize_read(actor)
+        return self.store.latest(catalog.entity(entity_name), filters)
+
     def all_rows(self, actor: str, entity_name: str) -> list[Row]:
         """Export path; still passes the read seat."""
         return self.list_rows(actor, entity_name)
