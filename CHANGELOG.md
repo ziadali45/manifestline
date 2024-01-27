@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.5.1
+
+- Restricted-party screening matches by token overlap with the real
+  score recorded; read seats re-check authorisation after staff
+  changes, so a mid-run suspension takes effect immediately.
+- Quality totals aggregate in SQL; the unused per-entity search
+  primitive is removed.
+
 ## 0.5.0
 
 - Sixteen specialist freight areas (cement aggregates, film production,

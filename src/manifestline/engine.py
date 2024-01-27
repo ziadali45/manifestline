@@ -37,7 +37,8 @@ class Engine:
 
     def __init__(self, store: Store) -> None:
         self.store = store
-        self._read_seat: tuple[str, int] | None = None
+        self._read_seat: tuple[str, int, int] | None = None
+        self._staff_generation = 0
         store.initialise(catalog.ENTITIES)
 
     # -- authorisation -------------------------------------------------
@@ -67,9 +68,14 @@ class Engine:
             raise refuse("forbidden", f"role {row['role']} lacks {permission}")
 
     def authorize_read(self, actor: str) -> None:
-        if self._read_seat is not None and self._read_seat[0] == actor:
-            return  # already authorised once for this run
+        seat = self._read_seat
+        if seat is not None and seat[0] == actor and seat[2] == self._staff_generation:
+            return  # already authorised once for this run, staff unchanged
         self.authorize(actor, "read")
+        if seat is not None and seat[0] == actor:
+            # Staff changed mid-run (e.g. suspension) and the actor still
+            # passed: refresh the seat so later reads skip rescanning.
+            self._read_seat = (actor, seat[1], self._staff_generation)
 
     @contextmanager
     def read_seat(self, actor: str) -> Iterator[None]:
@@ -82,15 +88,17 @@ class Engine:
         Nested seats for the same actor join the outer seat.
         """
         if self._read_seat is not None and self._read_seat[0] == actor:
-            self._read_seat = (actor, self._read_seat[1] + 1)
+            seat = self._read_seat
+            self._read_seat = (actor, seat[1] + 1, seat[2])
             try:
                 yield
             finally:
-                self._read_seat = (actor, self._read_seat[1] - 1)
+                current = self._read_seat
+                self._read_seat = (actor, current[1] - 1, current[2])
             return
         self.authorize(actor, "read")
         outer = self._read_seat
-        self._read_seat = (actor, 1)
+        self._read_seat = (actor, 1, self._staff_generation)
         try:
             yield
         finally:
@@ -168,6 +176,8 @@ class Engine:
             self.store.audit(
                 actor, "create", entity_name, record_id, json.dumps(payload, default=str), stamp
             )
+            if entity_name == "staff_member":
+                self._staff_generation += 1
             return row
 
     def get(self, actor: str, entity_name: str, record_id: str) -> Row:
@@ -191,6 +201,14 @@ class Engine:
         entity = catalog.entity(entity_name)
         total = self.store.count_filtered(entity, filters or {})
         return total, self.store.find(entity, filters or {}, limit=limit)
+
+    def count_filtered(self, actor: str, entity_name: str, filters: Row) -> int:
+        self.authorize_read(actor)
+        return self.store.count_filtered(catalog.entity(entity_name), filters)
+
+    def latest_row(self, actor: str, entity_name: str, filters: Row) -> Row | None:
+        self.authorize_read(actor)
+        return self.store.latest(catalog.entity(entity_name), filters)
 
     def all_rows(self, actor: str, entity_name: str) -> list[Row]:
         """Export path; still passes the read seat."""
@@ -255,6 +273,8 @@ class Engine:
                 )
             stamp = now_iso()
             self.store.update(entity, record_id, {"state": target, "updated_at": stamp})
+            if entity_name == "staff_member":
+                self._staff_generation += 1
             self.store.audit(
                 actor, "transition", entity_name, record_id, f"{current['state']}->{target}", stamp
             )

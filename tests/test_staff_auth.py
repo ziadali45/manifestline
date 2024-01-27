@@ -108,3 +108,14 @@ def reports_run_stranger(engine: Engine) -> None:
     from manifestline import reports
 
     reports.run_report(engine, "stranger", "catalogue-summary")
+
+
+def test_read_seat_rechecks_after_mid_run_suspension(engine: Engine) -> None:
+    _register(engine, ACTOR, "boss", "admin")
+    viewer = _register(engine, "boss", "view1", "viewer")
+    shipper = engine.create("boss", "shipper", {"code": "S9", "name": "S", "country": "EG"})
+    with engine.read_seat("view1"):
+        assert engine.get("view1", "shipper", shipper["id"])["code"] == "S9"
+        engine.transition("boss", "staff_member", viewer["id"], "suspended")
+        with refuses("forbidden"):
+            engine.get("view1", "shipper", shipper["id"])
