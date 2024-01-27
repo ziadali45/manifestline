@@ -17,6 +17,7 @@ from manifestline import (
     analytics_marine2,
     analytics_practice,
     analytics_specialist,
+    analytics_specialist2,
     backup,
     calculators,
     catalog,
@@ -105,6 +106,14 @@ ANALYTICS = {
     "satellite-freight-health": analytics_specialist.satellite_freight_health,
     "battery-logistics-health": analytics_specialist.battery_logistics_health,
     "hydrogen-logistics-health": analytics_specialist.hydrogen_logistics_health,
+    "carbon-capture-health": analytics_specialist2.carbon_capture_health,
+    "hospital-equipment-health": analytics_specialist2.hospital_equipment_health,
+    "laboratory-samples-health": analytics_specialist2.laboratory_samples_health,
+    "retail-seasonal-health": analytics_specialist2.retail_seasonal_health,
+    "yacht-transport-health": analytics_specialist2.yacht_transport_health,
+    "aircraft-engines-health": analytics_specialist2.aircraft_engines_health,
+    "crane-hire-health": analytics_specialist2.crane_hire_health,
+    "modular-housing-health": analytics_specialist2.modular_housing_health,
 }
 
 
