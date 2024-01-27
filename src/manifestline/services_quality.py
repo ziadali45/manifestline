@@ -27,9 +27,11 @@ def approve_heavy_lift(engine: Engine, actor: str, lift_id: str) -> Row:
 
 
 def project_cost_total(engine: Engine, actor: str, project_id: str) -> dict[str, int]:
-    costs = engine.list_rows(actor, "project_cost", {"project_cargo": project_id})
-    approved = sum(int(c["amount_cents"]) for c in costs if c["state"] in {"approved", "invoiced"})
-    draft = sum(int(c["amount_cents"]) for c in costs if c["state"] == "draft")
+    by_state = engine.group_totals(
+        actor, "project_cost", "state", "amount_cents", filters={"project_cargo": project_id}
+    )
+    approved = by_state.get("approved", 0) + by_state.get("invoiced", 0)
+    draft = by_state.get("draft", 0)
     return {"approved_cents": approved, "draft_cents": draft, "total_cents": approved + draft}
 
 
@@ -42,12 +44,17 @@ def close_nonconformance(engine: Engine, actor: str, record_id: str) -> Row:
 
 
 def supplier_score(engine: Engine, actor: str, supplier_name: str) -> dict[str, int | None]:
-    rows = engine.list_rows(actor, "supplier_evaluation", {"supplier_name": supplier_name})
-    scored = [int(r["score_bp"]) for r in rows if r.get("score_bp") is not None]
+    filters = {"supplier_name": supplier_name}
+    totals = engine.field_totals(actor, "supplier_evaluation", ("score_bp",), filters=filters)
+    _low, _high, scored_count = engine.field_extremes(
+        actor, "supplier_evaluation", "score_bp", filters=filters
+    )
+    evaluations = engine.count_filtered(actor, "supplier_evaluation", filters)
+    latest = engine.latest_row(actor, "supplier_evaluation", filters)
     return {
-        "evaluations": len(rows),
-        "average_score_bp": (sum(scored) // len(scored)) if scored else None,
-        "latest_score_bp": scored[-1] if scored else None,
+        "evaluations": evaluations,
+        "average_score_bp": (totals["score_bp"] // scored_count) if scored_count else None,
+        "latest_score_bp": int(latest["score_bp"]) if latest and latest.get("score_bp") else None,
     }
 
 

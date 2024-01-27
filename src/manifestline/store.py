@@ -236,6 +236,13 @@ class Store(AggregateQueries):
         row = self.conn.execute(f"SELECT COUNT(*) FROM {entity.name}{where}", params).fetchone()
         return int(row[0])
 
+    def latest(self, entity: Entity, filters: Row) -> Row | None:
+        where, params = self._filter_where(entity, filters)
+        row = self.conn.execute(
+            f"SELECT * FROM {entity.name}{where} ORDER BY id DESC LIMIT 1", params
+        ).fetchone()
+        return dict(row) if row is not None else None
+
     def find_in(self, entity: Entity, field_name: str, values: Sequence[Any]) -> list[Row]:
         if field_name not in {"id", "state"} and not entity.has_field(field_name):
             raise refuse("unknown_field", f"{entity.name} has no field {field_name!r}")
@@ -291,35 +298,6 @@ class Store(AggregateQueries):
             params,
         ).fetchall()
         return [dict(row) for row in rows]
-
-    def search_rows(
-        self, entity: Entity, field_names: list[str], pattern: str, limit: int
-    ) -> tuple[int, list[Row]]:
-        """LIKE search over declared text-like fields; pattern is bound.
-
-        Returns (total hits, first ``limit`` rows) from one query: the
-        window count keeps truncation explicit without fetching every
-        matching row into Python.
-        """
-        allowed = {item.name for item in entity.fields if item.kind in {"text", "enum", "ref"}}
-        unknown = [name for name in field_names if name not in allowed]
-        if unknown:
-            raise refuse("unknown_field", f"{entity.name} cannot search {unknown!r}")
-        if not field_names:
-            return 0, []
-        clauses = " OR ".join(f"{name} LIKE ? ESCAPE '\\'" for name in field_names)
-        rows = self.conn.execute(
-            f"SELECT *, COUNT(*) OVER () AS _hits FROM {entity.name} "
-            f"WHERE {clauses} ORDER BY id LIMIT ?",
-            [*([pattern] * len(field_names)), limit],
-        ).fetchall()
-        total = int(rows[0]["_hits"]) if rows else 0
-        records = []
-        for row in rows:
-            record = dict(row)
-            record.pop("_hits")
-            records.append(record)
-        return total, records
 
     def search_all(
         self, searchable: Sequence[tuple[Entity, list[str]]], pattern: str, limit: int
