@@ -68,6 +68,7 @@ from manifestline import reports_mining_logistics as _mining_logistics
 from manifestline import reports_modular_housing as _modular_housing
 from manifestline import reports_motorsport_logistics as _motorsport_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
+from manifestline import reports_offshore_wind_logistics as _offshore_wind_logistics
 from manifestline import reports_operations as _operations
 from manifestline import reports_orchestra_touring as _orchestra_touring
 from manifestline import reports_origin_certification as _origin_certification
@@ -342,5 +343,6 @@ for _module in (
     _sports_event,
     _film_production,
     _cement_aggregates,
+    _offshore_wind_logistics,
 ):
     REGISTRY.update(_module.REGISTRY)
