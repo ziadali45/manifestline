@@ -16,6 +16,7 @@ from manifestline import (
     analytics_marine,
     analytics_marine2,
     analytics_practice,
+    analytics_round6a,
     analytics_specialist,
     analytics_specialist2,
     backup,
@@ -114,6 +115,7 @@ ANALYTICS = {
     "aircraft-engines-health": analytics_specialist2.aircraft_engines_health,
     "crane-hire-health": analytics_specialist2.crane_hire_health,
     "modular-housing-health": analytics_specialist2.modular_housing_health,
+    "offshore-wind-logistics-health": analytics_round6a.offshore_wind_logistics_health,
 }
 
 
