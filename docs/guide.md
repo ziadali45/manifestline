@@ -1940,3 +1940,27 @@ manifestline --db demo.db calc run cement-aggregate-load --set grams=28400000 --
 manifestline --db demo.db calc run film-equipment-trucks --set trucks=6 --set days=12 --set day_cents=185000 --set permit_bp=400
 manifestline --db demo.db calc run sports-event-freight --set crates=58 --set crate_cents=42000 --set screening_cents=96000 --set rush_bp=750
 ```
+
+## 101. Specialist2 positions and analytics
+
+The worked records from the carbon capture through modular housing
+sections feed the second set of cross-record positions and analytics.
+
+```bash
+manifestline --db demo.db service co2-capture-consignment-position co2_capture_consignment-000001
+manifestline --db demo.db service hospital-equipment-consignment-position hospital_equipment_consignment-000001
+manifestline --db demo.db service lab-sample-consignment-position lab_sample_consignment-000001
+manifestline --db demo.db service seasonal-retail-consignment-position seasonal_retail_consignment-000001
+manifestline --db demo.db service yacht-shipment-position yacht_shipment-000001
+manifestline --db demo.db service aero-engine-consignment-position aero_engine_consignment-000001
+manifestline --db demo.db service crane-hire-booking-position crane_hire_booking-000001
+manifestline --db demo.db service modular-home-shipment-position modular_home_shipment-000001
+manifestline --db demo.db analytics carbon-capture-health
+manifestline --db demo.db analytics hospital-equipment-health
+manifestline --db demo.db analytics laboratory-samples-health
+manifestline --db demo.db analytics retail-seasonal-health
+manifestline --db demo.db analytics yacht-transport-health
+manifestline --db demo.db analytics aircraft-engines-health
+manifestline --db demo.db analytics crane-hire-health
+manifestline --db demo.db analytics modular-housing-health
+```
