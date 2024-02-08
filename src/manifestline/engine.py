@@ -9,6 +9,8 @@ the registry behind the ``staff.manage`` permission.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 
@@ -35,6 +37,7 @@ class Engine:
 
     def __init__(self, store: Store) -> None:
         self.store = store
+        self._read_seat: tuple[str, int] | None = None
         store.initialise(catalog.ENTITIES)
 
     # -- authorisation -------------------------------------------------
@@ -64,7 +67,34 @@ class Engine:
             raise refuse("forbidden", f"role {row['role']} lacks {permission}")
 
     def authorize_read(self, actor: str) -> None:
+        if self._read_seat is not None and self._read_seat[0] == actor:
+            return  # already authorised once for this run
         self.authorize(actor, "read")
+
+    @contextmanager
+    def read_seat(self, actor: str) -> Iterator[None]:
+        """Authorise ``actor`` for reading once for a whole run.
+
+        Report and check runs touch many entities; each engine read
+        primitive would otherwise rescan the staff registry. Inside the
+        seat, reads by the same actor skip re-authorisation, while a
+        different actor is still authorised (and refused) as usual.
+        Nested seats for the same actor join the outer seat.
+        """
+        if self._read_seat is not None and self._read_seat[0] == actor:
+            self._read_seat = (actor, self._read_seat[1] + 1)
+            try:
+                yield
+            finally:
+                self._read_seat = (actor, self._read_seat[1] - 1)
+            return
+        self.authorize(actor, "read")
+        outer = self._read_seat
+        self._read_seat = (actor, 1)
+        try:
+            yield
+        finally:
+            self._read_seat = outer
 
     # -- validation ----------------------------------------------------
     def _validate_value(self, entity: Entity, item: Field, value: Any) -> Any:

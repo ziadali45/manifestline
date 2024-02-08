@@ -17,7 +17,7 @@ not inventory or warehousing software, and not a marina system.
 
 ## Features
 
-- 736 declared record types across 92 areas, each with a workflow
+- 864 declared record types across 108 areas, each with a workflow
   (states and legal transitions), validated fields and audit trail.
 - Exact arithmetic: money in integer cents, rates in basis points,
   mass in grams, length in millimetres. Fractional cents are refused.
@@ -26,8 +26,8 @@ not inventory or warehousing software, and not a marina system.
   consolidation closing, milestone advance, credit position, reefer
   excursion position, audit recovery position, onboarding readiness
   and credit exposure position.
-- 349 reports (per-area books plus named freight reports), 82
-  reconciliation checks, a dated diary, 98 freight calculators,
+- 413 reports (per-area books plus named freight reports), 98
+  reconciliation checks, a dated diary, 114 freight calculators,
   import/export with
   jsonschema contracts and per-row quarantine, scoped portal exports,
   authorised backup/restore, Prometheus metrics and health checks.
@@ -79,6 +79,8 @@ staff member for attribution and authorisation.
 | `MANIFESTLINE_DB` | SQLite database path | `./manifestline.db` |
 | `MANIFESTLINE_LOG_LEVEL` | DEBUG/INFO/WARNING/ERROR | `INFO` |
 | `MANIFESTLINE_SENTRY_DSN` | Optional error-tracking DSN | unset |
+| `MANIFESTLINE_VAT_BP` | VAT rate in basis points | `2000` |
+| `MANIFESTLINE_DETENTION_FREE_DAYS` | Detention free days | `7` |
 
 See `.env.example`. Secrets come from the environment only.
 

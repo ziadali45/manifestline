@@ -13,16 +13,21 @@ from typing import Any
 from manifestline import catalog
 from manifestline import reports_agri_bulk as _agri_bulk
 from manifestline import reports_air_cargo as _air_cargo
+from manifestline import reports_aircraft_engines as _aircraft_engines
 from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
 from manifestline import reports_ballast_water as _ballast_water
+from manifestline import reports_battery_logistics as _battery_logistics
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_bunkering as _bunkering
+from manifestline import reports_carbon_capture as _carbon_capture
+from manifestline import reports_cement_aggregates as _cement_aggregates
 from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_coffee_cocoa as _coffee_cocoa
 from manifestline import reports_construction_logistics as _construction_logistics
 from manifestline import reports_container_leasing as _container_leasing
+from manifestline import reports_crane_hire as _crane_hire
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_crew_change as _crew_change
 from manifestline import reports_cross_border_parcels as _cross_border_parcels
@@ -42,22 +47,29 @@ from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
+from manifestline import reports_film_production as _film_production
 from manifestline import reports_fine_art as _fine_art
 from manifestline import reports_free_trade_zone as _free_trade_zone
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_gas_cargo as _gas_cargo
+from manifestline import reports_hospital_equipment as _hospital_equipment
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
+from manifestline import reports_hydrogen_logistics as _hydrogen_logistics
 from manifestline import reports_inland_waterway as _inland_waterway
 from manifestline import reports_intermodal as _intermodal
+from manifestline import reports_laboratory_samples as _laboratory_samples
 from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
 from manifestline import reports_mining_logistics as _mining_logistics
+from manifestline import reports_modular_housing as _modular_housing
+from manifestline import reports_motorsport_logistics as _motorsport_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_operations as _operations
+from manifestline import reports_orchestra_touring as _orchestra_touring
 from manifestline import reports_origin_certification as _origin_certification
 from manifestline import reports_overseas_agents as _overseas_agents
 from manifestline import reports_packaging as _packaging
@@ -71,10 +83,13 @@ from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
 from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
+from manifestline import reports_retail_seasonal as _retail_seasonal
 from manifestline import reports_ro_ro_ferry as _ro_ro_ferry
 from manifestline import reports_road_freight as _road_freight
+from manifestline import reports_satellite_freight as _satellite_freight
 from manifestline import reports_ship_agency as _ship_agency
 from manifestline import reports_short_sea as _short_sea
+from manifestline import reports_sports_event as _sports_event
 from manifestline import reports_steel_products as _steel_products
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
@@ -87,6 +102,7 @@ from manifestline import reports_treasury_fx as _treasury_fx
 from manifestline import reports_valuables as _valuables
 from manifestline import reports_waste_shipments as _waste_shipments
 from manifestline import reports_wine_spirits as _wine_spirits
+from manifestline import reports_yacht_transport as _yacht_transport
 from manifestline.engine import Engine
 from manifestline.errors import refuse
 from manifestline.validation import format_cents, ratio_bp
@@ -229,7 +245,8 @@ def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
         func = REGISTRY[name]
     except KeyError:
         raise refuse("bad_value", f"unknown report: {name!r}") from None
-    return func(engine, actor)
+    with engine.read_seat(actor):
+        return func(engine, actor)
 
 
 for _module in (
@@ -309,5 +326,21 @@ for _module in (
     _ballast_water,
     _crew_change,
     _defence_freight,
+    _modular_housing,
+    _crane_hire,
+    _aircraft_engines,
+    _yacht_transport,
+    _retail_seasonal,
+    _laboratory_samples,
+    _hospital_equipment,
+    _carbon_capture,
+    _hydrogen_logistics,
+    _battery_logistics,
+    _satellite_freight,
+    _motorsport_logistics,
+    _orchestra_touring,
+    _sports_event,
+    _film_production,
+    _cement_aggregates,
 ):
     REGISTRY.update(_module.REGISTRY)
