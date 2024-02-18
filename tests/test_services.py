@@ -158,3 +158,18 @@ def test_credit_position_unknown_limit(engine: Engine) -> None:
     assert position["credit_limit_cents"] is None
     assert position["headroom_cents"] is None
     assert position["outstanding_cents"] == 0
+
+
+def test_screen_party_token_match_scores_real_overlap(engine: Engine) -> None:
+    engine.create(
+        ACTOR, "restricted_party", {"name": "Bad Actor Shipping Ltd", "reason": "sanctions"}
+    )
+    # Word order and punctuation do not evade the list: 3/4 tokens overlap.
+    hit = services.screen_party(engine, ACTOR, "Shipping, Bad Actor", today=date(2026, 12, 27))
+    assert hit["state"] == "hit"
+    hits = engine.list_rows(ACTOR, "sanction_hit", {"state": "open"})
+    assert hits[0]["matched_name"] == "Bad Actor Shipping Ltd"
+    assert hits[0]["score_bp"] == 7500
+    # A shared generic suffix alone stays below the hit threshold.
+    clear = services.screen_party(engine, ACTOR, "Good Faith Ltd", today=date(2026, 12, 27))
+    assert clear["state"] == "clear"
