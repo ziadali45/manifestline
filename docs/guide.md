@@ -2136,3 +2136,87 @@ manifestline --db demo.db report run polar-shipping-by-vessel-class
 manifestline --db demo.db report run polar-shipping-kit-costs
 manifestline --db demo.db analytics polar-shipping-health
 ```
+
+## 106. Livestock shipping (livestock_shipping)
+
+Worked livestock-shipping records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create livestock_consignment --set reference=LV-730 --set species=cattle --set route_mode=sea --set head_count=840 --set freight_cents=48250.00 --set load_on=2027-09-06
+manifestline --db demo.db entity create livestock_health_certificate --set livestock_consignment=livestock_consignment-000001 --set code=LHC-41 --set vet_name="Dr. M. Okafor" --set animal_count=840 --set vaccination_bp=9850 --set certificate_cents=1260.00 --set examined_on=2027-09-03
+manifestline --db demo.db entity create livestock_deck_plan --set livestock_consignment=livestock_consignment-000001 --set code=LDP-18 --set deck_count=6 --set pen_count=84 --set bedding_grams=12600000 --set fitting_cents=8940.00 --set fitted_on=2027-09-05
+manifestline --db demo.db entity create livestock_feed_reserve --set livestock_consignment=livestock_consignment-000001 --set code=LFR-27 --set feed_kind=hay --set reserve_grams=42000000 --set daily_ration_grams=1800000 --set reserve_cents=7350.00 --set stored_on=2027-09-04
+manifestline --db demo.db entity create livestock_welfare_inspection --set livestock_consignment=livestock_consignment-000001 --set code=LWI-63 --set inspector_name="S. Hartley" --set mortality_bp=12 --set injury_count=3 --set inspection_cents=1480.00 --set inspected_on=2027-09-07
+manifestline --db demo.db entity create livestock_quarantine_hold --set livestock_consignment=livestock_consignment-000001 --set code=LQH-09 --set station_name="Northport animal station" --set hold_days=14 --set tested_count=840 --set vet_present=true --set hold_cents=9620.00 --set imposed_on=2027-09-13
+manifestline --db demo.db entity create livestock_watering_log --set livestock_consignment=livestock_consignment-000001 --set code=LWL-35 --set tank_count=12 --set water_grams=96000000 --set chlorination_bp=50 --set watering_cents=2140.00 --set logged_on=2027-09-08
+manifestline --db demo.db entity create livestock_disembarkation_record --set livestock_consignment=livestock_consignment-000001 --set code=LDR-52 --set berth_name="Berth 7 livestock ramp" --set landed_count=837 --set short_count=3 --set handling_cents=3860.00 --set landed_on=2027-09-18
+manifestline --db demo.db entity transition livestock_consignment livestock_consignment-000001 loaded
+manifestline --db demo.db report run livestock-shipping-pipeline
+manifestline --db demo.db report run livestock-shipping-by-species
+manifestline --db demo.db report run livestock-shipping-deck-costs
+manifestline --db demo.db analytics livestock-shipping-health
+```
+
+## 107. Fertilizer logistics (fertilizer_logistics)
+
+Worked fertilizer-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create fertilizer_consignment --set reference=FZ-815 --set product_kind=urea --set form=granular --set load_grams=24000000000 --set freight_cents=31200.00 --set ship_on=2027-10-11
+manifestline --db demo.db entity create fertilizer_blending_run --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FBR-44 --set nutrient_bp=4600 --set batch_grams=8000000000 --set blending_cents=4860.00 --set blended_on=2027-10-08
+manifestline --db demo.db entity create fertilizer_bagging_line --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FBL-19 --set bag_count=480000 --set bag_weight_grams=50000 --set seal_failure_bp=8 --set bagging_cents=9240.00 --set bagged_on=2027-10-09
+manifestline --db demo.db entity create fertilizer_silo_allocation --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FSA-71 --set silo_name="Silo 4 north terminal" --set allocated_grams=12000000000 --set moisture_bp=420 --set allocation_cents=2680.00 --set allocated_on=2027-10-10
+manifestline --db demo.db entity create fertilizer_nutrient_assay --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FNA-58 --set method=titration --set nitrogen_bp=4620 --set sample_count=12 --set assay_cents=940.00 --set sampled_on=2027-10-07
+manifestline --db demo.db entity create fertilizer_caking_treatment --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FCT-26 --set coating_kind=oil --set dosage_bp=85 --set treated_grams=16000000000 --set treatment_cents=4120.00 --set treated_on=2027-10-09
+manifestline --db demo.db entity create fertilizer_hazard_label_batch --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FHL-83 --set hazard_class=environmental --set label_count=480000 --set language_count=3 --set ghs_compliant=true --set label_cents=1560.00 --set printed_on=2027-10-10
+manifestline --db demo.db entity create fertilizer_spreader_delivery --set fertilizer_consignment=fertilizer_consignment-000001 --set code=FSD-37 --set farm_name="Elm Farm cooperative" --set delivered_grams=45000000 --set spread_width_mm=24000 --set delivery_cents=1870.00 --set delivered_on=2027-10-16
+manifestline --db demo.db entity transition fertilizer_consignment fertilizer_consignment-000001 blended
+manifestline --db demo.db report run fertilizer-logistics-pipeline
+manifestline --db demo.db report run fertilizer-logistics-by-product-kind
+manifestline --db demo.db report run fertilizer-logistics-bagging-costs
+manifestline --db demo.db analytics fertilizer-logistics-health
+```
+
+## 108. Sugar bulk trade (sugar_bulk_trade)
+
+Worked sugar-bulk-trade records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sugar_consignment --set reference=SG-492 --set grade=raw --set packing=bulk --set load_grams=32000000000 --set freight_cents=42800.00 --set sail_on=2027-11-03
+manifestline --db demo.db entity create sugar_polarisation_test --set sugar_consignment=sugar_consignment-000001 --set code=SPT-64 --set method=polarimetry --set polarisation_bp=9850 --set sample_count=18 --set test_cents=1120.00 --set tested_on=2027-10-30
+manifestline --db demo.db entity create sugar_hold_inspection --set sugar_consignment=sugar_consignment-000001 --set code=SHI-21 --set hold_count=5 --set residue_bp=35 --set defect_count=2 --set inspection_cents=1640.00 --set inspected_on=2027-11-01
+manifestline --db demo.db entity create sugar_moisture_assay --set sugar_consignment=sugar_consignment-000001 --set code=SMA-47 --set method=oven --set moisture_bp=420 --set sample_count=24 --set assay_cents=680.00 --set assayed_on=2027-10-31
+manifestline --db demo.db entity create sugar_warehouse_receipt --set sugar_consignment=sugar_consignment-000001 --set code=SWR-88 --set warehouse_name="South dock warehouse 2" --set stored_grams=18000000000 --set stack_count=36 --set bonded=true --set storage_cents=5420.00 --set issued_on=2027-11-19
+manifestline --db demo.db entity create sugar_refinery_intake --set sugar_consignment=sugar_consignment-000001 --set code=SRI-15 --set refinery_name="Riverside refinery" --set intake_grams=14000000000 --set melt_loss_bp=180 --set intake_cents=6890.00 --set received_on=2027-11-22
+manifestline --db demo.db entity create sugar_sampling_survey --set sugar_consignment=sugar_consignment-000001 --set code=SSS-73 --set surveyor_name="Harbour surveyors Ltd" --set sample_count=60 --set shortage_bp=25 --set survey_cents=2030.00 --set surveyed_on=2027-11-18
+manifestline --db demo.db entity create sugar_bagging_contract --set sugar_consignment=sugar_consignment-000001 --set code=SBC-29 --set bag_count=640000 --set bag_weight_grams=50000 --set stitch_failure_bp=6 --set contract_cents=7780.00 --set signed_on=2027-11-20
+manifestline --db demo.db entity transition sugar_consignment sugar_consignment-000001 loaded
+manifestline --db demo.db report run sugar-bulk-trade-pipeline
+manifestline --db demo.db report run sugar-bulk-trade-by-grade
+manifestline --db demo.db report run sugar-bulk-trade-warehouse-costs
+manifestline --db demo.db analytics sugar-bulk-trade-health
+```
+
+## 109. Plastic resin logistics (plastic_resin_logistics)
+
+Worked plastic-resin-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create resin_consignment --set reference=PR-660 --set polymer_kind=polyethylene --set form=pellets --set load_grams=19500000000 --set freight_cents=27450.00 --set ship_on=2027-12-02
+manifestline --db demo.db entity create resin_silo_storage --set resin_consignment=resin_consignment-000001 --set code=RSS-42 --set silo_name="Resin silo 9" --set stored_grams=9000000000 --set contamination_bp=15 --set storage_cents=2310.00 --set stored_on=2027-12-05
+manifestline --db demo.db entity create resin_melt_flow_test --set resin_consignment=resin_consignment-000001 --set code=RMT-57 --set method=melt_index --set viscosity_bp=1240 --set sample_count=10 --set test_cents=890.00 --set tested_on=2027-11-29
+manifestline --db demo.db entity create resin_bagging_run --set resin_consignment=resin_consignment-000001 --set code=RBR-24 --set bag_count=390000 --set bag_weight_grams=25000 --set film_thickness_mm=120 --set bagging_cents=6550.00 --set bagged_on=2027-12-01
+manifestline --db demo.db entity create resin_contamination_check --set resin_consignment=resin_consignment-000001 --set code=RCC-76 --set inspector_name="J. Lindqvist" --set foreign_particle_count=4 --set contamination_bp=18 --set check_cents=970.00 --set checked_on=2027-11-30
+manifestline --db demo.db entity create resin_recycled_content_claim --set resin_consignment=resin_consignment-000001 --set code=RRC-31 --set claim_kind=post_consumer --set recycled_bp=3500 --set evidence_count=14 --set claim_cents=760.00 --set claimed_on=2027-11-28
+manifestline --db demo.db entity create resin_tanker_wash --set resin_consignment=resin_consignment-000001 --set code=RTW-68 --set tanker_tag="Tanker TK-214" --set wash_water_grams=28000000 --set residue_bp=3 --set food_grade=true --set wash_cents=1180.00 --set washed_on=2027-12-01
+manifestline --db demo.db entity create resin_converter_delivery --set resin_consignment=resin_consignment-000001 --set code=RCD-93 --set converter_name="Northgate moulding works" --set delivered_grams=2600000000 --set pallet_count=104 --set delivery_cents=1430.00 --set delivered_on=2027-12-09
+manifestline --db demo.db entity transition resin_consignment resin_consignment-000001 packed
+manifestline --db demo.db report run plastic-resin-logistics-pipeline
+manifestline --db demo.db report run plastic-resin-logistics-by-polymer-kind
+manifestline --db demo.db report run plastic-resin-logistics-bagging-costs
+manifestline --db demo.db analytics plastic-resin-logistics-health
+```
