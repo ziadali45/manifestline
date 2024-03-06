@@ -1964,3 +1964,175 @@ manifestline --db demo.db analytics aircraft-engines-health
 manifestline --db demo.db analytics crane-hire-health
 manifestline --db demo.db analytics modular-housing-health
 ```
+
+## 102. Offshore wind logistics (offshore_wind_logistics)
+
+Worked offshore-wind-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create offshore_wind_campaign --set reference=OWC-610 \
+  --set turbine_model=vestas_v236 --set site_zone=north_sea --set turbine_count=24 \
+  --set freight_cents=48200.00 --set sail_on=2027-08-03
+manifestline --db demo.db entity create offshore_wind_blade_lift \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWB-23 \
+  --set crane_kind=jackup_crane --set blade_length_mm=115000 --set lift_weight_grams=42000000 \
+  --set sling_count=4 --set lift_cents=2860.00 --set lifted_on=2027-08-05
+manifestline --db demo.db entity create offshore_wind_nacelle_delivery \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWN-31 \
+  --set deck_name="Main deck bay 2" --set nacelle_weight_grams=412000000 \
+  --set sea_fastening_count=12 --set delivery_cents=5340.00 --set berthed_on=2027-08-06
+manifestline --db demo.db entity create offshore_wind_foundation_install \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWF-48 \
+  --set pile_diameter_mm=8000 --set grout_grams=96000000 --set hammer_blow_count=2840 \
+  --set install_cents=9180.00 --set piled_on=2027-08-07
+manifestline --db demo.db entity create offshore_wind_crew_transfer_run \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWT-57 \
+  --set vessel_name="Wave Sentinel" --set passenger_count=18 --set transfer_height_mm=4200 \
+  --set run_cents=640.00 --set sailed_on=2027-08-08
+manifestline --db demo.db entity create offshore_wind_cable_pull_in \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWP-16 \
+  --set cable_length_mm=85000000 --set conductor_count=3 --set armour_wire_count=96 \
+  --set pull_in_cents=4120.00 --set pulled_on=2027-08-09
+manifestline --db demo.db entity create offshore_wind_scour_protection \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWS-84 \
+  --set rock_grams=124000000 --set layer_thickness_mm=750 --set barge_load_count=6 \
+  --set placement_cents=2980.00 --set dumped_on=2027-08-10
+manifestline --db demo.db entity create offshore_wind_weather_window \
+  --set offshore_wind_campaign=offshore_wind_campaign-000001 --set code=OWW-39 \
+  --set limit_kind=wave_height --set wave_limit_mm=2000 --set window_hour_count=36 \
+  --set standby_cents=870.00 --set forecast_on=2027-08-04
+manifestline --db demo.db entity transition offshore_wind_campaign \
+  offshore_wind_campaign-000001 mobilised
+manifestline --db demo.db report run offshore-wind-logistics-pipeline
+manifestline --db demo.db report run offshore-wind-logistics-by-turbine-model
+manifestline --db demo.db report run offshore-wind-logistics-blade-lift-costs
+manifestline --db demo.db analytics offshore-wind-logistics-health
+```
+
+## 103. Subsea cable logistics (subsea_cable_logistics)
+
+Worked subsea-cable-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create subsea_cable_project --set reference=SCL-720 \
+  --set cable_kind=hvdc --set route_zone=north_sea --set segment_count=14 \
+  --set freight_cents=69400.00 --set sail_on=2027-09-02
+manifestline --db demo.db entity create subsea_cable_route_survey \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCR-21 \
+  --set survey_vessel="Meridian Surveyor" --set track_length_mm=420000000 --set sample_count=86 \
+  --set survey_cents=3760.00 --set surveyed_on=2027-09-03
+manifestline --db demo.db entity create subsea_cable_drum_load \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCD-32 \
+  --set drum_kind=carousel --set cable_length_mm=48000000 --set drum_count=3 \
+  --set loading_cents=2140.00 --set loaded_on=2027-09-04
+manifestline --db demo.db entity create subsea_cable_lay_operation \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCLAY-47 \
+  --set burial_depth_mm=1500 --set cable_weight_grams=92000000 --set joint_count=5 \
+  --set lay_cents=8420.00 --set laid_on=2027-09-06
+manifestline --db demo.db entity create subsea_cable_jointing \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCJ-58 --set joint_kind=field \
+  --set fibre_count=48 --set splice_loss_bp=12 --set jointing_cents=1680.00 \
+  --set jointed_on=2027-09-07
+manifestline --db demo.db entity create subsea_cable_shore_landing \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCS-19 \
+  --set beach_name="Kestrel Bay" --set duct_count=4 --set pull_length_mm=1800000 \
+  --set landing_cents=2970.00 --set landed_on=2027-09-08
+manifestline --db demo.db entity create subsea_cable_repair_mobilisation \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCM-66 --set grapnel_count=3 \
+  --set recovered_length_mm=26000000 --set repair_cents=6230.00 --set mobilised_on=2027-09-09
+manifestline --db demo.db entity create subsea_cable_armour_inspection \
+  --set subsea_cable_project=subsea_cable_project-000001 --set code=SCA-73 --set wire_count=112 \
+  --set corrosion_bp=340 --set inspection_cents=940.00 --set inspected_on=2027-09-05
+manifestline --db demo.db entity transition subsea_cable_project \
+  subsea_cable_project-000001 surveyed
+manifestline --db demo.db report run subsea-cable-logistics-pipeline
+manifestline --db demo.db report run subsea-cable-logistics-by-cable-kind
+manifestline --db demo.db report run subsea-cable-logistics-drum-load-costs
+manifestline --db demo.db analytics subsea-cable-logistics-health
+```
+
+## 104. Canal transit operations (canal_transit_operations)
+
+Worked canal-transit-operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create canal_transit_booking --set reference=CTB-830 \
+  --set vessel_kind=container --set canal_name=suez --set hold_count=9 \
+  --set freight_cents=124500.00 --set transit_on=2027-10-04
+manifestline --db demo.db entity create canal_transit_lockage \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTL-24 \
+  --set lock_name="North lock" --set chamber_length_mm=366000 --set gate_count=4 \
+  --set lockage_cents=1820.00 --set locked_on=2027-10-05
+manifestline --db demo.db entity create canal_transit_pilot_assignment \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTP-35 \
+  --set pilot_grade=senior --set pilot_count=2 --set boarding_height_mm=6800 \
+  --set pilotage_cents=960.00 --set boarded_on=2027-10-05
+manifestline --db demo.db entity create canal_transit_tug_escort \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTT-44 \
+  --set tug_name="Harbour Guardian" --set tug_count=3 --set towline_length_mm=45000 \
+  --set escort_cents=1430.00 --set escorted_on=2027-10-05
+manifestline --db demo.db entity create canal_transit_convoy_slot \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTC-51 \
+  --set slot_kind=northbound --set vessel_count=11 --set slot_fee_cents=580.00 \
+  --set slot_on=2027-10-04
+manifestline --db demo.db entity create canal_transit_draft_survey \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTD-62 --set draft_mm=15200 \
+  --set sounding_count=64 --set survey_cents=470.00 --set surveyed_on=2027-10-03
+manifestline --db demo.db entity create canal_transit_toll_settlement \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTS-77 \
+  --set currency_kind=sdr --set chargeable_tonnage_count=62100 --set toll_cents=9120.00 \
+  --set issued_on=2027-10-06
+manifestline --db demo.db entity create canal_transit_delay_notice \
+  --set canal_transit_booking=canal_transit_booking-000001 --set code=CTN-88 \
+  --set cause_kind=congestion --set delay_hour_count=7 --set demurrage_cents=1290.00 \
+  --set raised_on=2027-10-05
+manifestline --db demo.db entity transition canal_transit_booking \
+  canal_transit_booking-000001 scheduled
+manifestline --db demo.db report run canal-transit-operations-pipeline
+manifestline --db demo.db report run canal-transit-operations-by-vessel-kind
+manifestline --db demo.db report run canal-transit-operations-pilot-costs
+manifestline --db demo.db analytics canal-transit-operations-health
+```
+
+## 105. Polar shipping (polar_shipping)
+
+Worked polar-shipping records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create polar_voyage --set reference=POL-940 \
+  --set vessel_class=pc5 --set route_zone=northeast_passage --set container_count=420 \
+  --set freight_cents=238000.00 --set sail_on=2027-11-02
+manifestline --db demo.db entity create polar_ice_escort --set polar_voyage=polar_voyage-000001 \
+  --set code=PIE-26 --set escort_vessel="Northern Light" --set ice_thickness_mm=1800 \
+  --set channel_width_mm=45000 --set escort_cents=6840.00 --set escorted_on=2027-11-05
+manifestline --db demo.db entity create polar_cold_weather_kit \
+  --set polar_voyage=polar_voyage-000001 --set code=PCK-37 --set kit_kind=survival \
+  --set suit_count=28 --set kit_weight_grams=1840000 --set kit_cents=920.00 \
+  --set packed_on=2027-11-01
+manifestline --db demo.db entity create polar_ice_chart_briefing \
+  --set polar_voyage=polar_voyage-000001 --set code=PIC-49 --set chart_count=14 \
+  --set concentration_bp=7200 --set briefing_cents=310.00 --set issued_on=2027-11-03
+manifestline --db demo.db entity create polar_fuel_cache --set polar_voyage=polar_voyage-000001 \
+  --set code=PFC-53 --set fuel_grams=480000000 --set drum_count=240 --set cache_cents=3560.00 \
+  --set staged_on=2027-11-04
+manifestline --db demo.db entity create polar_crew_medical_screen \
+  --set polar_voyage=polar_voyage-000001 --set code=PCM-61 \
+  --set clinic_name="Tromso maritime clinic" --set crew_count=26 --set screening_cents=540.00 \
+  --set screened_on=2027-10-30
+manifestline --db demo.db entity create polar_resupply_drop --set polar_voyage=polar_voyage-000001 \
+  --set code=PRD-72 --set drop_weight_grams=3200000 --set pallet_count=6 --set drop_cents=1480.00 \
+  --set dropped_on=2027-11-07
+manifestline --db demo.db entity create polar_hull_ice_inspection \
+  --set polar_voyage=polar_voyage-000001 --set code=PHI-85 --set plate_count=132 \
+  --set coating_thickness_mm=2 --set inspection_cents=1170.00 --set inspected_on=2027-10-31
+manifestline --db demo.db entity transition polar_voyage \
+  polar_voyage-000001 provisioned
+manifestline --db demo.db report run polar-shipping-pipeline
+manifestline --db demo.db report run polar-shipping-by-vessel-class
+manifestline --db demo.db report run polar-shipping-kit-costs
+manifestline --db demo.db analytics polar-shipping-health
+```
