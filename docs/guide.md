@@ -2220,3 +2220,87 @@ manifestline --db demo.db report run plastic-resin-logistics-by-polymer-kind
 manifestline --db demo.db report run plastic-resin-logistics-bagging-costs
 manifestline --db demo.db analytics plastic-resin-logistics-health
 ```
+
+## 110. Tyre logistics (tyre_logistics)
+
+Worked tyre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tyre_consignment --set reference=TYR-710 --set tyre_class=passenger --set season=all_season --set pallet_count=26 --set freight_cents=12400.00 --set ship_on=2027-08-03
+manifestline --db demo.db entity create tyre_batch_inspection --set tyre_consignment=tyre_consignment-000001 --set code=TBI-41 --set method=shearography --set sample_count=120 --set tread_depth_mm=8 --set defect_count=3 --set inspection_cents=920.00 --set inspected_on=2027-08-01
+manifestline --db demo.db entity create tyre_retread_run --set tyre_consignment=tyre_consignment-000001 --set code=TRR-18 --set casing_count=340 --set tread_rubber_grams=2850000 --set reject_bp=180 --set retread_cents=4100.00 --set cured_on=2027-08-05
+manifestline --db demo.db entity create tyre_warehouse_allocation --set tyre_consignment=tyre_consignment-000001 --set code=TWA-27 --set warehouse_name="Northgate tyre depot" --set bay_count=14 --set pallet_positions=86 --set occupancy_bp=7400 --set allocation_cents=670.00 --set allocated_on=2027-08-02
+manifestline --db demo.db entity create tyre_disposal_certificate --set tyre_consignment=tyre_consignment-000001 --set code=TDC-09 --set recycler_name="Circular Rubber Recovery" --set scrap_grams=9200000 --set recovery_bp=8600 --set disposal_cents=1350.00 --set certified_on=2027-08-07
+manifestline --db demo.db entity create tyre_pressure_sensor_batch --set tyre_consignment=tyre_consignment-000001 --set code=TPS-63 --set valve_kind=metal --set sensor_count=480 --set battery_bp=9200 --set sensor_cents=1540.00 --set tested_on=2027-08-04
+manifestline --db demo.db entity create tyre_fleet_fitting --set tyre_consignment=tyre_consignment-000001 --set code=TFF-52 --set fleet_name="Harbour Logistics fleet" --set wheel_count=64 --set stud_count=640 --set fitting_cents=880.00 --set fitted_on=2027-08-06
+manifestline --db demo.db entity create tyre_warranty_claim --set tyre_consignment=tyre_consignment-000001 --set code=TWC-34 --set claim_kind=treadwear --set claimed_count=12 --set wear_bp=6800 --set claim_cents=460.00 --set filed_on=2027-08-08
+manifestline --db demo.db entity transition tyre_consignment tyre_consignment-000001 loaded
+manifestline --db demo.db report run tyre-logistics-pipeline
+manifestline --db demo.db report run tyre-logistics-by-tyre-class
+manifestline --db demo.db report run tyre-logistics-inspection-costs
+manifestline --db demo.db analytics tyre-logistics-health
+```
+
+## 111. Equine transport (equine_transport)
+
+Worked equine-transport records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create equine_consignment --set reference=EQN-420 --set horse_class=racehorse --set journey_kind=competition --set horse_count=6 --set freight_cents=23800.00 --set ship_on=2027-09-10
+manifestline --db demo.db entity create equine_vet_check --set equine_consignment=equine_consignment-000001 --set code=EVC-28 --set check_kind=export --set examined_count=6 --set sample_count=12 --set check_cents=720.00 --set examined_on=2027-09-08
+manifestline --db demo.db entity create equine_stable_allocation --set equine_consignment=equine_consignment-000001 --set code=ESA-17 --set stable_name="Meadowbrook transit stables" --set stall_count=8 --set bedding_grams=640000 --set occupancy_bp=7500 --set allocation_cents=540.00 --set allocated_on=2027-09-09
+manifestline --db demo.db entity create equine_feed_supply --set equine_consignment=equine_consignment-000001 --set code=EFS-44 --set feed_kind=haylage --set bale_count=18 --set feed_grams=540000 --set wastage_bp=320 --set supply_cents=380.00 --set loaded_on=2027-09-10
+manifestline --db demo.db entity create equine_groom_roster --set equine_consignment=equine_consignment-000001 --set code=EGR-12 --set groom_count=3 --set shift_count=9 --set night_watch=true --set roster_cents=960.00 --set starts_on=2027-09-10
+manifestline --db demo.db entity create equine_ramp_loading --set equine_consignment=equine_consignment-000001 --set code=ERL-31 --set ramp_kind=side --set loaded_count=6 --set ramp_width_mm=2400 --set loading_cents=290.00 --set loaded_on=2027-09-10
+manifestline --db demo.db entity create equine_watering_stop --set equine_consignment=equine_consignment-000001 --set code=EWS-22 --set stop_name="Northbound services layby" --set bucket_count=12 --set water_grams=180000 --set stop_cents=140.00 --set stopped_on=2027-09-11
+manifestline --db demo.db entity create equine_passport_check --set equine_consignment=equine_consignment-000001 --set code=EPC-47 --set document_kind=passport --set page_count=32 --set discrepancy_count=1 --set verification_cents=210.00 --set submitted_on=2027-09-07
+manifestline --db demo.db entity transition equine_consignment equine_consignment-000001 loaded
+manifestline --db demo.db report run equine-transport-pipeline
+manifestline --db demo.db report run equine-transport-by-horse-class
+manifestline --db demo.db report run equine-transport-vet-check-costs
+manifestline --db demo.db analytics equine-transport-health
+```
+
+## 112. Floriculture logistics (floriculture_logistics)
+
+Worked floriculture-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create floriculture_consignment --set reference=FLO-830 --set flower_kind=rose --set channel=auction --set stem_count=48000 --set freight_cents=16400.00 --set ship_on=2027-10-14
+manifestline --db demo.db entity create floriculture_quality_grade --set floriculture_consignment=floriculture_consignment-000001 --set code=FQG-36 --set grade=premium --set bunch_count=2400 --set defect_bp=210 --set grading_cents=580.00 --set graded_on=2027-10-12
+manifestline --db demo.db entity create floriculture_cold_room --set floriculture_consignment=floriculture_consignment-000001 --set code=FCR-19 --set room_name="Aalsmeer cold room four" --set crate_count=320 --set humidity_bp=8500 --set storage_cents=470.00 --set stored_on=2027-10-13
+manifestline --db demo.db entity create floriculture_bunching_run --set floriculture_consignment=floriculture_consignment-000001 --set code=FBR-58 --set stems_per_bunch=10 --set run_bunch_count=4800 --set sleeve_count=4650 --set bunching_cents=1120.00 --set bunched_on=2027-10-13
+manifestline --db demo.db entity create floriculture_auction_lot --set floriculture_consignment=floriculture_consignment-000001 --set code=FAL-74 --set auction_name="Royal Flora auction clock" --set lot_count=96 --set reserve_cents=1850.00 --set commission_bp=450 --set auction_fee_cents=930.00 --set listed_on=2027-10-14
+manifestline --db demo.db entity create floriculture_vase_life_test --set floriculture_consignment=floriculture_consignment-000001 --set code=FVT-25 --set sample_count=60 --set vase_days=9 --set wilting_bp=1400 --set test_cents=340.00 --set observed_on=2027-10-11
+manifestline --db demo.db entity create floriculture_delivery_round --set floriculture_consignment=floriculture_consignment-000001 --set code=FDR-66 --set florist_name="Petal and Stem florists" --set drop_count=14 --set bucket_count=210 --set delivery_cents=760.00 --set delivered_on=2027-10-15
+manifestline --db demo.db entity create floriculture_phytosanitary_certificate --set floriculture_consignment=floriculture_consignment-000001 --set code=FPC-41 --set pest_kind=none_found --set sample_count=80 --set infestation_bp=0 --set certificate_cents=260.00 --set applied_on=2027-10-12
+manifestline --db demo.db entity transition floriculture_consignment floriculture_consignment-000001 cooled
+manifestline --db demo.db report run floriculture-logistics-pipeline
+manifestline --db demo.db report run floriculture-logistics-by-flower-kind
+manifestline --db demo.db report run floriculture-logistics-grading-costs
+manifestline --db demo.db analytics floriculture-logistics-health
+```
+
+## 113. Seafood cold chain (seafood_cold_chain)
+
+Worked seafood-cold-chain records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create seafood_consignment --set reference=SEA-540 --set species=salmon --set product_form=fillet --set crate_count=420 --set freight_cents=19200.00 --set ship_on=2027-11-18
+manifestline --db demo.db entity create seafood_temperature_check --set seafood_consignment=seafood_consignment-000001 --set code=STC-33 --set probe_kind=core --set sample_count=36 --set excursion_bp=90 --set check_cents=440.00 --set checked_on=2027-11-17
+manifestline --db demo.db entity create seafood_ice_supply --set seafood_consignment=seafood_consignment-000001 --set code=SIS-21 --set ice_kind=flake --set bag_count=180 --set ice_grams=4500000 --set melt_bp=1200 --set supply_cents=510.00 --set loaded_on=2027-11-18
+manifestline --db demo.db entity create seafood_grading_run --set seafood_consignment=seafood_consignment-000001 --set code=SGR-49 --set grade=premium --set fish_count=1250 --set downgrade_bp=260 --set grading_cents=880.00 --set graded_on=2027-11-17
+manifestline --db demo.db entity create seafood_live_tank --set seafood_consignment=seafood_consignment-000001 --set code=SLT-15 --set tank_count=4 --set water_grams=2400000 --set oxygen_bp=8800 --set tank_cents=670.00 --set stocked_on=2027-11-18
+manifestline --db demo.db entity create seafood_traceability_label --set seafood_consignment=seafood_consignment-000001 --set code=STL-72 --set catch_area="North Sea catch area" --set label_count=420 --set scan_count=398 --set label_cents=190.00 --set printed_on=2027-11-18
+manifestline --db demo.db entity create seafood_market_delivery --set seafood_consignment=seafood_consignment-000001 --set code=SMD-88 --set market_name="Billingsgate wholesale market" --set delivered_crates=420 --set shortfall_count=3 --set delivery_cents=980.00 --set delivered_on=2027-11-19
+manifestline --db demo.db entity create seafood_hygiene_audit --set seafood_consignment=seafood_consignment-000001 --set code=SHA-27 --set audit_kind=haccp --set finding_count=2 --set score_bp=9400 --set audit_cents=730.00 --set audited_on=2027-11-16
+manifestline --db demo.db entity transition seafood_consignment seafood_consignment-000001 chilled
+manifestline --db demo.db report run seafood-cold-chain-pipeline
+manifestline --db demo.db report run seafood-cold-chain-by-species
+manifestline --db demo.db report run seafood-cold-chain-temperature-check-costs
+manifestline --db demo.db analytics seafood-cold-chain-health
+```
