@@ -109,3 +109,100 @@ def polar_shipping_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "cold_weather_kits_by_kit_kind": q.count("polar_cold_weather_kit", "kit_kind"),
     }
+
+
+def livestock_shipping_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Livestock consignments by species, welfare outcomes and landed head."""
+    q = _Scope(engine, actor)
+    loads = q.totals("livestock_consignment", ("head_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("livestock_welfare_inspection")
+    landed = q.totals("livestock_disembarkation_record", ("landed_count",), ("completed",))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("livestock_consignment"),
+        "consignments_by_species": q.count("livestock_consignment", "species"),
+        "head_count": loads["head_count"],
+        "freight_cents": loads["freight_cents"],
+        "welfare_inspections_by_state": inspections,
+        "welfare_pass_bp": ratio_bp(passed, passed + failed),
+        "landed_count": landed["landed_count"],
+        "feed_reserve_grams_by_kind": q.group(
+            "livestock_feed_reserve", "feed_kind", "reserve_grams", ("stored", "issued")
+        ),
+        "health_certificates_by_state": q.count("livestock_health_certificate"),
+    }
+
+
+def fertilizer_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Fertilizer consignments by product, assay outcomes and bagging output."""
+    q = _Scope(engine, actor)
+    loads = q.totals("fertilizer_consignment", ("load_grams", "freight_cents"), (), ("cancelled",))
+    assays = q.count("fertilizer_nutrient_assay")
+    bagged = q.totals("fertilizer_bagging_line", ("bag_count",), ("completed",))
+    certified, rejected = assays.get("certified", 0), assays.get("rejected", 0)
+    return {
+        "consignments_by_state": q.count("fertilizer_consignment"),
+        "consignments_by_product_kind": q.count("fertilizer_consignment", "product_kind"),
+        "load_grams": loads["load_grams"],
+        "freight_cents": loads["freight_cents"],
+        "nutrient_assays_by_state": assays,
+        "assay_certified_bp": ratio_bp(certified, certified + rejected),
+        "completed_bag_count": bagged["bag_count"],
+        "allocated_grams_by_silo": q.group(
+            "fertilizer_silo_allocation",
+            "silo_name",
+            "allocated_grams",
+            ("stored", "discharging"),
+        ),
+        "caking_treatments_by_coating_kind": q.count("fertilizer_caking_treatment", "coating_kind"),
+    }
+
+
+def sugar_bulk_trade_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Sugar consignments by grade, hold inspections and warehouse stock."""
+    q = _Scope(engine, actor)
+    loads = q.totals("sugar_consignment", ("load_grams", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("sugar_hold_inspection")
+    stored = q.totals("sugar_warehouse_receipt", ("stored_grams",), ("stored", "pledged"))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("sugar_consignment"),
+        "consignments_by_grade": q.count("sugar_consignment", "grade"),
+        "load_grams": loads["load_grams"],
+        "freight_cents": loads["freight_cents"],
+        "hold_inspections_by_state": inspections,
+        "hold_inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "stored_grams": stored["stored_grams"],
+        "intake_grams_by_refinery": q.group(
+            "sugar_refinery_intake",
+            "refinery_name",
+            "intake_grams",
+            ("received", "melted", "processed"),
+        ),
+        "polarisation_tests_by_method": q.count("sugar_polarisation_test", "method"),
+    }
+
+
+def plastic_resin_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Resin consignments by polymer, contamination checks and converter intake."""
+    q = _Scope(engine, actor)
+    loads = q.totals("resin_consignment", ("load_grams", "freight_cents"), (), ("cancelled",))
+    checks = q.count("resin_contamination_check")
+    bagged = q.totals("resin_bagging_run", ("bag_count",), ("completed",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("resin_consignment"),
+        "consignments_by_polymer_kind": q.count("resin_consignment", "polymer_kind"),
+        "load_grams": loads["load_grams"],
+        "freight_cents": loads["freight_cents"],
+        "contamination_checks_by_state": checks,
+        "contamination_pass_bp": ratio_bp(passed, passed + failed),
+        "completed_bag_count": bagged["bag_count"],
+        "delivered_grams_by_converter": q.group(
+            "resin_converter_delivery",
+            "converter_name",
+            "delivered_grams",
+            ("delivered", "accepted", "invoiced"),
+        ),
+        "recycled_content_claims_by_kind": q.count("resin_recycled_content_claim", "claim_kind"),
+    }
