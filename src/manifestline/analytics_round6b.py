@@ -106,3 +106,109 @@ def seafood_cold_chain_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "audits_by_kind": q.count("seafood_hygiene_audit", "audit_kind"),
     }
+
+
+def beverage_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Beverage consignments by kind, keg pool and cold chain."""
+    q = _Scope(engine, actor)
+    loads = q.totals("beverage_consignment", ("case_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("beverage_bottle_inspection")
+    dispatched = q.totals("beverage_keg_pool", ("keg_count",), ("dispatched",))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("beverage_consignment"),
+        "consignments_by_beverage_kind": q.count("beverage_consignment", "beverage_kind"),
+        "case_count": loads["case_count"],
+        "freight_cents": loads["freight_cents"],
+        "inspections_by_state": inspections,
+        "inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "dispatched_keg_count": dispatched["keg_count"],
+        "crate_count_by_outlet_name": q.group(
+            "beverage_route_delivery",
+            "outlet_name",
+            "crate_count",
+            ("signed", "invoiced"),
+        ),
+        "beverage_cold_chain_audit_by_auditor_name": q.count(
+            "beverage_cold_chain_audit", "auditor_name"
+        ),
+    }
+
+
+def cosmetics_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Cosmetics consignments by family, expiry checks and sample kits."""
+    q = _Scope(engine, actor)
+    loads = q.totals("cosmetics_consignment", ("carton_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("cosmetics_expiry_check")
+    dispatched = q.totals("cosmetics_sample_kit", ("kit_count",), ("shipped", "delivered"))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("cosmetics_consignment"),
+        "consignments_by_product_family": q.count("cosmetics_consignment", "product_family"),
+        "carton_count": loads["carton_count"],
+        "freight_cents": loads["freight_cents"],
+        "inspections_by_state": inspections,
+        "inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "dispatched_kit_count": dispatched["kit_count"],
+        "label_count_by_market": q.group(
+            "cosmetics_label_compliance",
+            "market",
+            "label_count",
+            ("approved",),
+        ),
+        "cosmetics_sample_kit_by_campaign_name": q.count("cosmetics_sample_kit", "campaign_name"),
+    }
+
+
+def footwear_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Footwear consignments by kind, carton QC and store allocation."""
+    q = _Scope(engine, actor)
+    loads = q.totals("footwear_consignment", ("pair_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("footwear_carton_qc")
+    dispatched = q.totals(
+        "footwear_store_allocation", ("allocated_pair_count",), ("shipped", "delivered")
+    )
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("footwear_consignment"),
+        "consignments_by_footwear_kind": q.count("footwear_consignment", "footwear_kind"),
+        "pair_count": loads["pair_count"],
+        "freight_cents": loads["freight_cents"],
+        "inspections_by_state": inspections,
+        "inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "dispatched_allocated_pair_count": dispatched["allocated_pair_count"],
+        "allocated_pair_count_by_store_name": q.group(
+            "footwear_store_allocation",
+            "store_name",
+            "allocated_pair_count",
+            ("shipped", "delivered"),
+        ),
+        "footwear_moisture_test_by_method": q.count("footwear_moisture_test", "method"),
+    }
+
+
+def rail_wagon_leasing_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Wagon leases by kind, inspections and maintenance."""
+    q = _Scope(engine, actor)
+    loads = q.totals("rail_wagon_lease", ("wagon_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("rail_wagon_inspection")
+    dispatched = q.totals("rail_wagon_maintenance_job", ("parts_count",), ("completed",))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("rail_wagon_lease"),
+        "consignments_by_wagon_kind": q.count("rail_wagon_lease", "wagon_kind"),
+        "wagon_count": loads["wagon_count"],
+        "freight_cents": loads["freight_cents"],
+        "inspections_by_state": inspections,
+        "inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "dispatched_parts_count": dispatched["parts_count"],
+        "invoice_cents_by_billing_period": q.group(
+            "rail_wagon_relocation",
+            "billing_period",
+            "invoice_cents",
+            ("issued", "paid"),
+        ),
+        "rail_wagon_cleaning_certificate_by_cleaning_kind": q.count(
+            "rail_wagon_cleaning_certificate", "cleaning_kind"
+        ),
+    }
