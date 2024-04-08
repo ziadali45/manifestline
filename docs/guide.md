@@ -2388,3 +2388,182 @@ manifestline --db demo.db report run rail-wagon-leasing-by-wagon-kind
 manifestline --db demo.db report run rail-wagon-leasing-maintenance-costs
 manifestline --db demo.db analytics rail-wagon-leasing-health
 ```
+
+## 118. Chassis pooling (chassis_pooling)
+
+Worked chassis-pooling records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create chassis_pool_agreement --set reference=CHP-410 \
+    --set pool_model=cooperative --set region=central --set chassis_count=240 \
+    --set freight_cents=12400.00 --set start_on=2027-08-03
+manifestline --db demo.db entity create chassis_pool_unit \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPU-71 \
+    --set size_kind=forty --set axle_count=2 --set tare_grams=3200000 --set daily_rate_cents=45.00 \
+    --set registered_on=2027-08-04
+manifestline --db demo.db entity create chassis_pool_inspection \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPI-19 \
+    --set tyre_count=8 --set tread_depth_mm=9 --set defect_count=1 --set inspection_cents=185.00 \
+    --set inspected_on=2027-08-05
+manifestline --db demo.db entity create chassis_pool_dispatch \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPD-63 \
+    --set driver_name="Marta Ellison" --set trip_count=3 --set loaded_grams=18400000 \
+    --set dispatch_cents=392.00 --set released_on=2027-08-06
+manifestline --db demo.db entity create chassis_pool_repair \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPR-27 \
+    --set repair_kind=brake --set part_count=6 --set downtime_bp=1250 --set repair_cents=864.00 \
+    --set reported_on=2027-08-07
+manifestline --db demo.db entity create chassis_pool_billing \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPB-88 \
+    --set rental_day_count=21 --set utilisation_bp=7640 --set billing_cents=945.00 \
+    --set issued_on=2027-08-08
+manifestline --db demo.db entity create chassis_pool_reposition \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPM-34 \
+    --set origin_name="Northgate interchange" --set unit_count=14 --set empty_bp=4300 \
+    --set reposition_cents=578.00 --set moved_on=2027-08-09
+manifestline --db demo.db entity create chassis_pool_utilisation_snapshot \
+    --set chassis_pool_agreement=chassis_pool_agreement-000001 --set code=CPS-52 \
+    --set available_count=96 --set dispatched_count=118 --set utilisation_bp=7910 \
+    --set reporting_cents=72.00 --set captured_on=2027-08-10
+manifestline --db demo.db entity transition chassis_pool_agreement \
+    chassis_pool_agreement-000001 active
+manifestline --db demo.db report run chassis-pooling-pipeline
+manifestline --db demo.db report run chassis-pooling-by-pool-model
+manifestline --db demo.db report run chassis-pooling-unit-costs
+manifestline --db demo.db analytics chassis-pooling-health
+```
+
+## 119. Inland container depot (inland_container_depot)
+
+Worked inland-container-depot records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create inland_depot_consignment --set reference=ICD-720 \
+    --set container_kind=dry --set transport_mode=rail --set container_count=36 \
+    --set freight_cents=19800.00 --set arrival_on=2027-09-02
+manifestline --db demo.db entity create inland_depot_gate_move \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDG-41 \
+    --set gate_name="Gate four" --set slot_count=5 --set dwell_bp=1860 --set gate_cents=264.00 \
+    --set moved_on=2027-09-03
+manifestline --db demo.db entity create inland_depot_yard_slot \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDY-17 \
+    --set block_name="Block C row nine" --set capacity_count=48 --set clearance_mm=6500 \
+    --set slot_cents=312.00 --set allocated_on=2027-09-04
+manifestline --db demo.db entity create inland_depot_lift \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDL-58 \
+    --set crane_kind=reach_stacker --set lift_count=12 --set load_grams=21600000 \
+    --set lift_cents=728.00 --set lifted_on=2027-09-05
+manifestline --db demo.db entity create inland_depot_customs_hold \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDH-23 \
+    --set hold_reason=scanning --set document_count=7 --set examination_bp=2500 \
+    --set hold_cents=449.00 --set placed_on=2027-09-06
+manifestline --db demo.db entity create inland_depot_reefer_check \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDR-66 \
+    --set probe_count=4 --set excursion_bp=180 --set plug_count=9 --set check_cents=158.00 \
+    --set checked_on=2027-09-07
+manifestline --db demo.db entity create inland_depot_repair_estimate \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDE-31 \
+    --set damage_kind=door --set panel_count=3 --set steel_grams=84000 --set estimate_cents=967.00 \
+    --set estimated_on=2027-09-08
+manifestline --db demo.db entity create inland_depot_storage_invoice \
+    --set inland_depot_consignment=inland_depot_consignment-000001 --set code=IDS-79 \
+    --set storage_day_count=17 --set free_day_count=5 --set occupancy_bp=6830 \
+    --set storage_cents=534.00 --set issued_on=2027-09-09
+manifestline --db demo.db entity transition inland_depot_consignment \
+    inland_depot_consignment-000001 received
+manifestline --db demo.db report run inland-container-depot-pipeline
+manifestline --db demo.db report run inland-container-depot-by-container-kind
+manifestline --db demo.db report run inland-container-depot-lift-costs
+manifestline --db demo.db analytics inland-container-depot-health
+```
+
+## 120. Dry dock operations (dry_dock_operations)
+
+Worked dry-dock-operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create drydock_booking --set reference=DDO-150 \
+    --set vessel_kind=bulk_carrier --set dock_kind=graving --set displacement_grams=42000000000 \
+    --set freight_cents=84500.00 --set dock_on=2027-10-04
+manifestline --db demo.db entity create drydock_blocking_plan \
+    --set drydock_booking=drydock_booking-000001 --set code=DDB-12 --set block_count=84 \
+    --set block_height_mm=1800 --set timber_grams=9600000 --set blocking_cents=4120.00 \
+    --set placed_on=2027-10-05
+manifestline --db demo.db entity create drydock_hull_survey \
+    --set drydock_booking=drydock_booking-000001 --set code=DDH-47 --set plate_count=132 \
+    --set wastage_bp=640 --set reading_count=480 --set survey_cents=2860.00 \
+    --set surveyed_on=2027-10-06
+manifestline --db demo.db entity create drydock_coating_run \
+    --set drydock_booking=drydock_booking-000001 --set code=DDC-29 --set coating_kind=antifouling \
+    --set panel_count=58 --set paint_grams=1240000 --set coating_cents=6930.00 \
+    --set coated_on=2027-10-07
+manifestline --db demo.db entity create drydock_propeller_repair \
+    --set drydock_booking=drydock_booking-000001 --set code=DDP-73 --set blade_count=5 \
+    --set pitch_mm=6200 --set bronze_grams=380000 --set repair_cents=5180.00 \
+    --set removed_on=2027-10-08
+manifestline --db demo.db entity create drydock_ballast_discharge \
+    --set drydock_booking=drydock_booking-000001 --set code=DDA-36 --set tank_count=11 \
+    --set discharge_grams=890000000 --set treatment_bp=9650 --set discharge_cents=1740.00 \
+    --set pumped_on=2027-10-09
+manifestline --db demo.db entity create drydock_scaffold_permit \
+    --set drydock_booking=drydock_booking-000001 --set code=DDS-64 --set bay_count=26 \
+    --set platform_height_mm=14500 --set tie_count=140 --set permit_cents=920.00 \
+    --set issued_on=2027-10-10
+manifestline --db demo.db entity create drydock_refloat_check \
+    --set drydock_booking=drydock_booking-000001 --set code=DDR-85 --set gate_count=2 \
+    --set leak_bp=45 --set pump_count=6 --set check_cents=1370.00 --set checked_on=2027-10-11
+manifestline --db demo.db entity transition drydock_booking \
+    drydock_booking-000001 surveyed
+manifestline --db demo.db report run dry-dock-operations-pipeline
+manifestline --db demo.db report run dry-dock-operations-by-vessel-kind
+manifestline --db demo.db report run dry-dock-operations-coating-costs
+manifestline --db demo.db analytics dry-dock-operations-health
+```
+
+## 121. Vessel chartering (vessel_chartering)
+
+Worked vessel-chartering records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create vessel_charter_fixture --set reference=VCH-905 \
+    --set charter_kind=time --set vessel_kind=bulk --set deadweight_grams=58000000000 \
+    --set freight_cents=67200.00 --set laycan_on=2027-11-08
+manifestline --db demo.db entity create vessel_charter_hire_statement \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VHS-44 \
+    --set hire_day_count=30 --set offhire_bp=320 --set invoice_count=2 --set hire_cents=13500.00 \
+    --set issued_on=2027-11-09
+manifestline --db demo.db entity create vessel_charter_offhire_event \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VOE-18 \
+    --set cause=breakdown --set lost_day_count=3 --set deduction_bp=10000 \
+    --set offhire_cents=1350.00 --set reported_on=2027-11-10
+manifestline --db demo.db entity create vessel_charter_bunker_survey \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VBS-57 \
+    --set tank_count=14 --set bunker_grams=920000000 --set sounding_count=28 \
+    --set survey_cents=980.00 --set sounded_on=2027-11-11
+manifestline --db demo.db entity create vessel_charter_speed_claim \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VSC-26 \
+    --set voyage_count=4 --set speed_shortfall_bp=480 --set weather_day_count=6 \
+    --set claim_cents=2840.00 --set lodged_on=2027-11-12
+manifestline --db demo.db entity create vessel_charter_delivery_notice \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VDN-69 \
+    --set port_name="Port of Kestrel" --set tender_count=1 --set waiting_bp=720 \
+    --set notice_cents=365.00 --set sent_on=2027-11-13
+manifestline --db demo.db entity create vessel_charter_redelivery_survey \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VRS-82 \
+    --set hold_count=7 --set damage_count=2 --set photo_count=96 --set redelivery_cents=1120.00 \
+    --set inspected_on=2027-11-14
+manifestline --db demo.db entity create vessel_charter_commission \
+    --set vessel_charter_fixture=vessel_charter_fixture-000001 --set code=VCM-33 \
+    --set broker_name="Harbourline Brokers" --set commission_bp=125 --set invoice_count=3 \
+    --set commission_cents=840.00 --set invoiced_on=2027-11-15
+manifestline --db demo.db entity transition vessel_charter_fixture \
+    vessel_charter_fixture-000001 fixed
+manifestline --db demo.db report run vessel-chartering-pipeline
+manifestline --db demo.db report run vessel-chartering-by-charter-kind
+manifestline --db demo.db report run vessel-chartering-hire-costs
+manifestline --db demo.db analytics vessel-chartering-health
+```
