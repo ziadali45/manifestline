@@ -107,3 +107,108 @@ def vessel_chartering_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("agreed", "credited"),
         ),
     }
+
+
+def port_state_control_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Port state inspections by regime, detentions and reinspection outcomes."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "port_state_inspection",
+        ("inspector_count", "freight_cents"),
+        (),
+        ("cancelled",),
+    )
+    reinspections = q.count("port_state_reinspection")
+    lifted = q.totals("port_state_detention_order", ("detention_days",), ("lifted",))
+    passed, failed = reinspections.get("passed", 0), reinspections.get("failed", 0)
+    return {
+        "inspections_by_state": q.count("port_state_inspection"),
+        "inspections_by_regime": q.count("port_state_inspection", "regime"),
+        "inspector_count": loads["inspector_count"],
+        "freight_cents": loads["freight_cents"],
+        "reinspections_by_state": reinspections,
+        "reinspection_pass_bp": ratio_bp(passed, passed + failed),
+        "lifted_detention_days": lifted["detention_days"],
+        "rectification_cents_by_category": q.group(
+            "port_state_deficiency",
+            "category",
+            "rectification_cents",
+            ("verified",),
+        ),
+        "certificate_checks_by_kind": q.count("port_state_certificate_check", "certificate_kind"),
+    }
+
+
+def oil_spill_response_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Oil spill incidents by oil kind, skimming recovery and wildlife outcomes."""
+    q = _Scope(engine, actor)
+    loads = q.totals("oil_spill_incident", ("spill_grams", "freight_cents"), (), ("cancelled",))
+    rescues = q.count("oil_spill_wildlife_rescue")
+    recovered = q.totals("oil_spill_skimmer_run", ("recovered_grams",), ("completed",))
+    released, died = rescues.get("released", 0), rescues.get("died", 0)
+    return {
+        "incidents_by_state": q.count("oil_spill_incident"),
+        "incidents_by_oil_kind": q.count("oil_spill_incident", "oil_kind"),
+        "spill_grams": loads["spill_grams"],
+        "freight_cents": loads["freight_cents"],
+        "wildlife_rescues_by_state": rescues,
+        "wildlife_release_bp": ratio_bp(released, released + died),
+        "recovered_grams": recovered["recovered_grams"],
+        "disposed_waste_grams_by_kind": q.group(
+            "oil_spill_waste_disposal",
+            "waste_kind",
+            "waste_grams",
+            ("disposed",),
+        ),
+        "claims_by_kind": q.count("oil_spill_claim", "claim_kind"),
+    }
+
+
+def shore_power_operations_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Shore power connections by supply kind, metering and cable outcomes."""
+    q = _Scope(engine, actor)
+    loads = q.totals("shore_power_connection", ("cable_count", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("shore_power_cable_inspection")
+    invoiced = q.totals("shore_power_meter_reading", ("energy_units_count",), ("invoiced",))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "connections_by_state": q.count("shore_power_connection"),
+        "connections_by_supply_kind": q.count("shore_power_connection", "supply_kind"),
+        "cable_count": loads["cable_count"],
+        "freight_cents": loads["freight_cents"],
+        "cable_inspections_by_state": inspections,
+        "cable_inspection_pass_bp": ratio_bp(passed, passed + failed),
+        "invoiced_energy_units": invoiced["energy_units_count"],
+        "repair_cents_by_fault_kind": q.group(
+            "shore_power_fault_report",
+            "fault_kind",
+            "repair_cents",
+            ("closed",),
+        ),
+        "tariff_contracts_by_kind": q.count("shore_power_tariff_contract", "tariff_kind"),
+    }
+
+
+def lng_terminal_operations_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """LNG cargoes by trade kind, sendout and loading-arm outcomes."""
+    q = _Scope(engine, actor)
+    loads = q.totals("lng_cargo", ("parcel_grams", "freight_cents"), (), ("cancelled",))
+    inspections = q.count("lng_loading_arm_inspection")
+    sendout = q.totals("lng_regasification_run", ("sendout_grams",), ("completed",))
+    passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
+    return {
+        "cargoes_by_state": q.count("lng_cargo"),
+        "cargoes_by_trade_kind": q.count("lng_cargo", "trade_kind"),
+        "parcel_grams": loads["parcel_grams"],
+        "freight_cents": loads["freight_cents"],
+        "loading_arm_inspections_by_state": inspections,
+        "loading_arm_pass_bp": ratio_bp(passed, passed + failed),
+        "completed_sendout_grams": sendout["sendout_grams"],
+        "dispatched_truck_grams_by_haulier": q.group(
+            "lng_truck_loading",
+            "haulier_name",
+            "loaded_grams",
+            ("dispatched",),
+        ),
+        "gas_quality_tests_by_sample_kind": q.count("lng_gas_quality_test", "sample_kind"),
+    }
