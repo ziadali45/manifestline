@@ -2304,3 +2304,87 @@ manifestline --db demo.db report run seafood-cold-chain-by-species
 manifestline --db demo.db report run seafood-cold-chain-temperature-check-costs
 manifestline --db demo.db analytics seafood-cold-chain-health
 ```
+
+## 114. Beverage logistics (beverage_logistics)
+
+Worked beverage-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create beverage_consignment --set reference=BEV-710 --set beverage_kind=beer --set channel=on_trade --set case_count=640 --set freight_cents=21400.00 --set ship_on=2027-08-03
+manifestline --db demo.db entity create beverage_temperature_log --set beverage_consignment=beverage_consignment-000001 --set code=BTL-41 --set logger_kind=telemetry --set reading_count=288 --set excursion_bp=120 --set logging_cents=340.00 --set recorded_on=2027-08-04
+manifestline --db demo.db entity create beverage_keg_pool --set beverage_consignment=beverage_consignment-000001 --set code=BKP-72 --set keg_kind=steel --set keg_count=120 --set keg_diameter_mm=408 --set deposit_cents=3600.00 --set washed_on=2027-08-02
+manifestline --db demo.db entity create beverage_bottle_inspection --set beverage_consignment=beverage_consignment-000001 --set code=BBI-19 --set line_name="Line 4 bottling hall" --set bottle_count=9600 --set chipped_count=23 --set inspection_cents=1180.00 --set inspected_on=2027-08-01
+manifestline --db demo.db entity create beverage_route_delivery --set beverage_consignment=beverage_consignment-000001 --set code=BRD-56 --set outlet_name="Riverside tavern" --set crate_count=84 --set empties_count=61 --set delivery_cents=970.00 --set delivered_on=2027-08-05
+manifestline --db demo.db entity create beverage_excise_stamp_batch --set beverage_consignment=beverage_consignment-000001 --set code=BES-88 --set stamp_kind=neck --set stamp_count=12000 --set duty_cents=4860.00 --set applied_on=2027-08-02
+manifestline --db demo.db entity create beverage_cold_chain_audit --set beverage_consignment=beverage_consignment-000001 --set code=BCA-27 --set auditor_name="Northgate assurance" --set checkpoint_count=14 --set compliance_bp=9650 --set audit_cents=1520.00 --set audited_on=2027-08-06
+manifestline --db demo.db entity create beverage_breakage_claim --set beverage_consignment=beverage_consignment-000001 --set code=BBC-63 --set cause=handling --set broken_count=37 --set claim_cents=745.00 --set reported_on=2027-08-07
+manifestline --db demo.db entity transition beverage_consignment beverage_consignment-000001 picked
+manifestline --db demo.db report run beverage-logistics-pipeline
+manifestline --db demo.db report run beverage-logistics-by-beverage-kind
+manifestline --db demo.db report run beverage-logistics-keg-costs
+manifestline --db demo.db analytics beverage-logistics-health
+```
+
+## 115. Cosmetics logistics (cosmetics_logistics)
+
+Worked cosmetics-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cosmetics_consignment --set reference=COS-320 --set product_family=skincare --set temperature_class=cool --set carton_count=420 --set freight_cents=13250.00 --set ship_on=2027-09-08
+manifestline --db demo.db entity create cosmetics_expiry_check --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CEC-14 --set warehouse_name="Eastvale beauty hub" --set batch_count=58 --set near_expiry_count=6 --set check_cents=890.00 --set checked_on=2027-09-06
+manifestline --db demo.db entity create cosmetics_sample_kit --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CSK-47 --set campaign_name="Autumn glow launch" --set kit_count=2400 --set sample_count=9600 --set kit_cents=2880.00 --set packed_on=2027-09-07
+manifestline --db demo.db entity create cosmetics_hazmat_declaration --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CHD-29 --set hazard_kind=aerosol --set aerosol_count=1800 --set flammable_bp=4200 --set declaration_cents=640.00 --set declared_on=2027-09-05
+manifestline --db demo.db entity create cosmetics_fragile_packing --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CFP-51 --set glass_jar_count=720 --set cushion_mm=25 --set packing_cents=1040.00 --set packed_on=2027-09-07
+manifestline --db demo.db entity create cosmetics_label_compliance --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CLC-76 --set market=eu --set label_count=15000 --set language_count=9 --set review_cents=1210.00 --set reviewed_on=2027-09-04
+manifestline --db demo.db entity create cosmetics_return_inspection --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CRI-33 --set reason=damaged --set returned_count=143 --set opened_count=31 --set handling_cents=570.00 --set received_on=2027-09-09
+manifestline --db demo.db entity create cosmetics_temperature_excursion --set cosmetics_consignment=cosmetics_consignment-000001 --set code=CTE-68 --set storage_zone="Zone C cool room" --set affected_count=96 --set excursion_bp=850 --set assessment_cents=730.00 --set detected_on=2027-09-10
+manifestline --db demo.db entity transition cosmetics_consignment cosmetics_consignment-000001 packed
+manifestline --db demo.db report run cosmetics-logistics-pipeline
+manifestline --db demo.db report run cosmetics-logistics-by-product-family
+manifestline --db demo.db report run cosmetics-logistics-sample-kit-costs
+manifestline --db demo.db analytics cosmetics-logistics-health
+```
+
+## 116. Footwear logistics (footwear_logistics)
+
+Worked footwear-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create footwear_consignment --set reference=FTW-540 --set footwear_kind=running --set season=autumn --set pair_count=8400 --set freight_cents=16800.00 --set ship_on=2027-10-11
+manifestline --db demo.db entity create footwear_size_run_plan --set footwear_consignment=footwear_consignment-000001 --set code=FSR-21 --set size_count=13 --set target_pair_count=8400 --set shortage_bp=240 --set planning_cents=460.00 --set planned_on=2027-10-08
+manifestline --db demo.db entity create footwear_carton_qc --set footwear_consignment=footwear_consignment-000001 --set code=FCQ-39 --set factory_name="Portside shoe works" --set carton_count=700 --set defect_count=18 --set qc_cents=1320.00 --set inspected_on=2027-10-09
+manifestline --db demo.db entity create footwear_moisture_test --set footwear_consignment=footwear_consignment-000001 --set code=FMT-57 --set method=probe --set sample_count=64 --set moisture_bp=980 --set test_cents=580.00 --set tested_on=2027-10-09
+manifestline --db demo.db entity create footwear_store_allocation --set footwear_consignment=footwear_consignment-000001 --set code=FSA-84 --set store_name="High Street flagship" --set allocated_pair_count=1260 --set allocation_cents=2140.00 --set allocated_on=2027-10-10
+manifestline --db demo.db entity create footwear_pairing_check --set footwear_consignment=footwear_consignment-000001 --set code=FPC-46 --set checked_pair_count=8400 --set mismatch_count=27 --set checking_cents=790.00 --set checked_on=2027-10-10
+manifestline --db demo.db entity create footwear_return_grading --set footwear_consignment=footwear_consignment-000001 --set code=FRG-62 --set resale_grade=b --set returned_pair_count=318 --set grading_cents=660.00 --set received_on=2027-10-12
+manifestline --db demo.db entity create footwear_leather_treatment --set footwear_consignment=footwear_consignment-000001 --set code=FLT-75 --set treatment_kind=waterproof --set upper_count=2400 --set treatment_cents=1490.00 --set treated_on=2027-10-08
+manifestline --db demo.db entity transition footwear_consignment footwear_consignment-000001 sorted
+manifestline --db demo.db report run footwear-logistics-pipeline
+manifestline --db demo.db report run footwear-logistics-by-footwear-kind
+manifestline --db demo.db report run footwear-logistics-allocation-costs
+manifestline --db demo.db analytics footwear-logistics-health
+```
+
+## 117. Rail wagon leasing (rail_wagon_leasing)
+
+Worked rail-wagon-leasing records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rail_wagon_lease --set reference=RWL-190 --set wagon_kind=tank --set lease_term=annual --set wagon_count=36 --set freight_cents=48600.00 --set ship_on=2027-11-15
+manifestline --db demo.db entity create rail_wagon_inspection --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWI-44 --set depot_name="North yard depot" --set bogie_count=72 --set defect_count=5 --set inspection_cents=2860.00 --set inspected_on=2027-11-12
+manifestline --db demo.db entity create rail_wagon_maintenance_job --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWM-71 --set job_kind=brake --set parts_count=148 --set maintenance_cents=6120.00 --set started_on=2027-11-13
+manifestline --db demo.db entity create rail_wagon_hire_invoice --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWH-26 --set billing_period=2027-11 --set hire_day_count=1080 --set invoice_cents=19440.00 --set issued_on=2027-11-30
+manifestline --db demo.db entity create rail_wagon_relocation --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWR-58 --set route_name="North yard to port siding" --set shunting_count=9 --set relocation_cents=3380.00 --set moved_on=2027-11-16
+manifestline --db demo.db entity create rail_wagon_damage_report --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWD-83 --set cause=loading --set damage_count=3 --set repair_cents=4250.00 --set reported_on=2027-11-17
+manifestline --db demo.db entity create rail_wagon_cleaning_certificate --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWC-37 --set cleaning_kind=steam --set residue_bp=45 --set cleaning_cents=1980.00 --set cleaned_on=2027-11-14
+manifestline --db demo.db entity create rail_wagon_availability_slot --set rail_wagon_lease=rail_wagon_lease-000001 --set code=RWA-65 --set slot_count=12 --set idle_day_count=84 --set reservation_cents=960.00 --set offered_on=2027-11-18
+manifestline --db demo.db entity transition rail_wagon_lease rail_wagon_lease-000001 inspected
+manifestline --db demo.db report run rail-wagon-leasing-pipeline
+manifestline --db demo.db report run rail-wagon-leasing-by-wagon-kind
+manifestline --db demo.db report run rail-wagon-leasing-maintenance-costs
+manifestline --db demo.db analytics rail-wagon-leasing-health
+```
