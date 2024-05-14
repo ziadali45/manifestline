@@ -203,7 +203,7 @@ def rail_wagon_leasing_health(engine: Engine, actor: str) -> dict[str, Any]:
         "inspection_pass_bp": ratio_bp(passed, passed + failed),
         "dispatched_parts_count": dispatched["parts_count"],
         "invoice_cents_by_billing_period": q.group(
-            "rail_wagon_relocation",
+            "rail_wagon_hire_invoice",
             "billing_period",
             "invoice_cents",
             ("issued", "paid"),
