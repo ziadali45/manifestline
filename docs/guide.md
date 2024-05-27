@@ -2651,3 +2651,87 @@ manifestline --db demo.db report run lng-terminal-operations-by-trade-kind
 manifestline --db demo.db report run lng-terminal-operations-sendout-costs
 manifestline --db demo.db analytics lng-terminal-operations-health
 ```
+
+## 126. Aluminium logistics (aluminium_logistics)
+
+Worked aluminium-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create aluminium_consignment --set reference=ALU-720 --set product_form=coil --set alloy_series=series_5000 --set bundle_count=24 --set freight_cents=21400.00 --set ship_on=2027-08-16
+manifestline --db demo.db entity create aluminium_ingot_bundle --set aluminium_consignment=aluminium_consignment-000001 --set code=AIB-41 --set temper=aged --set ingot_count=36 --set bundle_weight_grams=918000000 --set strap_count=6 --set bundle_cents=4860.00 --set packed_on=2027-08-14
+manifestline --db demo.db entity create aluminium_coil_inspection --set aluminium_consignment=aluminium_consignment-000001 --set code=ACI-27 --set gauge_mm=3 --set coil_width_mm=1250 --set defect_count=2 --set inspection_cents=940.00 --set inspected_on=2027-08-13
+manifestline --db demo.db entity create aluminium_extrusion_pack --set aluminium_consignment=aluminium_consignment-000001 --set code=AEP-58 --set profile_name="Curtain wall mullion" --set profile_length_mm=6000 --set pack_count=14 --set pack_weight_grams=28400000 --set packing_cents=1730.00 --set packed_on=2027-08-15
+manifestline --db demo.db entity create aluminium_scrap_bale --set aluminium_consignment=aluminium_consignment-000001 --set code=ASB-19 --set scrap_grade=prompt --set bale_weight_grams=640000000 --set contamination_bp=180 --set bale_count=9 --set bale_cents=2210.00 --set baled_on=2027-08-12
+manifestline --db demo.db entity create aluminium_anodising_batch --set aluminium_consignment=aluminium_consignment-000001 --set code=AAB-63 --set finish=bronze --set rack_count=11 --set batch_weight_grams=9750000 --set colour_fast=true --set anodising_cents=1480.00 --set treated_on=2027-08-17
+manifestline --db demo.db entity create aluminium_warehouse_receipt --set aluminium_consignment=aluminium_consignment-000001 --set code=AWR-34 --set warehouse_name="Northgate metals store" --set pallet_count=18 --set stored_weight_grams=412000000 --set storage_cents=870.00 --set received_on=2027-08-18
+manifestline --db demo.db entity create aluminium_mill_certificate --set aluminium_consignment=aluminium_consignment-000001 --set code=AMC-72 --set test_kind=tensile --set sample_count=5 --set elongation_bp=1420 --set certificate_cents=560.00 --set sampled_on=2027-08-11
+manifestline --db demo.db entity transition aluminium_consignment aluminium_consignment-000001 loaded
+manifestline --db demo.db report run aluminium-logistics-pipeline
+manifestline --db demo.db report run aluminium-logistics-by-product-form
+manifestline --db demo.db report run aluminium-logistics-bundle-costs
+manifestline --db demo.db analytics aluminium-logistics-health
+```
+
+## 127. Cotton trade (cotton_trade)
+
+Worked cotton-trade records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cotton_contract --set reference=COT-415 --set staple_class=long --set origin_region=west_africa --set bale_count=480 --set freight_cents=13250.00 --set ship_on=2027-09-06
+manifestline --db demo.db entity create cotton_bale_lot --set cotton_contract=cotton_contract-000001 --set code=CBL-22 --set grade=strict_middling --set gin_name="Riverbend gin" --set bale_count=120 --set lot_weight_grams=261000000 --set moisture_bp=780 --set lot_cents=3580.00 --set baled_on=2027-09-02
+manifestline --db demo.db entity create cotton_fibre_test --set cotton_contract=cotton_contract-000001 --set code=CFT-47 --set instrument=hvi --set strength_bp=3150 --set sample_count=8 --set test_cents=490.00 --set tested_on=2027-09-03
+manifestline --db demo.db entity create cotton_gin_run --set cotton_contract=cotton_contract-000001 --set code=CGR-31 --set gin_stand_count=6 --set seed_cotton_grams=840000000 --set lint_turnout_bp=3850 --set ginning_cents=1960.00 --set run_on=2027-09-01
+manifestline --db demo.db entity create cotton_warehouse_receipt --set cotton_contract=cotton_contract-000001 --set code=CWR-56 --set warehouse_name="Delta cotton warehouse" --set bale_count=240 --set receipt_weight_grams=522000000 --set fire_watch=true --set storage_cents=1120.00 --set received_on=2027-09-04
+manifestline --db demo.db entity create cotton_export_licence --set cotton_contract=cotton_contract-000001 --set code=CEL-18 --set destination_country=Vietnam --set quota_grams=1044000000 --set duty_bp=250 --set licence_cents=380.00 --set issued_on=2027-09-05
+manifestline --db demo.db entity create cotton_phytosanitary_certificate --set cotton_contract=cotton_contract-000001 --set code=CPC-64 --set pest_risk=low --set bale_count=120 --set fumigant_grams=9600 --set certificate_cents=270.00 --set inspected_on=2027-09-03
+manifestline --db demo.db entity create cotton_price_fixation --set cotton_contract=cotton_contract-000001 --set code=CPF-39 --set exchange=ice --set basis_cents=14.50 --set contract_count=12 --set fixation_cents=610.00 --set fixed_on=2027-08-30
+manifestline --db demo.db entity transition cotton_contract cotton_contract-000001 allocated
+manifestline --db demo.db report run cotton-trade-pipeline
+manifestline --db demo.db report run cotton-trade-by-staple-class
+manifestline --db demo.db report run cotton-trade-lot-costs
+manifestline --db demo.db analytics cotton-trade-health
+```
+
+## 128. Glass and ceramics logistics (glass_ceramics_logistics)
+
+Worked glass-ceramics-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create glass_ceramic_consignment --set reference=GLC-530 --set product_family=ceramic_tile --set fragility=fragile --set crate_count=42 --set freight_cents=8450.00 --set ship_on=2027-08-23
+manifestline --db demo.db entity create glass_ceramic_crate_pack --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GCP-26 --set packing_kind=timber_crate --set crate_count=42 --set pack_weight_grams=38600000 --set packing_cents=2140.00 --set packed_on=2027-08-21
+manifestline --db demo.db entity create glass_ceramic_breakage_inspection --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GBI-43 --set pane_count=180 --set broken_count=3 --set breakage_bp=167 --set inspection_cents=680.00 --set inspected_on=2027-08-20
+manifestline --db demo.db entity create glass_ceramic_kiln_batch --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GKB-17 --set kiln_name="Kiln four roller hearth" --set tile_count=9600 --set batch_weight_grams=72100000 --set firing_cents=3290.00 --set fired_on=2027-08-19
+manifestline --db demo.db entity create glass_ceramic_glazing_run --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GGR-52 --set glaze_colour="Sage matte" --set piece_count=2400 --set glaze_grams=486000 --set glazing_cents=1560.00 --set glazed_on=2027-08-18
+manifestline --db demo.db entity create glass_ceramic_pane_cutting_order --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GCO-35 --set thickness_mm=8 --set pane_width_mm=1500 --set pane_count=64 --set cutting_cents=920.00 --set cut_on=2027-08-22
+manifestline --db demo.db entity create glass_ceramic_sanitaryware_test --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GST-61 --set test_kind=water_absorption --set sample_count=6 --set absorption_bp=42 --set test_cents=540.00 --set tested_on=2027-08-20
+manifestline --db demo.db entity create glass_ceramic_showroom_delivery --set glass_ceramic_consignment=glass_ceramic_consignment-000001 --set code=GSD-48 --set showroom_name="Harbour tiles showroom" --set piece_count=320 --set delivery_weight_grams=9200000 --set white_glove=true --set delivery_cents=780.00 --set delivered_on=2027-08-24
+manifestline --db demo.db entity transition glass_ceramic_consignment glass_ceramic_consignment-000001 packed
+manifestline --db demo.db report run glass-ceramics-logistics-pipeline
+manifestline --db demo.db report run glass-ceramics-logistics-by-product-family
+manifestline --db demo.db report run glass-ceramics-logistics-crate-costs
+manifestline --db demo.db analytics glass-ceramics-logistics-health
+```
+
+## 129. Cruise ship supply (cruise_ship_supply)
+
+Worked cruise-ship-supply records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cruise_supply_order --set reference=CRU-840 --set supply_category=provisions --set service_window=turnaround --set pallet_count=36 --set freight_cents=16750.00 --set deliver_on=2027-09-12
+manifestline --db demo.db entity create cruise_supply_provision_lot --set cruise_supply_order=cruise_supply_order-000001 --set code=CPL-29 --set storage_zone=chilled --set case_count=640 --set lot_weight_grams=14800000 --set lot_cents=9270.00 --set picked_on=2027-09-11
+manifestline --db demo.db entity create cruise_supply_cold_chain_check --set cruise_supply_order=cruise_supply_order-000001 --set code=CCC-44 --set sensor_count=24 --set excursion_bp=85 --set check_cents=430.00 --set checked_on=2027-09-11
+manifestline --db demo.db entity create cruise_supply_bonded_store_issue --set cruise_supply_order=cruise_supply_order-000001 --set code=CBS-57 --set store_name="Bonded store deck four" --set bottle_count=480 --set issue_weight_grams=612000 --set issue_cents=3860.00 --set issued_on=2027-09-12
+manifestline --db demo.db entity create cruise_supply_water_bunkering --set cruise_supply_order=cruise_supply_order-000001 --set code=CWB-16 --set berth_name="Berth twelve west" --set hose_count=2 --set delivered_grams=420000000 --set bunkering_cents=1180.00 --set bunkered_on=2027-09-12
+manifestline --db demo.db entity create cruise_supply_waste_offload --set cruise_supply_order=cruise_supply_order-000001 --set code=CWO-68 --set waste_kind=glass --set skip_count=7 --set waste_grams=3800000 --set offload_cents=960.00 --set offloaded_on=2027-09-12
+manifestline --db demo.db entity create cruise_supply_crew_transfer --set cruise_supply_order=cruise_supply_order-000001 --set code=CCT-33 --set transfer_kind=joining --set crew_count=28 --set baggage_grams=560000 --set escort_required=true --set transfer_cents=740.00 --set transfer_on=2027-09-12
+manifestline --db demo.db entity create cruise_supply_spare_part_delivery --set cruise_supply_order=cruise_supply_order-000001 --set code=CSP-51 --set part_name="Bow thruster seal kit" --set part_count=4 --set part_weight_grams=92000 --set delivery_cents=1290.00 --set delivered_on=2027-09-11
+manifestline --db demo.db entity transition cruise_supply_order cruise_supply_order-000001 confirmed
+manifestline --db demo.db report run cruise-ship-supply-pipeline
+manifestline --db demo.db report run cruise-ship-supply-by-supply-category
+manifestline --db demo.db report run cruise-ship-supply-lot-costs
+manifestline --db demo.db analytics cruise-ship-supply-health
+```
