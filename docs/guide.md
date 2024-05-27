@@ -2567,3 +2567,87 @@ manifestline --db demo.db report run vessel-chartering-by-charter-kind
 manifestline --db demo.db report run vessel-chartering-hire-costs
 manifestline --db demo.db analytics vessel-chartering-health
 ```
+
+## 122. Port state control (port_state_control)
+
+Worked port-state-control records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create port_state_inspection --set reference=PSC-410 --set regime=paris_mou --set vessel_kind=bulk_carrier --set inspector_count=3 --set freight_cents=12400.00 --set inspected_on=2027-08-03
+manifestline --db demo.db entity create port_state_deficiency --set port_state_inspection=port_state_inspection-000001 --set code=PSD-17 --set category=machinery --set detainable=true --set item_count=4 --set rectification_cents=960.00 --set found_on=2027-08-03
+manifestline --db demo.db entity create port_state_detention_order --set port_state_inspection=port_state_inspection-000001 --set code=PDO-12 --set ground=fire_safety --set berth_name="North Quay berth 4" --set detention_days=6 --set detention_cents=3150.00 --set issued_on=2027-08-04
+manifestline --db demo.db entity create port_state_rectification --set port_state_inspection=port_state_inspection-000001 --set code=PSR-29 --set contractor_name="Harbour Marine Repairs" --set crew_count=8 --set parts_grams=145000 --set repair_cents=4820.00 --set completed_on=2027-08-09
+manifestline --db demo.db entity create port_state_reinspection --set port_state_inspection=port_state_inspection-000001 --set code=PRI-35 --set scope=detention_followup --set check_count=27 --set fee_cents=740.00 --set reinspected_on=2027-08-10
+manifestline --db demo.db entity create port_state_appeal --set port_state_inspection=port_state_inspection-000001 --set code=PSA-08 --set appellant_name="MV Aurora owners" --set grounds=technical --set hearing_count=2 --set legal_cents=2280.00 --set filed_on=2027-08-06
+manifestline --db demo.db entity create port_state_targeting_profile --set port_state_inspection=port_state_inspection-000001 --set code=PST-44 --set risk=high --set targeting_score_bp=8200 --set prior_deficiency_count=11 --set assessment_cents=350.00 --set assessed_on=2027-08-02
+manifestline --db demo.db entity create port_state_certificate_check --set port_state_inspection=port_state_inspection-000001 --set code=PCC-21 --set certificate_kind=marpol --set page_count=14 --set certificate_valid=true --set check_cents=420.00 --set checked_on=2027-08-03
+manifestline --db demo.db entity transition port_state_inspection port_state_inspection-000001 boarded
+manifestline --db demo.db report run port-state-control-pipeline
+manifestline --db demo.db report run port-state-control-by-regime
+manifestline --db demo.db report run port-state-control-detention-costs
+manifestline --db demo.db analytics port-state-control-health
+```
+
+## 123. Oil spill response (oil_spill_response)
+
+Worked oil-spill-response records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create oil_spill_incident --set reference=OIL-720 --set oil_kind=crude --set source=vessel --set spill_grams=840000000 --set freight_cents=29500.00 --set reported_on=2027-08-05
+manifestline --db demo.db entity create oil_spill_boom_deployment --set oil_spill_incident=oil_spill_incident-000001 --set code=OSB-18 --set boom_kind=harbour --set boom_length_mm=1200000 --set section_count=24 --set deployment_cents=3860.00 --set deployed_on=2027-08-05
+manifestline --db demo.db entity create oil_spill_skimmer_run --set oil_spill_incident=oil_spill_incident-000001 --set code=OSS-27 --set skimmer_kind=weir --set recovered_grams=126000000 --set recovery_bp=1500 --set run_cents=5140.00 --set run_on=2027-08-06
+manifestline --db demo.db entity create oil_spill_dispersant_application --set oil_spill_incident=oil_spill_incident-000001 --set code=OSD-09 --set product_name="SeaClean dispersant" --set dispersant_grams=4500000 --set coverage_bp=6200 --set sortie_count=3 --set application_cents=2670.00 --set applied_on=2027-08-07
+manifestline --db demo.db entity create oil_spill_shoreline_survey --set oil_spill_incident=oil_spill_incident-000001 --set code=OSH-33 --set shoreline_kind=marsh --set oiled_length_mm=3400000 --set sample_count=48 --set survey_cents=1180.00 --set surveyed_on=2027-08-08
+manifestline --db demo.db entity create oil_spill_wildlife_rescue --set oil_spill_incident=oil_spill_incident-000001 --set code=OSW-51 --set species_group=seabird --set animal_count=132 --set released_count=97 --set rescue_cents=2030.00 --set rescued_on=2027-08-09
+manifestline --db demo.db entity create oil_spill_waste_disposal --set oil_spill_incident=oil_spill_incident-000001 --set code=OWD-64 --set waste_kind=oiled_sand --set waste_grams=96000000 --set load_count=18 --set disposal_cents=3420.00 --set disposed_on=2027-08-12
+manifestline --db demo.db entity create oil_spill_claim --set oil_spill_incident=oil_spill_incident-000001 --set code=OSC-77 --set claimant_name="North Bay fishers cooperative" --set claim_kind=fisheries --set evidence_count=26 --set claimed_cents=18400.00 --set filed_on=2027-08-15
+manifestline --db demo.db entity transition oil_spill_incident oil_spill_incident-000001 contained
+manifestline --db demo.db report run oil-spill-response-pipeline
+manifestline --db demo.db report run oil-spill-response-by-oil-kind
+manifestline --db demo.db report run oil-spill-response-recovery-costs
+manifestline --db demo.db analytics oil-spill-response-health
+```
+
+## 124. Shore power operations (shore_power_operations)
+
+Worked shore-power-operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create shore_power_connection --set reference=SHO-260 --set supply_kind=ac_60hz --set vessel_kind=cruise --set cable_count=4 --set freight_cents=16800.00 --set connect_on=2027-08-07
+manifestline --db demo.db entity create shore_power_meter_reading --set shore_power_connection=shore_power_connection-000001 --set code=SPM-41 --set meter_name="Berth 7 main meter" --set energy_units_count=48200 --set load_factor_bp=7350 --set reading_cents=2910.00 --set read_on=2027-08-08
+manifestline --db demo.db entity create shore_power_cable_inspection --set shore_power_connection=shore_power_connection-000001 --set code=SCI-15 --set cable_kind=flexible --set insulation_mm=48 --set defect_count=2 --set inspection_cents=680.00 --set inspected_on=2027-08-06
+manifestline --db demo.db entity create shore_power_substation_maintenance --set shore_power_connection=shore_power_connection-000001 --set code=SSM-22 --set asset_name="Quay substation 2" --set transformer_count=3 --set load_bp=6100 --set maintenance_cents=1540.00 --set maintained_on=2027-08-11
+manifestline --db demo.db entity create shore_power_tariff_contract --set shore_power_connection=shore_power_connection-000001 --set code=SPT-30 --set tariff_kind=peak --set discount_bp=850 --set berth_count=6 --set contract_cents=7200.00 --set signed_on=2027-08-01
+manifestline --db demo.db entity create shore_power_fault_report --set shore_power_connection=shore_power_connection-000001 --set code=SPF-58 --set fault_kind=connector_damage --set fault_count=3 --set repair_cents=970.00 --set reported_on=2027-08-08
+manifestline --db demo.db entity create shore_power_emissions_saving --set shore_power_connection=shore_power_connection-000001 --set code=SPE-66 --set pollutant=co2 --set avoided_grams=128000000 --set saving_bp=9200 --set verification_cents=450.00 --set calculated_on=2027-08-09
+manifestline --db demo.db entity create shore_power_berth_upgrade --set shore_power_connection=shore_power_connection-000001 --set code=SPU-74 --set upgrade_kind=capacity_increase --set contractor_name="VoltHarbour Contractors" --set capacity_units_count=12 --set upgrade_cents=24500.00 --set completed_on=2027-09-20
+manifestline --db demo.db entity transition shore_power_connection shore_power_connection-000001 cable_connected
+manifestline --db demo.db report run shore-power-operations-pipeline
+manifestline --db demo.db report run shore-power-operations-by-supply-kind
+manifestline --db demo.db report run shore-power-operations-metering-costs
+manifestline --db demo.db analytics shore-power-operations-health
+```
+
+## 125. LNG terminal operations (lng_terminal_operations)
+
+Worked lng-terminal-operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lng_cargo --set reference=LNG-880 --set trade_kind=term --set operation=import --set parcel_grams=62000000000 --set freight_cents=48500.00 --set arrival_on=2027-08-09
+manifestline --db demo.db entity create lng_storage_tank --set lng_cargo=lng_cargo-000001 --set code=LST-11 --set tank_kind=full_containment --set capacity_grams=80000000000 --set heel_bp=420 --set storage_cents=6120.00 --set gauged_on=2027-08-10
+manifestline --db demo.db entity create lng_regasification_run --set lng_cargo=lng_cargo-000001 --set code=LRG-19 --set vaporiser_kind=open_rack --set sendout_grams=54000000000 --set vaporiser_count=6 --set regasification_cents=4380.00 --set run_on=2027-08-14
+manifestline --db demo.db entity create lng_loading_arm_inspection --set lng_cargo=lng_cargo-000001 --set code=LAI-24 --set arm_kind=liquid --set seal_count=8 --set defect_count=1 --set inspection_cents=830.00 --set inspected_on=2027-08-08
+manifestline --db demo.db entity create lng_boiloff_gas_record --set lng_cargo=lng_cargo-000001 --set code=LBG-37 --set disposition=reliquefied --set boiloff_grams=310000000 --set recovery_bp=9650 --set handling_cents=1260.00 --set recorded_on=2027-08-12
+manifestline --db demo.db entity create lng_truck_loading --set lng_cargo=lng_cargo-000001 --set code=LTL-45 --set haulier_name="ColdRoute Tankers" --set loaded_grams=19000000 --set truck_count=1 --set loading_cents=540.00 --set loaded_on=2027-08-13
+manifestline --db demo.db entity create lng_gas_quality_test --set lng_cargo=lng_cargo-000001 --set code=LGQ-52 --set sample_kind=cargo --set methane_bp=9240 --set sample_count=5 --set test_cents=610.00 --set tested_on=2027-08-10
+manifestline --db demo.db entity create lng_berth_compatibility --set lng_cargo=lng_cargo-000001 --set code=LBC-68 --set vessel_name="MV Aurora Gas" --set manifold_mm=406 --set mooring_count=14 --set assessment_cents=920.00 --set assessed_on=2027-08-04
+manifestline --db demo.db entity transition lng_cargo lng_cargo-000001 berthed
+manifestline --db demo.db report run lng-terminal-operations-pipeline
+manifestline --db demo.db report run lng-terminal-operations-by-trade-kind
+manifestline --db demo.db report run lng-terminal-operations-sendout-costs
+manifestline --db demo.db analytics lng-terminal-operations-health
+```
