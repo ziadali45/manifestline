@@ -26,7 +26,7 @@ not inventory or warehousing software, and not a marina system.
   consolidation closing, milestone advance, credit position, reefer
   excursion position, audit recovery position, onboarding readiness
   and credit exposure position.
-- 497 reports (per-area books plus named freight reports), 98
+- 497 reports (per-area books plus named freight reports), 122
   reconciliation checks, a dated diary, 138 freight calculators,
   import/export with
   jsonschema contracts and per-row quarantine, scoped portal exports,
