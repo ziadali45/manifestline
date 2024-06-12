@@ -14,53 +14,69 @@ from manifestline import catalog
 from manifestline import reports_agri_bulk as _agri_bulk
 from manifestline import reports_air_cargo as _air_cargo
 from manifestline import reports_aircraft_engines as _aircraft_engines
+from manifestline import reports_aluminium_logistics as _aluminium_logistics
 from manifestline import reports_animal_health as _animal_health
 from manifestline import reports_automotive_logistics as _automotive_logistics
 from manifestline import reports_ballast_water as _ballast_water
 from manifestline import reports_battery_logistics as _battery_logistics
+from manifestline import reports_beverage_logistics as _beverage_logistics
 from manifestline import reports_bonded_operations as _bonded_operations
 from manifestline import reports_breakbulk as _breakbulk
 from manifestline import reports_bunkering as _bunkering
+from manifestline import reports_canal_transit_operations as _canal_transit_operations
 from manifestline import reports_carbon_capture as _carbon_capture
 from manifestline import reports_cement_aggregates as _cement_aggregates
+from manifestline import reports_chassis_pooling as _chassis_pooling
 from manifestline import reports_chemical_logistics as _chemical_logistics
 from manifestline import reports_coffee_cocoa as _coffee_cocoa
 from manifestline import reports_construction_logistics as _construction_logistics
 from manifestline import reports_container_leasing as _container_leasing
+from manifestline import reports_cosmetics_logistics as _cosmetics_logistics
+from manifestline import reports_cotton_trade as _cotton_trade
 from manifestline import reports_crane_hire as _crane_hire
 from manifestline import reports_credit_control as _credit_control
 from manifestline import reports_crew_change as _crew_change
 from manifestline import reports_cross_border_parcels as _cross_border_parcels
 from manifestline import reports_cross_trade as _cross_trade
+from manifestline import reports_cruise_ship_supply as _cruise_ship_supply
 from manifestline import reports_customer_onboarding as _customer_onboarding
 from manifestline import reports_customs_transit as _customs_transit
 from manifestline import reports_dangerous_goods as _dangerous_goods
 from manifestline import reports_defence_freight as _defence_freight
 from manifestline import reports_demurrage as _demurrage
 from manifestline import reports_dry_bulk as _dry_bulk
+from manifestline import reports_dry_dock_operations as _dry_dock_operations
 from manifestline import reports_electronic_bl as _electronic_bl
 from manifestline import reports_electronics_logistics as _electronics_logistics
 from manifestline import reports_empty_repositioning as _empty_repositioning
 from manifestline import reports_energy_projects as _energy_projects
+from manifestline import reports_equine_transport as _equine_transport
 from manifestline import reports_equipment_control as _equipment_control
 from manifestline import reports_exceptions as _exceptions
 from manifestline import reports_exhibition_freight as _exhibition_freight
 from manifestline import reports_export_controls as _export_controls
 from manifestline import reports_feeder_services as _feeder_services
+from manifestline import reports_fertilizer_logistics as _fertilizer_logistics
 from manifestline import reports_film_production as _film_production
 from manifestline import reports_fine_art as _fine_art
+from manifestline import reports_floriculture_logistics as _floriculture_logistics
+from manifestline import reports_footwear_logistics as _footwear_logistics
 from manifestline import reports_free_trade_zone as _free_trade_zone
 from manifestline import reports_freight_audit as _freight_audit
 from manifestline import reports_fresh_produce as _fresh_produce
 from manifestline import reports_fumigation as _fumigation
 from manifestline import reports_gas_cargo as _gas_cargo
+from manifestline import reports_glass_ceramics_logistics as _glass_ceramics_logistics
 from manifestline import reports_hospital_equipment as _hospital_equipment
 from manifestline import reports_household_goods as _household_goods
 from manifestline import reports_humanitarian_relief as _humanitarian_relief
 from manifestline import reports_hydrogen_logistics as _hydrogen_logistics
+from manifestline import reports_inland_container_depot as _inland_container_depot
 from manifestline import reports_inland_waterway as _inland_waterway
 from manifestline import reports_intermodal as _intermodal
 from manifestline import reports_laboratory_samples as _laboratory_samples
+from manifestline import reports_livestock_shipping as _livestock_shipping
+from manifestline import reports_lng_terminal_operations as _lng_terminal_operations
 from manifestline import reports_luxury_goods as _luxury_goods
 from manifestline import reports_machinery_equipment as _machinery_equipment
 from manifestline import reports_marine_salvage as _marine_salvage
@@ -69,6 +85,7 @@ from manifestline import reports_modular_housing as _modular_housing
 from manifestline import reports_motorsport_logistics as _motorsport_logistics
 from manifestline import reports_offshore_supply as _offshore_supply
 from manifestline import reports_offshore_wind_logistics as _offshore_wind_logistics
+from manifestline import reports_oil_spill_response as _oil_spill_response
 from manifestline import reports_operations as _operations
 from manifestline import reports_orchestra_touring as _orchestra_touring
 from manifestline import reports_origin_certification as _origin_certification
@@ -79,19 +96,27 @@ from manifestline import reports_paper_pulp as _paper_pulp
 from manifestline import reports_pharma_gdp as _pharma_gdp
 from manifestline import reports_pilotage as _pilotage
 from manifestline import reports_plant_health as _plant_health
+from manifestline import reports_plastic_resin_logistics as _plastic_resin_logistics
+from manifestline import reports_polar_shipping as _polar_shipping
 from manifestline import reports_port_operations as _port_operations
+from manifestline import reports_port_state_control as _port_state_control
 from manifestline import reports_quality as _quality
 from manifestline import reports_rail_freight as _rail_freight
+from manifestline import reports_rail_wagon_leasing as _rail_wagon_leasing
 from manifestline import reports_recycling_metals as _recycling_metals
 from manifestline import reports_reefer as _reefer
 from manifestline import reports_retail_seasonal as _retail_seasonal
 from manifestline import reports_ro_ro_ferry as _ro_ro_ferry
 from manifestline import reports_road_freight as _road_freight
 from manifestline import reports_satellite_freight as _satellite_freight
+from manifestline import reports_seafood_cold_chain as _seafood_cold_chain
 from manifestline import reports_ship_agency as _ship_agency
+from manifestline import reports_shore_power_operations as _shore_power_operations
 from manifestline import reports_short_sea as _short_sea
 from manifestline import reports_sports_event as _sports_event
 from manifestline import reports_steel_products as _steel_products
+from manifestline import reports_subsea_cable_logistics as _subsea_cable_logistics
+from manifestline import reports_sugar_bulk_trade as _sugar_bulk_trade
 from manifestline import reports_survey_inspection as _survey_inspection
 from manifestline import reports_tank_containers as _tank_containers
 from manifestline import reports_tariff_classification as _tariff_classification
@@ -100,7 +125,9 @@ from manifestline import reports_timber_forest as _timber_forest
 from manifestline import reports_towage as _towage
 from manifestline import reports_trade as _trade
 from manifestline import reports_treasury_fx as _treasury_fx
+from manifestline import reports_tyre_logistics as _tyre_logistics
 from manifestline import reports_valuables as _valuables
+from manifestline import reports_vessel_chartering as _vessel_chartering
 from manifestline import reports_waste_shipments as _waste_shipments
 from manifestline import reports_wine_spirits as _wine_spirits
 from manifestline import reports_yacht_transport as _yacht_transport
@@ -344,5 +371,32 @@ for _module in (
     _film_production,
     _cement_aggregates,
     _offshore_wind_logistics,
+    _subsea_cable_logistics,
+    _canal_transit_operations,
+    _polar_shipping,
+    _livestock_shipping,
+    _fertilizer_logistics,
+    _sugar_bulk_trade,
+    _plastic_resin_logistics,
+    _tyre_logistics,
+    _equine_transport,
+    _floriculture_logistics,
+    _seafood_cold_chain,
+    _beverage_logistics,
+    _cosmetics_logistics,
+    _footwear_logistics,
+    _rail_wagon_leasing,
+    _chassis_pooling,
+    _inland_container_depot,
+    _dry_dock_operations,
+    _vessel_chartering,
+    _port_state_control,
+    _oil_spill_response,
+    _shore_power_operations,
+    _lng_terminal_operations,
+    _aluminium_logistics,
+    _cotton_trade,
+    _glass_ceramics_logistics,
+    _cruise_ship_supply,
 ):
     REGISTRY.update(_module.REGISTRY)
