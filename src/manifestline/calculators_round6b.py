@@ -6,24 +6,15 @@ quantities round up, allowances round through ``apply_bp``.
 
 from __future__ import annotations
 
-from manifestline.calc_common import Calculator
+from manifestline.calc_common import Calculator, ceil_div, share_bp
 from manifestline.calc_common import calc as _calc
 from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
-from manifestline.validation import FULL_BP, apply_bp
+from manifestline.validation import apply_bp
 from manifestline.validation import positive as _positive
 
 #: Chassis overstay bills at the first rate for this many days, then higher.
 OVERSTAY_TIER_DAYS = 7
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    return -(-numerator // denominator)
-
-
-def _share_bp(name: str, bp: int) -> None:
-    if bp < 0 or bp > FULL_BP:
-        raise refuse("bad_value", f"{name} cannot exceed 100%")
 
 
 def beverage_case_deposit_cents(
@@ -53,7 +44,7 @@ def cosmetics_dg_cents(
         dg_cents=dg_cents,
         value_cents=value_cents,
     )
-    _share_bp("insurance share", insurance_bp)
+    share_bp("insurance share", insurance_bp)
     if aerosol_cartons > cartons:
         raise refuse("bad_value", "aerosol cartons cannot exceed total cartons")
     base = cartons * carton_cents + aerosol_cartons * dg_cents
@@ -66,7 +57,7 @@ def footwear_carton_cents(
     """Footwear pairs and cartons, peak uplift on the pair freight only."""
     _positive("pairs", pairs)
     _non_negative(pair_cents=pair_cents, cartons=cartons, carton_cents=carton_cents)
-    _share_bp("peak uplift", peak_bp)
+    share_bp("peak uplift", peak_bp)
     pair_freight = pairs * pair_cents
     return pair_freight + cartons * carton_cents + apply_bp(pair_freight, peak_bp)
 
@@ -78,7 +69,7 @@ def rail_wagon_mileage_cents(
     _positive("wagons", wagons)
     _positive("kilometres", kilometres)
     _non_negative(empty_km=empty_km, km_cents=km_cents)
-    _share_bp("empty-running share", empty_bp)
+    share_bp("empty-running share", empty_bp)
     if empty_km > kilometres:
         raise refuse("bad_value", "empty kilometres cannot exceed total kilometres")
     loaded = (kilometres - empty_km) * km_cents
@@ -105,7 +96,7 @@ def inland_depot_cents(
     _positive("containers", containers)
     _positive("days", days)
     _non_negative(day_cents=day_cents, lifts=lifts, lift_cents=lift_cents)
-    _share_bp("customs share", customs_bp)
+    share_bp("customs share", customs_bp)
     storage = containers * days * day_cents
     return storage + lifts * lift_cents + apply_bp(storage, customs_bp)
 
@@ -117,7 +108,7 @@ def dry_dock_blocking_cents(
     _positive("length_mm", length_mm)
     _positive("days", days)
     _non_negative(metre_day_cents=metre_day_cents, blocks=blocks, block_cents=block_cents)
-    dock = _ceil_div(length_mm, 1000) * days * metre_day_cents
+    dock = ceil_div(length_mm, 1000) * days * metre_day_cents
     return dock + blocks * block_cents
 
 
@@ -129,7 +120,7 @@ def vessel_charter_cents(
     _non_negative(
         day_cents=day_cents, offhire_hours=offhire_hours, hour_credit_cents=hour_credit_cents
     )
-    _share_bp("commission share", commission_bp)
+    share_bp("commission share", commission_bp)
     gross = days * day_cents
     payable = gross + apply_bp(gross, commission_bp)
     credit = offhire_hours * hour_credit_cents
@@ -152,7 +143,7 @@ def port_state_inspection_cents(
         detention_days=detention_days,
         day_cents=day_cents,
     )
-    _share_bp("repeat uplift", repeat_bp)
+    share_bp("repeat uplift", repeat_bp)
     if detention_days > 0 and deficiencies == 0:
         raise refuse("bad_value", "detention requires at least one deficiency")
     fines = deficiencies * deficiency_cents
@@ -166,8 +157,8 @@ def oil_spill_response_cents(
     _positive("boom_mm", boom_mm)
     _positive("skimmer_days", skimmer_days)
     _non_negative(metre_cents=metre_cents, day_cents=day_cents)
-    _share_bp("recovered share", recovered_bp)
-    boom = _ceil_div(boom_mm, 1000) * metre_cents
+    share_bp("recovered share", recovered_bp)
+    boom = ceil_div(boom_mm, 1000) * metre_cents
     skimmers = skimmer_days * day_cents
     return boom + skimmers - apply_bp(skimmers, recovered_bp)
 
@@ -178,7 +169,7 @@ def shore_power_cents(
     """Shore power energy with a peak share, plus connection hours."""
     _positive("kilowatt_hours", kilowatt_hours)
     _non_negative(kwh_cents=kwh_cents, connect_hours=connect_hours, hour_cents=hour_cents)
-    _share_bp("peak share", peak_bp)
+    share_bp("peak share", peak_bp)
     energy = kilowatt_hours * kwh_cents
     return energy + apply_bp(energy, peak_bp) + connect_hours * hour_cents
 
@@ -189,8 +180,8 @@ def lng_terminal_cents(
     """LNG by started tonne net of boil-off, plus regasification send-out."""
     _positive("grams", grams)
     _non_negative(tonne_cents=tonne_cents, sendout_days=sendout_days, day_cents=day_cents)
-    _share_bp("boil-off share", boiloff_bp)
-    gross = _ceil_div(grams, 1_000_000) * tonne_cents
+    share_bp("boil-off share", boiloff_bp)
+    gross = ceil_div(grams, 1_000_000) * tonne_cents
     return gross - apply_bp(gross, boiloff_bp) + sendout_days * day_cents
 
 

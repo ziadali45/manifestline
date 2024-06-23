@@ -6,21 +6,12 @@ quantities round up, allowances round through ``apply_bp``.
 
 from __future__ import annotations
 
-from manifestline.calc_common import Calculator
+from manifestline.calc_common import Calculator, ceil_div, share_bp
 from manifestline.calc_common import calc as _calc
 from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
-from manifestline.validation import FULL_BP, apply_bp
+from manifestline.validation import apply_bp
 from manifestline.validation import positive as _positive
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    return -(-numerator // denominator)
-
-
-def _share_bp(name: str, bp: int) -> None:
-    if bp < 0 or bp > FULL_BP:
-        raise refuse("bad_value", f"{name} cannot exceed 100%")
 
 
 def offshore_wind_install_cents(
@@ -30,7 +21,7 @@ def offshore_wind_install_cents(
     _positive("turbines", turbines)
     _positive("vessel_days", vessel_days)
     _non_negative(lift_cents=lift_cents, day_cents=day_cents)
-    _share_bp("weather standby share", weather_bp)
+    share_bp("weather standby share", weather_bp)
     vessel = vessel_days * day_cents
     return turbines * lift_cents + vessel - apply_bp(vessel, weather_bp)
 
@@ -41,8 +32,8 @@ def subsea_cable_lay_cents(
     """Cable lay by started kilometre, burial share, and joint splices."""
     _positive("length_mm", length_mm)
     _non_negative(km_cents=km_cents, splices=splices, splice_cents=splice_cents)
-    _share_bp("burial share", burial_bp)
-    lay = _ceil_div(length_mm, 1_000_000) * km_cents
+    share_bp("burial share", burial_bp)
+    lay = ceil_div(length_mm, 1_000_000) * km_cents
     return lay + apply_bp(lay, burial_bp) + splices * splice_cents
 
 
@@ -53,7 +44,7 @@ def canal_transit_toll_cents(
     _positive("tonnage_t", tonnage_t)
     _positive("beam_mm", beam_mm)
     _non_negative(tonne_cents=tonne_cents, free_beam_mm=free_beam_mm, excess_cents=excess_cents)
-    excess_units = _ceil_div(max(beam_mm - free_beam_mm, 0), 100)
+    excess_units = ceil_div(max(beam_mm - free_beam_mm, 0), 100)
     return tonnage_t * tonne_cents + excess_units * excess_cents
 
 
@@ -63,7 +54,7 @@ def polar_ice_escort_cents(
     """Polar passage by kilometre with an ice-class share and icebreaker."""
     _positive("kilometres", kilometres)
     _non_negative(km_cents=km_cents, escort_days=escort_days, day_cents=day_cents)
-    _share_bp("ice share", ice_bp)
+    share_bp("ice share", ice_bp)
     passage = kilometres * km_cents
     return passage + apply_bp(passage, ice_bp) + escort_days * day_cents
 
@@ -76,7 +67,7 @@ def livestock_voyage_cents(
     _non_negative(
         pen_cents=pen_cents, fodder_grams=fodder_grams, tonne_cents=tonne_cents, vet_cents=vet_cents
     )
-    fodder = _ceil_div(fodder_grams, 1_000_000) * tonne_cents
+    fodder = ceil_div(fodder_grams, 1_000_000) * tonne_cents
     return head * pen_cents + fodder + vet_cents
 
 
@@ -85,8 +76,8 @@ def fertilizer_bagging_cents(grams: int, bag_grams: int, bag_cents: int, caking_
     _positive("grams", grams)
     _positive("bag_grams", bag_grams)
     _non_negative(bag_cents=bag_cents)
-    _share_bp("caking share", caking_bp)
-    gross = _ceil_div(grams, bag_grams) * bag_cents
+    share_bp("caking share", caking_bp)
+    gross = ceil_div(grams, bag_grams) * bag_cents
     return gross - apply_bp(gross, caking_bp)
 
 
@@ -94,7 +85,7 @@ def sugar_bulk_storage_cents(grams: int, tonne_cents: int, weeks: int, week_cent
     """Raw sugar by started tonne plus weekly storage on the same tonnage."""
     _positive("grams", grams)
     _non_negative(tonne_cents=tonne_cents, weeks=weeks, week_cents=week_cents)
-    tonnes = _ceil_div(grams, 1_000_000)
+    tonnes = ceil_div(grams, 1_000_000)
     return tonnes * tonne_cents + tonnes * weeks * week_cents
 
 
@@ -104,8 +95,8 @@ def plastic_resin_silo_cents(
     """Resin by started kilogram net of contamination, plus silo days."""
     _positive("grams", grams)
     _non_negative(kg_cents=kg_cents, silo_days=silo_days, day_cents=day_cents)
-    _share_bp("contamination share", contamination_bp)
-    gross = _ceil_div(grams, 1000) * kg_cents
+    share_bp("contamination share", contamination_bp)
+    gross = ceil_div(grams, 1000) * kg_cents
     return gross - apply_bp(gross, contamination_bp) + silo_days * day_cents
 
 
@@ -115,7 +106,7 @@ def tyre_stack_cents(
     """Tyres and oversize units carrying the end-of-life disposal levy."""
     _positive("tyres", tyres)
     _non_negative(tyre_cents=tyre_cents, oversize=oversize, oversize_cents=oversize_cents)
-    _share_bp("disposal levy", disposal_bp)
+    share_bp("disposal levy", disposal_bp)
     if oversize > tyres:
         raise refuse("bad_value", "oversize tyres cannot exceed total tyres")
     base = tyres * tyre_cents + oversize * oversize_cents
@@ -134,7 +125,7 @@ def equine_air_stall_cents(
     _positive("horses", horses)
     _positive("days", days)
     _non_negative(stall_cents=stall_cents, grooms=grooms, groom_day_cents=groom_day_cents)
-    _share_bp("quarantine share", quarantine_bp)
+    share_bp("quarantine share", quarantine_bp)
     stalls = horses * stall_cents
     return stalls + grooms * days * groom_day_cents + apply_bp(stalls, quarantine_bp)
 
@@ -145,7 +136,7 @@ def floriculture_cold_chain_cents(
     """Cut stems net of shrink, plus pre-cooling by the hour."""
     _positive("stems", stems)
     _non_negative(stem_cents=stem_cents, precool_hours=precool_hours, hour_cents=hour_cents)
-    _share_bp("shrink share", shrink_bp)
+    share_bp("shrink share", shrink_bp)
     gross = stems * stem_cents
     return gross - apply_bp(gross, shrink_bp) + precool_hours * hour_cents
 
@@ -156,7 +147,7 @@ def seafood_reefer_cents(
     """Seafood cartons, frozen share uplift, and flake-ice replenishment."""
     _positive("cartons", cartons)
     _non_negative(carton_cents=carton_cents, frozen_cartons=frozen_cartons, ice_cents=ice_cents)
-    _share_bp("frozen uplift", frozen_bp)
+    share_bp("frozen uplift", frozen_bp)
     if frozen_cartons > cartons:
         raise refuse("bad_value", "frozen cartons cannot exceed total cartons")
     frozen = frozen_cartons * carton_cents
