@@ -1,11 +1,4 @@
-"""End-to-end CLI scenarios, round 6b: drinks, wagons, depot, charter, spill, LNG.
-
-Each scenario seeds the guide's parent plus two children through
-``cli_create_args``/``main --json`` (via the marine helpers), transitions
-them to the states the chosen report and the area health command count,
-then asserts the exact report and health JSON. Money is seeded in
-``--set`` as dollars.decimals and asserted back in integer cents.
-"""
+"""End-to-end CLI scenarios, round 6b: drinks, wagons, depot, charter, spill, LNG."""
 
 from pathlib import Path
 
