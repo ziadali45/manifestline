@@ -1,6 +1,6 @@
 """Outcome tests for the aluminium_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_aluminium_logistics import (
     aluminium_logistics_bundle_costs,
@@ -118,24 +118,26 @@ def test_aluminium_mill_certificate_behaviour(behaviour) -> None:
 
 
 def test_aluminium_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "aluminium_consignment",
-        reference="ALU-720-R1",
-        product_form="coil",
-        alloy_series="series_5000",
-        freight_cents=2140000,
+        {
+            "reference": "ALU-720-R1",
+            "product_form": "coil",
+            "alloy_series": "series_5000",
+            "freight_cents": 2140000,
+        },
+        {
+            "reference": "ALU-720-R2",
+            "product_form": "ingot",
+            "alloy_series": "series_5000",
+            "freight_cents": 960000,
+        },
     )
-    cancelled = seed(
-        "aluminium_consignment",
-        reference="ALU-720-R2",
-        product_form="ingot",
-        alloy_series="series_5000",
-        freight_cents=960000,
-    )
-    engine.transition(ACTOR, "aluminium_consignment", cancelled["id"], "cancelled")
     child = seed(
         "aluminium_ingot_bundle",
-        aluminium_consignment=parent["id"],
+        aluminium_consignment=pid,
         code="AIB-41-R1",
         temper="aged",
         ingot_count=36,
@@ -146,7 +148,7 @@ def test_aluminium_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "aluminium_ingot_bundle", child["id"], "shipped")
     seed(
         "aluminium_coil_inspection",
-        aluminium_consignment=parent["id"],
+        aluminium_consignment=pid,
         code="ACI-27-R1",
         inspection_cents=94000,
     )

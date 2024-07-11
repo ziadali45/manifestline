@@ -1,6 +1,6 @@
 """Outcome tests for the chassis_pooling catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_chassis_pooling import (
     chassis_pooling_by_pool_model,
@@ -113,24 +113,26 @@ def test_chassis_pool_utilisation_snapshot_behaviour(behaviour) -> None:
 
 
 def test_chassis_pooling_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "chassis_pool_agreement",
-        reference="CHP-410-R1",
-        pool_model="cooperative",
-        region="central",
-        freight_cents=1240000,
+        {
+            "reference": "CHP-410-R1",
+            "pool_model": "cooperative",
+            "region": "central",
+            "freight_cents": 1240000,
+        },
+        {
+            "reference": "CHP-410-R2",
+            "pool_model": "private",
+            "region": "central",
+            "freight_cents": 610000,
+        },
     )
-    cancelled = seed(
-        "chassis_pool_agreement",
-        reference="CHP-410-R2",
-        pool_model="private",
-        region="central",
-        freight_cents=610000,
-    )
-    engine.transition(ACTOR, "chassis_pool_agreement", cancelled["id"], "cancelled")
     child = seed(
         "chassis_pool_unit",
-        chassis_pool_agreement=parent["id"],
+        chassis_pool_agreement=pid,
         code="CPU-71-R1",
         size_kind="forty",
         axle_count=2,
@@ -140,7 +142,7 @@ def test_chassis_pooling_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "chassis_pool_unit", child["id"], "available")
     seed(
         "chassis_pool_inspection",
-        chassis_pool_agreement=parent["id"],
+        chassis_pool_agreement=pid,
         code="CPI-19-R1",
         inspection_cents=18500,
     )
