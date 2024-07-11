@@ -1,6 +1,6 @@
 """Outcome tests for the cotton_trade catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cotton_trade import (
     cotton_trade_by_staple_class,
@@ -117,24 +117,26 @@ def test_cotton_price_fixation_behaviour(behaviour) -> None:
 
 
 def test_cotton_trade_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "cotton_contract",
-        reference="COT-415-R1",
-        staple_class="long",
-        origin_region="west_africa",
-        freight_cents=1325000,
+        {
+            "reference": "COT-415-R1",
+            "staple_class": "long",
+            "origin_region": "west_africa",
+            "freight_cents": 1325000,
+        },
+        {
+            "reference": "COT-415-R2",
+            "staple_class": "medium",
+            "origin_region": "west_africa",
+            "freight_cents": 684000,
+        },
     )
-    cancelled = seed(
-        "cotton_contract",
-        reference="COT-415-R2",
-        staple_class="medium",
-        origin_region="west_africa",
-        freight_cents=684000,
-    )
-    engine.transition(ACTOR, "cotton_contract", cancelled["id"], "cancelled")
     child = seed(
         "cotton_bale_lot",
-        cotton_contract=parent["id"],
+        cotton_contract=pid,
         code="CBL-22-R1",
         grade="strict_middling",
         gin_name="Riverbend gin",
@@ -146,7 +148,7 @@ def test_cotton_trade_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "cotton_bale_lot", child["id"], "shipped")
     seed(
         "cotton_fibre_test",
-        cotton_contract=parent["id"],
+        cotton_contract=pid,
         code="CFT-47-R1",
         instrument="hvi",
         test_cents=49000,

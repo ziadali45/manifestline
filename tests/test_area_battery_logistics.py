@@ -1,6 +1,6 @@
 """Outcome tests for the battery_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_battery_logistics import (
     battery_logistics_by_chemistry,
@@ -114,24 +114,26 @@ def test_traction_battery_return_shipment_behaviour(behaviour) -> None:
 
 
 def test_battery_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "traction_battery_consignment",
-        reference="BAT-530-R1",
-        chemistry="lfp",
-        form_factor="pack",
-        freight_cents=1240000,
+        {
+            "reference": "BAT-530-R1",
+            "chemistry": "lfp",
+            "form_factor": "pack",
+            "freight_cents": 1240000,
+        },
+        {
+            "reference": "BAT-530-R2",
+            "chemistry": "nmc",
+            "form_factor": "pack",
+            "freight_cents": 486000,
+        },
     )
-    cancelled = seed(
-        "traction_battery_consignment",
-        reference="BAT-530-R2",
-        chemistry="nmc",
-        form_factor="pack",
-        freight_cents=486000,
-    )
-    engine.transition(ACTOR, "traction_battery_consignment", cancelled["id"], "cancelled")
     child = seed(
         "traction_battery_second_life",
-        traction_battery_consignment=parent["id"],
+        traction_battery_consignment=pid,
         code="BSL-66-R1",
         grade="b",
         module_count=36,
@@ -141,7 +143,7 @@ def test_battery_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "traction_battery_second_life", child["id"], "graded")
     seed(
         "traction_battery_thermal_case",
-        traction_battery_consignment=parent["id"],
+        traction_battery_consignment=pid,
         code="BTC-29-R1",
         case_kind="steel",
         case_cents=315000,
