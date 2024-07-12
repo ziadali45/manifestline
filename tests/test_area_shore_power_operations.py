@@ -1,6 +1,6 @@
 """Outcome tests for the shore_power_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_shore_power_operations import (
     shore_power_operations_by_supply_kind,
@@ -113,24 +113,26 @@ def test_shore_power_berth_upgrade_behaviour(behaviour) -> None:
 
 
 def test_shore_power_operations_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "shore_power_connection",
-        reference="SHO-260-R1",
-        supply_kind="ac_60hz",
-        vessel_kind="cruise",
-        freight_cents=1680000,
+        {
+            "reference": "SHO-260-R1",
+            "supply_kind": "ac_60hz",
+            "vessel_kind": "cruise",
+            "freight_cents": 1680000,
+        },
+        {
+            "reference": "SHO-260-R2",
+            "supply_kind": "ac_50hz",
+            "vessel_kind": "cruise",
+            "freight_cents": 940000,
+        },
     )
-    cancelled = seed(
-        "shore_power_connection",
-        reference="SHO-260-R2",
-        supply_kind="ac_50hz",
-        vessel_kind="cruise",
-        freight_cents=940000,
-    )
-    engine.transition(ACTOR, "shore_power_connection", cancelled["id"], "cancelled")
     child = seed(
         "shore_power_meter_reading",
-        shore_power_connection=parent["id"],
+        shore_power_connection=pid,
         code="SPM-41-R1",
         meter_name="Berth 7 main meter",
         energy_units_count=48200,
@@ -141,7 +143,7 @@ def test_shore_power_operations_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "shore_power_meter_reading", child["id"], "invoiced")
     seed(
         "shore_power_fault_report",
-        shore_power_connection=parent["id"],
+        shore_power_connection=pid,
         code="SPF-58-R1",
         fault_kind="connector_damage",
         repair_cents=97000,

@@ -1,6 +1,6 @@
 """Outcome tests for the fertilizer_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_fertilizer_logistics import (
     fertilizer_logistics_bagging_costs,
@@ -114,24 +114,26 @@ def test_fertilizer_spreader_delivery_behaviour(behaviour) -> None:
 
 
 def test_fertilizer_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "fertilizer_consignment",
-        reference="FZ-815-R1",
-        product_kind="urea",
-        form="granular",
-        freight_cents=3120000,
+        {
+            "reference": "FZ-815-R1",
+            "product_kind": "urea",
+            "form": "granular",
+            "freight_cents": 3120000,
+        },
+        {
+            "reference": "FZ-815-R2",
+            "product_kind": "dap",
+            "form": "granular",
+            "freight_cents": 1485000,
+        },
     )
-    cancelled = seed(
-        "fertilizer_consignment",
-        reference="FZ-815-R2",
-        product_kind="dap",
-        form="granular",
-        freight_cents=1485000,
-    )
-    engine.transition(ACTOR, "fertilizer_consignment", cancelled["id"], "cancelled")
     child = seed(
         "fertilizer_bagging_line",
-        fertilizer_consignment=parent["id"],
+        fertilizer_consignment=pid,
         code="FBL-19-R1",
         bag_count=480000,
         bagging_cents=924000,
@@ -140,14 +142,14 @@ def test_fertilizer_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "fertilizer_bagging_line", child["id"], "completed")
     seed(
         "fertilizer_nutrient_assay",
-        fertilizer_consignment=parent["id"],
+        fertilizer_consignment=pid,
         code="FNA-58-R1",
         method="titration",
         assay_cents=94000,
     )
     seed(
         "fertilizer_caking_treatment",
-        fertilizer_consignment=parent["id"],
+        fertilizer_consignment=pid,
         code="FCT-26-R1",
         coating_kind="oil",
     )

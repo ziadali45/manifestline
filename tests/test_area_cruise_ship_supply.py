@@ -1,6 +1,6 @@
 """Outcome tests for the cruise_ship_supply catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cruise_ship_supply import (
     cruise_ship_supply_by_supply_category,
@@ -114,24 +114,26 @@ def test_cruise_supply_spare_part_delivery_behaviour(behaviour) -> None:
 
 
 def test_cruise_ship_supply_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "cruise_supply_order",
-        reference="CRU-840-R1",
-        supply_category="provisions",
-        service_window="turnaround",
-        freight_cents=1675000,
+        {
+            "reference": "CRU-840-R1",
+            "supply_category": "provisions",
+            "service_window": "turnaround",
+            "freight_cents": 1675000,
+        },
+        {
+            "reference": "CRU-840-R2",
+            "supply_category": "beverage",
+            "service_window": "turnaround",
+            "freight_cents": 492000,
+        },
     )
-    cancelled = seed(
-        "cruise_supply_order",
-        reference="CRU-840-R2",
-        supply_category="beverage",
-        service_window="turnaround",
-        freight_cents=492000,
-    )
-    engine.transition(ACTOR, "cruise_supply_order", cancelled["id"], "cancelled")
     child = seed(
         "cruise_supply_provision_lot",
-        cruise_supply_order=parent["id"],
+        cruise_supply_order=pid,
         code="CPL-29-R1",
         storage_zone="chilled",
         case_count=640,
@@ -142,7 +144,7 @@ def test_cruise_ship_supply_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "cruise_supply_provision_lot", child["id"], "accepted")
     seed(
         "cruise_supply_cold_chain_check",
-        cruise_supply_order=parent["id"],
+        cruise_supply_order=pid,
         code="CCC-44-R1",
         check_cents=43000,
     )

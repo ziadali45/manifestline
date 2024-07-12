@@ -1,6 +1,6 @@
 """Outcome tests for the retail_seasonal catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_retail_seasonal import (
     retail_seasonal_by_season,
@@ -108,24 +108,21 @@ def test_seasonal_packaging_run_behaviour(behaviour) -> None:
 
 
 def test_retail_seasonal_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "seasonal_retail_consignment",
-        reference="SR-R1",
-        season="christmas",
-        channel="stores",
-        freight_cents=1730000,
+        {
+            "reference": "SR-R1",
+            "season": "christmas",
+            "channel": "stores",
+            "freight_cents": 1730000,
+        },
+        {"reference": "SR-R2", "season": "halloween", "channel": "online", "freight_cents": 611000},
     )
-    cancelled = seed(
-        "seasonal_retail_consignment",
-        reference="SR-R2",
-        season="halloween",
-        channel="online",
-        freight_cents=611000,
-    )
-    engine.transition(ACTOR, "seasonal_retail_consignment", cancelled["id"], "cancelled")
     child = seed(
         "seasonal_display_unit",
-        seasonal_retail_consignment=parent["id"],
+        seasonal_retail_consignment=pid,
         code="SDU-R1",
         display_type="gondola_end",
         store_count=126,
@@ -135,7 +132,7 @@ def test_retail_seasonal_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "seasonal_display_unit", child["id"], "installed")
     seed(
         "seasonal_store_allocation",
-        seasonal_retail_consignment=parent["id"],
+        seasonal_retail_consignment=pid,
         code="SSA-R1",
         region_name="northern region",
         allocation_cents=296000,

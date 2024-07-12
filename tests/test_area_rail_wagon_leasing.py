@@ -1,6 +1,6 @@
 """Outcome tests for the rail_wagon_leasing catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_rail_wagon_leasing import (
     rail_wagon_leasing_by_wagon_kind,
@@ -108,24 +108,26 @@ def test_rail_wagon_availability_slot_behaviour(behaviour) -> None:
 
 
 def test_rail_wagon_leasing_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "rail_wagon_lease",
-        reference="RWL-190-R1",
-        wagon_kind="tank",
-        lease_term="annual",
-        freight_cents=4860000,
+        {
+            "reference": "RWL-190-R1",
+            "wagon_kind": "tank",
+            "lease_term": "annual",
+            "freight_cents": 4860000,
+        },
+        {
+            "reference": "RWL-190-R2",
+            "wagon_kind": "hopper",
+            "lease_term": "annual",
+            "freight_cents": 2940000,
+        },
     )
-    cancelled = seed(
-        "rail_wagon_lease",
-        reference="RWL-190-R2",
-        wagon_kind="hopper",
-        lease_term="annual",
-        freight_cents=2940000,
-    )
-    engine.transition(ACTOR, "rail_wagon_lease", cancelled["id"], "cancelled")
     child = seed(
         "rail_wagon_maintenance_job",
-        rail_wagon_lease=parent["id"],
+        rail_wagon_lease=pid,
         code="RWM-71-R1",
         job_kind="brake",
         parts_count=148,
@@ -135,7 +137,7 @@ def test_rail_wagon_leasing_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "rail_wagon_maintenance_job", child["id"], "completed")
     seed(
         "rail_wagon_inspection",
-        rail_wagon_lease=parent["id"],
+        rail_wagon_lease=pid,
         code="RWI-44-R1",
         depot_name="North yard depot",
         inspection_cents=286000,

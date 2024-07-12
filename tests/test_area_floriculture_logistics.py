@@ -1,6 +1,6 @@
 """Outcome tests for the floriculture_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_floriculture_logistics import (
     floriculture_logistics_by_flower_kind,
@@ -115,24 +115,26 @@ def test_floriculture_phytosanitary_certificate_behaviour(behaviour) -> None:
 
 
 def test_floriculture_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "floriculture_consignment",
-        reference="FLO-830-R1",
-        flower_kind="rose",
-        channel="auction",
-        freight_cents=1640000,
+        {
+            "reference": "FLO-830-R1",
+            "flower_kind": "rose",
+            "channel": "auction",
+            "freight_cents": 1640000,
+        },
+        {
+            "reference": "FLO-830-R2",
+            "flower_kind": "tulip",
+            "channel": "wholesale",
+            "freight_cents": 572000,
+        },
     )
-    cancelled = seed(
-        "floriculture_consignment",
-        reference="FLO-830-R2",
-        flower_kind="tulip",
-        channel="wholesale",
-        freight_cents=572000,
-    )
-    engine.transition(ACTOR, "floriculture_consignment", cancelled["id"], "cancelled")
     child = seed(
         "floriculture_quality_grade",
-        floriculture_consignment=parent["id"],
+        floriculture_consignment=pid,
         code="FQG-36-R1",
         grade="premium",
         bunch_count=2400,
@@ -142,7 +144,7 @@ def test_floriculture_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "floriculture_quality_grade", child["id"], "passed")
     seed(
         "floriculture_phytosanitary_certificate",
-        floriculture_consignment=parent["id"],
+        floriculture_consignment=pid,
         code="FPC-41-R1",
         pest_kind="none_found",
         certificate_cents=26000,

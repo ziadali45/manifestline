@@ -1,6 +1,6 @@
 """Outcome tests for the plastic_resin_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_plastic_resin_logistics import (
     plastic_resin_logistics_bagging_costs,
@@ -115,24 +115,26 @@ def test_resin_converter_delivery_behaviour(behaviour) -> None:
 
 
 def test_plastic_resin_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "resin_consignment",
-        reference="PR-660-R1",
-        polymer_kind="polyethylene",
-        form="pellets",
-        freight_cents=2745000,
+        {
+            "reference": "PR-660-R1",
+            "polymer_kind": "polyethylene",
+            "form": "pellets",
+            "freight_cents": 2745000,
+        },
+        {
+            "reference": "PR-660-R2",
+            "polymer_kind": "polypropylene",
+            "form": "pellets",
+            "freight_cents": 1690000,
+        },
     )
-    cancelled = seed(
-        "resin_consignment",
-        reference="PR-660-R2",
-        polymer_kind="polypropylene",
-        form="pellets",
-        freight_cents=1690000,
-    )
-    engine.transition(ACTOR, "resin_consignment", cancelled["id"], "cancelled")
     child = seed(
         "resin_bagging_run",
-        resin_consignment=parent["id"],
+        resin_consignment=pid,
         code="RBR-24-R1",
         bag_count=390000,
         bagging_cents=655000,
@@ -141,14 +143,14 @@ def test_plastic_resin_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "resin_bagging_run", child["id"], "completed")
     seed(
         "resin_contamination_check",
-        resin_consignment=parent["id"],
+        resin_consignment=pid,
         code="RCC-76-R1",
         inspector_name="J. Lindqvist",
         check_cents=97000,
     )
     seed(
         "resin_recycled_content_claim",
-        resin_consignment=parent["id"],
+        resin_consignment=pid,
         code="RRC-31-R1",
         claim_kind="post_consumer",
     )

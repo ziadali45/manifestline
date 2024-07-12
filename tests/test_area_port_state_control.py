@@ -1,6 +1,6 @@
 """Outcome tests for the port_state_control catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_port_state_control import (
     port_state_control_by_regime,
@@ -113,24 +113,26 @@ def test_port_state_certificate_check_behaviour(behaviour) -> None:
 
 
 def test_port_state_control_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "port_state_inspection",
-        reference="PSC-410-R1",
-        regime="paris_mou",
-        vessel_kind="bulk_carrier",
-        freight_cents=1240000,
+        {
+            "reference": "PSC-410-R1",
+            "regime": "paris_mou",
+            "vessel_kind": "bulk_carrier",
+            "freight_cents": 1240000,
+        },
+        {
+            "reference": "PSC-410-R2",
+            "regime": "tokyo_mou",
+            "vessel_kind": "bulk_carrier",
+            "freight_cents": 860000,
+        },
     )
-    cancelled = seed(
-        "port_state_inspection",
-        reference="PSC-410-R2",
-        regime="tokyo_mou",
-        vessel_kind="bulk_carrier",
-        freight_cents=860000,
-    )
-    engine.transition(ACTOR, "port_state_inspection", cancelled["id"], "cancelled")
     child = seed(
         "port_state_detention_order",
-        port_state_inspection=parent["id"],
+        port_state_inspection=pid,
         code="PDO-12-R1",
         ground="fire_safety",
         berth_name="North Quay berth 4",
@@ -141,7 +143,7 @@ def test_port_state_control_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "port_state_detention_order", child["id"], "lifted")
     seed(
         "port_state_rectification",
-        port_state_inspection=parent["id"],
+        port_state_inspection=pid,
         code="PSR-29-R1",
         contractor_name="Harbour Marine Repairs",
         repair_cents=482000,

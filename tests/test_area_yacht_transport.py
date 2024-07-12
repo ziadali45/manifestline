@@ -1,6 +1,6 @@
 """Outcome tests for the yacht_transport catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_yacht_transport import (
     yacht_transport_by_vessel_type,
@@ -116,24 +116,26 @@ def test_yacht_handover_inspection_behaviour(behaviour) -> None:
 
 
 def test_yacht_transport_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "yacht_shipment",
-        reference="YT-R1",
-        vessel_type="motor_yacht",
-        hull_material="grp",
-        freight_cents=3850000,
+        {
+            "reference": "YT-R1",
+            "vessel_type": "motor_yacht",
+            "hull_material": "grp",
+            "freight_cents": 3850000,
+        },
+        {
+            "reference": "YT-R2",
+            "vessel_type": "sailing_yacht",
+            "hull_material": "aluminium",
+            "freight_cents": 2100000,
+        },
     )
-    cancelled = seed(
-        "yacht_shipment",
-        reference="YT-R2",
-        vessel_type="sailing_yacht",
-        hull_material="aluminium",
-        freight_cents=2100000,
-    )
-    engine.transition(ACTOR, "yacht_shipment", cancelled["id"], "cancelled")
     child = seed(
         "yacht_cradle_plan",
-        yacht_shipment=parent["id"],
+        yacht_shipment=pid,
         code="YCP-R1",
         cradle_type="steel_frame",
         support_count=8,
@@ -144,7 +146,7 @@ def test_yacht_transport_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "yacht_cradle_plan", child["id"], "fitted")
     seed(
         "yacht_berth_booking",
-        yacht_shipment=parent["id"],
+        yacht_shipment=pid,
         code="YBB-R1",
         marina_name="Port Adriano",
         berth_cents=142500,

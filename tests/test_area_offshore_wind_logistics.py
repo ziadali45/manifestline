@@ -1,6 +1,6 @@
 """Outcome tests for the offshore_wind_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_offshore_wind_logistics import (
     offshore_wind_logistics_blade_lift_costs,
@@ -115,24 +115,26 @@ def test_offshore_wind_weather_window_behaviour(behaviour) -> None:
 
 
 def test_offshore_wind_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "offshore_wind_campaign",
-        reference="OWC-610-R1",
-        turbine_model="vestas_v236",
-        site_zone="north_sea",
-        freight_cents=4820000,
+        {
+            "reference": "OWC-610-R1",
+            "turbine_model": "vestas_v236",
+            "site_zone": "north_sea",
+            "freight_cents": 4820000,
+        },
+        {
+            "reference": "OWC-610-R2",
+            "turbine_model": "siemens_sg14",
+            "site_zone": "north_sea",
+            "freight_cents": 1190000,
+        },
     )
-    cancelled = seed(
-        "offshore_wind_campaign",
-        reference="OWC-610-R2",
-        turbine_model="siemens_sg14",
-        site_zone="north_sea",
-        freight_cents=1190000,
-    )
-    engine.transition(ACTOR, "offshore_wind_campaign", cancelled["id"], "cancelled")
     child = seed(
         "offshore_wind_blade_lift",
-        offshore_wind_campaign=parent["id"],
+        offshore_wind_campaign=pid,
         code="OWB-23-R1",
         crane_kind="jackup_crane",
         sling_count=4,
@@ -144,7 +146,7 @@ def test_offshore_wind_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "offshore_wind_blade_lift", child["id"], "inspected")
     seed(
         "offshore_wind_foundation_install",
-        offshore_wind_campaign=parent["id"],
+        offshore_wind_campaign=pid,
         code="OWF-48-R1",
         install_cents=918000,
     )

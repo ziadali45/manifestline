@@ -1,6 +1,6 @@
 """Outcome tests for the modular_housing catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_modular_housing import (
     modular_housing_by_home_type,
@@ -114,22 +114,16 @@ def test_modular_handover_pack_behaviour(behaviour) -> None:
 
 
 def test_modular_housing_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "modular_home_shipment",
-        reference="MH-R1",
-        home_type="detached",
-        freight_cents=1960000,
+        {"reference": "MH-R1", "home_type": "detached", "freight_cents": 1960000},
+        {"reference": "MH-R2", "home_type": "annexe", "freight_cents": 640000},
     )
-    cancelled = seed(
-        "modular_home_shipment",
-        reference="MH-R2",
-        home_type="annexe",
-        freight_cents=640000,
-    )
-    engine.transition(ACTOR, "modular_home_shipment", cancelled["id"], "cancelled")
     child = seed(
         "modular_set_day_plan",
-        modular_home_shipment=parent["id"],
+        modular_home_shipment=pid,
         code="MSD-R1",
         lift_sequence="modules 1-4, west to east",
         crew_count=11,
@@ -140,7 +134,7 @@ def test_modular_housing_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "modular_set_day_plan", child["id"], "set")
     seed(
         "modular_module_manifest",
-        modular_home_shipment=parent["id"],
+        modular_home_shipment=pid,
         code="MMM-R1",
         room_type="kitchen",
         fixture_count=24,
@@ -148,7 +142,7 @@ def test_modular_housing_reports_exact(engine: Engine, seed) -> None:
     )
     seed(
         "modular_utility_hookup",
-        modular_home_shipment=parent["id"],
+        modular_home_shipment=pid,
         code="MUH-R1",
         utility="electricity",
         hookup_cents=214000,
