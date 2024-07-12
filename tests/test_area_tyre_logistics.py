@@ -1,6 +1,6 @@
 """Outcome tests for the tyre_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_tyre_logistics import (
     tyre_logistics_by_tyre_class,
@@ -116,24 +116,26 @@ def test_tyre_warranty_claim_behaviour(behaviour) -> None:
 
 
 def test_tyre_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "tyre_consignment",
-        reference="TYR-710-R1",
-        tyre_class="passenger",
-        season="all_season",
-        freight_cents=1240000,
+        {
+            "reference": "TYR-710-R1",
+            "tyre_class": "passenger",
+            "season": "all_season",
+            "freight_cents": 1240000,
+        },
+        {
+            "reference": "TYR-710-R2",
+            "tyre_class": "truck",
+            "season": "winter",
+            "freight_cents": 486000,
+        },
     )
-    cancelled = seed(
-        "tyre_consignment",
-        reference="TYR-710-R2",
-        tyre_class="truck",
-        season="winter",
-        freight_cents=486000,
-    )
-    engine.transition(ACTOR, "tyre_consignment", cancelled["id"], "cancelled")
     child = seed(
         "tyre_batch_inspection",
-        tyre_consignment=parent["id"],
+        tyre_consignment=pid,
         code="TBI-41-R1",
         method="shearography",
         sample_count=120,
@@ -143,7 +145,7 @@ def test_tyre_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "tyre_batch_inspection", child["id"], "passed")
     seed(
         "tyre_warranty_claim",
-        tyre_consignment=parent["id"],
+        tyre_consignment=pid,
         code="TWC-34-R1",
         claim_kind="treadwear",
         claim_cents=46000,

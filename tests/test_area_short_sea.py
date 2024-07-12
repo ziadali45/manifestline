@@ -1,6 +1,6 @@
 """Outcome tests for the short_sea catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_short_sea import (
     short_sea_call_costs,
@@ -113,24 +113,26 @@ def test_short_sea_connection_behaviour(behaviour) -> None:
 
 
 def test_short_sea_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "short_sea_sailing",
-        reference="SSS-R1",
-        route_name="Alexandria Limassol",
-        vessel_name="MV Levant Trader",
-        freight_cents=4120000,
+        {
+            "reference": "SSS-R1",
+            "route_name": "Alexandria Limassol",
+            "vessel_name": "MV Levant Trader",
+            "freight_cents": 4120000,
+        },
+        {
+            "reference": "SSS-R2",
+            "route_name": "Port Said Beirut",
+            "vessel_name": "MV Cedar Wave",
+            "freight_cents": 1180000,
+        },
     )
-    cancelled = seed(
-        "short_sea_sailing",
-        reference="SSS-R2",
-        route_name="Port Said Beirut",
-        vessel_name="MV Cedar Wave",
-        freight_cents=1180000,
-    )
-    engine.transition(ACTOR, "short_sea_sailing", cancelled["id"], "cancelled")
     child = seed(
         "port_rotation_call",
-        short_sea_sailing=parent["id"],
+        short_sea_sailing=pid,
         code="PRC-R1",
         port_name="Limassol",
         dwell_hours=14,
@@ -141,7 +143,7 @@ def test_short_sea_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "port_rotation_call", child["id"], "departed")
     seed(
         "short_sea_connection",
-        short_sea_sailing=parent["id"],
+        short_sea_sailing=pid,
         code="SSC-R1",
         connecting_vessel="MV Aegean Bridge",
         connection_port="Piraeus",

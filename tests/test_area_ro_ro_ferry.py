@@ -1,6 +1,6 @@
 """Outcome tests for the ro_ro_ferry catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_ro_ro_ferry import (
     ro_ro_ferry_deck_costs,
@@ -115,24 +115,26 @@ def test_ferry_port_dues_behaviour(behaviour) -> None:
 
 
 def test_ro_ro_ferry_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "ferry_sailing",
-        reference="FS-R1",
-        route_name="Safaga Duba",
-        vessel_name="MV Red Sea Star",
-        freight_cents=2980000,
+        {
+            "reference": "FS-R1",
+            "route_name": "Safaga Duba",
+            "vessel_name": "MV Red Sea Star",
+            "freight_cents": 2980000,
+        },
+        {
+            "reference": "FS-R2",
+            "route_name": "Nuweiba Aqaba",
+            "vessel_name": "MV Sinai Bridge",
+            "freight_cents": 1740000,
+        },
     )
-    cancelled = seed(
-        "ferry_sailing",
-        reference="FS-R2",
-        route_name="Nuweiba Aqaba",
-        vessel_name="MV Sinai Bridge",
-        freight_cents=1740000,
-    )
-    engine.transition(ACTOR, "ferry_sailing", cancelled["id"], "cancelled")
     child = seed(
         "ramp_operation",
-        ferry_sailing=parent["id"],
+        ferry_sailing=pid,
         code="RMP-R1",
         ramp_name="Stern ramp",
         vehicles_loaded=96,
@@ -143,7 +145,7 @@ def test_ro_ro_ferry_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "ramp_operation", child["id"], "completed")
     seed(
         "ferry_delay_notice",
-        ferry_sailing=parent["id"],
+        ferry_sailing=pid,
         code="FDN-R1",
         cause="weather",
         compensation_cents=265000,

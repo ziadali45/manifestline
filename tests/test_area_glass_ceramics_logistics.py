@@ -1,6 +1,6 @@
 """Outcome tests for the glass_ceramics_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_glass_ceramics_logistics import (
     glass_ceramics_logistics_by_product_family,
@@ -115,24 +115,26 @@ def test_glass_ceramic_showroom_delivery_behaviour(behaviour) -> None:
 
 
 def test_glass_ceramics_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "glass_ceramic_consignment",
-        reference="GLC-530-R1",
-        product_family="ceramic_tile",
-        fragility="fragile",
-        freight_cents=845000,
+        {
+            "reference": "GLC-530-R1",
+            "product_family": "ceramic_tile",
+            "fragility": "fragile",
+            "freight_cents": 845000,
+        },
+        {
+            "reference": "GLC-530-R2",
+            "product_family": "float_glass",
+            "fragility": "fragile",
+            "freight_cents": 1190000,
+        },
     )
-    cancelled = seed(
-        "glass_ceramic_consignment",
-        reference="GLC-530-R2",
-        product_family="float_glass",
-        fragility="fragile",
-        freight_cents=1190000,
-    )
-    engine.transition(ACTOR, "glass_ceramic_consignment", cancelled["id"], "cancelled")
     child = seed(
         "glass_ceramic_crate_pack",
-        glass_ceramic_consignment=parent["id"],
+        glass_ceramic_consignment=pid,
         code="GCP-26-R1",
         packing_kind="timber_crate",
         crate_count=42,
@@ -143,7 +145,7 @@ def test_glass_ceramics_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "glass_ceramic_crate_pack", child["id"], "shipped")
     seed(
         "glass_ceramic_breakage_inspection",
-        glass_ceramic_consignment=parent["id"],
+        glass_ceramic_consignment=pid,
         code="GBI-43-R1",
         inspection_cents=68000,
     )

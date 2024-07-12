@@ -1,6 +1,6 @@
 """Outcome tests for the livestock_shipping catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_livestock_shipping import (
     livestock_shipping_by_species,
@@ -115,24 +115,26 @@ def test_livestock_disembarkation_record_behaviour(behaviour) -> None:
 
 
 def test_livestock_shipping_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "livestock_consignment",
-        reference="LV-730-R1",
-        species="cattle",
-        route_mode="sea",
-        freight_cents=4825000,
+        {
+            "reference": "LV-730-R1",
+            "species": "cattle",
+            "route_mode": "sea",
+            "freight_cents": 4825000,
+        },
+        {
+            "reference": "LV-730-R2",
+            "species": "sheep",
+            "route_mode": "sea",
+            "freight_cents": 1960000,
+        },
     )
-    cancelled = seed(
-        "livestock_consignment",
-        reference="LV-730-R2",
-        species="sheep",
-        route_mode="sea",
-        freight_cents=1960000,
-    )
-    engine.transition(ACTOR, "livestock_consignment", cancelled["id"], "cancelled")
     child = seed(
         "livestock_deck_plan",
-        livestock_consignment=parent["id"],
+        livestock_consignment=pid,
         code="LDP-18-R1",
         pen_count=84,
         fitting_cents=894000,
@@ -142,14 +144,14 @@ def test_livestock_shipping_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "livestock_deck_plan", child["id"], "loaded")
     seed(
         "livestock_welfare_inspection",
-        livestock_consignment=parent["id"],
+        livestock_consignment=pid,
         code="LWI-63-R1",
         inspector_name="S. Hartley",
         inspection_cents=148000,
     )
     seed(
         "livestock_feed_reserve",
-        livestock_consignment=parent["id"],
+        livestock_consignment=pid,
         code="LFR-27-R1",
         feed_kind="hay",
     )

@@ -1,6 +1,6 @@
 """Outcome tests for the free_trade_zone catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_free_trade_zone import (
     free_trade_zone_operation_costs,
@@ -108,24 +108,26 @@ def test_ftz_gate_pass_behaviour(behaviour) -> None:
 
 
 def test_free_trade_zone_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "ftz_admission",
-        reference="FTZ-R1",
-        zone_name="East Port Said FTZ",
-        goods_description="consumer electronics",
-        customs_value_cents=28500000,
+        {
+            "reference": "FTZ-R1",
+            "zone_name": "East Port Said FTZ",
+            "goods_description": "consumer electronics",
+            "customs_value_cents": 28500000,
+        },
+        {
+            "reference": "FTZ-R2",
+            "zone_name": "Alexandria FTZ",
+            "goods_description": "textile garments",
+            "customs_value_cents": 9400000,
+        },
     )
-    cancelled = seed(
-        "ftz_admission",
-        reference="FTZ-R2",
-        zone_name="Alexandria FTZ",
-        goods_description="textile garments",
-        customs_value_cents=9400000,
-    )
-    engine.transition(ACTOR, "ftz_admission", cancelled["id"], "cancelled")
     child = seed(
         "ftz_manipulation_permit",
-        ftz_admission=parent["id"],
+        ftz_admission=pid,
         code="FMP-R1",
         operation="relabelling",
         worker_count=9,
@@ -136,7 +138,7 @@ def test_free_trade_zone_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "ftz_manipulation_permit", child["id"], "completed")
     seed(
         "ftz_inventory_count",
-        ftz_admission=parent["id"],
+        ftz_admission=pid,
         code="FIC-R1",
         counted_packages=1238,
         count_fee_cents=34000,

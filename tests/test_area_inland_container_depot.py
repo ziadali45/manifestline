@@ -1,6 +1,6 @@
 """Outcome tests for the inland_container_depot catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_inland_container_depot import (
     inland_container_depot_by_container_kind,
@@ -114,24 +114,26 @@ def test_inland_depot_storage_invoice_behaviour(behaviour) -> None:
 
 
 def test_inland_container_depot_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "inland_depot_consignment",
-        reference="ICD-720-R1",
-        container_kind="dry",
-        transport_mode="rail",
-        freight_cents=1980000,
+        {
+            "reference": "ICD-720-R1",
+            "container_kind": "dry",
+            "transport_mode": "rail",
+            "freight_cents": 1980000,
+        },
+        {
+            "reference": "ICD-720-R2",
+            "container_kind": "reefer",
+            "transport_mode": "rail",
+            "freight_cents": 845000,
+        },
     )
-    cancelled = seed(
-        "inland_depot_consignment",
-        reference="ICD-720-R2",
-        container_kind="reefer",
-        transport_mode="rail",
-        freight_cents=845000,
-    )
-    engine.transition(ACTOR, "inland_depot_consignment", cancelled["id"], "cancelled")
     child = seed(
         "inland_depot_lift",
-        inland_depot_consignment=parent["id"],
+        inland_depot_consignment=pid,
         code="IDL-58-R1",
         crane_kind="reach_stacker",
         lift_count=12,
@@ -142,7 +144,7 @@ def test_inland_container_depot_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "inland_depot_lift", child["id"], "completed")
     seed(
         "inland_depot_customs_hold",
-        inland_depot_consignment=parent["id"],
+        inland_depot_consignment=pid,
         code="IDH-23-R1",
         hold_reason="scanning",
         hold_cents=44900,

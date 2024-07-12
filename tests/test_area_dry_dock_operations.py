@@ -1,6 +1,6 @@
 """Outcome tests for the dry_dock_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_dry_dock_operations import (
     dry_dock_operations_by_vessel_kind,
@@ -114,24 +114,26 @@ def test_drydock_refloat_check_behaviour(behaviour) -> None:
 
 
 def test_dry_dock_operations_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "drydock_booking",
-        reference="DDO-150-R1",
-        vessel_kind="bulk_carrier",
-        dock_kind="graving",
-        freight_cents=8450000,
+        {
+            "reference": "DDO-150-R1",
+            "vessel_kind": "bulk_carrier",
+            "dock_kind": "graving",
+            "freight_cents": 8450000,
+        },
+        {
+            "reference": "DDO-150-R2",
+            "vessel_kind": "tanker",
+            "dock_kind": "graving",
+            "freight_cents": 3920000,
+        },
     )
-    cancelled = seed(
-        "drydock_booking",
-        reference="DDO-150-R2",
-        vessel_kind="tanker",
-        dock_kind="graving",
-        freight_cents=3920000,
-    )
-    engine.transition(ACTOR, "drydock_booking", cancelled["id"], "cancelled")
     child = seed(
         "drydock_coating_run",
-        drydock_booking=parent["id"],
+        drydock_booking=pid,
         code="DDC-29-R1",
         coating_kind="antifouling",
         panel_count=58,
@@ -143,7 +145,7 @@ def test_dry_dock_operations_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "drydock_coating_run", child["id"], "cured")
     seed(
         "drydock_hull_survey",
-        drydock_booking=parent["id"],
+        drydock_booking=pid,
         code="DDH-47-R1",
         survey_cents=286000,
     )

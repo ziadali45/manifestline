@@ -1,6 +1,6 @@
 """Outcome tests for the hospital_equipment catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_hospital_equipment import (
     hospital_equipment_by_category,
@@ -108,24 +108,26 @@ def test_hospital_acceptance_test_behaviour(behaviour) -> None:
 
 
 def test_hospital_equipment_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "hospital_equipment_consignment",
-        reference="HE-R1",
-        equipment_category="imaging",
-        priority="urgent",
-        freight_cents=1245000,
+        {
+            "reference": "HE-R1",
+            "equipment_category": "imaging",
+            "priority": "urgent",
+            "freight_cents": 1245000,
+        },
+        {
+            "reference": "HE-R2",
+            "equipment_category": "beds",
+            "priority": "routine",
+            "freight_cents": 462000,
+        },
     )
-    cancelled = seed(
-        "hospital_equipment_consignment",
-        reference="HE-R2",
-        equipment_category="beds",
-        priority="routine",
-        freight_cents=462000,
-    )
-    engine.transition(ACTOR, "hospital_equipment_consignment", cancelled["id"], "cancelled")
     child = seed(
         "hospital_maintenance_contract",
-        hospital_equipment_consignment=parent["id"],
+        hospital_equipment_consignment=pid,
         code="HMC-R1",
         provider_name="MedServe engineering",
         cover_level="comprehensive",
@@ -136,7 +138,7 @@ def test_hospital_equipment_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "hospital_maintenance_contract", child["id"], "active")
     seed(
         "hospital_installation_plan",
-        hospital_equipment_consignment=parent["id"],
+        hospital_equipment_consignment=pid,
         code="HIP-R1",
         ward_name="radiology suite 2",
         installation_cents=684000,

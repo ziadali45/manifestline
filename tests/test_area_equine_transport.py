@@ -1,6 +1,6 @@
 """Outcome tests for the equine_transport catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_equine_transport import (
     equine_transport_by_horse_class,
@@ -116,24 +116,26 @@ def test_equine_passport_check_behaviour(behaviour) -> None:
 
 
 def test_equine_transport_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "equine_consignment",
-        reference="EQN-420-R1",
-        horse_class="racehorse",
-        journey_kind="competition",
-        freight_cents=2380000,
+        {
+            "reference": "EQN-420-R1",
+            "horse_class": "racehorse",
+            "journey_kind": "competition",
+            "freight_cents": 2380000,
+        },
+        {
+            "reference": "EQN-420-R2",
+            "horse_class": "sport_horse",
+            "journey_kind": "relocation",
+            "freight_cents": 915000,
+        },
     )
-    cancelled = seed(
-        "equine_consignment",
-        reference="EQN-420-R2",
-        horse_class="sport_horse",
-        journey_kind="relocation",
-        freight_cents=915000,
-    )
-    engine.transition(ACTOR, "equine_consignment", cancelled["id"], "cancelled")
     child = seed(
         "equine_vet_check",
-        equine_consignment=parent["id"],
+        equine_consignment=pid,
         code="EVC-28-R1",
         check_kind="export",
         examined_count=6,
@@ -143,7 +145,7 @@ def test_equine_transport_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "equine_vet_check", child["id"], "passed")
     seed(
         "equine_passport_check",
-        equine_consignment=parent["id"],
+        equine_consignment=pid,
         code="EPC-47-R1",
         document_kind="passport",
         verification_cents=21000,
