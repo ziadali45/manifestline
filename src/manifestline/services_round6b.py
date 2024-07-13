@@ -6,6 +6,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
 
 
@@ -19,11 +20,7 @@ def beverage_consignment_position(engine: Engine, actor: str, parent_id: str) ->
     )
     excise = q.totals("beverage_excise_stamp_batch", ("stamp_count",), ("applied", "verified"))
     decided = bottle.get("passed", 0) + bottle.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "beverage_kind": q.row["beverage_kind"],
-        "channel": q.row["channel"],
-        "case_count": q.row["case_count"],
+    return position_head(q, "beverage_kind", "channel", "case_count") | {
         "dispatched_kegs": keg["keg_count"],
         "keg_deposit_cents": keg["deposit_cents"],
         "delivered_crates": route["crate_count"],
@@ -45,11 +42,7 @@ def cosmetics_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "cosmetics_return_inspection", ("returned_count",), ("restocked", "credited")
     )
     decided = expiry.get("passed", 0) + expiry.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "product_family": q.row["product_family"],
-        "temperature_class": q.row["temperature_class"],
-        "carton_count": q.row["carton_count"],
+    return position_head(q, "product_family", "temperature_class", "carton_count") | {
         "shipped_sample_kits": sample["kit_count"],
         "shipped_samples": sample["sample_count"],
         "approved_labels": label["label_count"],
@@ -72,11 +65,7 @@ def footwear_consignment_position(engine: Engine, actor: str, parent_id: str) ->
     returns = q.totals(
         "footwear_return_grading", ("returned_pair_count",), ("resalable", "refurbished")
     )
-    return {
-        "reference": q.row["reference"],
-        "footwear_kind": q.row["footwear_kind"],
-        "season": q.row["season"],
-        "pair_count": q.row["pair_count"],
+    return position_head(q, "footwear_kind", "season", "pair_count") | {
         "allocated_pairs": alloc["allocated_pair_count"],
         "store_allocation_cents": alloc["allocation_cents"],
         "checked_pairs": pairing["checked_pair_count"],
@@ -96,11 +85,7 @@ def rail_wagon_lease_position(engine: Engine, actor: str, parent_id: str) -> dic
     invoice = q.totals("rail_wagon_hire_invoice", ("hire_day_count",), ("paid",))
     damage = q.totals("rail_wagon_damage_report", ("damage_count",), ("charged", "repaired"))
     decided = insp.get("passed", 0) + insp.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "wagon_kind": q.row["wagon_kind"],
-        "lease_term": q.row["lease_term"],
-        "wagon_count": q.row["wagon_count"],
+    return position_head(q, "wagon_kind", "lease_term", "wagon_count") | {
         "completed_maintenance_parts": maint["parts_count"],
         "maintenance_cents": maint["maintenance_cents"],
         "paid_hire_days": invoice["hire_day_count"],
@@ -119,11 +104,7 @@ def chassis_pool_agreement_position(engine: Engine, actor: str, parent_id: str) 
     )
     repair = q.totals("chassis_pool_repair", ("part_count",), ("completed",))
     billing = q.totals("chassis_pool_billing", ("rental_day_count",), ("paid",))
-    return {
-        "reference": q.row["reference"],
-        "pool_model": q.row["pool_model"],
-        "region": q.row["region"],
-        "chassis_count": q.row["chassis_count"],
+    return position_head(q, "pool_model", "region", "chassis_count") | {
         "billed_trips": dispatch["trip_count"],
         "dispatch_cents": dispatch["dispatch_cents"],
         "completed_repair_parts": repair["part_count"],
@@ -143,11 +124,7 @@ def drydock_booking_position(engine: Engine, actor: str, parent_id: str) -> dict
     coating = q.totals("drydock_coating_run", ("panel_count",), ("coated", "cured"))
     scaffold = q.totals("drydock_scaffold_permit", ("bay_count",), ("issued",))
     decided = hull.get("passed", 0) + hull.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "vessel_kind": q.row["vessel_kind"],
-        "dock_kind": q.row["dock_kind"],
-        "displacement_grams": q.row["displacement_grams"],
+    return position_head(q, "vessel_kind", "dock_kind", "displacement_grams") | {
         "checked_blocks": block["block_count"],
         "blocking_cents": block["blocking_cents"],
         "coated_panels": coating["panel_count"],
@@ -165,11 +142,7 @@ def inland_depot_consignment_position(engine: Engine, actor: str, parent_id: str
     yard = q.totals("inland_depot_yard_slot", ("capacity_count",), ("occupied",))
     lift = q.totals("inland_depot_lift", ("lift_count",), ("completed",))
     decided = customs.get("cleared", 0) + customs.get("seized", 0)
-    return {
-        "reference": q.row["reference"],
-        "container_kind": q.row["container_kind"],
-        "transport_mode": q.row["transport_mode"],
-        "container_count": q.row["container_count"],
+    return position_head(q, "container_kind", "transport_mode", "container_count") | {
         "checked_out_gate_slots": gate["slot_count"],
         "gate_cents": gate["gate_cents"],
         "occupied_yard_capacity": yard["capacity_count"],
@@ -189,11 +162,7 @@ def vessel_charter_fixture_position(engine: Engine, actor: str, parent_id: str) 
     offhire = q.totals("vessel_charter_offhire_event", ("lost_day_count",), ("agreed", "credited"))
     commission = q.totals("vessel_charter_commission", ("invoice_count",), ("paid",))
     decided = bunker.get("agreed", 0) + bunker.get("disputed", 0)
-    return {
-        "reference": q.row["reference"],
-        "charter_kind": q.row["charter_kind"],
-        "vessel_kind": q.row["vessel_kind"],
-        "deadweight_grams": q.row["deadweight_grams"],
+    return position_head(q, "charter_kind", "vessel_kind", "deadweight_grams") | {
         "paid_hire_days": hire["hire_day_count"],
         "hire_cents": hire["hire_cents"],
         "agreed_offhire_days": offhire["lost_day_count"],
@@ -210,11 +179,7 @@ def lng_cargo_position(engine: Engine, actor: str, parent_id: str) -> dict[str, 
     tank = q.totals("lng_storage_tank", ("capacity_grams", "storage_cents"), ("filling", "holding"))
     regas = q.totals("lng_regasification_run", ("sendout_grams",), ("sendout", "completed"))
     truck = q.totals("lng_truck_loading", ("loaded_grams",), ("loaded", "dispatched"))
-    return {
-        "reference": q.row["reference"],
-        "trade_kind": q.row["trade_kind"],
-        "operation": q.row["operation"],
-        "parcel_grams": q.row["parcel_grams"],
+    return position_head(q, "trade_kind", "operation", "parcel_grams") | {
         "holding_capacity_grams": tank["capacity_grams"],
         "tank_storage_cents": tank["storage_cents"],
         "sendout_grams": regas["sendout_grams"],
@@ -233,11 +198,7 @@ def oil_spill_incident_position(engine: Engine, actor: str, parent_id: str) -> d
     )
     skimmer = q.totals("oil_spill_skimmer_run", ("recovered_grams",), ("offloaded", "completed"))
     waste = q.totals("oil_spill_waste_disposal", ("waste_grams",), ("transported", "disposed"))
-    return {
-        "reference": q.row["reference"],
-        "oil_kind": q.row["oil_kind"],
-        "source": q.row["source"],
-        "spill_grams": q.row["spill_grams"],
+    return position_head(q, "oil_kind", "source", "spill_grams") | {
         "deployed_boom_length_mm": boom["boom_length_mm"],
         "boom_sections": boom["section_count"],
         "recovered_grams": skimmer["recovered_grams"],
@@ -257,11 +218,7 @@ def port_state_inspection_position(engine: Engine, actor: str, parent_id: str) -
     detention = q.totals("port_state_detention_order", ("detention_days",), ("upheld",))
     cert = q.totals("port_state_certificate_check", ("page_count",), ("accepted",))
     decided = reinspection.get("passed", 0) + reinspection.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "regime": q.row["regime"],
-        "vessel_kind": q.row["vessel_kind"],
-        "inspector_count": q.row["inspector_count"],
+    return position_head(q, "regime", "vessel_kind", "inspector_count") | {
         "rectified_deficiency_items": deficiency["item_count"],
         "rectification_cents": deficiency["rectification_cents"],
         "upheld_detention_days": detention["detention_days"],
@@ -285,11 +242,7 @@ def shore_power_connection_position(engine: Engine, actor: str, parent_id: str) 
         "shore_power_emissions_saving", ("avoided_grams",), ("verified", "reported")
     )
     decided = cable.get("passed", 0) + cable.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "supply_kind": q.row["supply_kind"],
-        "vessel_kind": q.row["vessel_kind"],
-        "cable_count": q.row["cable_count"],
+    return position_head(q, "supply_kind", "vessel_kind", "cable_count") | {
         "validated_energy_units": meter["energy_units_count"],
         "meter_reading_cents": meter["reading_cents"],
         "active_tariff_berths": tariff["berth_count"],

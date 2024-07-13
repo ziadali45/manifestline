@@ -11,6 +11,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
 
 
@@ -24,11 +25,7 @@ def cement_consignment_position(engine: Engine, actor: str, consignment_id: str)
     shipped = q.totals("cement_bagging_run", ("bag_count", "bagging_cents"), ("shipped",))
     tickets = q.states("aggregate_weighbridge_ticket")
     passed, failed = tests.get("passed", 0), tests.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "material": q.row["material"],
-        "grade": q.row["grade"],
-        "load_grams": q.row["load_grams"],
+    return position_head(q, "material", "grade", "load_grams") | {
         "silo_capacity_grams": silos["capacity_grams"],
         "silo_allocated_grams": silos["allocated_grams"],
         "allocation_bp": ratio_bp(silos["allocated_grams"], silos["capacity_grams"]),
@@ -48,10 +45,7 @@ def film_shipment_position(engine: Engine, actor: str, shipment_id: str) -> dict
     permits = q.states("film_location_permit")
     catering = q.totals("film_set_catering_run", ("meal_count", "catering_cents"), ("served",))
     dailies = q.states("film_dailies_transfer")
-    return {
-        "reference": q.row["reference"],
-        "department": q.row["department"],
-        "case_count": q.row["case_count"],
+    return position_head(q, "department", "case_count") | {
         "camera_packages_by_state": cameras,
         "lenses_on_set_or_returned": camera["lens_count"],
         "camera_rental_cents": camera["rental_cents"],
@@ -77,10 +71,7 @@ def sports_event_consignment_position(
         "sports_ticket_scanner_batch", ("scanner_count", "gate_count"), ("scanning",)
     )
     athletes = q.totals("sports_athlete_transport", ("athlete_count",), ("arrived", "completed"))
-    return {
-        "reference": q.row["reference"],
-        "discipline": q.row["discipline"],
-        "crate_count": q.row["crate_count"],
+    return position_head(q, "discipline", "crate_count") | {
         "live_timing_systems": timing.get("live", 0),
         "live_sensors": sensors["sensor_count"],
         "anti_doping_by_state": kits,
@@ -104,10 +95,7 @@ def orchestra_tour_consignment_position(
         "orchestra_musician_transfer", ("musician_count",), ("arrived", "completed")
     )
     tuning = q.totals("orchestra_tuning_service", ("piano_count", "tuning_cents"), ("certified",))
-    return {
-        "reference": q.row["reference"],
-        "ensemble": q.row["ensemble"],
-        "case_count": q.row["case_count"],
+    return position_head(q, "ensemble", "case_count") | {
         "instrument_cases_by_state": cases,
         "checked_case_bp": ratio_bp(cases.get("checked", 0), sum(cases.values())),
         "distributed_parts": parts["part_count"],
@@ -130,11 +118,7 @@ def motorsport_consignment_position(
     returns = q.totals(
         "motorsport_return_leg", ("damage_count",), ("loaded", "in_transit", "closed")
     )
-    return {
-        "reference": q.row["reference"],
-        "series": q.row["series"],
-        "cargo_kind": q.row["cargo_kind"],
-        "crate_count": q.row["crate_count"],
+    return position_head(q, "series", "cargo_kind", "crate_count") | {
         "endorsed_guarantee_cents": guarantee["guarantee_cents"],
         "expired_carnets": carnets.get("expired", 0),
         "fitted_tyre_sets": fitted["set_count"],
@@ -159,11 +143,7 @@ def satellite_consignment_position(
     )
     drums = q.totals("satellite_propellant_drum", ("drum_count",), ("delivered",))
     decided = slots.get("manifested", 0) + slots.get("flown", 0)
-    return {
-        "reference": q.row["reference"],
-        "mission_class": q.row["mission_class"],
-        "payload_kind": q.row["payload_kind"],
-        "module_count": q.row["module_count"],
+    return position_head(q, "mission_class", "payload_kind", "module_count") | {
         "sealed_bags": sealed["bag_count"],
         "reviewed_alarms": alarms["alarm_count"],
         "manifested_mass_grams": launch["mass_grams"],
@@ -190,11 +170,7 @@ def traction_battery_consignment_position(
         "traction_battery_return_shipment", ("pallet_count", "return_cents"), ("credited",)
     )
     units = int(q.row["unit_count"] or 0)
-    return {
-        "reference": q.row["reference"],
-        "chemistry": q.row["chemistry"],
-        "form_factor": q.row["form_factor"],
-        "unit_count": q.row["unit_count"],
+    return position_head(q, "chemistry", "form_factor", "unit_count") | {
         "quarantined_units": quarantine["quarantined_units"],
         "quarantine_cents": quarantine["quarantine_cents"],
         "quarantine_bp": ratio_bp(quarantine["quarantined_units"], units),
@@ -228,11 +204,7 @@ def hydrogen_consignment_position(
         ("sampled", "analysed"),
     )
     passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "carrier_form": q.row["carrier_form"],
-        "end_use": q.row["end_use"],
-        "vessel_count": q.row["vessel_count"],
+    return position_head(q, "carrier_form", "end_use", "vessel_count") | {
         "inspection_pass_bp": ratio_bp(passed, passed + failed),
         "failed_inspections": failed,
         "failed_defects": defects["defect_count"],
