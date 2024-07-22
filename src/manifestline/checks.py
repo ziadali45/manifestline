@@ -47,8 +47,7 @@ def overdue_invoices(engine: Engine, actor: str, today: date) -> list[dict[str, 
 def invoice_overpaid(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     return [
         _finding("invoice-overpaid", "invoice", inv["id"], "paid exceeds total")
-        for inv in engine.project(actor, "invoice", ("id", "paid_cents", "total_cents"))
-        if int(inv["paid_cents"] or 0) > int(inv["total_cents"] or 0)
+        for inv in engine.rows_field_gt(actor, "invoice", "paid_cents", "total_cents", ("id",))
     ]
 
 
@@ -195,7 +194,7 @@ def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, 
 def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     seen: dict[str, str] = {}
     findings = []
-    for ship in engine.project(actor, "shipment", ("id", "reference")):
+    for ship in engine.duplicate_value_rows(actor, "shipment", "reference", ("id", "reference")):
         reference = str(ship["reference"])
         if reference in seen:
             findings.append(
