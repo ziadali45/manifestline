@@ -1,6 +1,6 @@
 """Outcome tests for the carbon_capture catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_carbon_capture import (
     carbon_capture_by_source,
@@ -112,24 +112,26 @@ def test_co2_compressor_service_behaviour(behaviour) -> None:
 
 
 def test_carbon_capture_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "co2_capture_consignment",
-        reference="CC-R1",
-        source_type="post_combustion",
-        capture_medium="amine",
-        freight_cents=965000,
+        {
+            "reference": "CC-R1",
+            "source_type": "post_combustion",
+            "capture_medium": "amine",
+            "freight_cents": 965000,
+        },
+        {
+            "reference": "CC-R2",
+            "source_type": "direct_air",
+            "capture_medium": "solid_sorbent",
+            "freight_cents": 388000,
+        },
     )
-    cancelled = seed(
-        "co2_capture_consignment",
-        reference="CC-R2",
-        source_type="direct_air",
-        capture_medium="solid_sorbent",
-        freight_cents=388000,
-    )
-    engine.transition(ACTOR, "co2_capture_consignment", cancelled["id"], "cancelled")
     child = seed(
         "co2_purity_assay",
-        co2_capture_consignment=parent["id"],
+        co2_capture_consignment=pid,
         code="CPA-R1",
         assay_method="chromatography",
         impurity_count=3,
@@ -139,7 +141,7 @@ def test_carbon_capture_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "co2_purity_assay", child["id"], "certified")
     seed(
         "co2_pipeline_booking",
-        co2_capture_consignment=parent["id"],
+        co2_capture_consignment=pid,
         code="CPB-R1",
         pipeline_name="north trunk line",
         booking_cents=412000,

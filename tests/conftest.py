@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
@@ -17,8 +18,8 @@ from manifestline.store import Store
 
 ACTOR = "operator"
 # Pinned catalogue size: bumped in the same commit as a new area.
-EXPECTED_ENTITIES = 864
-EXPECTED_AREAS = 108
+EXPECTED_ENTITIES = 1088
+EXPECTED_AREAS = 136
 _counter = itertools.count(1)
 
 
@@ -232,3 +233,48 @@ def assert_behaviour(
     assert moved["state"] == valid
     assert engine.get(ACTOR, entity_name, row["id"])["state"] == valid
     return row
+
+
+def child_walker(engine: Engine, seed: Any, parent: str, pid: str) -> Any:
+    """Return a seeder that walks a child record to a target state."""
+
+    def walk(entity: str, target: str, **fields: Any) -> dict:
+        row = seed(entity, **{parent: pid}, **fields)
+        declared = catalog.entity(entity)
+        routes = {declared.states[0]: ()}
+        queue = deque([declared.states[0]])
+        while queue:
+            state = queue.popleft()
+            for source, nxt in declared.transitions:
+                if source == state and nxt not in routes:
+                    routes[nxt] = routes[state] + (nxt,)
+                    queue.append(nxt)
+        for state in routes[target]:
+            engine.transition(ACTOR, entity, row["id"], state)
+        return row
+
+    return walk
+
+
+def seed_walk(
+    engine: Engine, seed: Any, entity: str, states: tuple[str, ...] = (), **fields: Any
+) -> dict:
+    """Seed one row and walk it through ``states``."""
+    row = seed(entity, **fields)
+    for state in states:
+        engine.transition(ACTOR, entity, row["id"], state)
+    return row
+
+
+def seed_pair(
+    engine: Engine,
+    seed: Any,
+    entity: str,
+    parent_fields: dict[str, Any],
+    cancelled_fields: dict[str, Any],
+) -> str:
+    """Seed a live parent plus its cancelled counterpart; return parent id."""
+    parent = seed(entity, **parent_fields)
+    cancelled = seed(entity, **cancelled_fields)
+    engine.transition(ACTOR, entity, cancelled["id"], "cancelled")
+    return str(parent["id"])

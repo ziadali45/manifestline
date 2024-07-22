@@ -1,6 +1,6 @@
 """Outcome tests for the dangerous_goods catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_dangerous_goods import (
     dangerous_goods_freight_by_hazard_class,
@@ -112,24 +112,26 @@ def test_dg_acceptance_check_behaviour(behaviour) -> None:
 
 
 def test_dangerous_goods_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "hazmat_consignment",
-        reference="DG-R1",
-        hazard_class="flammable",
-        un_number="UN1203",
-        freight_cents=365000,
+        {
+            "reference": "DG-R1",
+            "hazard_class": "flammable",
+            "un_number": "UN1203",
+            "freight_cents": 365000,
+        },
+        {
+            "reference": "DG-R2",
+            "hazard_class": "toxic",
+            "un_number": "UN2811",
+            "freight_cents": 140000,
+        },
     )
-    cancelled = seed(
-        "hazmat_consignment",
-        reference="DG-R2",
-        hazard_class="toxic",
-        un_number="UN2811",
-        freight_cents=140000,
-    )
-    engine.transition(ACTOR, "hazmat_consignment", cancelled["id"], "cancelled")
     child = seed(
         "hazmat_package_check",
-        hazmat_consignment=parent["id"],
+        hazmat_consignment=pid,
         code="HPC-R1",
         package_type="drum",
         defect_count=2,
@@ -139,7 +141,7 @@ def test_dangerous_goods_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "hazmat_package_check", child["id"], "passed")
     seed(
         "dg_classification_review",
-        hazmat_consignment=parent["id"],
+        hazmat_consignment=pid,
         code="DGC-R1",
         substance_name="acetone solution",
         review_fee_cents=18500,

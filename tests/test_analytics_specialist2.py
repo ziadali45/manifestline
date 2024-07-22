@@ -62,64 +62,44 @@ def test_carbon_capture_health(engine: Engine, seed) -> None:
         pipeline_name="North Sea Link",
         booked_grams=777,
     )
-    _place(
-        seed,
-        engine,
-        "co2_purity_assay",
-        ("analysed", "certified"),
-        co2_capture_consignment=pid,
-        assay_method="chromatography",
-    )
-    _place(
-        seed,
-        engine,
-        "co2_purity_assay",
-        ("analysed", "rejected"),
-        co2_capture_consignment=pid,
-        assay_method="spectroscopy",
-    )
-    _place(
-        seed,
-        engine,
-        "co2_purity_assay",
-        ("analysed", "certified"),
-        co2_capture_consignment=pid,
-        assay_method="titration",
-    )
-    _place(
-        seed,
-        engine,
-        "co2_storage_injection",
-        ("pressurised", "injecting", "sealed"),
-        co2_capture_consignment=pid,
-        injected_grams=480000,
-    )
-    _place(
-        seed,
-        engine,
-        "co2_storage_injection",
-        ("pressurised", "injecting"),
-        co2_capture_consignment=pid,
-        injected_grams=777,
-    )
-    _place(
-        seed,
-        engine,
-        "co2_credit_issuance",
-        ("verified", "issued"),
-        co2_capture_consignment=pid,
-        registry_name="Verra",
-        credit_count=21,
-    )
-    _place(
-        seed,
-        engine,
-        "co2_credit_issuance",
-        ("verified", "issued", "retired"),
-        co2_capture_consignment=pid,
-        registry_name="Gold Standard",
-        credit_count=6,
-    )
+    for entity, states, fields in (
+        (
+            "co2_purity_assay",
+            ("analysed", "certified"),
+            {"co2_capture_consignment": pid, "assay_method": "chromatography"},
+        ),
+        (
+            "co2_purity_assay",
+            ("analysed", "rejected"),
+            {"co2_capture_consignment": pid, "assay_method": "spectroscopy"},
+        ),
+        (
+            "co2_purity_assay",
+            ("analysed", "certified"),
+            {"co2_capture_consignment": pid, "assay_method": "titration"},
+        ),
+        (
+            "co2_storage_injection",
+            ("pressurised", "injecting", "sealed"),
+            {"co2_capture_consignment": pid, "injected_grams": 480000},
+        ),
+        (
+            "co2_storage_injection",
+            ("pressurised", "injecting"),
+            {"co2_capture_consignment": pid, "injected_grams": 777},
+        ),
+        (
+            "co2_credit_issuance",
+            ("verified", "issued"),
+            {"co2_capture_consignment": pid, "registry_name": "Verra", "credit_count": 21},
+        ),
+        (
+            "co2_credit_issuance",
+            ("verified", "issued", "retired"),
+            {"co2_capture_consignment": pid, "registry_name": "Gold Standard", "credit_count": 6},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("co2_credit_issuance", co2_capture_consignment=pid, registry_name="Verra", credit_count=99)
     _place(
         seed,
@@ -174,121 +154,91 @@ def test_hospital_equipment_health(engine: Engine, seed) -> None:
         freight_cents=40000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "hospital_installation_plan",
-        ("scheduled", "installing", "commissioned"),
-        hospital_equipment_consignment=pid,
-        ward_name="Renal Unit",
-        installation_cents=47000,
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_installation_plan",
-        ("scheduled", "installing", "commissioned"),
-        hospital_equipment_consignment=pid,
-        ward_name="ICU West",
-        installation_cents=26000,
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_installation_plan",
-        ("scheduled", "installing"),
-        hospital_equipment_consignment=pid,
-        ward_name="Renal Unit",
-        installation_cents=777,
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_sterilisation_cycle",
-        ("running", "passed"),
-        hospital_equipment_consignment=pid,
-        method="autoclave",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_sterilisation_cycle",
-        ("running", "passed"),
-        hospital_equipment_consignment=pid,
-        method="plasma",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_sterilisation_cycle",
-        ("running", "failed"),
-        hospital_equipment_consignment=pid,
-        method="autoclave",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_maintenance_contract",
-        ("signed", "active"),
-        hospital_equipment_consignment=pid,
-        cover_level="comprehensive",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_maintenance_contract",
-        ("signed",),
-        hospital_equipment_consignment=pid,
-        cover_level="basic",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_loan_unit",
-        ("approved", "on_loan"),
-        hospital_equipment_consignment=pid,
-        borrowing_ward="Renal Unit",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_loan_unit",
-        ("approved", "on_loan", "returned"),
-        hospital_equipment_consignment=pid,
-        borrowing_ward="ICU West",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_loan_unit",
-        ("approved", "on_loan", "overdue"),
-        hospital_equipment_consignment=pid,
-        borrowing_ward="Ward 9",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_acceptance_test",
-        ("testing", "accepted"),
-        hospital_equipment_consignment=pid,
-        test_standard="iec60601",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_acceptance_test",
-        ("testing", "rejected"),
-        hospital_equipment_consignment=pid,
-        test_standard="manufacturer",
-    )
-    _place(
-        seed,
-        engine,
-        "hospital_acceptance_test",
-        ("testing",),
-        hospital_equipment_consignment=pid,
-        test_standard="in_house",
-    )
+    for entity, states, fields in (
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing", "commissioned"),
+            {
+                "hospital_equipment_consignment": pid,
+                "ward_name": "Renal Unit",
+                "installation_cents": 47000,
+            },
+        ),
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing", "commissioned"),
+            {
+                "hospital_equipment_consignment": pid,
+                "ward_name": "ICU West",
+                "installation_cents": 26000,
+            },
+        ),
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing"),
+            {
+                "hospital_equipment_consignment": pid,
+                "ward_name": "Renal Unit",
+                "installation_cents": 777,
+            },
+        ),
+        (
+            "hospital_sterilisation_cycle",
+            ("running", "passed"),
+            {"hospital_equipment_consignment": pid, "method": "autoclave"},
+        ),
+        (
+            "hospital_sterilisation_cycle",
+            ("running", "passed"),
+            {"hospital_equipment_consignment": pid, "method": "plasma"},
+        ),
+        (
+            "hospital_sterilisation_cycle",
+            ("running", "failed"),
+            {"hospital_equipment_consignment": pid, "method": "autoclave"},
+        ),
+        (
+            "hospital_maintenance_contract",
+            ("signed", "active"),
+            {"hospital_equipment_consignment": pid, "cover_level": "comprehensive"},
+        ),
+        (
+            "hospital_maintenance_contract",
+            ("signed",),
+            {"hospital_equipment_consignment": pid, "cover_level": "basic"},
+        ),
+        (
+            "hospital_loan_unit",
+            ("approved", "on_loan"),
+            {"hospital_equipment_consignment": pid, "borrowing_ward": "Renal Unit"},
+        ),
+        (
+            "hospital_loan_unit",
+            ("approved", "on_loan", "returned"),
+            {"hospital_equipment_consignment": pid, "borrowing_ward": "ICU West"},
+        ),
+        (
+            "hospital_loan_unit",
+            ("approved", "on_loan", "overdue"),
+            {"hospital_equipment_consignment": pid, "borrowing_ward": "Ward 9"},
+        ),
+        (
+            "hospital_acceptance_test",
+            ("testing", "accepted"),
+            {"hospital_equipment_consignment": pid, "test_standard": "iec60601"},
+        ),
+        (
+            "hospital_acceptance_test",
+            ("testing", "rejected"),
+            {"hospital_equipment_consignment": pid, "test_standard": "manufacturer"},
+        ),
+        (
+            "hospital_acceptance_test",
+            ("testing",),
+            {"hospital_equipment_consignment": pid, "test_standard": "in_house"},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     assert ana.hospital_equipment_health(engine, ACTOR) == {
         "consignments_by_state": {"booked": 1, "cancelled": 1},
         "consignments_by_category": {"beds": 1, "dialysis": 1},
@@ -324,122 +274,83 @@ def test_laboratory_samples_health(engine: Engine, seed) -> None:
         freight_cents=9000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "lab_accession_record",
-        ("checked", "accessioned"),
-        lab_sample_consignment=pid,
-        bench_name="Bench North",
-        aliquot_count=44,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_accession_record",
-        ("checked", "accessioned"),
-        lab_sample_consignment=pid,
-        bench_name="Bench South",
-        aliquot_count=28,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_accession_record",
-        ("checked", "queried"),
-        lab_sample_consignment=pid,
-        bench_name="Bench North",
-        aliquot_count=777,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_assay_run",
-        ("prepared", "running", "reported"),
-        lab_sample_consignment=pid,
-        assay_type="pcr",
-    )
-    _place(
-        seed,
-        engine,
-        "lab_assay_run",
-        ("prepared", "running", "failed"),
-        lab_sample_consignment=pid,
-        assay_type="elisa",
-    )
-    _place(
-        seed,
-        engine,
-        "lab_assay_run",
-        ("prepared", "running", "reported"),
-        lab_sample_consignment=pid,
-        assay_type="culture",
-    )
+    for entity, states, fields in (
+        (
+            "lab_accession_record",
+            ("checked", "accessioned"),
+            {"lab_sample_consignment": pid, "bench_name": "Bench North", "aliquot_count": 44},
+        ),
+        (
+            "lab_accession_record",
+            ("checked", "accessioned"),
+            {"lab_sample_consignment": pid, "bench_name": "Bench South", "aliquot_count": 28},
+        ),
+        (
+            "lab_accession_record",
+            ("checked", "queried"),
+            {"lab_sample_consignment": pid, "bench_name": "Bench North", "aliquot_count": 777},
+        ),
+        (
+            "lab_assay_run",
+            ("prepared", "running", "reported"),
+            {"lab_sample_consignment": pid, "assay_type": "pcr"},
+        ),
+        (
+            "lab_assay_run",
+            ("prepared", "running", "failed"),
+            {"lab_sample_consignment": pid, "assay_type": "elisa"},
+        ),
+        (
+            "lab_assay_run",
+            ("prepared", "running", "reported"),
+            {"lab_sample_consignment": pid, "assay_type": "culture"},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("lab_assay_run", lab_sample_consignment=pid, assay_type="pcr")
-    _place(
-        seed,
-        engine,
-        "lab_cold_chain_log",
-        ("recording", "breached"),
-        lab_sample_consignment=pid,
-        excursion_minutes=83,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_cold_chain_log",
-        ("recording", "downloaded", "reviewed"),
-        lab_sample_consignment=pid,
-        excursion_minutes=12,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_cold_chain_log",
-        ("recording",),
-        lab_sample_consignment=pid,
-        excursion_minutes=4,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_reagent_lot",
-        ("received", "in_use"),
-        lab_sample_consignment=pid,
-        reagent_name="Buffer X",
-    )
-    _place(
-        seed,
-        engine,
-        "lab_reagent_lot",
-        ("received", "quarantined"),
-        lab_sample_consignment=pid,
-        reagent_name="Enzyme Y",
-    )
-    _place(
-        seed,
-        engine,
-        "lab_reagent_lot",
-        ("received", "in_use", "depleted"),
-        lab_sample_consignment=pid,
-        reagent_name="Stain Z",
-    )
-    _place(
-        seed,
-        engine,
-        "lab_result_report",
-        ("reviewed", "authorised", "issued"),
-        lab_sample_consignment=pid,
-        finding_count=11,
-    )
-    _place(
-        seed,
-        engine,
-        "lab_result_report",
-        ("reviewed", "authorised", "issued", "amended"),
-        lab_sample_consignment=pid,
-        finding_count=4,
-    )
+    for entity, states, fields in (
+        (
+            "lab_cold_chain_log",
+            ("recording", "breached"),
+            {"lab_sample_consignment": pid, "excursion_minutes": 83},
+        ),
+        (
+            "lab_cold_chain_log",
+            ("recording", "downloaded", "reviewed"),
+            {"lab_sample_consignment": pid, "excursion_minutes": 12},
+        ),
+        (
+            "lab_cold_chain_log",
+            ("recording",),
+            {"lab_sample_consignment": pid, "excursion_minutes": 4},
+        ),
+        (
+            "lab_reagent_lot",
+            ("received", "in_use"),
+            {"lab_sample_consignment": pid, "reagent_name": "Buffer X"},
+        ),
+        (
+            "lab_reagent_lot",
+            ("received", "quarantined"),
+            {"lab_sample_consignment": pid, "reagent_name": "Enzyme Y"},
+        ),
+        (
+            "lab_reagent_lot",
+            ("received", "in_use", "depleted"),
+            {"lab_sample_consignment": pid, "reagent_name": "Stain Z"},
+        ),
+        (
+            "lab_result_report",
+            ("reviewed", "authorised", "issued"),
+            {"lab_sample_consignment": pid, "finding_count": 11},
+        ),
+        (
+            "lab_result_report",
+            ("reviewed", "authorised", "issued", "amended"),
+            {"lab_sample_consignment": pid, "finding_count": 4},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("lab_result_report", lab_sample_consignment=pid, finding_count=99)
     assert ana.laboratory_samples_health(engine, ACTOR) == {
         "consignments_by_state": {"booked": 1, "cancelled": 1},
@@ -526,57 +437,43 @@ def test_retail_seasonal_health(engine: Engine, seed) -> None:
         trigger="sell_through",
     )
     seed("seasonal_markdown_plan", seasonal_retail_consignment=pid, trigger="overstock")
-    _place(
-        seed,
-        engine,
-        "seasonal_markdown_plan",
-        ("approved",),
-        seasonal_retail_consignment=pid,
-        trigger="damaged",
-    )
-    _place(
-        seed,
-        engine,
-        "seasonal_returns_batch",
-        ("received", "graded", "restocked"),
-        seasonal_retail_consignment=pid,
-        return_reason="unsold",
-        returned_units=33,
-    )
-    _place(
-        seed,
-        engine,
-        "seasonal_returns_batch",
-        ("received", "graded", "liquidated"),
-        seasonal_retail_consignment=pid,
-        return_reason="damaged",
-        returned_units=7,
-    )
-    _place(
-        seed,
-        engine,
-        "seasonal_returns_batch",
-        ("received",),
-        seasonal_retail_consignment=pid,
-        return_reason="customer_return",
-        returned_units=99,
-    )
-    _place(
-        seed,
-        engine,
-        "seasonal_packaging_run",
-        ("proofed", "printing", "packed", "delivered"),
-        seasonal_retail_consignment=pid,
-        pack_count=420,
-    )
-    _place(
-        seed,
-        engine,
-        "seasonal_packaging_run",
-        ("proofed", "printing"),
-        seasonal_retail_consignment=pid,
-        pack_count=777,
-    )
+    for entity, states, fields in (
+        (
+            "seasonal_markdown_plan",
+            ("approved",),
+            {"seasonal_retail_consignment": pid, "trigger": "damaged"},
+        ),
+        (
+            "seasonal_returns_batch",
+            ("received", "graded", "restocked"),
+            {"seasonal_retail_consignment": pid, "return_reason": "unsold", "returned_units": 33},
+        ),
+        (
+            "seasonal_returns_batch",
+            ("received", "graded", "liquidated"),
+            {"seasonal_retail_consignment": pid, "return_reason": "damaged", "returned_units": 7},
+        ),
+        (
+            "seasonal_returns_batch",
+            ("received",),
+            {
+                "seasonal_retail_consignment": pid,
+                "return_reason": "customer_return",
+                "returned_units": 99,
+            },
+        ),
+        (
+            "seasonal_packaging_run",
+            ("proofed", "printing", "packed", "delivered"),
+            {"seasonal_retail_consignment": pid, "pack_count": 420},
+        ),
+        (
+            "seasonal_packaging_run",
+            ("proofed", "printing"),
+            {"seasonal_retail_consignment": pid, "pack_count": 777},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     assert ana.retail_seasonal_health(engine, ACTOR) == {
         "consignments_by_state": {"cancelled": 1, "planned": 1},
         "consignments_by_season": {"easter": 1, "halloween": 1},
@@ -613,124 +510,79 @@ def test_yacht_transport_health(engine: Engine, seed) -> None:
         freight_cents=111000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "yacht_cradle_plan",
-        ("designed", "fabricated", "fitted"),
-        yacht_shipment=pid,
-        cradle_type="steel_frame",
-        support_count=10,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_cradle_plan",
-        ("designed", "fabricated", "fitted"),
-        yacht_shipment=pid,
-        cradle_type="timber_bunk",
-        support_count=6,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_cradle_plan",
-        ("designed", "fabricated"),
-        yacht_shipment=pid,
-        cradle_type="adjustable_stand",
-        support_count=99,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_marine_survey",
-        ("inspected", "reported", "accepted"),
-        yacht_shipment=pid,
-        survey_scope="hull",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_marine_survey",
-        ("inspected", "reported", "queried"),
-        yacht_shipment=pid,
-        survey_scope="machinery",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_marine_survey",
-        ("inspected", "reported", "accepted"),
-        yacht_shipment=pid,
-        survey_scope="valuation",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_customs_entry",
-        ("lodged", "examined", "released"),
-        yacht_shipment=pid,
-        regime="permanent_import",
-        declared_value_cents=28000000,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_customs_entry",
-        ("lodged", "examined", "released"),
-        yacht_shipment=pid,
-        regime="transit",
-        declared_value_cents=4000000,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_customs_entry",
-        ("lodged", "examined", "held"),
-        yacht_shipment=pid,
-        regime="temporary_admission",
-        declared_value_cents=777,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_berth_booking",
-        ("reserved", "occupied"),
-        yacht_shipment=pid,
-        marina_name="Port Azur",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_berth_booking",
-        ("reserved", "occupied", "vacated"),
-        yacht_shipment=pid,
-        marina_name="Marina Bay",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_berth_booking",
-        ("reserved",),
-        yacht_shipment=pid,
-        marina_name="Harbour East",
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_handover_inspection",
-        ("walked_through", "signed_off"),
-        yacht_shipment=pid,
-        snag_count=6,
-    )
-    _place(
-        seed,
-        engine,
-        "yacht_handover_inspection",
-        ("walked_through", "snagged"),
-        yacht_shipment=pid,
-        snag_count=99,
-    )
+    for entity, states, fields in (
+        (
+            "yacht_cradle_plan",
+            ("designed", "fabricated", "fitted"),
+            {"yacht_shipment": pid, "cradle_type": "steel_frame", "support_count": 10},
+        ),
+        (
+            "yacht_cradle_plan",
+            ("designed", "fabricated", "fitted"),
+            {"yacht_shipment": pid, "cradle_type": "timber_bunk", "support_count": 6},
+        ),
+        (
+            "yacht_cradle_plan",
+            ("designed", "fabricated"),
+            {"yacht_shipment": pid, "cradle_type": "adjustable_stand", "support_count": 99},
+        ),
+        (
+            "yacht_marine_survey",
+            ("inspected", "reported", "accepted"),
+            {"yacht_shipment": pid, "survey_scope": "hull"},
+        ),
+        (
+            "yacht_marine_survey",
+            ("inspected", "reported", "queried"),
+            {"yacht_shipment": pid, "survey_scope": "machinery"},
+        ),
+        (
+            "yacht_marine_survey",
+            ("inspected", "reported", "accepted"),
+            {"yacht_shipment": pid, "survey_scope": "valuation"},
+        ),
+        (
+            "yacht_customs_entry",
+            ("lodged", "examined", "released"),
+            {"yacht_shipment": pid, "regime": "permanent_import", "declared_value_cents": 28000000},
+        ),
+        (
+            "yacht_customs_entry",
+            ("lodged", "examined", "released"),
+            {"yacht_shipment": pid, "regime": "transit", "declared_value_cents": 4000000},
+        ),
+        (
+            "yacht_customs_entry",
+            ("lodged", "examined", "held"),
+            {"yacht_shipment": pid, "regime": "temporary_admission", "declared_value_cents": 777},
+        ),
+        (
+            "yacht_berth_booking",
+            ("reserved", "occupied"),
+            {"yacht_shipment": pid, "marina_name": "Port Azur"},
+        ),
+        (
+            "yacht_berth_booking",
+            ("reserved", "occupied", "vacated"),
+            {"yacht_shipment": pid, "marina_name": "Marina Bay"},
+        ),
+        (
+            "yacht_berth_booking",
+            ("reserved",),
+            {"yacht_shipment": pid, "marina_name": "Harbour East"},
+        ),
+        (
+            "yacht_handover_inspection",
+            ("walked_through", "signed_off"),
+            {"yacht_shipment": pid, "snag_count": 6},
+        ),
+        (
+            "yacht_handover_inspection",
+            ("walked_through", "snagged"),
+            {"yacht_shipment": pid, "snag_count": 99},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     assert ana.yacht_transport_health(engine, ACTOR) == {
         "shipments_by_state": {"booked": 1, "cancelled": 1},
         "shipments_by_vessel_type": {"catamaran": 1, "motor_yacht": 1},
@@ -768,142 +620,94 @@ def test_aircraft_engines_health(engine: Engine, seed) -> None:
         freight_cents=60000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "aero_engine_stand_allocation",
-        ("allocated", "inspected", "in_use"),
-        aero_engine_consignment=pid,
-        stand_type="transport_stand",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_stand_allocation",
-        ("allocated",),
-        aero_engine_consignment=pid,
-        stand_type="shop_stand",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_stand_allocation",
-        ("allocated", "inspected"),
-        aero_engine_consignment=pid,
-        stand_type="bootstrap_kit",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_borescope_report",
-        ("scoped", "reviewed", "accepted"),
-        aero_engine_consignment=pid,
-        inspection_stage="pre_dispatch",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_borescope_report",
-        ("scoped", "reviewed", "escalated"),
-        aero_engine_consignment=pid,
-        inspection_stage="lease_return",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_borescope_report",
-        ("scoped", "reviewed"),
-        aero_engine_consignment=pid,
-        inspection_stage="post_arrival",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_export_clearance",
-        ("screened", "licensed"),
-        aero_engine_consignment=pid,
-        control_regime="dual_use",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_export_clearance",
-        ("screened", "refused"),
-        aero_engine_consignment=pid,
-        control_regime="military_list",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_export_clearance",
-        ("screened",),
-        aero_engine_consignment=pid,
-        control_regime="end_use",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_test_cell_slot",
-        ("booked", "tested", "passed"),
-        aero_engine_consignment=pid,
-        test_type="acceptance",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_test_cell_slot",
-        ("booked", "tested", "passed"),
-        aero_engine_consignment=pid,
-        test_type="vibration",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_test_cell_slot",
-        ("booked", "tested", "failed"),
-        aero_engine_consignment=pid,
-        test_type="leak_check",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_shock_monitor",
-        ("armed", "in_transit"),
-        aero_engine_consignment=pid,
-        device_type="gps_tracker",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_shock_monitor",
-        ("armed", "in_transit", "downloaded"),
-        aero_engine_consignment=pid,
-        device_type="temperature",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_shock_monitor",
-        ("armed", "in_transit", "flagged"),
-        aero_engine_consignment=pid,
-        device_type="shock_tilt",
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_release_note",
-        ("signed", "issued"),
-        aero_engine_consignment=pid,
-        page_count=14,
-    )
-    _place(
-        seed,
-        engine,
-        "aero_engine_release_note",
-        ("signed", "issued", "superseded"),
-        aero_engine_consignment=pid,
-        page_count=9,
-    )
+    for entity, states, fields in (
+        (
+            "aero_engine_stand_allocation",
+            ("allocated", "inspected", "in_use"),
+            {"aero_engine_consignment": pid, "stand_type": "transport_stand"},
+        ),
+        (
+            "aero_engine_stand_allocation",
+            ("allocated",),
+            {"aero_engine_consignment": pid, "stand_type": "shop_stand"},
+        ),
+        (
+            "aero_engine_stand_allocation",
+            ("allocated", "inspected"),
+            {"aero_engine_consignment": pid, "stand_type": "bootstrap_kit"},
+        ),
+        (
+            "aero_engine_borescope_report",
+            ("scoped", "reviewed", "accepted"),
+            {"aero_engine_consignment": pid, "inspection_stage": "pre_dispatch"},
+        ),
+        (
+            "aero_engine_borescope_report",
+            ("scoped", "reviewed", "escalated"),
+            {"aero_engine_consignment": pid, "inspection_stage": "lease_return"},
+        ),
+        (
+            "aero_engine_borescope_report",
+            ("scoped", "reviewed"),
+            {"aero_engine_consignment": pid, "inspection_stage": "post_arrival"},
+        ),
+        (
+            "aero_engine_export_clearance",
+            ("screened", "licensed"),
+            {"aero_engine_consignment": pid, "control_regime": "dual_use"},
+        ),
+        (
+            "aero_engine_export_clearance",
+            ("screened", "refused"),
+            {"aero_engine_consignment": pid, "control_regime": "military_list"},
+        ),
+        (
+            "aero_engine_export_clearance",
+            ("screened",),
+            {"aero_engine_consignment": pid, "control_regime": "end_use"},
+        ),
+        (
+            "aero_engine_test_cell_slot",
+            ("booked", "tested", "passed"),
+            {"aero_engine_consignment": pid, "test_type": "acceptance"},
+        ),
+        (
+            "aero_engine_test_cell_slot",
+            ("booked", "tested", "passed"),
+            {"aero_engine_consignment": pid, "test_type": "vibration"},
+        ),
+        (
+            "aero_engine_test_cell_slot",
+            ("booked", "tested", "failed"),
+            {"aero_engine_consignment": pid, "test_type": "leak_check"},
+        ),
+        (
+            "aero_engine_shock_monitor",
+            ("armed", "in_transit"),
+            {"aero_engine_consignment": pid, "device_type": "gps_tracker"},
+        ),
+        (
+            "aero_engine_shock_monitor",
+            ("armed", "in_transit", "downloaded"),
+            {"aero_engine_consignment": pid, "device_type": "temperature"},
+        ),
+        (
+            "aero_engine_shock_monitor",
+            ("armed", "in_transit", "flagged"),
+            {"aero_engine_consignment": pid, "device_type": "shock_tilt"},
+        ),
+        (
+            "aero_engine_release_note",
+            ("signed", "issued"),
+            {"aero_engine_consignment": pid, "page_count": 14},
+        ),
+        (
+            "aero_engine_release_note",
+            ("signed", "issued", "superseded"),
+            {"aero_engine_consignment": pid, "page_count": 9},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("aero_engine_release_note", aero_engine_consignment=pid, page_count=99)
     assert ana.aircraft_engines_health(engine, ACTOR) == {
         "consignments_by_state": {"booked": 1, "cancelled": 1},
@@ -940,97 +744,64 @@ def test_crane_hire_health(engine: Engine, seed) -> None:
         hire_cents=90000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "crane_hire_site_assessment",
-        ("surveyed", "assessed", "approved"),
-        crane_hire_booking=pid,
-        access_route="North gate",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_site_assessment",
-        ("surveyed", "assessed", "rejected"),
-        crane_hire_booking=pid,
-        access_route="South lane",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_site_assessment",
-        ("surveyed", "assessed"),
-        crane_hire_booking=pid,
-        access_route="East yard",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_operator_assignment",
-        ("assigned", "briefed", "on_shift", "completed"),
-        crane_hire_booking=pid,
-        licence_class="cpcs_blue",
-        shift_hours=14,
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_operator_assignment",
-        ("assigned", "briefed", "on_shift"),
-        crane_hire_booking=pid,
-        licence_class="npors",
-        shift_hours=9,
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_operator_assignment",
-        ("assigned",),
-        crane_hire_booking=pid,
-        licence_class="equivalent",
-        shift_hours=99,
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_ground_check",
-        ("tested", "passed"),
-        crane_hire_booking=pid,
-        mat_type="steel_plate",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_ground_check",
-        ("tested", "passed"),
-        crane_hire_booking=pid,
-        mat_type="timber_mat",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_ground_check",
-        ("tested", "failed"),
-        crane_hire_booking=pid,
-        mat_type="composite_mat",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_rigging_kit",
-        ("inspected", "issued"),
-        crane_hire_booking=pid,
-        sling_type="chain",
-    )
-    _place(
-        seed,
-        engine,
-        "crane_hire_rigging_kit",
-        ("inspected", "issued", "returned"),
-        crane_hire_booking=pid,
-        sling_type="webbing",
-    )
+    for entity, states, fields in (
+        (
+            "crane_hire_site_assessment",
+            ("surveyed", "assessed", "approved"),
+            {"crane_hire_booking": pid, "access_route": "North gate"},
+        ),
+        (
+            "crane_hire_site_assessment",
+            ("surveyed", "assessed", "rejected"),
+            {"crane_hire_booking": pid, "access_route": "South lane"},
+        ),
+        (
+            "crane_hire_site_assessment",
+            ("surveyed", "assessed"),
+            {"crane_hire_booking": pid, "access_route": "East yard"},
+        ),
+        (
+            "crane_hire_operator_assignment",
+            ("assigned", "briefed", "on_shift", "completed"),
+            {"crane_hire_booking": pid, "licence_class": "cpcs_blue", "shift_hours": 14},
+        ),
+        (
+            "crane_hire_operator_assignment",
+            ("assigned", "briefed", "on_shift"),
+            {"crane_hire_booking": pid, "licence_class": "npors", "shift_hours": 9},
+        ),
+        (
+            "crane_hire_operator_assignment",
+            ("assigned",),
+            {"crane_hire_booking": pid, "licence_class": "equivalent", "shift_hours": 99},
+        ),
+        (
+            "crane_hire_ground_check",
+            ("tested", "passed"),
+            {"crane_hire_booking": pid, "mat_type": "steel_plate"},
+        ),
+        (
+            "crane_hire_ground_check",
+            ("tested", "passed"),
+            {"crane_hire_booking": pid, "mat_type": "timber_mat"},
+        ),
+        (
+            "crane_hire_ground_check",
+            ("tested", "failed"),
+            {"crane_hire_booking": pid, "mat_type": "composite_mat"},
+        ),
+        (
+            "crane_hire_rigging_kit",
+            ("inspected", "issued"),
+            {"crane_hire_booking": pid, "sling_type": "chain"},
+        ),
+        (
+            "crane_hire_rigging_kit",
+            ("inspected", "issued", "returned"),
+            {"crane_hire_booking": pid, "sling_type": "webbing"},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("crane_hire_rigging_kit", crane_hire_booking=pid, sling_type="round_sling")
     _place(
         seed,
@@ -1083,121 +854,75 @@ def test_modular_housing_health(engine: Engine, seed) -> None:
         freight_cents=300000,
     )
     pid = main["id"]
-    _place(
-        seed,
-        engine,
-        "modular_module_manifest",
-        ("itemised", "checked", "sealed"),
-        modular_home_shipment=pid,
-        room_type="kitchen",
-        fixture_count=18,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_module_manifest",
-        ("itemised", "checked", "sealed"),
-        modular_home_shipment=pid,
-        room_type="bathroom",
-        fixture_count=12,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_module_manifest",
-        ("itemised", "checked"),
-        modular_home_shipment=pid,
-        room_type="bedroom",
-        fixture_count=99,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_foundation_readiness",
-        ("surveyed", "ready"),
-        modular_home_shipment=pid,
-        foundation_type="raft",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_foundation_readiness",
-        ("surveyed", "not_ready"),
-        modular_home_shipment=pid,
-        foundation_type="pile",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_foundation_readiness",
-        ("surveyed", "ready"),
-        modular_home_shipment=pid,
-        foundation_type="strip",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_set_day_plan",
-        ("briefed", "lifting", "set"),
-        modular_home_shipment=pid,
-        crane_hours=13,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_set_day_plan",
-        ("briefed", "weather_delayed"),
-        modular_home_shipment=pid,
-        crane_hours=99,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_set_day_plan",
-        ("briefed",),
-        modular_home_shipment=pid,
-        crane_hours=77,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_utility_hookup",
-        ("booked", "connected", "certified"),
-        modular_home_shipment=pid,
-        utility="water",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_utility_hookup",
-        ("booked", "connected"),
-        modular_home_shipment=pid,
-        utility="broadband",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_utility_hookup",
-        ("booked", "connected", "failed"),
-        modular_home_shipment=pid,
-        utility="heating",
-    )
-    _place(
-        seed,
-        engine,
-        "modular_handover_pack",
-        ("reviewed", "issued"),
-        modular_home_shipment=pid,
-        manual_count=9,
-    )
-    _place(
-        seed,
-        engine,
-        "modular_handover_pack",
-        ("reviewed", "issued", "acknowledged"),
-        modular_home_shipment=pid,
-        manual_count=5,
-    )
+    for entity, states, fields in (
+        (
+            "modular_module_manifest",
+            ("itemised", "checked", "sealed"),
+            {"modular_home_shipment": pid, "room_type": "kitchen", "fixture_count": 18},
+        ),
+        (
+            "modular_module_manifest",
+            ("itemised", "checked", "sealed"),
+            {"modular_home_shipment": pid, "room_type": "bathroom", "fixture_count": 12},
+        ),
+        (
+            "modular_module_manifest",
+            ("itemised", "checked"),
+            {"modular_home_shipment": pid, "room_type": "bedroom", "fixture_count": 99},
+        ),
+        (
+            "modular_foundation_readiness",
+            ("surveyed", "ready"),
+            {"modular_home_shipment": pid, "foundation_type": "raft"},
+        ),
+        (
+            "modular_foundation_readiness",
+            ("surveyed", "not_ready"),
+            {"modular_home_shipment": pid, "foundation_type": "pile"},
+        ),
+        (
+            "modular_foundation_readiness",
+            ("surveyed", "ready"),
+            {"modular_home_shipment": pid, "foundation_type": "strip"},
+        ),
+        (
+            "modular_set_day_plan",
+            ("briefed", "lifting", "set"),
+            {"modular_home_shipment": pid, "crane_hours": 13},
+        ),
+        (
+            "modular_set_day_plan",
+            ("briefed", "weather_delayed"),
+            {"modular_home_shipment": pid, "crane_hours": 99},
+        ),
+        ("modular_set_day_plan", ("briefed",), {"modular_home_shipment": pid, "crane_hours": 77}),
+        (
+            "modular_utility_hookup",
+            ("booked", "connected", "certified"),
+            {"modular_home_shipment": pid, "utility": "water"},
+        ),
+        (
+            "modular_utility_hookup",
+            ("booked", "connected"),
+            {"modular_home_shipment": pid, "utility": "broadband"},
+        ),
+        (
+            "modular_utility_hookup",
+            ("booked", "connected", "failed"),
+            {"modular_home_shipment": pid, "utility": "heating"},
+        ),
+        (
+            "modular_handover_pack",
+            ("reviewed", "issued"),
+            {"modular_home_shipment": pid, "manual_count": 9},
+        ),
+        (
+            "modular_handover_pack",
+            ("reviewed", "issued", "acknowledged"),
+            {"modular_home_shipment": pid, "manual_count": 5},
+        ),
+    ):
+        _place(seed, engine, entity, states, **fields)
     seed("modular_handover_pack", modular_home_shipment=pid, manual_count=99)
     assert ana.modular_housing_health(engine, ACTOR) == {
         "shipments_by_state": {"booked": 1, "cancelled": 1},

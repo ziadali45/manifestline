@@ -1,6 +1,6 @@
 """Outcome tests for the intermodal catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_intermodal import (
     intermodal_freight_by_mode_sequence,
@@ -115,26 +115,28 @@ def test_modal_delay_claim_behaviour(behaviour) -> None:
 
 
 def test_intermodal_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "intermodal_journey",
-        reference="IMJ-R1",
-        origin_terminal="Alexandria rail terminal",
-        destination_terminal="Munich Riem",
-        mode_sequence="sea rail road",
-        freight_cents=3560000,
+        {
+            "reference": "IMJ-R1",
+            "origin_terminal": "Alexandria rail terminal",
+            "destination_terminal": "Munich Riem",
+            "mode_sequence": "sea rail road",
+            "freight_cents": 3560000,
+        },
+        {
+            "reference": "IMJ-R2",
+            "origin_terminal": "Damietta terminal",
+            "destination_terminal": "Vienna south",
+            "mode_sequence": "sea rail",
+            "freight_cents": 1290000,
+        },
     )
-    cancelled = seed(
-        "intermodal_journey",
-        reference="IMJ-R2",
-        origin_terminal="Damietta terminal",
-        destination_terminal="Vienna south",
-        mode_sequence="sea rail",
-        freight_cents=1290000,
-    )
-    engine.transition(ACTOR, "intermodal_journey", cancelled["id"], "cancelled")
     child = seed(
         "mode_transfer_event",
-        intermodal_journey=parent["id"],
+        intermodal_journey=pid,
         code="MTE-R1",
         from_mode="sea",
         to_mode="rail",
@@ -146,7 +148,7 @@ def test_intermodal_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "mode_transfer_event", child["id"], "transferred")
     seed(
         "modal_delay_claim",
-        intermodal_journey=parent["id"],
+        intermodal_journey=pid,
         code="MDC-R1",
         responsible_mode="rail",
         claimed_cents=187000,

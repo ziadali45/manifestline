@@ -6,32 +6,23 @@ quantities round up, allowances round through ``apply_bp``.
 
 from __future__ import annotations
 
-from manifestline.calc_common import Calculator
+from manifestline.calc_common import Calculator, ceil_div, share_bp
 from manifestline.calc_common import calc as _calc
 from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
-from manifestline.validation import FULL_BP, apply_bp
+from manifestline.validation import apply_bp
 from manifestline.validation import positive as _positive
 
 #: Air carriage caps lithium-battery state of charge at 30%.
 MAX_BATTERY_SOC_BP = 3000
 
 
-def _ceil_div(numerator: int, denominator: int) -> int:
-    return -(-numerator // denominator)
-
-
-def _share_bp(name: str, bp: int) -> None:
-    if bp < 0 or bp > FULL_BP:
-        raise refuse("bad_value", f"{name} cannot exceed 100%")
-
-
 def aggregate_load_cents(grams: int, rate_cents: int, moisture_bp: int, washout_cents: int) -> int:
     """Aggregate by started tonne, net of moisture, plus the washout."""
     _positive("grams", grams)
     _non_negative(rate_cents=rate_cents, washout_cents=washout_cents)
-    _share_bp("moisture share", moisture_bp)
-    gross = _ceil_div(grams, 1_000_000) * rate_cents
+    share_bp("moisture share", moisture_bp)
+    gross = ceil_div(grams, 1_000_000) * rate_cents
     return gross - apply_bp(gross, moisture_bp) + washout_cents
 
 
@@ -40,7 +31,7 @@ def film_trucks_cents(trucks: int, days: int, day_cents: int, permit_bp: int) ->
     _positive("trucks", trucks)
     _positive("days", days)
     _non_negative(day_cents=day_cents)
-    _share_bp("permit share", permit_bp)
+    share_bp("permit share", permit_bp)
     base = trucks * days * day_cents
     return base + apply_bp(base, permit_bp)
 
@@ -49,7 +40,7 @@ def event_freight_cents(crates: int, crate_cents: int, screening_cents: int, rus
     """Event crates with security screening and a rush uplift."""
     _positive("crates", crates)
     _non_negative(crate_cents=crate_cents, screening_cents=screening_cents)
-    _share_bp("rush uplift", rush_bp)
+    share_bp("rush uplift", rush_bp)
     subtotal = crates * (crate_cents + screening_cents)
     return subtotal + apply_bp(subtotal, rush_bp)
 
@@ -58,7 +49,7 @@ def instrument_tour_cents(cases: int, case_cents: int, value_cents: int, insuran
     """Instrument cases on tour plus declared-value insurance."""
     _positive("cases", cases)
     _non_negative(case_cents=case_cents, value_cents=value_cents)
-    _share_bp("insurance share", insurance_bp)
+    share_bp("insurance share", insurance_bp)
     return cases * case_cents + apply_bp(value_cents, insurance_bp)
 
 
@@ -68,7 +59,7 @@ def paddock_freight_cents(
     """Race cars and tyre sets to the paddock with a weekend uplift."""
     _positive("cars", cars)
     _non_negative(car_cents=car_cents, tyre_sets=tyre_sets, set_cents=set_cents)
-    _share_bp("weekend uplift", weekend_bp)
+    share_bp("weekend uplift", weekend_bp)
     base = cars * car_cents + tyre_sets * set_cents
     return base + apply_bp(base, weekend_bp)
 
@@ -77,7 +68,7 @@ def satellite_freight_cents(grams: int, kg_cents: int, room_days: int, day_cents
     """Satellite freight by started kilogram plus cleanroom days."""
     _positive("grams", grams)
     _non_negative(kg_cents=kg_cents, room_days=room_days, day_cents=day_cents)
-    return _ceil_div(grams, 1000) * kg_cents + room_days * day_cents
+    return ceil_div(grams, 1000) * kg_cents + room_days * day_cents
 
 
 def battery_pack_cents(
@@ -86,7 +77,7 @@ def battery_pack_cents(
     """Battery packs plus damaged-pack handling, state of charge capped."""
     _positive("packs", packs)
     _non_negative(pack_cents=pack_cents, damaged=damaged, damaged_cents=damaged_cents)
-    _share_bp("state of charge", soc_bp)
+    share_bp("state of charge", soc_bp)
     if soc_bp > MAX_BATTERY_SOC_BP:
         raise refuse("bad_value", "state of charge cannot exceed 30% for air carriage")
     if damaged > packs:
@@ -98,8 +89,8 @@ def tube_trailer_cents(grams: int, kg_cents: int, boiloff_bp: int, escort_cents:
     """Hydrogen by started kilogram net of boil-off, plus the escort."""
     _positive("grams", grams)
     _non_negative(kg_cents=kg_cents, escort_cents=escort_cents)
-    _share_bp("boil-off share", boiloff_bp)
-    gross = _ceil_div(grams, 1000) * kg_cents
+    share_bp("boil-off share", boiloff_bp)
+    gross = ceil_div(grams, 1000) * kg_cents
     return gross - apply_bp(gross, boiloff_bp) + escort_cents
 
 
@@ -107,8 +98,8 @@ def capture_tonnes_cents(grams: int, tonne_cents: int, credit_bp: int, injection
     """Captured CO2 by started tonne net of the credit, plus injection."""
     _positive("grams", grams)
     _non_negative(tonne_cents=tonne_cents, injection_cents=injection_cents)
-    _share_bp("credit share", credit_bp)
-    gross = _ceil_div(grams, 1_000_000) * tonne_cents
+    share_bp("credit share", credit_bp)
+    gross = ceil_div(grams, 1_000_000) * tonne_cents
     return gross - apply_bp(gross, credit_bp) + injection_cents
 
 
@@ -118,7 +109,7 @@ def device_freight_cents(
     """Medical devices with sterile kits and a white-glove uplift."""
     _positive("devices", devices)
     _non_negative(device_cents=device_cents, kit_cents=kit_cents)
-    _share_bp("white-glove uplift", white_glove_bp)
+    share_bp("white-glove uplift", white_glove_bp)
     base = devices * (device_cents + kit_cents)
     return base + apply_bp(base, white_glove_bp)
 
@@ -130,14 +121,14 @@ def dry_ice_samples_cents(
     _positive("samples", samples)
     _positive("block_grams", block_grams)
     _non_negative(sample_cents=sample_cents, ice_grams=ice_grams, block_cents=block_cents)
-    blocks = _ceil_div(ice_grams, block_grams)
+    blocks = ceil_div(ice_grams, block_grams)
     return samples * sample_cents + blocks * block_cents
 
 
 def peak_season_cents(cartons: int, base_cents: int, peak_cartons: int, peak_bp: int) -> int:
     """Seasonal cartons at base rate, peak cartons carrying the uplift."""
     _non_negative(cartons=cartons, base_cents=base_cents, peak_cartons=peak_cartons)
-    _share_bp("peak uplift", peak_bp)
+    share_bp("peak uplift", peak_bp)
     if peak_cartons > cartons:
         raise refuse("bad_value", "peak cartons cannot exceed total cartons")
     return cartons * base_cents + apply_bp(peak_cartons * base_cents, peak_bp)
@@ -147,8 +138,8 @@ def yacht_transport_cents(length_mm: int, metre_cents: int, cradle_cents: int, w
     """Yacht deck freight by started metre, cradle, and shrink-wrap."""
     _positive("length_mm", length_mm)
     _non_negative(metre_cents=metre_cents, cradle_cents=cradle_cents)
-    _share_bp("shrink-wrap share", wrap_bp)
-    base = _ceil_div(length_mm, 1000) * metre_cents
+    share_bp("shrink-wrap share", wrap_bp)
+    base = ceil_div(length_mm, 1000) * metre_cents
     return base + cradle_cents + apply_bp(base, wrap_bp)
 
 
@@ -157,7 +148,7 @@ def engine_stand_cents(engines: int, days: int, stand_day_cents: int, premium_bp
     _positive("engines", engines)
     _positive("days", days)
     _non_negative(stand_day_cents=stand_day_cents)
-    _share_bp("premium share", premium_bp)
+    share_bp("premium share", premium_bp)
     base = engines * days * stand_day_cents
     return base + apply_bp(base, premium_bp)
 
@@ -167,7 +158,7 @@ def crane_standby_cents(capacity_t: int, hours: int, rate_cents: int, standby_bp
     _positive("capacity_t", capacity_t)
     _positive("hours", hours)
     _non_negative(rate_cents=rate_cents)
-    _share_bp("standby share", standby_bp)
+    share_bp("standby share", standby_bp)
     gross = capacity_t * hours * rate_cents
     return gross - apply_bp(gross, standby_bp)
 
@@ -181,7 +172,7 @@ def home_modules_cents(
     _non_negative(
         module_cents=module_cents, free_width_mm=free_width_mm, oversize_cents=oversize_cents
     )
-    excess_units = _ceil_div(max(width_mm - free_width_mm, 0), 100)
+    excess_units = ceil_div(max(width_mm - free_width_mm, 0), 100)
     return modules * (module_cents + excess_units * oversize_cents)
 
 

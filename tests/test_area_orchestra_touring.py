@@ -1,6 +1,6 @@
 """Outcome tests for the orchestra_touring catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_orchestra_touring import (
     orchestra_touring_by_ensemble,
@@ -111,22 +111,16 @@ def test_orchestra_tuning_service_behaviour(behaviour) -> None:
 
 
 def test_orchestra_touring_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "orchestra_tour_consignment",
-        reference="ORC-R1",
-        ensemble="full_orchestra",
-        freight_cents=1528000,
+        {"reference": "ORC-R1", "ensemble": "full_orchestra", "freight_cents": 1528000},
+        {"reference": "ORC-R2", "ensemble": "chamber", "freight_cents": 918000},
     )
-    cancelled = seed(
-        "orchestra_tour_consignment",
-        reference="ORC-R2",
-        ensemble="chamber",
-        freight_cents=918000,
-    )
-    engine.transition(ACTOR, "orchestra_tour_consignment", cancelled["id"], "cancelled")
     child = seed(
         "orchestra_instrument_case",
-        orchestra_tour_consignment=parent["id"],
+        orchestra_tour_consignment=pid,
         code="OIC-R1",
         instrument="double bass",
         case_weight_grams=28500,
@@ -138,7 +132,7 @@ def test_orchestra_touring_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "orchestra_instrument_case", child["id"], "loaded")
     seed(
         "orchestra_rehearsal_booking",
-        orchestra_tour_consignment=parent["id"],
+        orchestra_tour_consignment=pid,
         code="ORB-R1",
         hall_name="concert hall",
         session="dress",
@@ -148,7 +142,7 @@ def test_orchestra_touring_reports_exact(engine: Engine, seed) -> None:
     )
     seed(
         "orchestra_musician_transfer",
-        orchestra_tour_consignment=parent["id"],
+        orchestra_tour_consignment=pid,
         code="OMT-R1",
         hotel_name="grand hotel",
         musician_count=78,
