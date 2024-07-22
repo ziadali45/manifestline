@@ -1,6 +1,6 @@
 """Outcome tests for the defence_freight catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_defence_freight import (
     defence_freight_by_category,
@@ -108,24 +108,26 @@ def test_defence_delivery_receipt_behaviour(behaviour) -> None:
 
 
 def test_defence_freight_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "defence_consignment",
-        reference="DFC-R1",
-        cargo_category="vehicles",
-        classification="restricted",
-        freight_cents=1240000,
+        {
+            "reference": "DFC-R1",
+            "cargo_category": "vehicles",
+            "classification": "restricted",
+            "freight_cents": 1240000,
+        },
+        {
+            "reference": "DFC-R2",
+            "cargo_category": "rations",
+            "classification": "unclassified",
+            "freight_cents": 355000,
+        },
     )
-    cancelled = seed(
-        "defence_consignment",
-        reference="DFC-R2",
-        cargo_category="rations",
-        classification="unclassified",
-        freight_cents=355000,
-    )
-    engine.transition(ACTOR, "defence_consignment", cancelled["id"], "cancelled")
     child = seed(
         "defence_escort_plan",
-        defence_consignment=parent["id"],
+        defence_consignment=pid,
         code="DEP-R1",
         escort_level="combined",
         personnel_count=24,
@@ -135,7 +137,7 @@ def test_defence_freight_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "defence_escort_plan", child["id"], "deployed")
     seed(
         "defence_movement_order",
-        defence_consignment=parent["id"],
+        defence_consignment=pid,
         code="DMO-R1",
         route_name="depot to embarkation port",
         movement_cents=486000,

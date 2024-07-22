@@ -1,6 +1,6 @@
 """Outcome tests for the bunkering catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_bunkering import (
     bunkering_pipeline,
@@ -115,26 +115,28 @@ def test_sludge_removal_order_behaviour(behaviour) -> None:
 
 
 def test_bunkering_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "bunker_delivery",
-        reference="BD-R1",
-        vessel_name="MV Suez Trader",
-        port_name="Port Said",
-        fuel_grade="vlsfo",
-        total_cents=81200000,
+        {
+            "reference": "BD-R1",
+            "vessel_name": "MV Suez Trader",
+            "port_name": "Port Said",
+            "fuel_grade": "vlsfo",
+            "total_cents": 81200000,
+        },
+        {
+            "reference": "BD-R2",
+            "vessel_name": "MV Red Trader",
+            "port_name": "Suez",
+            "fuel_grade": "mgo",
+            "total_cents": 9600000,
+        },
     )
-    cancelled = seed(
-        "bunker_delivery",
-        reference="BD-R2",
-        vessel_name="MV Red Trader",
-        port_name="Suez",
-        fuel_grade="mgo",
-        total_cents=9600000,
-    )
-    engine.transition(ACTOR, "bunker_delivery", cancelled["id"], "cancelled")
     child = seed(
         "bunker_quantity_survey",
-        bunker_delivery=parent["id"],
+        bunker_delivery=pid,
         code="BQS-R1",
         surveyor_name="H. Farouk",
         variance_tonnes=8,
@@ -145,7 +147,7 @@ def test_bunkering_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "bunker_quantity_survey", child["id"], "closed")
     seed(
         "fuel_quality_claim",
-        bunker_delivery=parent["id"],
+        bunker_delivery=pid,
         code="FQC-R1",
         claim_type="short_delivery",
         claimed_cents=448000,

@@ -1,6 +1,6 @@
 """Outcome tests for the ballast_water catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_ballast_water import (
     ballast_water_pipeline,
@@ -110,24 +110,26 @@ def test_ballast_uptake_record_behaviour(behaviour) -> None:
 
 
 def test_ballast_water_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "ballast_water_plan",
-        reference="BWP-R1",
-        vessel_name="MV Nile Star",
-        method="d2_treatment",
-        plan_cents=260000,
+        {
+            "reference": "BWP-R1",
+            "vessel_name": "MV Nile Star",
+            "method": "d2_treatment",
+            "plan_cents": 260000,
+        },
+        {
+            "reference": "BWP-R2",
+            "vessel_name": "MV Delta Wave",
+            "method": "d1_exchange",
+            "plan_cents": 118000,
+        },
     )
-    cancelled = seed(
-        "ballast_water_plan",
-        reference="BWP-R2",
-        vessel_name="MV Delta Wave",
-        method="d1_exchange",
-        plan_cents=118000,
-    )
-    engine.transition(ACTOR, "ballast_water_plan", cancelled["id"], "cancelled")
     child = seed(
         "ballast_treatment_run",
-        ballast_water_plan=parent["id"],
+        ballast_water_plan=pid,
         code="BTR-R1",
         system_type="uv",
         energy_kwh=1480,
@@ -137,7 +139,7 @@ def test_ballast_water_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "ballast_treatment_run", child["id"], "completed")
     seed(
         "ballast_sampling_record",
-        ballast_water_plan=parent["id"],
+        ballast_water_plan=pid,
         code="BSR-R1",
         tank_name="No.3 port",
         sample_fee_cents=28900,

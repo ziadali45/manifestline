@@ -10,6 +10,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
 
 
@@ -28,11 +29,7 @@ def co2_capture_consignment_position(
         "co2_leak_response", ("vented_grams",), ("contained", "remediated", "closed", "escalated")
     )
     certified, rejected = assays.get("certified", 0), assays.get("rejected", 0)
-    return {
-        "reference": q.row["reference"],
-        "source_type": q.row["source_type"],
-        "capture_medium": q.row["capture_medium"],
-        "shipment_grams": q.row["shipment_grams"],
+    return position_head(q, "source_type", "capture_medium", "shipment_grams") | {
         "flowing_booked_grams": pipeline["booked_grams"],
         "pipeline_booking_cents": pipeline["booking_cents"],
         "assay_certification_bp": ratio_bp(certified, certified + rejected),
@@ -60,11 +57,7 @@ def hospital_equipment_consignment_position(
     loans = q.states("hospital_loan_unit")
     passed, failed = cycles.get("passed", 0), cycles.get("failed", 0)
     accepted, rejected = acceptance.get("accepted", 0), acceptance.get("rejected", 0)
-    return {
-        "reference": q.row["reference"],
-        "equipment_category": q.row["equipment_category"],
-        "priority": q.row["priority"],
-        "unit_count": q.row["unit_count"],
+    return position_head(q, "equipment_category", "priority", "unit_count") | {
         "commissioned_engineers": installs["engineer_count"],
         "installation_cents": installs["installation_cents"],
         "sterilisation_pass_bp": ratio_bp(passed, passed + failed),
@@ -89,11 +82,7 @@ def lab_sample_consignment_position(
     custody = q.states("lab_custody_handover")
     findings = q.totals("lab_result_report", ("finding_count",), ("issued", "amended"))
     done, failed = assays.get("reported", 0), assays.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "sample_type": q.row["sample_type"],
-        "hazard_class": q.row["hazard_class"],
-        "vial_count": q.row["vial_count"],
+    return position_head(q, "sample_type", "hazard_class", "vial_count") | {
         "accessioned_aliquots": accessioned["aliquot_count"],
         "rejected_accessions": accessions.get("rejected", 0),
         "assay_report_bp": ratio_bp(done, done + failed),
@@ -117,11 +106,7 @@ def seasonal_retail_consignment_position(
     markdowns = q.states("seasonal_markdown_plan")
     returns = q.totals("seasonal_returns_batch", ("returned_units",), ("restocked", "liquidated"))
     packs = q.totals("seasonal_packaging_run", ("pack_count", "packaging_cents"), ("delivered",))
-    return {
-        "reference": q.row["reference"],
-        "season": q.row["season"],
-        "channel": q.row["channel"],
-        "carton_count": q.row["carton_count"],
+    return position_head(q, "season", "channel", "carton_count") | {
         "allocated_cartons": allocated["allocated_cartons"],
         "allocation_bp": ratio_bp(allocated["allocated_cartons"], int(q.row["carton_count"] or 0)),
         "display_stores": displays["store_count"],
@@ -148,11 +133,7 @@ def yacht_shipment_position(engine: Engine, actor: str, shipment_id: str) -> dic
     berths = q.totals("yacht_berth_booking", ("berth_cents",), ("occupied", "vacated"))
     snags = q.totals("yacht_handover_inspection", ("snag_count",), ("signed_off",))
     accepted, queried = surveys.get("accepted", 0), surveys.get("queried", 0)
-    return {
-        "reference": q.row["reference"],
-        "vessel_type": q.row["vessel_type"],
-        "hull_material": q.row["hull_material"],
-        "length_mm": q.row["length_mm"],
+    return position_head(q, "vessel_type", "hull_material", "length_mm") | {
         "cradle_supports": cradle["support_count"],
         "cradle_pads": cradle["pad_count"],
         "cradle_cents": cradle["cradle_cents"],
@@ -189,11 +170,7 @@ def aero_engine_consignment_position(
     pages = q.totals("aero_engine_release_note", ("page_count",), ("issued",))
     accepted, escalated = borescopes.get("accepted", 0), borescopes.get("escalated", 0)
     passed, failed = tests.get("passed", 0), tests.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "engine_family": q.row["engine_family"],
-        "thrust_class": q.row["thrust_class"],
-        "module_count": q.row["module_count"],
+    return position_head(q, "engine_family", "thrust_class", "module_count") | {
         "stand_weight_grams": stands["stand_weight_grams"],
         "stand_casters": stands["caster_count"],
         "stand_cents": stands["stand_cents"],
@@ -229,11 +206,7 @@ def crane_hire_booking_position(engine: Engine, actor: str, booking_id: str) -> 
     )
     approved, rejected = assessments.get("approved", 0), assessments.get("rejected", 0)
     passed, failed = ground.get("passed", 0), ground.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "crane_class": q.row["crane_class"],
-        "capacity_grams": q.row["capacity_grams"],
-        "boom_length_mm": q.row["boom_length_mm"],
+    return position_head(q, "crane_class", "capacity_grams", "boom_length_mm") | {
         "assessment_approval_bp": ratio_bp(approved, approved + rejected),
         "operator_shift_hours": operators["shift_hours"],
         "operator_cents": operators["operator_cents"],
@@ -269,10 +242,7 @@ def modular_home_shipment_position(engine: Engine, actor: str, shipment_id: str)
         "modular_handover_pack", ("manual_count", "key_count"), ("issued", "acknowledged")
     )
     ready, not_ready = foundations.get("ready", 0), foundations.get("not_ready", 0)
-    return {
-        "reference": q.row["reference"],
-        "home_type": q.row["home_type"],
-        "module_count": q.row["module_count"],
+    return position_head(q, "home_type", "module_count") | {
         "sealed_fixtures": manifests["fixture_count"],
         "sealed_module_weight_grams": manifests["module_weight_grams"],
         "manifest_cents": manifests["manifest_cents"],

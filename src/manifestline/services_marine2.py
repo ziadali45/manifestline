@@ -11,6 +11,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
 
 
@@ -21,9 +22,7 @@ def offshore_supply_run_position(engine: Engine, actor: str, run_id: str) -> dic
     delivered = q.totals("platform_cargo_item", ("weight_grams", "value_cents"), ("delivered",))
     crew = q.totals("offshore_crew_transfer", ("passenger_count",), (), ("cancelled",))
     standby = q.totals("platform_standby_charge", ("amount_cents",), ("disputed",))
-    return {
-        "reference": q.row["reference"],
-        "platform_name": q.row["platform_name"],
+    return position_head(q, "platform_name") | {
         "cargo_by_state": cargo,
         "delivery_bp": ratio_bp(cargo.get("delivered", 0), sum(cargo.values())),
         "delivered_weight_grams": delivered["weight_grams"],
@@ -49,9 +48,7 @@ def towage_job_position(
     )
     paid = invoices.get("paid", 0)
     owed = invoices.get("issued", 0) + invoices.get("disputed", 0)
-    return {
-        "reference": q.row["reference"],
-        "tow_kind": q.row["tow_kind"],
+    return position_head(q, "tow_kind") | {
         "released_dispatches": dispatches.get("released", 0),
         "accepted_delay_minutes": delays["delay_minutes"],
         "outstanding_cents": owed,
@@ -70,9 +67,7 @@ def pilotage_assignment_position(engine: Engine, actor: str, job_id: str) -> dic
     damage = q.totals(
         "pilot_incident_report", ("damage_cents",), ("filed", "reviewing", "escalated")
     )
-    return {
-        "reference": q.row["reference"],
-        "port_name": q.row["port_name"],
+    return position_head(q, "port_name") | {
         "boarded": boardings.get("boarded", 0),
         "aborted_boardings": boardings.get("aborted", 0),
         "boarding_bp": ratio_bp(boardings.get("boarded", 0), sum(boardings.values())),
@@ -115,9 +110,7 @@ def pallet_pool_account_position(engine: Engine, actor: str, account_id: str) ->
     returned = q.totals("pallet_return", ("returned_count",), ("credited",))
     losses = q.totals("pallet_loss_claim", ("lost_count",), ("settled", "written_off"))
     hire = q.totals("pallet_hire_invoice_line", ("amount_cents",), ("issued", "disputed"))
-    return {
-        "reference": q.row["reference"],
-        "pallet_kind": q.row["pallet_kind"],
+    return position_head(q, "pallet_kind") | {
         "delivered_pallets": issued,
         "credited_returns": returned["returned_count"],
         "net_outstanding": issued - returned["returned_count"],
@@ -138,9 +131,7 @@ def hazmat_consignment_position(engine: Engine, actor: str, load_id: str) -> dic
     emergencies = q.states("dg_emergency_response")
     cleanup = q.totals("dg_emergency_response", ("cleanup_cents",), ("raised", "responding"))
     passed, failed = checks.get("passed", 0), checks.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "hazard_class": q.row["hazard_class"],
+    return position_head(q, "hazard_class") | {
         "pass_bp": ratio_bp(passed, passed + failed),
         "decided_packages": decided["package_count"],
         "decided_defects": decided["defect_count"],
@@ -157,9 +148,7 @@ def transit_declaration_position(engine: Engine, actor: str, declaration_id: str
     debt = q.totals("transit_debt_notice", ("duty_cents",), ("raised", "notified", "appealed"))
     discharge = q.totals("transit_discharge_record", ("shortage_count",), (), ("presented",))
     duty = int(q.row["duty_at_risk_cents"] or 0)
-    return {
-        "reference": q.row["reference"],
-        "procedure": q.row["procedure"],
+    return position_head(q, "procedure") | {
         "duty_at_risk_cents": duty,
         "guarantee_ceiling_cents": guarantee["ceiling_cents"],
         "coverage_bp": ratio_bp(guarantee["ceiling_cents"], duty),
@@ -180,9 +169,7 @@ def ftz_admission_position(engine: Engine, actor: str, admission_id: str) -> dic
         if row["expires_on"] and row["state"] in {"granted", "renewed"}
     ]
     admitted = int(q.row["package_count"] or 0)
-    return {
-        "reference": q.row["reference"],
-        "zone_name": q.row["zone_name"],
+    return position_head(q, "zone_name") | {
         "admitted_packages": admitted,
         "exported_packages": exported["package_count"],
         "remaining_packages": admitted - exported["package_count"],
@@ -201,9 +188,7 @@ def ballast_water_plan_position(engine: Engine, actor: str, plan_id: str) -> dic
     discharge = q.totals("ballast_discharge_log", ("volume_cbm",), ("completed",))
     tanks = q.states("ballast_tank_inspection")
     compliant, non = samples.get("compliant", 0), samples.get("non_compliant", 0)
-    return {
-        "reference": q.row["reference"],
-        "method": q.row["method"],
+    return position_head(q, "method") | {
         "completed_treatments": treatments.get("completed", 0),
         "failed_treatments": treatments.get("failed", 0),
         "treated_volume_cbm": treated["volume_cbm"],
@@ -221,10 +206,7 @@ def crew_change_request_position(engine: Engine, actor: str, request_id: str) ->
     medicals = q.states("crew_medical_certificate")
     balance = q.totals("crew_sign_off_record", ("balance_cents",), ("repatriated",))
     granted, refused = visas.get("granted", 0), visas.get("refused", 0)
-    return {
-        "reference": q.row["reference"],
-        "port_name": q.row["port_name"],
-        "joining_count": q.row["joining_count"],
+    return position_head(q, "port_name", "joining_count") | {
         "visa_grant_bp": ratio_bp(granted, granted + refused),
         "travelled_passengers": travelled["passenger_count"],
         "fit_medicals": medicals.get("fit", 0),
@@ -244,10 +226,7 @@ def defence_consignment_position(engine: Engine, actor: str, load_id: str) -> di
         "defence_delivery_receipt", ("received_units", "shortage_units"), (), ("expected",)
     )
     passed, failed = packing.get("passed", 0), packing.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "cargo_category": q.row["cargo_category"],
-        "classification": q.row["classification"],
+    return position_head(q, "cargo_category", "classification") | {
         "completed_movements": movements.get("completed", 0),
         "escort_personnel": escort["personnel_count"],
         "packing_pass_bp": ratio_bp(passed, passed + failed),

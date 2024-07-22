@@ -7,16 +7,12 @@ rebates and allowances round down, and every refusal is typed.
 
 from __future__ import annotations
 
-from manifestline.calc_common import Calculator
+from manifestline.calc_common import Calculator, ceil_div
 from manifestline.calc_common import calc as _calc
 from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
 from manifestline.validation import FULL_BP, apply_bp, ratio_bp
 from manifestline.validation import positive as _positive
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    return -(-numerator // denominator)
 
 
 def barge_tonne_km_cents(tonnes: int, kilometres: int, rate_cents: int, lock_cents: int) -> int:
@@ -113,7 +109,7 @@ def pallet_pool_cents(
 ) -> int:
     """Pallet pool hire plus expected loss replacement at unit value."""
     _non_negative(pallets=pallets, days=days, day_cents=day_cents, unit_cents=unit_cents)
-    lost = _ceil_div(pallets * loss_bp, FULL_BP)
+    lost = ceil_div(pallets * loss_bp, FULL_BP)
     return pallets * days * day_cents + lost * unit_cents
 
 
@@ -130,7 +126,7 @@ def transit_guarantee_cents(duty_cents: int, vat_bp: int, guarantee_bp: int) -> 
     """Customs transit guarantee covering duty plus import VAT share."""
     _non_negative(duty_cents=duty_cents)
     exposure = duty_cents + apply_bp(duty_cents, vat_bp)
-    return _ceil_div(exposure * guarantee_bp, FULL_BP)
+    return ceil_div(exposure * guarantee_bp, FULL_BP)
 
 
 def ftz_storage_cents(pallets: int, weeks: int, week_cents: int, manipulation_cents: int) -> int:

@@ -1,6 +1,6 @@
 """Outcome tests for the aircraft_engines catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_aircraft_engines import (
     aircraft_engines_by_family,
@@ -115,24 +115,26 @@ def test_aero_engine_release_note_behaviour(behaviour) -> None:
 
 
 def test_aircraft_engines_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "aero_engine_consignment",
-        reference="AE-R1",
-        engine_family="turbofan",
-        thrust_class="narrowbody",
-        freight_cents=2750000,
+        {
+            "reference": "AE-R1",
+            "engine_family": "turbofan",
+            "thrust_class": "narrowbody",
+            "freight_cents": 2750000,
+        },
+        {
+            "reference": "AE-R2",
+            "engine_family": "turboprop",
+            "thrust_class": "regional",
+            "freight_cents": 1680000,
+        },
     )
-    cancelled = seed(
-        "aero_engine_consignment",
-        reference="AE-R2",
-        engine_family="turboprop",
-        thrust_class="regional",
-        freight_cents=1680000,
-    )
-    engine.transition(ACTOR, "aero_engine_consignment", cancelled["id"], "cancelled")
     child = seed(
         "aero_engine_stand_allocation",
-        aero_engine_consignment=parent["id"],
+        aero_engine_consignment=pid,
         code="AES-R1",
         stand_type="transport_stand",
         caster_count=4,
@@ -143,7 +145,7 @@ def test_aircraft_engines_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "aero_engine_stand_allocation", child["id"], "in_use")
     seed(
         "aero_engine_test_cell_slot",
-        aero_engine_consignment=parent["id"],
+        aero_engine_consignment=pid,
         code="AET-R1",
         test_type="acceptance",
         test_cents=1240000,

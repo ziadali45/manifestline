@@ -1,6 +1,6 @@
 """Outcome tests for the hydrogen_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_hydrogen_logistics import (
     hydrogen_logistics_bundle_costs,
@@ -114,24 +114,26 @@ def test_hydrogen_purity_certificate_behaviour(behaviour) -> None:
 
 
 def test_hydrogen_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "hydrogen_consignment",
-        reference="HYD-610-R1",
-        carrier_form="compressed_gas",
-        end_use="refuelling",
-        freight_cents=1860000,
+        {
+            "reference": "HYD-610-R1",
+            "carrier_form": "compressed_gas",
+            "end_use": "refuelling",
+            "freight_cents": 1860000,
+        },
+        {
+            "reference": "HYD-610-R2",
+            "carrier_form": "liquid",
+            "end_use": "refuelling",
+            "freight_cents": 735000,
+        },
     )
-    cancelled = seed(
-        "hydrogen_consignment",
-        reference="HYD-610-R2",
-        carrier_form="liquid",
-        end_use="refuelling",
-        freight_cents=735000,
-    )
-    engine.transition(ACTOR, "hydrogen_consignment", cancelled["id"], "cancelled")
     child = seed(
         "hydrogen_cylinder_bundle",
-        hydrogen_consignment=parent["id"],
+        hydrogen_consignment=pid,
         code="HCB-84-R1",
         valve_kind="cga350",
         cylinder_count=16,
@@ -142,7 +144,7 @@ def test_hydrogen_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "hydrogen_cylinder_bundle", child["id"], "shipped")
     seed(
         "hydrogen_leak_test",
-        hydrogen_consignment=parent["id"],
+        hydrogen_consignment=pid,
         code="HLT-57-R1",
         method="helium_sniffer",
         test_cents=86000,

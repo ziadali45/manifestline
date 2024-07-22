@@ -1,6 +1,6 @@
 """Outcome tests for the laboratory_samples catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_laboratory_samples import (
     laboratory_samples_assay_costs,
@@ -107,24 +107,26 @@ def test_lab_result_report_behaviour(behaviour) -> None:
 
 
 def test_laboratory_samples_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "lab_sample_consignment",
-        reference="LS-R1",
-        sample_type="blood",
-        hazard_class="biohazard",
-        freight_cents=286000,
+        {
+            "reference": "LS-R1",
+            "sample_type": "blood",
+            "hazard_class": "biohazard",
+            "freight_cents": 286000,
+        },
+        {
+            "reference": "LS-R2",
+            "sample_type": "water",
+            "hazard_class": "none",
+            "freight_cents": 97400,
+        },
     )
-    cancelled = seed(
-        "lab_sample_consignment",
-        reference="LS-R2",
-        sample_type="water",
-        hazard_class="none",
-        freight_cents=97400,
-    )
-    engine.transition(ACTOR, "lab_sample_consignment", cancelled["id"], "cancelled")
     child = seed(
         "lab_assay_run",
-        lab_sample_consignment=parent["id"],
+        lab_sample_consignment=pid,
         code="LAS-R1",
         assay_type="pcr",
         replicate_count=384,
@@ -134,7 +136,7 @@ def test_laboratory_samples_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "lab_assay_run", child["id"], "running")
     seed(
         "lab_accession_record",
-        lab_sample_consignment=parent["id"],
+        lab_sample_consignment=pid,
         code="LAR-R1",
         bench_name="haematology bench 3",
         accession_cents=37400,
