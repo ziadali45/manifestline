@@ -2,34 +2,9 @@
 
 from __future__ import annotations
 
-from collections import deque
-from typing import Any
-
-from conftest import ACTOR
-from manifestline import catalog
+from conftest import ACTOR, child_walker
 from manifestline import services_round6 as svc
 from manifestline.engine import Engine
-
-
-def _walker(engine: Engine, seed: Any, parent: str, pid: str) -> Any:
-    """Return a seeder that walks a child to a target state."""
-
-    def walk(entity: str, target: str, **fields: Any) -> dict:
-        row = seed(entity, **{parent: pid}, **fields)
-        declared = catalog.entity(entity)
-        routes = {declared.states[0]: ()}
-        queue = deque([declared.states[0]])
-        while queue:
-            state = queue.popleft()
-            for source, nxt in declared.transitions:
-                if source == state and nxt not in routes:
-                    routes[nxt] = routes[state] + (nxt,)
-                    queue.append(nxt)
-        for state in routes[target]:
-            engine.transition(ACTOR, entity, row["id"], state)
-        return row
-
-    return walk
 
 
 def test_canal_transit_booking_position(engine: Engine, seed) -> None:
@@ -41,7 +16,7 @@ def test_canal_transit_booking_position(engine: Engine, seed) -> None:
         hold_count=9,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "canal_transit_booking", pid)
+    walk = child_walker(engine, seed, "canal_transit_booking", pid)
     walk("canal_transit_draft_survey", "cleared")
     walk("canal_transit_draft_survey", "cleared")
     walk("canal_transit_draft_survey", "restricted")
@@ -74,7 +49,7 @@ def test_offshore_wind_campaign_position(engine: Engine, seed) -> None:
         turbine_count=24,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "offshore_wind_campaign", pid)
+    walk = child_walker(engine, seed, "offshore_wind_campaign", pid)
     walk("offshore_wind_foundation_install", "accepted")
     walk("offshore_wind_foundation_install", "accepted")
     walk("offshore_wind_foundation_install", "rejected")
@@ -107,7 +82,7 @@ def test_fertilizer_consignment_position(engine: Engine, seed) -> None:
         load_grams=24000000000,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "fertilizer_consignment", pid)
+    walk = child_walker(engine, seed, "fertilizer_consignment", pid)
     walk("fertilizer_nutrient_assay", "certified")
     walk("fertilizer_nutrient_assay", "certified")
     walk("fertilizer_nutrient_assay", "rejected")
@@ -140,7 +115,7 @@ def test_livestock_consignment_position(engine: Engine, seed) -> None:
         head_count=840,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "livestock_consignment", pid)
+    walk = child_walker(engine, seed, "livestock_consignment", pid)
     walk("livestock_health_certificate", "issued")
     walk("livestock_health_certificate", "issued")
     walk("livestock_health_certificate", "rejected")
@@ -173,7 +148,7 @@ def test_equine_consignment_position(engine: Engine, seed) -> None:
         horse_count=6,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "equine_consignment", pid)
+    walk = child_walker(engine, seed, "equine_consignment", pid)
     walk("equine_vet_check", "passed")
     walk("equine_vet_check", "passed")
     walk("equine_vet_check", "failed")
@@ -206,7 +181,7 @@ def test_seafood_consignment_position(engine: Engine, seed) -> None:
         crate_count=420,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "seafood_consignment", pid)
+    walk = child_walker(engine, seed, "seafood_consignment", pid)
     walk("seafood_temperature_check", "passed")
     walk("seafood_temperature_check", "passed")
     walk("seafood_temperature_check", "failed")

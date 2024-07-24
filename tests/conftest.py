@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
@@ -232,3 +233,24 @@ def assert_behaviour(
     assert moved["state"] == valid
     assert engine.get(ACTOR, entity_name, row["id"])["state"] == valid
     return row
+
+
+def child_walker(engine: Engine, seed: Any, parent: str, pid: str) -> Any:
+    """Return a seeder that walks a child record to a target state."""
+
+    def walk(entity: str, target: str, **fields: Any) -> dict:
+        row = seed(entity, **{parent: pid}, **fields)
+        declared = catalog.entity(entity)
+        routes = {declared.states[0]: ()}
+        queue = deque([declared.states[0]])
+        while queue:
+            state = queue.popleft()
+            for source, nxt in declared.transitions:
+                if source == state and nxt not in routes:
+                    routes[nxt] = routes[state] + (nxt,)
+                    queue.append(nxt)
+        for state in routes[target]:
+            engine.transition(ACTOR, entity, row["id"], state)
+        return row
+
+    return walk

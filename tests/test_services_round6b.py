@@ -2,34 +2,9 @@
 
 from __future__ import annotations
 
-from collections import deque
-from typing import Any
-
-from conftest import ACTOR
-from manifestline import catalog
+from conftest import ACTOR, child_walker
 from manifestline import services_round6b as svc
 from manifestline.engine import Engine
-
-
-def _walker(engine: Engine, seed: Any, parent: str, pid: str) -> Any:
-    """Return a seeder that walks a child to a target state."""
-
-    def walk(entity: str, target: str, **fields: Any) -> dict:
-        row = seed(entity, **{parent: pid}, **fields)
-        declared = catalog.entity(entity)
-        routes = {declared.states[0]: ()}
-        queue = deque([declared.states[0]])
-        while queue:
-            state = queue.popleft()
-            for source, nxt in declared.transitions:
-                if source == state and nxt not in routes:
-                    routes[nxt] = routes[state] + (nxt,)
-                    queue.append(nxt)
-        for state in routes[target]:
-            engine.transition(ACTOR, entity, row["id"], state)
-        return row
-
-    return walk
 
 
 def test_beverage_consignment_position(engine: Engine, seed) -> None:
@@ -41,7 +16,7 @@ def test_beverage_consignment_position(engine: Engine, seed) -> None:
         case_count=640,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "beverage_consignment", pid)
+    walk = child_walker(engine, seed, "beverage_consignment", pid)
     walk("beverage_bottle_inspection", "passed")
     walk("beverage_bottle_inspection", "passed")
     walk("beverage_bottle_inspection", "failed")
@@ -74,7 +49,7 @@ def test_footwear_consignment_position(engine: Engine, seed) -> None:
         pair_count=8400,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "footwear_consignment", pid)
+    walk = child_walker(engine, seed, "footwear_consignment", pid)
     walk("footwear_carton_qc", "passed")
     walk("footwear_carton_qc", "passed")
     walk("footwear_carton_qc", "failed")
@@ -107,7 +82,7 @@ def test_chassis_pool_agreement_position(engine: Engine, seed) -> None:
         chassis_count=240,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "chassis_pool_agreement", pid)
+    walk = child_walker(engine, seed, "chassis_pool_agreement", pid)
     walk("chassis_pool_unit", "available")
     walk("chassis_pool_unit", "available")
     walk("chassis_pool_unit", "retired")
@@ -140,7 +115,7 @@ def test_vessel_charter_fixture_position(engine: Engine, seed) -> None:
         deadweight_grams=58000000000,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "vessel_charter_fixture", pid)
+    walk = child_walker(engine, seed, "vessel_charter_fixture", pid)
     walk("vessel_charter_bunker_survey", "agreed")
     walk("vessel_charter_bunker_survey", "agreed")
     walk("vessel_charter_bunker_survey", "disputed")
@@ -173,7 +148,7 @@ def test_lng_cargo_position(engine: Engine, seed) -> None:
         parcel_grams=62000000000,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "lng_cargo", pid)
+    walk = child_walker(engine, seed, "lng_cargo", pid)
     walk("lng_loading_arm_inspection", "passed")
     walk("lng_loading_arm_inspection", "passed")
     walk("lng_loading_arm_inspection", "failed")
@@ -206,7 +181,7 @@ def test_oil_spill_incident_position(engine: Engine, seed) -> None:
         spill_grams=840000000,
     )
     pid = parent["id"]
-    walk = _walker(engine, seed, "oil_spill_incident", pid)
+    walk = child_walker(engine, seed, "oil_spill_incident", pid)
     walk("oil_spill_wildlife_rescue", "released")
     walk("oil_spill_wildlife_rescue", "released")
     walk("oil_spill_wildlife_rescue", "died")
