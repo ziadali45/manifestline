@@ -254,3 +254,27 @@ def child_walker(engine: Engine, seed: Any, parent: str, pid: str) -> Any:
         return row
 
     return walk
+
+
+def seed_walk(
+    engine: Engine, seed: Any, entity: str, states: tuple[str, ...] = (), **fields: Any
+) -> dict:
+    """Seed one row and walk it through ``states``."""
+    row = seed(entity, **fields)
+    for state in states:
+        engine.transition(ACTOR, entity, row["id"], state)
+    return row
+
+
+def seed_pair(
+    engine: Engine,
+    seed: Any,
+    entity: str,
+    parent_fields: dict[str, Any],
+    cancelled_fields: dict[str, Any],
+) -> str:
+    """Seed a live parent plus its cancelled counterpart; return parent id."""
+    parent = seed(entity, **parent_fields)
+    cancelled = seed(entity, **cancelled_fields)
+    engine.transition(ACTOR, entity, cancelled["id"], "cancelled")
+    return str(parent["id"])
