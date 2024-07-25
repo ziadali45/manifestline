@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.1
+
+- Overpaid-invoice and duplicate-reference checks compare in SQL
+  instead of scanning projected rows in Python; report spec modules
+  use consistent quoting.
+
 ## 0.6.0
 
 - Twenty-eight further freight areas (offshore wind, subsea cable,
