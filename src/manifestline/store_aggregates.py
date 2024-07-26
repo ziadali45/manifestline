@@ -297,3 +297,30 @@ class AggregateQueries:
             "61_90": int(row["b61_90"]),
             "over_90": int(row["over_90"]),
         }
+
+    def rows_field_gt(
+        self, entity: Entity, left: str, right: str, columns: tuple[str, ...]
+    ) -> list[Row]:
+        """Rows where one numeric field exceeds another, compared in SQL."""
+        for name in (left, right, *columns):
+            self._checked(entity, name)
+        selected = ", ".join(columns)
+        rows = self.conn.execute(
+            f"SELECT {selected} FROM {entity.name} "
+            f"WHERE COALESCE({left}, 0) > COALESCE({right}, 0) ORDER BY id"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def duplicate_value_rows(
+        self, entity: Entity, field_name: str, columns: tuple[str, ...]
+    ) -> list[Row]:
+        """Rows whose field value repeats, found by GROUP BY in SQL."""
+        for name in (field_name, *columns):
+            self._checked(entity, name)
+        selected = ", ".join(columns)
+        rows = self.conn.execute(
+            f"SELECT {selected} FROM {entity.name} WHERE {field_name} IN ("
+            f"SELECT {field_name} FROM {entity.name} "
+            f"GROUP BY {field_name} HAVING COUNT(*) > 1) ORDER BY id"
+        ).fetchall()
+        return [dict(row) for row in rows]
