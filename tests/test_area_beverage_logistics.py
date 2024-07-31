@@ -1,6 +1,6 @@
 """Outcome tests for the beverage_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_beverage_logistics import (
     beverage_logistics_by_beverage_kind,
@@ -112,24 +112,26 @@ def test_beverage_breakage_claim_behaviour(behaviour) -> None:
 
 
 def test_beverage_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "beverage_consignment",
-        reference="BEV-710-R1",
-        beverage_kind="beer",
-        channel="on_trade",
-        freight_cents=2140000,
+        {
+            "reference": "BEV-710-R1",
+            "beverage_kind": "beer",
+            "channel": "on_trade",
+            "freight_cents": 2140000,
+        },
+        {
+            "reference": "BEV-710-R2",
+            "beverage_kind": "wine",
+            "channel": "on_trade",
+            "freight_cents": 842000,
+        },
     )
-    cancelled = seed(
-        "beverage_consignment",
-        reference="BEV-710-R2",
-        beverage_kind="wine",
-        channel="on_trade",
-        freight_cents=842000,
-    )
-    engine.transition(ACTOR, "beverage_consignment", cancelled["id"], "cancelled")
     child = seed(
         "beverage_keg_pool",
-        beverage_consignment=parent["id"],
+        beverage_consignment=pid,
         code="BKP-72-R1",
         keg_kind="steel",
         keg_count=120,
@@ -140,7 +142,7 @@ def test_beverage_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "beverage_keg_pool", child["id"], "dispatched")
     seed(
         "beverage_bottle_inspection",
-        beverage_consignment=parent["id"],
+        beverage_consignment=pid,
         code="BBI-19-R1",
         line_name="Line 4 bottling hall",
         inspection_cents=118000,

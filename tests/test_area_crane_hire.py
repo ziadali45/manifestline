@@ -1,6 +1,6 @@
 """Outcome tests for the crane_hire catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_crane_hire import (
     crane_hire_by_class,
@@ -114,22 +114,16 @@ def test_crane_hire_offhire_record_behaviour(behaviour) -> None:
 
 
 def test_crane_hire_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "crane_hire_booking",
-        reference="CH-R1",
-        crane_class="mobile",
-        hire_cents=4850000,
+        {"reference": "CH-R1", "crane_class": "mobile", "hire_cents": 4850000},
+        {"reference": "CH-R2", "crane_class": "tower", "hire_cents": 9200000},
     )
-    cancelled = seed(
-        "crane_hire_booking",
-        reference="CH-R2",
-        crane_class="tower",
-        hire_cents=9200000,
-    )
-    engine.transition(ACTOR, "crane_hire_booking", cancelled["id"], "cancelled")
     child = seed(
         "crane_hire_operator_assignment",
-        crane_hire_booking=parent["id"],
+        crane_hire_booking=pid,
         code="CHO-R1",
         operator_name="D. Murphy",
         licence_class="cpcs_blue",
@@ -141,7 +135,7 @@ def test_crane_hire_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "crane_hire_operator_assignment", child["id"], "on_shift")
     seed(
         "crane_hire_rigging_kit",
-        crane_hire_booking=parent["id"],
+        crane_hire_booking=pid,
         code="CHR-R1",
         sling_type="chain",
         rigging_cents=54000,

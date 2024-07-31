@@ -1,6 +1,6 @@
 """Outcome tests for the canal_transit_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_canal_transit_operations import (
     canal_transit_operations_by_vessel_kind,
@@ -110,24 +110,26 @@ def test_canal_transit_delay_notice_behaviour(behaviour) -> None:
 
 
 def test_canal_transit_operations_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "canal_transit_booking",
-        reference="CTB-830-R1",
-        vessel_kind="container",
-        canal_name="suez",
-        freight_cents=12450000,
+        {
+            "reference": "CTB-830-R1",
+            "vessel_kind": "container",
+            "canal_name": "suez",
+            "freight_cents": 12450000,
+        },
+        {
+            "reference": "CTB-830-R2",
+            "vessel_kind": "bulk_carrier",
+            "canal_name": "suez",
+            "freight_cents": 3870000,
+        },
     )
-    cancelled = seed(
-        "canal_transit_booking",
-        reference="CTB-830-R2",
-        vessel_kind="bulk_carrier",
-        canal_name="suez",
-        freight_cents=3870000,
-    )
-    engine.transition(ACTOR, "canal_transit_booking", cancelled["id"], "cancelled")
     child = seed(
         "canal_transit_pilot_assignment",
-        canal_transit_booking=parent["id"],
+        canal_transit_booking=pid,
         code="CTP-35-R1",
         pilot_grade="senior",
         pilot_count=2,
@@ -139,7 +141,7 @@ def test_canal_transit_operations_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "canal_transit_pilot_assignment", child["id"], "completed")
     seed(
         "canal_transit_draft_survey",
-        canal_transit_booking=parent["id"],
+        canal_transit_booking=pid,
         code="CTD-62-R1",
         survey_cents=47000,
     )

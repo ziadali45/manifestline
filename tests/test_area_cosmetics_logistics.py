@@ -1,6 +1,6 @@
 """Outcome tests for the cosmetics_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cosmetics_logistics import (
     cosmetics_logistics_by_product_family,
@@ -113,24 +113,26 @@ def test_cosmetics_temperature_excursion_behaviour(behaviour) -> None:
 
 
 def test_cosmetics_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "cosmetics_consignment",
-        reference="COS-320-R1",
-        product_family="skincare",
-        temperature_class="cool",
-        freight_cents=1325000,
+        {
+            "reference": "COS-320-R1",
+            "product_family": "skincare",
+            "temperature_class": "cool",
+            "freight_cents": 1325000,
+        },
+        {
+            "reference": "COS-320-R2",
+            "product_family": "fragrance",
+            "temperature_class": "cool",
+            "freight_cents": 517000,
+        },
     )
-    cancelled = seed(
-        "cosmetics_consignment",
-        reference="COS-320-R2",
-        product_family="fragrance",
-        temperature_class="cool",
-        freight_cents=517000,
-    )
-    engine.transition(ACTOR, "cosmetics_consignment", cancelled["id"], "cancelled")
     child = seed(
         "cosmetics_sample_kit",
-        cosmetics_consignment=parent["id"],
+        cosmetics_consignment=pid,
         code="CSK-47-R1",
         campaign_name="Autumn glow launch",
         kit_count=2400,
@@ -140,7 +142,7 @@ def test_cosmetics_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "cosmetics_sample_kit", child["id"], "shipped")
     seed(
         "cosmetics_expiry_check",
-        cosmetics_consignment=parent["id"],
+        cosmetics_consignment=pid,
         code="CEC-14-R1",
         warehouse_name="Eastvale beauty hub",
         check_cents=89000,
