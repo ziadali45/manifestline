@@ -1,6 +1,6 @@
 """Outcome tests for the customs_transit catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_customs_transit import (
     customs_transit_duty_by_procedure,
@@ -110,26 +110,28 @@ def test_transit_escort_order_behaviour(behaviour) -> None:
 
 
 def test_customs_transit_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "transit_declaration",
-        reference="TRN-R1",
-        procedure="t1",
-        office_of_departure="EGALY customs",
-        office_of_destination="DEHAM customs",
-        duty_at_risk_cents=1920000,
+        {
+            "reference": "TRN-R1",
+            "procedure": "t1",
+            "office_of_departure": "EGALY customs",
+            "office_of_destination": "DEHAM customs",
+            "duty_at_risk_cents": 1920000,
+        },
+        {
+            "reference": "TRN-R2",
+            "procedure": "tir",
+            "office_of_departure": "EGPSD customs",
+            "office_of_destination": "ITGOA customs",
+            "duty_at_risk_cents": 640000,
+        },
     )
-    cancelled = seed(
-        "transit_declaration",
-        reference="TRN-R2",
-        procedure="tir",
-        office_of_departure="EGPSD customs",
-        office_of_destination="ITGOA customs",
-        duty_at_risk_cents=640000,
-    )
-    engine.transition(ACTOR, "transit_declaration", cancelled["id"], "cancelled")
     child = seed(
         "transit_escort_order",
-        transit_declaration=parent["id"],
+        transit_declaration=pid,
         code="TEO-R1",
         escort_type="customs",
         officer_count=2,
@@ -140,7 +142,7 @@ def test_customs_transit_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "transit_escort_order", child["id"], "completed")
     seed(
         "transit_guarantee",
-        transit_declaration=parent["id"],
+        transit_declaration=pid,
         code="TGR-R1",
         guarantor="Nile Surety",
         guarantee_type="comprehensive",

@@ -1,6 +1,6 @@
 """Outcome tests for the sugar_bulk_trade catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_sugar_bulk_trade import (
     sugar_bulk_trade_by_grade,
@@ -115,24 +115,16 @@ def test_sugar_bagging_contract_behaviour(behaviour) -> None:
 
 
 def test_sugar_bulk_trade_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "sugar_consignment",
-        reference="SG-492-R1",
-        grade="raw",
-        packing="bulk",
-        freight_cents=4280000,
+        {"reference": "SG-492-R1", "grade": "raw", "packing": "bulk", "freight_cents": 4280000},
+        {"reference": "SG-492-R2", "grade": "refined", "packing": "bulk", "freight_cents": 2350000},
     )
-    cancelled = seed(
-        "sugar_consignment",
-        reference="SG-492-R2",
-        grade="refined",
-        packing="bulk",
-        freight_cents=2350000,
-    )
-    engine.transition(ACTOR, "sugar_consignment", cancelled["id"], "cancelled")
     child = seed(
         "sugar_warehouse_receipt",
-        sugar_consignment=parent["id"],
+        sugar_consignment=pid,
         code="SWR-88-R1",
         warehouse_name="South dock warehouse 2",
         stack_count=36,
@@ -141,14 +133,14 @@ def test_sugar_bulk_trade_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "sugar_warehouse_receipt", child["id"], "stored")
     seed(
         "sugar_polarisation_test",
-        sugar_consignment=parent["id"],
+        sugar_consignment=pid,
         code="SPT-64-R1",
         method="polarimetry",
         test_cents=112000,
     )
     seed(
         "sugar_hold_inspection",
-        sugar_consignment=parent["id"],
+        sugar_consignment=pid,
         code="SHI-21-R1",
     )
     assert sugar_bulk_trade_pipeline(engine, ACTOR) == {

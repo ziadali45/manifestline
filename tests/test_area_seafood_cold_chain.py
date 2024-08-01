@@ -1,6 +1,6 @@
 """Outcome tests for the seafood_cold_chain catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_seafood_cold_chain import (
     seafood_cold_chain_by_species,
@@ -115,24 +115,26 @@ def test_seafood_hygiene_audit_behaviour(behaviour) -> None:
 
 
 def test_seafood_cold_chain_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "seafood_consignment",
-        reference="SEA-540-R1",
-        species="salmon",
-        product_form="fillet",
-        freight_cents=1920000,
+        {
+            "reference": "SEA-540-R1",
+            "species": "salmon",
+            "product_form": "fillet",
+            "freight_cents": 1920000,
+        },
+        {
+            "reference": "SEA-540-R2",
+            "species": "cod",
+            "product_form": "whole",
+            "freight_cents": 684000,
+        },
     )
-    cancelled = seed(
-        "seafood_consignment",
-        reference="SEA-540-R2",
-        species="cod",
-        product_form="whole",
-        freight_cents=684000,
-    )
-    engine.transition(ACTOR, "seafood_consignment", cancelled["id"], "cancelled")
     child = seed(
         "seafood_temperature_check",
-        seafood_consignment=parent["id"],
+        seafood_consignment=pid,
         code="STC-33-R1",
         probe_kind="core",
         sample_count=36,
@@ -142,7 +144,7 @@ def test_seafood_cold_chain_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "seafood_temperature_check", child["id"], "passed")
     seed(
         "seafood_hygiene_audit",
-        seafood_consignment=parent["id"],
+        seafood_consignment=pid,
         code="SHA-27-R1",
         audit_kind="haccp",
         audit_cents=73000,

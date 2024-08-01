@@ -1,6 +1,6 @@
 """Outcome tests for the crew_change catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_crew_change import (
     crew_change_agency_by_port,
@@ -111,24 +111,26 @@ def test_crew_repatriation_case_behaviour(behaviour) -> None:
 
 
 def test_crew_change_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "crew_change_request",
-        reference="CCR-R1",
-        vessel_name="MV Nile Star",
-        port_name="Port Said",
-        agency_cents=184000,
+        {
+            "reference": "CCR-R1",
+            "vessel_name": "MV Nile Star",
+            "port_name": "Port Said",
+            "agency_cents": 184000,
+        },
+        {
+            "reference": "CCR-R2",
+            "vessel_name": "MV Delta Wave",
+            "port_name": "Alexandria",
+            "agency_cents": 121000,
+        },
     )
-    cancelled = seed(
-        "crew_change_request",
-        reference="CCR-R2",
-        vessel_name="MV Delta Wave",
-        port_name="Alexandria",
-        agency_cents=121000,
-    )
-    engine.transition(ACTOR, "crew_change_request", cancelled["id"], "cancelled")
     child = seed(
         "crew_travel_order",
-        crew_change_request=parent["id"],
+        crew_change_request=pid,
         code="CTO-R1",
         mode="flight",
         passenger_count=7,
@@ -138,7 +140,7 @@ def test_crew_change_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "crew_travel_order", child["id"], "travelled")
     seed(
         "crew_visa_application",
-        crew_change_request=parent["id"],
+        crew_change_request=pid,
         code="CVA-R1",
         seafarer_name="J. Santos",
         nationality="PH",

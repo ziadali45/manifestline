@@ -1,6 +1,6 @@
 """Outcome tests for the polar_shipping catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_polar_shipping import (
     polar_shipping_by_vessel_class,
@@ -109,24 +109,26 @@ def test_polar_hull_ice_inspection_behaviour(behaviour) -> None:
 
 
 def test_polar_shipping_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "polar_voyage",
-        reference="POL-940-R1",
-        vessel_class="pc5",
-        route_zone="northeast_passage",
-        freight_cents=23800000,
+        {
+            "reference": "POL-940-R1",
+            "vessel_class": "pc5",
+            "route_zone": "northeast_passage",
+            "freight_cents": 23800000,
+        },
+        {
+            "reference": "POL-940-R2",
+            "vessel_class": "pc7",
+            "route_zone": "northeast_passage",
+            "freight_cents": 7600000,
+        },
     )
-    cancelled = seed(
-        "polar_voyage",
-        reference="POL-940-R2",
-        vessel_class="pc7",
-        route_zone="northeast_passage",
-        freight_cents=7600000,
-    )
-    engine.transition(ACTOR, "polar_voyage", cancelled["id"], "cancelled")
     child = seed(
         "polar_cold_weather_kit",
-        polar_voyage=parent["id"],
+        polar_voyage=pid,
         code="PCK-37-R1",
         kit_kind="survival",
         suit_count=28,
@@ -137,7 +139,7 @@ def test_polar_shipping_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "polar_cold_weather_kit", child["id"], "deployed")
     seed(
         "polar_fuel_cache",
-        polar_voyage=parent["id"],
+        polar_voyage=pid,
         code="PFC-53-R1",
         cache_cents=356000,
     )

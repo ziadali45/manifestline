@@ -1,6 +1,6 @@
 """Outcome tests for the satellite_freight catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_satellite_freight import (
     satellite_freight_by_mission_class,
@@ -114,24 +114,26 @@ def test_satellite_recovery_plan_behaviour(behaviour) -> None:
 
 
 def test_satellite_freight_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "satellite_consignment",
-        reference="SAT-220-R1",
-        mission_class="leo",
-        payload_kind="satellite",
-        freight_cents=48600000,
+        {
+            "reference": "SAT-220-R1",
+            "mission_class": "leo",
+            "payload_kind": "satellite",
+            "freight_cents": 48600000,
+        },
+        {
+            "reference": "SAT-220-R2",
+            "mission_class": "geo",
+            "payload_kind": "satellite",
+            "freight_cents": 12400000,
+        },
     )
-    cancelled = seed(
-        "satellite_consignment",
-        reference="SAT-220-R2",
-        mission_class="geo",
-        payload_kind="satellite",
-        freight_cents=12400000,
-    )
-    engine.transition(ACTOR, "satellite_consignment", cancelled["id"], "cancelled")
     child = seed(
         "satellite_launch_slot",
-        satellite_consignment=parent["id"],
+        satellite_consignment=pid,
         code="SLS-63-R1",
         vehicle="rideshare",
         mass_grams=485000,
@@ -141,7 +143,7 @@ def test_satellite_freight_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "satellite_launch_slot", child["id"], "manifested")
     seed(
         "satellite_cleanroom_pack",
-        satellite_consignment=parent["id"],
+        satellite_consignment=pid,
         code="SCP-11-R1",
         cleanliness="iso6",
         pack_cents=915000,

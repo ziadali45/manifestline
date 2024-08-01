@@ -1,6 +1,6 @@
 """Outcome tests for the lng_terminal_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_lng_terminal_operations import (
     lng_terminal_operations_by_trade_kind,
@@ -114,24 +114,26 @@ def test_lng_berth_compatibility_behaviour(behaviour) -> None:
 
 
 def test_lng_terminal_operations_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "lng_cargo",
-        reference="LNG-880-R1",
-        trade_kind="term",
-        operation="import",
-        freight_cents=4850000,
+        {
+            "reference": "LNG-880-R1",
+            "trade_kind": "term",
+            "operation": "import",
+            "freight_cents": 4850000,
+        },
+        {
+            "reference": "LNG-880-R2",
+            "trade_kind": "spot",
+            "operation": "import",
+            "freight_cents": 1975000,
+        },
     )
-    cancelled = seed(
-        "lng_cargo",
-        reference="LNG-880-R2",
-        trade_kind="spot",
-        operation="import",
-        freight_cents=1975000,
-    )
-    engine.transition(ACTOR, "lng_cargo", cancelled["id"], "cancelled")
     child = seed(
         "lng_regasification_run",
-        lng_cargo=parent["id"],
+        lng_cargo=pid,
         code="LRG-19-R1",
         vaporiser_kind="open_rack",
         sendout_grams=54000000000,
@@ -142,7 +144,7 @@ def test_lng_terminal_operations_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "lng_regasification_run", child["id"], "completed")
     seed(
         "lng_gas_quality_test",
-        lng_cargo=parent["id"],
+        lng_cargo=pid,
         code="LGQ-52-R1",
         sample_kind="cargo",
         test_cents=61000,

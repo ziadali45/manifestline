@@ -1,6 +1,6 @@
 """Outcome tests for the footwear_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_footwear_logistics import (
     footwear_logistics_allocation_costs,
@@ -110,24 +110,26 @@ def test_footwear_leather_treatment_behaviour(behaviour) -> None:
 
 
 def test_footwear_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "footwear_consignment",
-        reference="FTW-540-R1",
-        footwear_kind="running",
-        season="autumn",
-        freight_cents=1680000,
+        {
+            "reference": "FTW-540-R1",
+            "footwear_kind": "running",
+            "season": "autumn",
+            "freight_cents": 1680000,
+        },
+        {
+            "reference": "FTW-540-R2",
+            "footwear_kind": "boots",
+            "season": "autumn",
+            "freight_cents": 689000,
+        },
     )
-    cancelled = seed(
-        "footwear_consignment",
-        reference="FTW-540-R2",
-        footwear_kind="boots",
-        season="autumn",
-        freight_cents=689000,
-    )
-    engine.transition(ACTOR, "footwear_consignment", cancelled["id"], "cancelled")
     child = seed(
         "footwear_store_allocation",
-        footwear_consignment=parent["id"],
+        footwear_consignment=pid,
         code="FSA-84-R1",
         store_name="High Street flagship",
         allocated_pair_count=1260,
@@ -138,7 +140,7 @@ def test_footwear_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "footwear_store_allocation", child["id"], "shipped")
     seed(
         "footwear_carton_qc",
-        footwear_consignment=parent["id"],
+        footwear_consignment=pid,
         code="FCQ-39-R1",
         factory_name="Portside shoe works",
         qc_cents=132000,

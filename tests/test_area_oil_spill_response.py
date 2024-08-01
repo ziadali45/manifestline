@@ -1,6 +1,6 @@
 """Outcome tests for the oil_spill_response catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_oil_spill_response import (
     oil_spill_response_by_oil_kind,
@@ -115,24 +115,26 @@ def test_oil_spill_claim_behaviour(behaviour) -> None:
 
 
 def test_oil_spill_response_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "oil_spill_incident",
-        reference="OIL-720-R1",
-        oil_kind="crude",
-        source="vessel",
-        freight_cents=2950000,
+        {
+            "reference": "OIL-720-R1",
+            "oil_kind": "crude",
+            "source": "vessel",
+            "freight_cents": 2950000,
+        },
+        {
+            "reference": "OIL-720-R2",
+            "oil_kind": "diesel",
+            "source": "vessel",
+            "freight_cents": 1125000,
+        },
     )
-    cancelled = seed(
-        "oil_spill_incident",
-        reference="OIL-720-R2",
-        oil_kind="diesel",
-        source="vessel",
-        freight_cents=1125000,
-    )
-    engine.transition(ACTOR, "oil_spill_incident", cancelled["id"], "cancelled")
     child = seed(
         "oil_spill_skimmer_run",
-        oil_spill_incident=parent["id"],
+        oil_spill_incident=pid,
         code="OSS-27-R1",
         skimmer_kind="weir",
         recovered_grams=126000000,
@@ -143,7 +145,7 @@ def test_oil_spill_response_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "oil_spill_skimmer_run", child["id"], "completed")
     seed(
         "oil_spill_waste_disposal",
-        oil_spill_incident=parent["id"],
+        oil_spill_incident=pid,
         code="OWD-64-R1",
         waste_kind="oiled_sand",
         disposal_cents=342000,

@@ -1,6 +1,6 @@
 """Outcome tests for the vessel_chartering catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_vessel_chartering import (
     vessel_chartering_by_charter_kind,
@@ -114,24 +114,26 @@ def test_vessel_charter_commission_behaviour(behaviour) -> None:
 
 
 def test_vessel_chartering_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "vessel_charter_fixture",
-        reference="VCH-905-R1",
-        charter_kind="time",
-        vessel_kind="bulk",
-        freight_cents=6720000,
+        {
+            "reference": "VCH-905-R1",
+            "charter_kind": "time",
+            "vessel_kind": "bulk",
+            "freight_cents": 6720000,
+        },
+        {
+            "reference": "VCH-905-R2",
+            "charter_kind": "voyage",
+            "vessel_kind": "bulk",
+            "freight_cents": 2480000,
+        },
     )
-    cancelled = seed(
-        "vessel_charter_fixture",
-        reference="VCH-905-R2",
-        charter_kind="voyage",
-        vessel_kind="bulk",
-        freight_cents=2480000,
-    )
-    engine.transition(ACTOR, "vessel_charter_fixture", cancelled["id"], "cancelled")
     child = seed(
         "vessel_charter_hire_statement",
-        vessel_charter_fixture=parent["id"],
+        vessel_charter_fixture=pid,
         code="VHS-44-R1",
         hire_day_count=30,
         hire_cents=1350000,
@@ -140,13 +142,13 @@ def test_vessel_chartering_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "vessel_charter_hire_statement", child["id"], "paid")
     seed(
         "vessel_charter_redelivery_survey",
-        vessel_charter_fixture=parent["id"],
+        vessel_charter_fixture=pid,
         code="VRS-82-R1",
         redelivery_cents=112000,
     )
     seed(
         "vessel_charter_offhire_event",
-        vessel_charter_fixture=parent["id"],
+        vessel_charter_fixture=pid,
         code="VOE-18-R1",
         cause="breakdown",
         offhire_cents=135000,

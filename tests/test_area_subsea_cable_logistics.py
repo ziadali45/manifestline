@@ -1,6 +1,6 @@
 """Outcome tests for the subsea_cable_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_subsea_cable_logistics import (
     subsea_cable_logistics_by_cable_kind,
@@ -112,24 +112,26 @@ def test_subsea_cable_armour_inspection_behaviour(behaviour) -> None:
 
 
 def test_subsea_cable_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "subsea_cable_project",
-        reference="SCL-720-R1",
-        cable_kind="hvdc",
-        route_zone="north_sea",
-        freight_cents=6940000,
+        {
+            "reference": "SCL-720-R1",
+            "cable_kind": "hvdc",
+            "route_zone": "north_sea",
+            "freight_cents": 6940000,
+        },
+        {
+            "reference": "SCL-720-R2",
+            "cable_kind": "fibre_optic",
+            "route_zone": "north_sea",
+            "freight_cents": 1580000,
+        },
     )
-    cancelled = seed(
-        "subsea_cable_project",
-        reference="SCL-720-R2",
-        cable_kind="fibre_optic",
-        route_zone="north_sea",
-        freight_cents=1580000,
-    )
-    engine.transition(ACTOR, "subsea_cable_project", cancelled["id"], "cancelled")
     child = seed(
         "subsea_cable_drum_load",
-        subsea_cable_project=parent["id"],
+        subsea_cable_project=pid,
         code="SCD-32-R1",
         drum_kind="carousel",
         drum_count=3,
@@ -141,7 +143,7 @@ def test_subsea_cable_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "subsea_cable_drum_load", child["id"], "shipped")
     seed(
         "subsea_cable_lay_operation",
-        subsea_cable_project=parent["id"],
+        subsea_cable_project=pid,
         code="SCLAY-47-R1",
         lay_cents=842000,
     )
