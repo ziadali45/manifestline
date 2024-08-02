@@ -6,6 +6,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
 
 
@@ -17,11 +18,7 @@ def canal_transit_booking_position(engine: Engine, actor: str, parent_id: str) -
     pilot = q.totals("canal_transit_pilot_assignment", ("pilot_count",), ("completed",))
     convoy = q.totals("canal_transit_convoy_slot", ("vessel_count",), ("arrived",))
     decided = survey.get("cleared", 0) + survey.get("restricted", 0)
-    return {
-        "reference": q.row["reference"],
-        "vessel_kind": q.row["vessel_kind"],
-        "canal_name": q.row["canal_name"],
-        "hold_count": q.row["hold_count"],
+    return position_head(q, "vessel_kind", "canal_name", "hold_count") | {
         "exiting_gates": lock["gate_count"],
         "lockage_cents": lock["lockage_cents"],
         "completed_pilots": pilot["pilot_count"],
@@ -43,11 +40,7 @@ def offshore_wind_campaign_position(engine: Engine, actor: str, parent_id: str) 
     )
     cable = q.totals("offshore_wind_cable_pull_in", ("cable_length_mm",), ("energised",))
     decided = found.get("accepted", 0) + found.get("rejected", 0)
-    return {
-        "reference": q.row["reference"],
-        "turbine_model": q.row["turbine_model"],
-        "site_zone": q.row["site_zone"],
-        "turbine_count": q.row["turbine_count"],
+    return position_head(q, "turbine_model", "site_zone", "turbine_count") | {
         "inspected_blade_lift_grams": blade["lift_weight_grams"],
         "blade_lift_cents": blade["lift_cents"],
         "transferred_passengers": crew["passenger_count"],
@@ -65,11 +58,7 @@ def polar_voyage_position(engine: Engine, actor: str, parent_id: str) -> dict[st
     fuel = q.totals("polar_fuel_cache", ("fuel_grams",), ("delivered", "verified"))
     drop = q.totals("polar_resupply_drop", ("drop_weight_grams",), ("confirmed",))
     decided = hull.get("passed", 0) + hull.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "vessel_class": q.row["vessel_class"],
-        "route_zone": q.row["route_zone"],
-        "container_count": q.row["container_count"],
+    return position_head(q, "vessel_class", "route_zone", "container_count") | {
         "deployed_suits": kit["suit_count"],
         "cold_weather_kit_cents": kit["kit_cents"],
         "delivered_fuel_grams": fuel["fuel_grams"],
@@ -89,11 +78,7 @@ def subsea_cable_project_position(engine: Engine, actor: str, parent_id: str) ->
     lay = q.totals("subsea_cable_lay_operation", ("cable_weight_grams",), ("completed",))
     landing = q.totals("subsea_cable_shore_landing", ("duct_count",), ("accepted",))
     decided = joint.get("passed", 0) + joint.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "cable_kind": q.row["cable_kind"],
-        "route_zone": q.row["route_zone"],
-        "segment_count": q.row["segment_count"],
+    return position_head(q, "cable_kind", "route_zone", "segment_count") | {
         "approved_track_length_mm": survey["track_length_mm"],
         "route_survey_cents": survey["survey_cents"],
         "completed_lay_weight_grams": lay["cable_weight_grams"],
@@ -114,11 +99,7 @@ def fertilizer_consignment_position(engine: Engine, actor: str, parent_id: str) 
         ("delivered_grams",),
         ("delivered", "calibrated", "invoiced"),
     )
-    return {
-        "reference": q.row["reference"],
-        "product_kind": q.row["product_kind"],
-        "form": q.row["form"],
-        "load_grams": q.row["load_grams"],
+    return position_head(q, "product_kind", "form", "load_grams") | {
         "released_batch_grams": blend["batch_grams"],
         "blending_cents": blend["blending_cents"],
         "completed_bags": bag["bag_count"],
@@ -135,11 +116,7 @@ def livestock_consignment_position(engine: Engine, actor: str, parent_id: str) -
     deck = q.totals("livestock_deck_plan", ("pen_count", "bedding_grams"), ("loaded",))
     feed = q.totals("livestock_feed_reserve", ("reserve_grams",), ("issued", "depleted"))
     landed = q.totals("livestock_disembarkation_record", ("landed_count",), ("completed",))
-    return {
-        "reference": q.row["reference"],
-        "species": q.row["species"],
-        "route_mode": q.row["route_mode"],
-        "head_count": q.row["head_count"],
+    return position_head(q, "species", "route_mode", "head_count") | {
         "loaded_pens": deck["pen_count"],
         "loaded_bedding_grams": deck["bedding_grams"],
         "issued_feed_reserve_grams": feed["reserve_grams"],
@@ -158,11 +135,7 @@ def resin_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
     )
     bag = q.totals("resin_bagging_run", ("bag_count",), ("completed",))
     delivery = q.totals("resin_converter_delivery", ("delivered_grams",), ("accepted", "invoiced"))
-    return {
-        "reference": q.row["reference"],
-        "polymer_kind": q.row["polymer_kind"],
-        "form": q.row["form"],
-        "load_grams": q.row["load_grams"],
+    return position_head(q, "polymer_kind", "form", "load_grams") | {
         "stored_grams": silo["stored_grams"],
         "silo_storage_cents": silo["storage_cents"],
         "completed_bags": bag["bag_count"],
@@ -181,11 +154,7 @@ def sugar_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
     )
     intake = q.totals("sugar_refinery_intake", ("intake_grams",), ("processed",))
     bag = q.totals("sugar_bagging_contract", ("bag_count",), ("completed",))
-    return {
-        "reference": q.row["reference"],
-        "grade": q.row["grade"],
-        "packing": q.row["packing"],
-        "load_grams": q.row["load_grams"],
+    return position_head(q, "grade", "packing", "load_grams") | {
         "stored_grams": warehouse["stored_grams"],
         "warehouse_storage_cents": warehouse["storage_cents"],
         "processed_intake_grams": intake["intake_grams"],
@@ -205,11 +174,7 @@ def equine_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
     ramp = q.totals("equine_ramp_loading", ("loaded_count",), ("secured",))
     passport = q.totals("equine_passport_check", ("page_count",), ("endorsed",))
     decided = vet.get("passed", 0) + vet.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "horse_class": q.row["horse_class"],
-        "journey_kind": q.row["journey_kind"],
-        "horse_count": q.row["horse_count"],
+    return position_head(q, "horse_class", "journey_kind", "horse_count") | {
         "occupied_stalls": stable["stall_count"],
         "stable_allocation_cents": stable["allocation_cents"],
         "secured_loaded_horses": ramp["loaded_count"],
@@ -229,11 +194,7 @@ def floriculture_consignment_position(engine: Engine, actor: str, parent_id: str
     auction = q.totals("floriculture_auction_lot", ("lot_count",), ("sold", "collected"))
     delivery = q.totals("floriculture_delivery_round", ("drop_count",), ("delivered", "signed"))
     decided = grade.get("passed", 0) + grade.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "flower_kind": q.row["flower_kind"],
-        "channel": q.row["channel"],
-        "stem_count": q.row["stem_count"],
+    return position_head(q, "flower_kind", "channel", "stem_count") | {
         "cold_room_crates": cold["crate_count"],
         "cold_room_storage_cents": cold["storage_cents"],
         "sold_auction_lots": auction["lot_count"],
@@ -252,11 +213,7 @@ def seafood_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
     market = q.totals(
         "seafood_market_delivery", ("delivered_crates",), ("delivered", "weighed", "invoiced")
     )
-    return {
-        "reference": q.row["reference"],
-        "species": q.row["species"],
-        "product_form": q.row["product_form"],
-        "crate_count": q.row["crate_count"],
+    return position_head(q, "species", "product_form", "crate_count") | {
         "loaded_ice_bags": ice["bag_count"],
         "loaded_ice_grams": ice["ice_grams"],
         "packed_fish": grading["fish_count"],
@@ -274,11 +231,7 @@ def tyre_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
     warehouse = q.totals("tyre_warehouse_allocation", ("pallet_positions",), ("shipped",))
     fitting = q.totals("tyre_fleet_fitting", ("wheel_count",), ("fitted", "torqued", "invoiced"))
     decided = insp.get("passed", 0) + insp.get("failed", 0)
-    return {
-        "reference": q.row["reference"],
-        "tyre_class": q.row["tyre_class"],
-        "season": q.row["season"],
-        "pallet_count": q.row["pallet_count"],
+    return position_head(q, "tyre_class", "season", "pallet_count") | {
         "dispatched_retread_casings": retread["casing_count"],
         "retread_cents": retread["retread_cents"],
         "shipped_pallet_positions": warehouse["pallet_positions"],
