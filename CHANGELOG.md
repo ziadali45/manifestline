@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.6.0
+
+- Twenty-eight further freight areas (offshore wind, subsea cable,
+  canal transit, polar shipping, livestock, fertiliser, sugar, plastic
+  resin, tyres, equine, floriculture, seafood, beverages, cosmetics,
+  footwear, rail wagon leasing, chassis pooling, inland depots, dry
+  docks, vessel chartering, port state control, oil spill response,
+  shore power, LNG terminals, aluminium, cotton, glass and ceramics,
+  cruise ship supply): 1,088 record types across 136 areas, 525
+  reports, 122 checks and 138 calculators.
+- Position services, health analytics, exact report outcomes and CLI
+  scenarios for the new areas, wired through the shared registries.
+- Shared test seeding helpers and position heads replace copied
+  scaffolding; calculator ceiling and share helpers live in one home.
+
 ## 0.5.1
 
 - Restricted-party screening matches by token overlap with the real
