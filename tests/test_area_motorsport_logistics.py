@@ -1,6 +1,6 @@
 """Outcome tests for the motorsport_logistics catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_motorsport_logistics import (
     motorsport_logistics_by_series,
@@ -115,24 +115,26 @@ def test_motorsport_return_leg_behaviour(behaviour) -> None:
 
 
 def test_motorsport_logistics_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "motorsport_consignment",
-        reference="MSP-410-R1",
-        series="endurance",
-        cargo_kind="race_car",
-        freight_cents=9840000,
+        {
+            "reference": "MSP-410-R1",
+            "series": "endurance",
+            "cargo_kind": "race_car",
+            "freight_cents": 9840000,
+        },
+        {
+            "reference": "MSP-410-R2",
+            "series": "rally",
+            "cargo_kind": "race_car",
+            "freight_cents": 2140000,
+        },
     )
-    cancelled = seed(
-        "motorsport_consignment",
-        reference="MSP-410-R2",
-        series="rally",
-        cargo_kind="race_car",
-        freight_cents=2140000,
-    )
-    engine.transition(ACTOR, "motorsport_consignment", cancelled["id"], "cancelled")
     child = seed(
         "motorsport_tyre_set",
-        motorsport_consignment=parent["id"],
+        motorsport_consignment=pid,
         code="MTY-72-R1",
         compound="medium",
         set_count=14,
@@ -142,7 +144,7 @@ def test_motorsport_logistics_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "motorsport_tyre_set", child["id"], "fitted")
     seed(
         "motorsport_pit_kit",
-        motorsport_consignment=parent["id"],
+        motorsport_consignment=pid,
         code="MPK-33-R1",
         kit_kind="pit_wall",
         kit_cents=845000,

@@ -1,6 +1,6 @@
 """Outcome tests for the sports_event catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_sports_event import (
     sports_event_by_discipline,
@@ -110,22 +110,16 @@ def test_sports_athlete_transport_behaviour(behaviour) -> None:
 
 
 def test_sports_event_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "sports_event_consignment",
-        reference="SPT-R1",
-        discipline="athletics",
-        freight_cents=1342000,
+        {"reference": "SPT-R1", "discipline": "athletics", "freight_cents": 1342000},
+        {"reference": "SPT-R2", "discipline": "football", "freight_cents": 732000},
     )
-    cancelled = seed(
-        "sports_event_consignment",
-        reference="SPT-R2",
-        discipline="football",
-        freight_cents=732000,
-    )
-    engine.transition(ACTOR, "sports_event_consignment", cancelled["id"], "cancelled")
     child = seed(
         "sports_timing_system",
-        sports_event_consignment=parent["id"],
+        sports_event_consignment=pid,
         code="STS-R1",
         system_type="photo_finish",
         lane_count=9,
@@ -138,7 +132,7 @@ def test_sports_event_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "sports_timing_system", child["id"], "live")
     seed(
         "sports_athlete_transport",
-        sports_event_consignment=parent["id"],
+        sports_event_consignment=pid,
         code="SAT-R1",
         route_name="village to stadium",
         athlete_count=64,

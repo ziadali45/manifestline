@@ -1,6 +1,6 @@
 """Outcome tests for the ship_agency catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_ship_agency import (
     ship_agency_disbursement_costs,
@@ -115,26 +115,28 @@ def test_agency_appointment_behaviour(behaviour) -> None:
 
 
 def test_ship_agency_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "agency_port_call",
-        reference="APC-R1",
-        vessel_name="MV Nile Harvest",
-        port_name="Alexandria",
-        principal_name="Harvest Shipping SA",
-        agency_fee_cents=485000,
+        {
+            "reference": "APC-R1",
+            "vessel_name": "MV Nile Harvest",
+            "port_name": "Alexandria",
+            "principal_name": "Harvest Shipping SA",
+            "agency_fee_cents": 485000,
+        },
+        {
+            "reference": "APC-R2",
+            "vessel_name": "MV Delta Grain",
+            "port_name": "Damietta",
+            "principal_name": "Delta Bulk Ltd",
+            "agency_fee_cents": 210000,
+        },
     )
-    cancelled = seed(
-        "agency_port_call",
-        reference="APC-R2",
-        vessel_name="MV Delta Grain",
-        port_name="Damietta",
-        principal_name="Delta Bulk Ltd",
-        agency_fee_cents=210000,
-    )
-    engine.transition(ACTOR, "agency_port_call", cancelled["id"], "cancelled")
     child = seed(
         "disbursement_account",
-        agency_port_call=parent["id"],
+        agency_port_call=pid,
         code="DA-R1",
         currency_code="USD",
         voucher_count=26,
@@ -145,7 +147,7 @@ def test_ship_agency_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "disbursement_account", child["id"], "settled")
     seed(
         "husbandry_service",
-        agency_port_call=parent["id"],
+        agency_port_call=pid,
         code="HS-R1",
         service_type="provisions",
         supplier_name="Med Supply Co",

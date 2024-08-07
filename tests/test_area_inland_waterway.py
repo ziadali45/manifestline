@@ -1,6 +1,6 @@
 """Outcome tests for the inland_waterway catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_inland_waterway import (
     inland_waterway_freight_by_waterway,
@@ -114,26 +114,28 @@ def test_inland_port_call_behaviour(behaviour) -> None:
 
 
 def test_inland_waterway_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "barge_voyage",
-        reference="BV-R1",
-        waterway="Rhine",
-        origin_terminal="Duisburg",
-        destination_terminal="Basel",
-        freight_cents=2840000,
+        {
+            "reference": "BV-R1",
+            "waterway": "Rhine",
+            "origin_terminal": "Duisburg",
+            "destination_terminal": "Basel",
+            "freight_cents": 2840000,
+        },
+        {
+            "reference": "BV-R2",
+            "waterway": "Danube",
+            "origin_terminal": "Vienna",
+            "destination_terminal": "Budapest",
+            "freight_cents": 960000,
+        },
     )
-    cancelled = seed(
-        "barge_voyage",
-        reference="BV-R2",
-        waterway="Danube",
-        origin_terminal="Vienna",
-        destination_terminal="Budapest",
-        freight_cents=960000,
-    )
-    engine.transition(ACTOR, "barge_voyage", cancelled["id"], "cancelled")
     child = seed(
         "lock_transit",
-        barge_voyage=parent["id"],
+        barge_voyage=pid,
         code="LK-R1",
         lock_name="Iffezheim Lock",
         waiting_minutes=75,
@@ -144,7 +146,7 @@ def test_inland_waterway_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "lock_transit", child["id"], "cleared")
     seed(
         "canal_toll_assessment",
-        barge_voyage=parent["id"],
+        barge_voyage=pid,
         code="CTA-R1",
         canal_name="Kiel Canal",
         toll_cents=124000,

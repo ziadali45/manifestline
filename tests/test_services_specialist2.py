@@ -48,56 +48,39 @@ def test_co2_capture_consignment_position(engine: Engine, seed) -> None:
         booking_cents=10000,
     )
     seed("co2_pipeline_booking", co2_capture_consignment=pid, booked_grams=999)
-    _walk(
-        engine,
-        seed,
-        "co2_purity_assay",
-        ("analysed", "certified"),
-        co2_capture_consignment=pid,
-        impurity_count=2,
-    )
-    _walk(
-        engine,
-        seed,
-        "co2_purity_assay",
-        ("analysed", "rejected"),
-        co2_capture_consignment=pid,
-        impurity_count=9,
-    )
-    _walk(
-        engine,
-        seed,
-        "co2_storage_injection",
-        ("pressurised", "injecting", "sealed"),
-        co2_capture_consignment=pid,
-        injected_grams=750000,
-        injection_cents=45000,
-    )
-    _walk(
-        engine,
-        seed,
-        "co2_storage_injection",
-        ("pressurised", "injecting"),
-        co2_capture_consignment=pid,
-        injected_grams=999,
-        injection_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "co2_credit_issuance",
-        ("verified", "issued"),
-        co2_capture_consignment=pid,
-        credit_count=12,
-    )
-    _walk(
-        engine,
-        seed,
-        "co2_credit_issuance",
-        ("verified", "issued", "retired"),
-        co2_capture_consignment=pid,
-        credit_count=3,
-    )
+    for entity, states, fields in (
+        (
+            "co2_purity_assay",
+            ("analysed", "certified"),
+            {"co2_capture_consignment": pid, "impurity_count": 2},
+        ),
+        (
+            "co2_purity_assay",
+            ("analysed", "rejected"),
+            {"co2_capture_consignment": pid, "impurity_count": 9},
+        ),
+        (
+            "co2_storage_injection",
+            ("pressurised", "injecting", "sealed"),
+            {"co2_capture_consignment": pid, "injected_grams": 750000, "injection_cents": 45000},
+        ),
+        (
+            "co2_storage_injection",
+            ("pressurised", "injecting"),
+            {"co2_capture_consignment": pid, "injected_grams": 999, "injection_cents": 999},
+        ),
+        (
+            "co2_credit_issuance",
+            ("verified", "issued"),
+            {"co2_capture_consignment": pid, "credit_count": 12},
+        ),
+        (
+            "co2_credit_issuance",
+            ("verified", "issued", "retired"),
+            {"co2_capture_consignment": pid, "credit_count": 3},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("co2_credit_issuance", co2_capture_consignment=pid, credit_count=99)
     _walk(
         engine,
@@ -135,33 +118,36 @@ def test_hospital_equipment_consignment_position(engine: Engine, seed) -> None:
         freight_cents=260000,
     )
     pid = parent["id"]
-    _walk(
-        engine,
-        seed,
-        "hospital_installation_plan",
-        ("scheduled", "installing", "commissioned"),
-        hospital_equipment_consignment=pid,
-        engineer_count=4,
-        installation_cents=62000,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_installation_plan",
-        ("scheduled", "installing", "commissioned"),
-        hospital_equipment_consignment=pid,
-        engineer_count=2,
-        installation_cents=18000,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_installation_plan",
-        ("scheduled", "installing"),
-        hospital_equipment_consignment=pid,
-        engineer_count=99,
-        installation_cents=999,
-    )
+    for entity, states, fields in (
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing", "commissioned"),
+            {
+                "hospital_equipment_consignment": pid,
+                "engineer_count": 4,
+                "installation_cents": 62000,
+            },
+        ),
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing", "commissioned"),
+            {
+                "hospital_equipment_consignment": pid,
+                "engineer_count": 2,
+                "installation_cents": 18000,
+            },
+        ),
+        (
+            "hospital_installation_plan",
+            ("scheduled", "installing"),
+            {
+                "hospital_equipment_consignment": pid,
+                "engineer_count": 99,
+                "installation_cents": 999,
+            },
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     for outcome in ("passed", "passed", "failed"):
         _walk(
             engine,
@@ -171,54 +157,39 @@ def test_hospital_equipment_consignment_position(engine: Engine, seed) -> None:
             hospital_equipment_consignment=pid,
             load_count=6,
         )
-    _walk(
-        engine,
-        seed,
-        "hospital_calibration_record",
-        ("in_progress", "calibrated"),
-        hospital_equipment_consignment=pid,
-        calibration_cents=9000,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_calibration_record",
-        ("in_progress", "failed"),
-        hospital_equipment_consignment=pid,
-        calibration_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_acceptance_test",
-        ("testing", "accepted"),
-        hospital_equipment_consignment=pid,
-        fault_count=0,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_acceptance_test",
-        ("testing", "rejected"),
-        hospital_equipment_consignment=pid,
-        fault_count=3,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_loan_unit",
-        ("approved", "on_loan", "overdue"),
-        hospital_equipment_consignment=pid,
-        loan_days=21,
-    )
-    _walk(
-        engine,
-        seed,
-        "hospital_loan_unit",
-        ("approved", "on_loan"),
-        hospital_equipment_consignment=pid,
-        loan_days=7,
-    )
+    for entity, states, fields in (
+        (
+            "hospital_calibration_record",
+            ("in_progress", "calibrated"),
+            {"hospital_equipment_consignment": pid, "calibration_cents": 9000},
+        ),
+        (
+            "hospital_calibration_record",
+            ("in_progress", "failed"),
+            {"hospital_equipment_consignment": pid, "calibration_cents": 999},
+        ),
+        (
+            "hospital_acceptance_test",
+            ("testing", "accepted"),
+            {"hospital_equipment_consignment": pid, "fault_count": 0},
+        ),
+        (
+            "hospital_acceptance_test",
+            ("testing", "rejected"),
+            {"hospital_equipment_consignment": pid, "fault_count": 3},
+        ),
+        (
+            "hospital_loan_unit",
+            ("approved", "on_loan", "overdue"),
+            {"hospital_equipment_consignment": pid, "loan_days": 21},
+        ),
+        (
+            "hospital_loan_unit",
+            ("approved", "on_loan"),
+            {"hospital_equipment_consignment": pid, "loan_days": 7},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     assert svc.hospital_equipment_consignment_position(engine, ACTOR, pid) == {
         "reference": "HOSP-S1",
         "equipment_category": "imaging",
@@ -245,96 +216,64 @@ def test_lab_sample_consignment_position(engine: Engine, seed) -> None:
         freight_cents=84000,
     )
     pid = parent["id"]
-    _walk(
-        engine,
-        seed,
-        "lab_accession_record",
-        ("checked", "accessioned"),
-        lab_sample_consignment=pid,
-        aliquot_count=96,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_accession_record",
-        ("checked", "rejected"),
-        lab_sample_consignment=pid,
-        aliquot_count=99,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_accession_record",
-        ("checked", "queried"),
-        lab_sample_consignment=pid,
-        aliquot_count=88,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_assay_run",
-        ("prepared", "running", "reported"),
-        lab_sample_consignment=pid,
-        replicate_count=48,
-        assay_cents=21000,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_assay_run",
-        ("prepared", "running", "failed"),
-        lab_sample_consignment=pid,
-        replicate_count=99,
-        assay_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_cold_chain_log",
-        ("recording", "downloaded", "reviewed"),
-        lab_sample_consignment=pid,
-        excursion_minutes=35,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_cold_chain_log",
-        ("recording", "breached"),
-        lab_sample_consignment=pid,
-        excursion_minutes=25,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_cold_chain_log",
-        ("recording",),
-        lab_sample_consignment=pid,
-        excursion_minutes=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_custody_handover",
-        ("signed", "collected", "delivered", "disputed"),
-        lab_sample_consignment=pid,
-        seal_count=4,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_result_report",
-        ("reviewed", "authorised", "issued"),
-        lab_sample_consignment=pid,
-        finding_count=7,
-    )
-    _walk(
-        engine,
-        seed,
-        "lab_result_report",
-        ("reviewed", "authorised", "issued", "amended"),
-        lab_sample_consignment=pid,
-        finding_count=2,
-    )
+    for entity, states, fields in (
+        (
+            "lab_accession_record",
+            ("checked", "accessioned"),
+            {"lab_sample_consignment": pid, "aliquot_count": 96},
+        ),
+        (
+            "lab_accession_record",
+            ("checked", "rejected"),
+            {"lab_sample_consignment": pid, "aliquot_count": 99},
+        ),
+        (
+            "lab_accession_record",
+            ("checked", "queried"),
+            {"lab_sample_consignment": pid, "aliquot_count": 88},
+        ),
+        (
+            "lab_assay_run",
+            ("prepared", "running", "reported"),
+            {"lab_sample_consignment": pid, "replicate_count": 48, "assay_cents": 21000},
+        ),
+        (
+            "lab_assay_run",
+            ("prepared", "running", "failed"),
+            {"lab_sample_consignment": pid, "replicate_count": 99, "assay_cents": 999},
+        ),
+        (
+            "lab_cold_chain_log",
+            ("recording", "downloaded", "reviewed"),
+            {"lab_sample_consignment": pid, "excursion_minutes": 35},
+        ),
+        (
+            "lab_cold_chain_log",
+            ("recording", "breached"),
+            {"lab_sample_consignment": pid, "excursion_minutes": 25},
+        ),
+        (
+            "lab_cold_chain_log",
+            ("recording",),
+            {"lab_sample_consignment": pid, "excursion_minutes": 999},
+        ),
+        (
+            "lab_custody_handover",
+            ("signed", "collected", "delivered", "disputed"),
+            {"lab_sample_consignment": pid, "seal_count": 4},
+        ),
+        (
+            "lab_result_report",
+            ("reviewed", "authorised", "issued"),
+            {"lab_sample_consignment": pid, "finding_count": 7},
+        ),
+        (
+            "lab_result_report",
+            ("reviewed", "authorised", "issued", "amended"),
+            {"lab_sample_consignment": pid, "finding_count": 2},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("lab_result_report", lab_sample_consignment=pid, finding_count=99)
     assert svc.lab_sample_consignment_position(engine, ACTOR, pid) == {
         "reference": "LAB-S1",
@@ -398,48 +337,34 @@ def test_seasonal_retail_consignment_position(engine: Engine, seed) -> None:
         markdown_bp=2500,
     )
     seed("seasonal_markdown_plan", seasonal_retail_consignment=pid, markdown_bp=9000)
-    _walk(
-        engine,
-        seed,
-        "seasonal_returns_batch",
-        ("received", "graded", "restocked"),
-        seasonal_retail_consignment=pid,
-        returned_units=40,
-    )
-    _walk(
-        engine,
-        seed,
-        "seasonal_returns_batch",
-        ("received", "graded", "liquidated"),
-        seasonal_retail_consignment=pid,
-        returned_units=10,
-    )
-    _walk(
-        engine,
-        seed,
-        "seasonal_returns_batch",
-        ("received",),
-        seasonal_retail_consignment=pid,
-        returned_units=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "seasonal_packaging_run",
-        ("proofed", "printing", "packed", "delivered"),
-        seasonal_retail_consignment=pid,
-        pack_count=900,
-        packaging_cents=27000,
-    )
-    _walk(
-        engine,
-        seed,
-        "seasonal_packaging_run",
-        ("proofed", "printing"),
-        seasonal_retail_consignment=pid,
-        pack_count=999,
-        packaging_cents=999,
-    )
+    for entity, states, fields in (
+        (
+            "seasonal_returns_batch",
+            ("received", "graded", "restocked"),
+            {"seasonal_retail_consignment": pid, "returned_units": 40},
+        ),
+        (
+            "seasonal_returns_batch",
+            ("received", "graded", "liquidated"),
+            {"seasonal_retail_consignment": pid, "returned_units": 10},
+        ),
+        (
+            "seasonal_returns_batch",
+            ("received",),
+            {"seasonal_retail_consignment": pid, "returned_units": 999},
+        ),
+        (
+            "seasonal_packaging_run",
+            ("proofed", "printing", "packed", "delivered"),
+            {"seasonal_retail_consignment": pid, "pack_count": 900, "packaging_cents": 27000},
+        ),
+        (
+            "seasonal_packaging_run",
+            ("proofed", "printing"),
+            {"seasonal_retail_consignment": pid, "pack_count": 999, "packaging_cents": 999},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     assert svc.seasonal_retail_consignment_position(engine, ACTOR, pid) == {
         "reference": "RET-S1",
         "season": "christmas",
@@ -467,94 +392,64 @@ def test_yacht_shipment_position(engine: Engine, seed) -> None:
         freight_cents=890000,
     )
     pid = parent["id"]
-    _walk(
-        engine,
-        seed,
-        "yacht_cradle_plan",
-        ("designed", "fabricated", "fitted"),
-        yacht_shipment=pid,
-        support_count=8,
-        pad_count=16,
-        cradle_cents=52000,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_cradle_plan",
-        ("designed", "fabricated"),
-        yacht_shipment=pid,
-        support_count=99,
-        pad_count=99,
-        cradle_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_marine_survey",
-        ("inspected", "reported", "accepted"),
-        yacht_shipment=pid,
-        defect_count=2,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_marine_survey",
-        ("inspected", "reported", "queried"),
-        yacht_shipment=pid,
-        defect_count=3,
-    )
+    for entity, states, fields in (
+        (
+            "yacht_cradle_plan",
+            ("designed", "fabricated", "fitted"),
+            {"yacht_shipment": pid, "support_count": 8, "pad_count": 16, "cradle_cents": 52000},
+        ),
+        (
+            "yacht_cradle_plan",
+            ("designed", "fabricated"),
+            {"yacht_shipment": pid, "support_count": 99, "pad_count": 99, "cradle_cents": 999},
+        ),
+        (
+            "yacht_marine_survey",
+            ("inspected", "reported", "accepted"),
+            {"yacht_shipment": pid, "defect_count": 2},
+        ),
+        (
+            "yacht_marine_survey",
+            ("inspected", "reported", "queried"),
+            {"yacht_shipment": pid, "defect_count": 3},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("yacht_marine_survey", yacht_shipment=pid, defect_count=99)
-    _walk(
-        engine,
-        seed,
-        "yacht_customs_entry",
-        ("lodged", "examined", "released"),
-        yacht_shipment=pid,
-        declared_value_cents=45000000,
-        entry_cents=75000,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_customs_entry",
-        ("lodged", "examined", "held"),
-        yacht_shipment=pid,
-        declared_value_cents=999,
-        entry_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_berth_booking",
-        ("reserved", "occupied"),
-        yacht_shipment=pid,
-        berth_cents=21000,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_berth_booking",
-        ("reserved", "occupied", "vacated"),
-        yacht_shipment=pid,
-        berth_cents=9000,
-    )
-    _walk(engine, seed, "yacht_berth_booking", ("reserved",), yacht_shipment=pid, berth_cents=999)
-    _walk(
-        engine,
-        seed,
-        "yacht_handover_inspection",
-        ("walked_through", "snagged", "signed_off"),
-        yacht_shipment=pid,
-        snag_count=4,
-    )
-    _walk(
-        engine,
-        seed,
-        "yacht_handover_inspection",
-        ("walked_through", "snagged"),
-        yacht_shipment=pid,
-        snag_count=99,
-    )
+    for entity, states, fields in (
+        (
+            "yacht_customs_entry",
+            ("lodged", "examined", "released"),
+            {"yacht_shipment": pid, "declared_value_cents": 45000000, "entry_cents": 75000},
+        ),
+        (
+            "yacht_customs_entry",
+            ("lodged", "examined", "held"),
+            {"yacht_shipment": pid, "declared_value_cents": 999, "entry_cents": 999},
+        ),
+        (
+            "yacht_berth_booking",
+            ("reserved", "occupied"),
+            {"yacht_shipment": pid, "berth_cents": 21000},
+        ),
+        (
+            "yacht_berth_booking",
+            ("reserved", "occupied", "vacated"),
+            {"yacht_shipment": pid, "berth_cents": 9000},
+        ),
+        ("yacht_berth_booking", ("reserved",), {"yacht_shipment": pid, "berth_cents": 999}),
+        (
+            "yacht_handover_inspection",
+            ("walked_through", "snagged", "signed_off"),
+            {"yacht_shipment": pid, "snag_count": 4},
+        ),
+        (
+            "yacht_handover_inspection",
+            ("walked_through", "snagged"),
+            {"yacht_shipment": pid, "snag_count": 99},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     assert svc.yacht_shipment_position(engine, ACTOR, pid) == {
         "reference": "YHT-S1",
         "vessel_type": "sailing_yacht",
@@ -584,100 +479,74 @@ def test_aero_engine_consignment_position(engine: Engine, seed) -> None:
         freight_cents=640000,
     )
     pid = parent["id"]
-    _walk(
-        engine,
-        seed,
-        "aero_engine_stand_allocation",
-        ("allocated", "inspected", "in_use"),
-        aero_engine_consignment=pid,
-        stand_weight_grams=1200000,
-        caster_count=8,
-        stand_cents=34000,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_stand_allocation",
-        ("allocated",),
-        aero_engine_consignment=pid,
-        stand_weight_grams=999,
-        caster_count=99,
-        stand_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_borescope_report",
-        ("scoped", "reviewed", "accepted"),
-        aero_engine_consignment=pid,
-        blade_defect_count=1,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_borescope_report",
-        ("scoped", "reviewed", "escalated"),
-        aero_engine_consignment=pid,
-        blade_defect_count=4,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_preservation_record",
-        ("inhibited", "sealed", "monitored", "expired"),
-        aero_engine_consignment=pid,
-        desiccant_bags=20,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_preservation_record",
-        ("inhibited", "sealed"),
-        aero_engine_consignment=pid,
-        desiccant_bags=99,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_export_clearance",
-        ("screened", "refused"),
-        aero_engine_consignment=pid,
-        screening_hits=2,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_export_clearance",
-        ("screened", "licensed"),
-        aero_engine_consignment=pid,
-        screening_hits=0,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_test_cell_slot",
-        ("booked", "tested", "passed"),
-        aero_engine_consignment=pid,
-        run_minutes=90,
-        fuel_burn_grams=2400000,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_test_cell_slot",
-        ("booked", "tested", "failed"),
-        aero_engine_consignment=pid,
-        run_minutes=99,
-        fuel_burn_grams=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "aero_engine_release_note",
-        ("signed", "issued"),
-        aero_engine_consignment=pid,
-        page_count=22,
-    )
+    for entity, states, fields in (
+        (
+            "aero_engine_stand_allocation",
+            ("allocated", "inspected", "in_use"),
+            {
+                "aero_engine_consignment": pid,
+                "stand_weight_grams": 1200000,
+                "caster_count": 8,
+                "stand_cents": 34000,
+            },
+        ),
+        (
+            "aero_engine_stand_allocation",
+            ("allocated",),
+            {
+                "aero_engine_consignment": pid,
+                "stand_weight_grams": 999,
+                "caster_count": 99,
+                "stand_cents": 999,
+            },
+        ),
+        (
+            "aero_engine_borescope_report",
+            ("scoped", "reviewed", "accepted"),
+            {"aero_engine_consignment": pid, "blade_defect_count": 1},
+        ),
+        (
+            "aero_engine_borescope_report",
+            ("scoped", "reviewed", "escalated"),
+            {"aero_engine_consignment": pid, "blade_defect_count": 4},
+        ),
+        (
+            "aero_engine_preservation_record",
+            ("inhibited", "sealed", "monitored", "expired"),
+            {"aero_engine_consignment": pid, "desiccant_bags": 20},
+        ),
+        (
+            "aero_engine_preservation_record",
+            ("inhibited", "sealed"),
+            {"aero_engine_consignment": pid, "desiccant_bags": 99},
+        ),
+        (
+            "aero_engine_export_clearance",
+            ("screened", "refused"),
+            {"aero_engine_consignment": pid, "screening_hits": 2},
+        ),
+        (
+            "aero_engine_export_clearance",
+            ("screened", "licensed"),
+            {"aero_engine_consignment": pid, "screening_hits": 0},
+        ),
+        (
+            "aero_engine_test_cell_slot",
+            ("booked", "tested", "passed"),
+            {"aero_engine_consignment": pid, "run_minutes": 90, "fuel_burn_grams": 2400000},
+        ),
+        (
+            "aero_engine_test_cell_slot",
+            ("booked", "tested", "failed"),
+            {"aero_engine_consignment": pid, "run_minutes": 99, "fuel_burn_grams": 999},
+        ),
+        (
+            "aero_engine_release_note",
+            ("signed", "issued"),
+            {"aero_engine_consignment": pid, "page_count": 22},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("aero_engine_release_note", aero_engine_consignment=pid, page_count=99)
     assert svc.aero_engine_consignment_position(engine, ACTOR, pid) == {
         "reference": "AERO-S1",
@@ -717,101 +586,64 @@ def test_crane_hire_booking_position(engine: Engine, seed) -> None:
             crane_hire_booking=pid,
             overhead_obstructions=3,
         )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_operator_assignment",
-        ("assigned", "briefed", "on_shift"),
-        crane_hire_booking=pid,
-        shift_hours=10,
-        operator_cents=28000,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_operator_assignment",
-        ("assigned", "briefed", "on_shift", "completed"),
-        crane_hire_booking=pid,
-        shift_hours=6,
-        operator_cents=17000,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_operator_assignment",
-        ("assigned",),
-        crane_hire_booking=pid,
-        shift_hours=99,
-        operator_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_ground_check",
-        ("tested", "passed"),
-        crane_hire_booking=pid,
-        mat_count=12,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_ground_check",
-        ("tested", "failed"),
-        crane_hire_booking=pid,
-        mat_count=99,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_rigging_kit",
-        ("inspected", "issued"),
-        crane_hire_booking=pid,
-        sling_count=9,
-        rated_load_grams=60000000,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_rigging_kit",
-        ("inspected", "issued", "quarantined"),
-        crane_hire_booking=pid,
-        sling_count=99,
-        rated_load_grams=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_wind_watch",
-        ("monitoring", "stood_down"),
-        crane_hire_booking=pid,
-        peak_gust_kmh=58,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_wind_watch",
-        ("monitoring",),
-        crane_hire_booking=pid,
-        peak_gust_kmh=20,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_offhire_record",
-        ("inspected", "charged", "closed"),
-        crane_hire_booking=pid,
-        damage_items=2,
-        overtime_hours=5,
-    )
-    _walk(
-        engine,
-        seed,
-        "crane_hire_offhire_record",
-        ("inspected", "charged", "disputed"),
-        crane_hire_booking=pid,
-        damage_items=1,
-        overtime_hours=3,
-    )
+    for entity, states, fields in (
+        (
+            "crane_hire_operator_assignment",
+            ("assigned", "briefed", "on_shift"),
+            {"crane_hire_booking": pid, "shift_hours": 10, "operator_cents": 28000},
+        ),
+        (
+            "crane_hire_operator_assignment",
+            ("assigned", "briefed", "on_shift", "completed"),
+            {"crane_hire_booking": pid, "shift_hours": 6, "operator_cents": 17000},
+        ),
+        (
+            "crane_hire_operator_assignment",
+            ("assigned",),
+            {"crane_hire_booking": pid, "shift_hours": 99, "operator_cents": 999},
+        ),
+        (
+            "crane_hire_ground_check",
+            ("tested", "passed"),
+            {"crane_hire_booking": pid, "mat_count": 12},
+        ),
+        (
+            "crane_hire_ground_check",
+            ("tested", "failed"),
+            {"crane_hire_booking": pid, "mat_count": 99},
+        ),
+        (
+            "crane_hire_rigging_kit",
+            ("inspected", "issued"),
+            {"crane_hire_booking": pid, "sling_count": 9, "rated_load_grams": 60000000},
+        ),
+        (
+            "crane_hire_rigging_kit",
+            ("inspected", "issued", "quarantined"),
+            {"crane_hire_booking": pid, "sling_count": 99, "rated_load_grams": 999},
+        ),
+        (
+            "crane_hire_wind_watch",
+            ("monitoring", "stood_down"),
+            {"crane_hire_booking": pid, "peak_gust_kmh": 58},
+        ),
+        (
+            "crane_hire_wind_watch",
+            ("monitoring",),
+            {"crane_hire_booking": pid, "peak_gust_kmh": 20},
+        ),
+        (
+            "crane_hire_offhire_record",
+            ("inspected", "charged", "closed"),
+            {"crane_hire_booking": pid, "damage_items": 2, "overtime_hours": 5},
+        ),
+        (
+            "crane_hire_offhire_record",
+            ("inspected", "charged", "disputed"),
+            {"crane_hire_booking": pid, "damage_items": 1, "overtime_hours": 3},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("crane_hire_offhire_record", crane_hire_booking=pid, damage_items=99, overtime_hours=99)
     assert svc.crane_hire_booking_position(engine, ACTOR, pid) == {
         "reference": "CRN-S1",
@@ -842,124 +674,88 @@ def test_modular_home_shipment_position(engine: Engine, seed) -> None:
         freight_cents=980000,
     )
     pid = parent["id"]
-    _walk(
-        engine,
-        seed,
-        "modular_module_manifest",
-        ("itemised", "checked", "sealed"),
-        modular_home_shipment=pid,
-        fixture_count=36,
-        module_weight_grams=18000000,
-        manifest_cents=41000,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_module_manifest",
-        ("itemised", "checked"),
-        modular_home_shipment=pid,
-        fixture_count=99,
-        module_weight_grams=999,
-        manifest_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_foundation_readiness",
-        ("surveyed", "ready"),
-        modular_home_shipment=pid,
-        anchor_count=24,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_foundation_readiness",
-        ("surveyed", "not_ready"),
-        modular_home_shipment=pid,
-        anchor_count=99,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_set_day_plan",
-        ("briefed", "lifting", "set"),
-        modular_home_shipment=pid,
-        crane_hours=9,
-        crew_count=7,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_set_day_plan",
-        ("briefed", "weather_delayed"),
-        modular_home_shipment=pid,
-        crane_hours=99,
-        crew_count=99,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_escort_permit",
-        ("approved", "escorted"),
-        modular_home_shipment=pid,
-        escort_vehicles=2,
-        permit_cents=15000,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_escort_permit",
-        ("approved", "escorted", "completed"),
-        modular_home_shipment=pid,
-        escort_vehicles=1,
-        permit_cents=8000,
-    )
+    for entity, states, fields in (
+        (
+            "modular_module_manifest",
+            ("itemised", "checked", "sealed"),
+            {
+                "modular_home_shipment": pid,
+                "fixture_count": 36,
+                "module_weight_grams": 18000000,
+                "manifest_cents": 41000,
+            },
+        ),
+        (
+            "modular_module_manifest",
+            ("itemised", "checked"),
+            {
+                "modular_home_shipment": pid,
+                "fixture_count": 99,
+                "module_weight_grams": 999,
+                "manifest_cents": 999,
+            },
+        ),
+        (
+            "modular_foundation_readiness",
+            ("surveyed", "ready"),
+            {"modular_home_shipment": pid, "anchor_count": 24},
+        ),
+        (
+            "modular_foundation_readiness",
+            ("surveyed", "not_ready"),
+            {"modular_home_shipment": pid, "anchor_count": 99},
+        ),
+        (
+            "modular_set_day_plan",
+            ("briefed", "lifting", "set"),
+            {"modular_home_shipment": pid, "crane_hours": 9, "crew_count": 7},
+        ),
+        (
+            "modular_set_day_plan",
+            ("briefed", "weather_delayed"),
+            {"modular_home_shipment": pid, "crane_hours": 99, "crew_count": 99},
+        ),
+        (
+            "modular_escort_permit",
+            ("approved", "escorted"),
+            {"modular_home_shipment": pid, "escort_vehicles": 2, "permit_cents": 15000},
+        ),
+        (
+            "modular_escort_permit",
+            ("approved", "escorted", "completed"),
+            {"modular_home_shipment": pid, "escort_vehicles": 1, "permit_cents": 8000},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("modular_escort_permit", modular_home_shipment=pid, escort_vehicles=99)
-    _walk(
-        engine,
-        seed,
-        "modular_utility_hookup",
-        ("booked", "connected", "certified"),
-        modular_home_shipment=pid,
-        utility="water",
-        hookup_cents=19000,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_utility_hookup",
-        ("booked", "connected", "certified"),
-        modular_home_shipment=pid,
-        utility="electricity",
-        hookup_cents=11000,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_utility_hookup",
-        ("booked", "connected", "failed"),
-        modular_home_shipment=pid,
-        utility="drainage",
-        hookup_cents=999,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_handover_pack",
-        ("reviewed", "issued"),
-        modular_home_shipment=pid,
-        manual_count=6,
-        key_count=8,
-    )
-    _walk(
-        engine,
-        seed,
-        "modular_handover_pack",
-        ("reviewed", "issued", "acknowledged"),
-        modular_home_shipment=pid,
-        manual_count=2,
-        key_count=4,
-    )
+    for entity, states, fields in (
+        (
+            "modular_utility_hookup",
+            ("booked", "connected", "certified"),
+            {"modular_home_shipment": pid, "utility": "water", "hookup_cents": 19000},
+        ),
+        (
+            "modular_utility_hookup",
+            ("booked", "connected", "certified"),
+            {"modular_home_shipment": pid, "utility": "electricity", "hookup_cents": 11000},
+        ),
+        (
+            "modular_utility_hookup",
+            ("booked", "connected", "failed"),
+            {"modular_home_shipment": pid, "utility": "drainage", "hookup_cents": 999},
+        ),
+        (
+            "modular_handover_pack",
+            ("reviewed", "issued"),
+            {"modular_home_shipment": pid, "manual_count": 6, "key_count": 8},
+        ),
+        (
+            "modular_handover_pack",
+            ("reviewed", "issued", "acknowledged"),
+            {"modular_home_shipment": pid, "manual_count": 2, "key_count": 4},
+        ),
+    ):
+        _walk(engine, seed, entity, states, **fields)
     seed("modular_handover_pack", modular_home_shipment=pid, manual_count=99, key_count=99)
     assert svc.modular_home_shipment_position(engine, ACTOR, pid) == {
         "reference": "MOD-S1",

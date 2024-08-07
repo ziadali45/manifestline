@@ -7,28 +7,19 @@ formula: billable quantities round up, allowances round through
 
 from __future__ import annotations
 
-from manifestline.calc_common import Calculator
+from manifestline.calc_common import Calculator, ceil_div, share_bp
 from manifestline.calc_common import calc as _calc
 from manifestline.calc_common import non_negative as _non_negative
 from manifestline.errors import refuse
-from manifestline.validation import FULL_BP, apply_bp
+from manifestline.validation import apply_bp
 from manifestline.validation import positive as _positive
-
-
-def _ceil_div(numerator: int, denominator: int) -> int:
-    return -(-numerator // denominator)
-
-
-def _share_bp(name: str, bp: int) -> None:
-    if bp < 0 or bp > FULL_BP:
-        raise refuse("bad_value", f"{name} cannot exceed 100%")
 
 
 def offshore_supply_day_cents(days: int, day_cents: int, fuel_cents: int, weather_bp: int) -> int:
     """Supply-vessel days net of the weather allowance, plus fuel."""
     _positive("days", days)
     _non_negative(day_cents=day_cents, fuel_cents=fuel_cents)
-    _share_bp("weather share", weather_bp)
+    share_bp("weather share", weather_bp)
     gross = days * day_cents
     return gross - apply_bp(gross, weather_bp) + fuel_cents
 
@@ -38,7 +29,7 @@ def towage_bollard_pull_cents(pull_tonnes: int, hours: int, rate_cents: int, nig
     _positive("pull_tonnes", pull_tonnes)
     _positive("hours", hours)
     _non_negative(rate_cents=rate_cents)
-    _share_bp("night uplift", night_bp)
+    share_bp("night uplift", night_bp)
     base = pull_tonnes * hours * rate_cents
     return base + apply_bp(base, night_bp)
 
@@ -50,7 +41,7 @@ def pilotage_draught_cents(
     _positive("draught_mm", draught_mm)
     _non_negative(free_draught_mm=free_draught_mm, rate_cents=rate_cents)
     _non_negative(boarding_cents=boarding_cents)
-    excess_units = _ceil_div(max(draught_mm - free_draught_mm, 0), 100)
+    excess_units = ceil_div(max(draught_mm - free_draught_mm, 0), 100)
     return excess_units * rate_cents + boarding_cents
 
 
@@ -59,7 +50,7 @@ def empty_repositioning_leg_cents(
 ) -> int:
     """Empty leg by container-kilometre net of the volume rebate."""
     _non_negative(empties=empties, kilometres=kilometres, rate_cents=rate_cents)
-    _share_bp("rebate share", rebate_bp)
+    share_bp("rebate share", rebate_bp)
     gross = empties * kilometres * rate_cents
     return gross - apply_bp(gross, rebate_bp)
 
@@ -78,7 +69,7 @@ def hazmat_surcharge_cents(
     """Hazard-class surcharge on freight plus per-package handling."""
     _non_negative(freight_cents=freight_cents, package_cents=package_cents)
     _positive("packages", packages)
-    _share_bp("hazard class share", class_bp)
+    share_bp("hazard class share", class_bp)
     return apply_bp(freight_cents, class_bp) + packages * package_cents
 
 
@@ -88,7 +79,7 @@ def transit_guarantee_premium_cents(
     """Guarantee premium on the ceiling, floored, plus administration."""
     _non_negative(ceiling_cents=ceiling_cents, minimum_cents=minimum_cents)
     _non_negative(admin_cents=admin_cents)
-    _share_bp("premium share", premium_bp)
+    share_bp("premium share", premium_bp)
     return max(apply_bp(ceiling_cents, premium_bp), minimum_cents) + admin_cents
 
 
@@ -98,7 +89,7 @@ def ftz_duty_deferral_cents(
     """Value of deferring duty in a free zone, plus handling fees."""
     _non_negative(duty_cents=duty_cents, handling_cents=handling_cents)
     _positive("months", months)
-    _share_bp("annual deferral share", annual_bp)
+    share_bp("annual deferral share", annual_bp)
     return apply_bp(duty_cents, annual_bp) * months // 12 + handling_cents
 
 
@@ -108,7 +99,7 @@ def ballast_treatment_energy_cents(
     """Treatment by volume and energy, net of the efficiency saving."""
     _positive("volume_cbm", volume_cbm)
     _non_negative(rate_cents=rate_cents, energy_cents=energy_cents)
-    _share_bp("efficiency share", efficiency_bp)
+    share_bp("efficiency share", efficiency_bp)
     treatment = volume_cbm * rate_cents
     return treatment - apply_bp(treatment, efficiency_bp) + energy_cents
 
@@ -127,7 +118,7 @@ def defence_escort_personnel_cents(
     _positive("personnel", personnel)
     _positive("days", days)
     _non_negative(day_cents=day_cents)
-    _share_bp("hazard uplift", hazard_bp)
+    share_bp("hazard uplift", hazard_bp)
     base = personnel * days * day_cents
     return base + apply_bp(base, hazard_bp)
 
@@ -135,7 +126,7 @@ def defence_escort_personnel_cents(
 def reefer_plug_days_cents(plugs: int, days: int, day_cents: int, power_bp: int) -> int:
     """Reefer plug hire by plug-day plus the power surcharge share."""
     _non_negative(plugs=plugs, days=days, day_cents=day_cents)
-    _share_bp("power share", power_bp)
+    share_bp("power share", power_bp)
     base = plugs * days * day_cents
     return base + apply_bp(base, power_bp)
 
@@ -156,7 +147,7 @@ def chassis_pool_hire_cents(
     """Chassis hire: used days full rate, idle days at the idle share."""
     _non_negative(chassis=chassis, used_days=used_days, idle_days=idle_days)
     _non_negative(day_cents=day_cents)
-    _share_bp("idle share", idle_bp)
+    share_bp("idle share", idle_bp)
     per_chassis = used_days * day_cents + apply_bp(idle_days * day_cents, idle_bp)
     return chassis * per_chassis
 
@@ -167,7 +158,7 @@ def cross_dock_handling_cents(
     """Cross-dock pallet and carton handling plus the sort surcharge."""
     _non_negative(pallets=pallets, pallet_cents=pallet_cents)
     _non_negative(cartons=cartons, carton_cents=carton_cents)
-    _share_bp("sort share", sort_bp)
+    share_bp("sort share", sort_bp)
     subtotal = pallets * pallet_cents + cartons * carton_cents
     return subtotal + apply_bp(subtotal, sort_bp)
 
@@ -178,7 +169,7 @@ def bonded_storage_duty_cents(
     """Duty held on bonded goods plus pallet-week storage."""
     _non_negative(value_cents=value_cents, pallets=pallets, weeks=weeks)
     _non_negative(week_cents=week_cents)
-    _share_bp("duty share", duty_bp)
+    share_bp("duty share", duty_bp)
     return apply_bp(value_cents, duty_bp) + pallets * weeks * week_cents
 
 

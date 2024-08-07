@@ -1,6 +1,6 @@
 """Outcome tests for the film_production catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_film_production import (
     film_production_by_department,
@@ -111,22 +111,16 @@ def test_film_set_catering_run_behaviour(behaviour) -> None:
 
 
 def test_film_production_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "film_shipment",
-        reference="FLM-R1",
-        department="camera",
-        freight_cents=1185000,
+        {"reference": "FLM-R1", "department": "camera", "freight_cents": 1185000},
+        {"reference": "FLM-R2", "department": "lighting", "freight_cents": 575000},
     )
-    cancelled = seed(
-        "film_shipment",
-        reference="FLM-R2",
-        department="lighting",
-        freight_cents=575000,
-    )
-    engine.transition(ACTOR, "film_shipment", cancelled["id"], "cancelled")
     child = seed(
         "film_camera_package",
-        film_shipment=parent["id"],
+        film_shipment=pid,
         code="FCP-R1",
         camera_body="ARRI Alexa 35",
         format="digital",
@@ -138,7 +132,7 @@ def test_film_production_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "film_camera_package", child["id"], "on_set")
     seed(
         "film_generator_hire",
-        film_shipment=parent["id"],
+        film_shipment=pid,
         code="FGH-R1",
         output_kw=120,
         cable_length_mm=85000,

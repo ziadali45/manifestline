@@ -47,3 +47,8 @@ def bound(engine: Engine, actor: str, field: str, pid: str) -> SimpleNamespace:
         project=project,
         row=engine.get(actor, field, pid),
     )
+
+
+def position_head(q: SimpleNamespace, *fields: str) -> dict[str, Any]:
+    """Reference plus named parent fields heading a position result."""
+    return {"reference": q.row["reference"], **{field: q.row[field] for field in fields}}

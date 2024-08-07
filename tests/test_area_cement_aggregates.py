@@ -1,6 +1,6 @@
 """Outcome tests for the cement_aggregates catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cement_aggregates import (
     cement_aggregates_by_material,
@@ -114,24 +114,16 @@ def test_cement_pour_schedule_behaviour(behaviour) -> None:
 
 
 def test_cement_aggregates_reports_exact(engine: Engine, seed) -> None:
-    parent = seed(
+    pid = seed_pair(
+        engine,
+        seed,
         "cement_consignment",
-        reference="CCA-R1",
-        material="ready_mix",
-        grade="c30",
-        freight_cents=965000,
+        {"reference": "CCA-R1", "material": "ready_mix", "grade": "c30", "freight_cents": 965000},
+        {"reference": "CCA-R2", "material": "aggregate", "grade": "c30", "freight_cents": 355000},
     )
-    cancelled = seed(
-        "cement_consignment",
-        reference="CCA-R2",
-        material="aggregate",
-        grade="c30",
-        freight_cents=355000,
-    )
-    engine.transition(ACTOR, "cement_consignment", cancelled["id"], "cancelled")
     child = seed(
         "cement_silo_allocation",
-        cement_consignment=parent["id"],
+        cement_consignment=pid,
         code="CSA-R1",
         silo_name="silo four",
         capacity_grams=90000000,
@@ -142,7 +134,7 @@ def test_cement_aggregates_reports_exact(engine: Engine, seed) -> None:
     engine.transition(ACTOR, "cement_silo_allocation", child["id"], "filled")
     seed(
         "aggregate_quarry_dispatch",
-        cement_consignment=parent["id"],
+        cement_consignment=pid,
         code="AQD-R1",
         quarry_name="north quarry",
         stone_size_mm=20,
