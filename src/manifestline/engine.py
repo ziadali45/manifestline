@@ -494,3 +494,15 @@ class Engine:
     ) -> set[str]:
         self.authorize_read(actor)
         return self.store.ref_set(catalog.entity(entity_name), field_name, state=state)
+
+    def rows_field_gt(
+        self, actor: str, entity_name: str, left: str, right: str, columns: tuple[str, ...]
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.rows_field_gt(catalog.entity(entity_name), left, right, columns)
+
+    def duplicate_value_rows(
+        self, actor: str, entity_name: str, field_name: str, columns: tuple[str, ...]
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.duplicate_value_rows(catalog.entity(entity_name), field_name, columns)
