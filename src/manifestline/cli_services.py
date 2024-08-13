@@ -17,6 +17,7 @@ from manifestline import (
     services_quality,
     services_round6,
     services_round6b,
+    services_round7,
     services_specialist,
     services_specialist2,
     services_trade,
@@ -98,6 +99,14 @@ POSITION_SERVICES = {
     "oil-spill-incident-position": services_round6b,
     "port-state-inspection-position": services_round6b,
     "shore-power-connection-position": services_round6b,
+    "aluminium-consignment-position": services_round7,
+    "cotton-contract-position": services_round7,
+    "glass-ceramic-consignment-position": services_round7,
+    "cruise-supply-order-position": services_round7,
+    "steel-shipment-position": services_round7,
+    "timber-shipment-position": services_round7,
+    "produce-shipment-position": services_round7,
+    "wine-shipment-position": services_round7,
 }
 
 
