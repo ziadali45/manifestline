@@ -299,6 +299,33 @@ class Store(AggregateQueries):
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def diary_rows(self, entities: Sequence[Entity], on_or_before: str) -> list[Row]:
+        """Open dated records across entities, UNION ALL in chunks.
+
+        One query per chunk instead of one per entity; terminal states
+        are excluded in SQL with bound parameters.
+        """
+        dated = [entity for entity in entities if entity.diary_date]
+        rows: list[Row] = []
+        for start in range(0, len(dated), 100):
+            selects: list[str] = []
+            params: list[str] = []
+            for entity in dated[start : start + 100]:
+                field = entity.diary_date
+                terminal = sorted(entity.terminal_states)
+                marks = ", ".join("?" for _ in terminal)
+                clause = f" AND state NOT IN ({marks})" if terminal else ""
+                selects.append(
+                    f"SELECT '{entity.name}' AS entity, id, state, {field} AS due "
+                    f"FROM {entity.name} WHERE {field} IS NOT NULL AND {field} <= ?{clause}"
+                )
+                params.append(on_or_before)
+                params.extend(terminal)
+            query = " UNION ALL ".join(selects) + " ORDER BY due, entity, id"
+            rows.extend(dict(row) for row in self.conn.execute(query, params))
+        rows.sort(key=lambda row: (str(row["due"]), str(row["entity"]), str(row["id"])))
+        return rows
+
     def search_all(
         self, searchable: Sequence[tuple[Entity, list[str]]], pattern: str, limit: int
     ) -> dict[str, tuple[int, list[str]]]:
