@@ -22,6 +22,7 @@ from manifestline import (
     analytics_round6d,
     analytics_round7a,
     analytics_round7b,
+    analytics_round7c,
     analytics_specialist,
     analytics_specialist2,
     backup,
@@ -156,6 +157,10 @@ ANALYTICS = {
     "general-average-adjustment-health": analytics_round7b.general_average_adjustment_health,
     "granite-marble-logistics-health": analytics_round7b.granite_marble_logistics_health,
     "leather-hide-logistics-health": analytics_round7b.leather_hide_logistics_health,
+    "natural-rubber-logistics-health": analytics_round7c.natural_rubber_logistics_health,
+    "nickel-logistics-health": analytics_round7c.nickel_logistics_health,
+    "ship-recycling-operations-health": analytics_round7c.ship_recycling_operations_health,
+    "shipping-emissions-trading-health": analytics_round7c.shipping_emissions_trading_health,
 }
 
 
