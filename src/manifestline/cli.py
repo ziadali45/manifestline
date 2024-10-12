@@ -20,6 +20,7 @@ from manifestline import (
     analytics_round6b,
     analytics_round6c,
     analytics_round6d,
+    analytics_round7a,
     analytics_specialist,
     analytics_specialist2,
     backup,
@@ -146,6 +147,10 @@ ANALYTICS = {
     "polar-shipping-health": analytics_round6a.polar_shipping_health,
     "canal-transit-operations-health": analytics_round6a.canal_transit_operations_health,
     "subsea-cable-logistics-health": analytics_round6a.subsea_cable_logistics_health,
+    "agricultural-machinery-logistics-health": analytics_round7a.agricultural_machinery_logistics_health,
+    "clinical-trial-logistics-health": analytics_round7a.clinical_trial_logistics_health,
+    "edible-oil-logistics-health": analytics_round7a.edible_oil_logistics_health,
+    "flexitank-liquid-logistics-health": analytics_round7a.flexitank_liquid_logistics_health,
 }
 
 
