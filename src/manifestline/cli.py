@@ -23,6 +23,7 @@ from manifestline import (
     analytics_round7a,
     analytics_round7b,
     analytics_round7c,
+    analytics_round7d,
     analytics_specialist,
     analytics_specialist2,
     backup,
@@ -161,6 +162,10 @@ ANALYTICS = {
     "nickel-logistics-health": analytics_round7c.nickel_logistics_health,
     "ship-recycling-operations-health": analytics_round7c.ship_recycling_operations_health,
     "shipping-emissions-trading-health": analytics_round7c.shipping_emissions_trading_health,
+    "solar-panel-logistics-health": analytics_round7d.solar_panel_logistics_health,
+    "spice-trade-logistics-health": analytics_round7d.spice_trade_logistics_health,
+    "tobacco-leaf-logistics-health": analytics_round7d.tobacco_leaf_logistics_health,
+    "wool-trade-logistics-health": analytics_round7d.wool_trade_logistics_health,
 }
 
 
