@@ -2735,3 +2735,87 @@ manifestline --db demo.db report run cruise-ship-supply-by-supply-category
 manifestline --db demo.db report run cruise-ship-supply-lot-costs
 manifestline --db demo.db analytics cruise-ship-supply-health
 ```
+
+## 130. Agricultural machinery logistics (agricultural_machinery_logistics)
+
+Worked agricultural-machinery-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create farm_machinery_consignment --set reference=AGM-341 --set machine_kind=tractor --set unit_count=22 --set freight_cents=26400.00 --set ship_on=2028-07-03
+manifestline --db demo.db entity create farm_machinery_unit_preparation --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMUP-15 --set depot_name="Export machinery depot" --set unit_count=22 --set preparation_cents=1860.00 --set prepared_on=2028-06-30
+manifestline --db demo.db entity create farm_machinery_wheel_set --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMWS-24 --set tyre_size=650/65R38 --set set_count=22 --set set_weight_grams=96800000 --set crating_cents=1340.00 --set crated_on=2028-07-01
+manifestline --db demo.db entity create farm_machinery_header_trailer_load --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMHT-33 --set header_width_mm=9200 --set load_weight_grams=184000000 --set transport_cents=2470.00 --set loaded_on=2028-07-02
+manifestline --db demo.db entity create farm_machinery_plant_health_inspection --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMPH-42 --set soil_residue_bp=4 --set seed_count=0 --set inspection_cents=620.00 --set inspected_on=2028-06-29
+manifestline --db demo.db entity create farm_machinery_battery_isolation --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMBI-51 --set battery_count=44 --set terminal_covers=true --set isolation_cents=280.00 --set isolated_on=2028-07-01
+manifestline --db demo.db entity create farm_machinery_dealer_delivery --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMDD-60 --set dealer_name="Valley farm equipment" --set unit_count=6 --set delivery_cents=1580.00 --set delivered_on=2028-07-09
+manifestline --db demo.db entity create farm_machinery_spare_parts_kit --set farm_machinery_consignment=farm_machinery_consignment-000001 --set code=FMSP-69 --set kit_kind=filters --set kit_count=22 --set kit_weight_grams=13200000 --set kit_cents=840.00 --set packed_on=2028-07-01
+manifestline --db demo.db entity transition farm_machinery_consignment farm_machinery_consignment-000001 loaded
+manifestline --db demo.db report run agricultural-machinery-logistics-pipeline
+manifestline --db demo.db report run agricultural-machinery-logistics-by-machine-kind
+manifestline --db demo.db report run agricultural-machinery-logistics-spare-parts-kit-costs
+manifestline --db demo.db analytics agricultural-machinery-logistics-health
+```
+
+## 131. Clinical trial logistics (clinical_trial_logistics)
+
+Worked clinical-trial-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create clinical_trial_shipment --set reference=CTL-734 --set material_kind=investigational_product --set temperature_band=refrigerated --set shipper_count=64 --set freight_cents=28600.00 --set ship_on=2029-02-05
+manifestline --db demo.db entity create clinical_trial_kit_pack --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTKP-16 --set kit_count=320 --set pack_weight_grams=96000000 --set blinded=true --set packing_cents=2140.00 --set packed_on=2029-02-02
+manifestline --db demo.db entity create clinical_trial_temperature_excursion --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTTE-25 --set peak_temp_c=11 --set excursion_hours=4 --set affected_kits=18 --set assessment_cents=670.00 --set detected_on=2029-02-08
+manifestline --db demo.db entity create clinical_trial_depot_receipt --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTDR-34 --set depot_name="Regional trial depot" --set pallet_count=12 --set stored_weight_grams=384000000 --set storage_cents=1320.00 --set received_on=2029-02-09
+manifestline --db demo.db entity create clinical_trial_site_delivery --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTSD-43 --set site_name="University hospital site seven" --set kit_count=40 --set delivery_cents=980.00 --set delivered_on=2029-02-12
+manifestline --db demo.db entity create clinical_trial_return_shipment --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTRS-52 --set return_kind=unused_product --set shipper_count=9 --set return_cents=870.00 --set collected_on=2029-05-14
+manifestline --db demo.db entity create clinical_trial_import_licence --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTIL-61 --set destination_country=Germany --set licence_cents=540.00 --set issued_on=2029-01-28
+manifestline --db demo.db entity create clinical_trial_chain_of_custody --set clinical_trial_shipment=clinical_trial_shipment-000001 --set code=CTCC-70 --set handoff_count=7 --set custody_cents=260.00 --set opened_on=2029-02-05
+manifestline --db demo.db entity transition clinical_trial_shipment clinical_trial_shipment-000001 packed
+manifestline --db demo.db report run clinical-trial-logistics-pipeline
+manifestline --db demo.db report run clinical-trial-logistics-by-material-kind
+manifestline --db demo.db report run clinical-trial-logistics-return-costs
+manifestline --db demo.db analytics clinical-trial-logistics-health
+```
+
+## 132. Edible oil logistics (edible_oil_logistics)
+
+Worked edible-oil-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create edible_oil_shipment --set reference=EDO-214 --set oil_kind=sunflower --set parcel_form=bulk_tanker --set parcel_grams=12500000000 --set freight_cents=34200.00 --set load_on=2027-11-08
+manifestline --db demo.db entity create edible_oil_tank_survey --set edible_oil_shipment=edible_oil_shipment-000001 --set code=ETS-16 --set tank_name="Port tank seven" --set previous_cargo="Crude degummed soybean oil" --set residue_bp=12 --set survey_cents=880.00 --set surveyed_on=2027-11-06
+manifestline --db demo.db entity create edible_oil_quality_certificate --set edible_oil_shipment=edible_oil_shipment-000001 --set code=EQC-29 --set free_fatty_acid_bp=84 --set moisture_bp=18 --set peroxide_value=3 --set certificate_cents=640.00 --set sampled_on=2027-11-07
+manifestline --db demo.db entity create edible_oil_heating_order --set edible_oil_shipment=edible_oil_shipment-000001 --set code=EHO-38 --set heating_medium=steam_coil --set target_temp_c=42 --set heating_hours=36 --set heating_cents=1760.00 --set ordered_on=2027-11-05
+manifestline --db demo.db entity create edible_oil_shore_tank_allocation --set edible_oil_shipment=edible_oil_shipment-000001 --set code=ESA-47 --set terminal_name="South quay oil terminal" --set allocated_grams=12500000000 --set ullage_mm=1840 --set storage_cents=2310.00 --set allocated_on=2027-11-09
+manifestline --db demo.db entity create edible_oil_flexitank_loading --set edible_oil_shipment=edible_oil_shipment-000001 --set code=EFL-55 --set container_count=18 --set loaded_grams=432000000 --set valve_checked=true --set loading_cents=1190.00 --set loaded_on=2027-11-08
+manifestline --db demo.db entity create edible_oil_blending_batch --set edible_oil_shipment=edible_oil_shipment-000001 --set code=EBB-63 --set blend_name="Frying blend forty sixty" --set component_count=3 --set batch_grams=2100000000 --set blending_cents=1540.00 --set blended_on=2027-11-10
+manifestline --db demo.db entity create edible_oil_sustainability_declaration --set edible_oil_shipment=edible_oil_shipment-000001 --set code=ESD-71 --set scheme=iscc --set certified_share_bp=8600 --set declaration_cents=470.00 --set issued_on=2027-11-07
+manifestline --db demo.db entity transition edible_oil_shipment edible_oil_shipment-000001 pumped
+manifestline --db demo.db report run edible-oil-logistics-pipeline
+manifestline --db demo.db report run edible-oil-logistics-by-oil-kind
+manifestline --db demo.db report run edible-oil-logistics-heating-costs
+manifestline --db demo.db analytics edible-oil-logistics-health
+```
+
+## 133. Flexitank liquid logistics (flexitank_liquid_logistics)
+
+Worked flexitank-liquid-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create flexitank_shipment --set reference=FLX-267 --set liquid_kind=base_oil --set tank_count=36 --set freight_cents=19700.00 --set load_on=2028-08-07
+manifestline --db demo.db entity create flexitank_installation --set flexitank_shipment=flexitank_shipment-000001 --set code=FTI-18 --set container_count=36 --set bulkhead_fitted=true --set installation_cents=1620.00 --set fitted_on=2028-08-05
+manifestline --db demo.db entity create flexitank_loading_record --set flexitank_shipment=flexitank_shipment-000001 --set code=FTLR-27 --set loaded_grams=864000000 --set fill_share_bp=9650 --set loading_cents=1480.00 --set loaded_on=2028-08-07
+manifestline --db demo.db entity create flexitank_container_suitability_check --set flexitank_shipment=flexitank_shipment-000001 --set code=FTCS-36 --set checked_count=36 --set defect_count=2 --set check_cents=570.00 --set checked_on=2028-08-04
+manifestline --db demo.db entity create flexitank_heating_pad_order --set flexitank_shipment=flexitank_shipment-000001 --set code=FTHP-45 --set pad_count=36 --set target_temp_c=55 --set heating_cents=990.00 --set ordered_on=2028-08-06
+manifestline --db demo.db entity create flexitank_discharge_record --set flexitank_shipment=flexitank_shipment-000001 --set code=FTDR-54 --set discharged_grams=851000000 --set heel_grams=13000000 --set discharge_cents=1210.00 --set discharged_on=2028-09-02
+manifestline --db demo.db entity create flexitank_disposal_certificate --set flexitank_shipment=flexitank_shipment-000001 --set code=FTDC-63 --set disposal_kind=recycled --set tank_count=36 --set disposal_cents=760.00 --set collected_on=2028-09-03
+manifestline --db demo.db entity create flexitank_leak_incident --set flexitank_shipment=flexitank_shipment-000001 --set code=FTLI-72 --set leaked_grams=420000 --set cleanup_cents=880.00 --set reported_on=2028-08-19
+manifestline --db demo.db entity transition flexitank_shipment flexitank_shipment-000001 fitted
+manifestline --db demo.db report run flexitank-liquid-logistics-pipeline
+manifestline --db demo.db report run flexitank-liquid-logistics-by-liquid-kind
+manifestline --db demo.db report run flexitank-liquid-logistics-disposal-costs
+manifestline --db demo.db analytics flexitank-liquid-logistics-health
+```
