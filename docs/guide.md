@@ -2987,3 +2987,87 @@ manifestline --db demo.db report run shipping-emissions-trading-by-scheme
 manifestline --db demo.db report run shipping-emissions-trading-allowance-purchase-costs
 manifestline --db demo.db analytics shipping-emissions-trading-health
 ```
+
+## 142. Solar panel logistics (solar_panel_logistics)
+
+Worked solar-panel-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create solar_panel_consignment --set reference=SOL-529 --set module_kind=bifacial --set pallet_count=58 --set module_count=1856 --set freight_cents=22800.00 --set ship_on=2028-06-05
+manifestline --db demo.db entity create solar_panel_pallet_lot --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SPPL-16 --set module_count=464 --set lot_weight_grams=139200000 --set corner_protected=true --set lot_cents=2640.00 --set packed_on=2028-06-02
+manifestline --db demo.db entity create solar_panel_flash_test --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SPFT-25 --set rated_watts=550 --set measured_watts=546 --set sample_count=24 --set test_cents=730.00 --set tested_on=2028-06-01
+manifestline --db demo.db entity create solar_panel_microcrack_inspection --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SPMI-34 --set imaged_count=464 --set cracked_count=3 --set inspection_cents=880.00 --set inspected_on=2028-06-03
+manifestline --db demo.db entity create solar_inverter_crate --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SIC-43 --set inverter_kind=string --set unit_count=14 --set crate_weight_grams=98000000 --set crating_cents=1170.00 --set packed_on=2028-06-02
+manifestline --db demo.db entity create solar_mounting_structure_bundle --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SMSB-52 --set structure_kind=single_axis_tracker --set bundle_count=26 --set bundle_weight_grams=312000000 --set bundle_cents=2030.00 --set bundled_on=2028-06-04
+manifestline --db demo.db entity create solar_panel_warehouse_receipt --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SPWR-61 --set warehouse_name="Renewables logistics hub" --set pallet_count=58 --set stored_weight_grams=556800000 --set storage_cents=1090.00 --set received_on=2028-06-06
+manifestline --db demo.db entity create solar_panel_warranty_registration --set solar_panel_consignment=solar_panel_consignment-000001 --set code=SPWRG-70 --set serial_count=1856 --set warranty_years=25 --set registration_cents=310.00 --set registered_on=2028-06-05
+manifestline --db demo.db entity transition solar_panel_consignment solar_panel_consignment-000001 loaded
+manifestline --db demo.db report run solar-panel-logistics-pipeline
+manifestline --db demo.db report run solar-panel-logistics-by-module-kind
+manifestline --db demo.db report run solar-panel-logistics-inverter-crate-costs
+manifestline --db demo.db analytics solar-panel-logistics-health
+```
+
+## 143. Spice trade logistics (spice_trade_logistics)
+
+Worked spice-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create spice_consignment --set reference=SPC-356 --set spice_kind=black_pepper --set pack_form=jute_bag --set bag_count=880 --set freight_cents=12400.00 --set ship_on=2028-03-06
+manifestline --db demo.db entity create spice_bag_lot --set spice_consignment=spice_consignment-000001 --set code=SBL-12 --set grade_name="Bold grade five fifty" --set bag_count=220 --set lot_weight_grams=550000000 --set lot_cents=2760.00 --set packed_on=2028-03-03
+manifestline --db demo.db entity create spice_steam_sterilisation_run --set spice_consignment=spice_consignment-000001 --set code=SSS-21 --set plant_name="Highlands sterilisation plant" --set batch_grams=440000000 --set run_hours=14 --set sterilisation_cents=1580.00 --set run_on=2028-03-01
+manifestline --db demo.db entity create spice_residue_test --set spice_consignment=spice_consignment-000001 --set code=SRT-30 --set analyte_count=420 --set detection_bp=3 --set sample_count=8 --set test_cents=940.00 --set tested_on=2028-03-02
+manifestline --db demo.db entity create spice_grinding_batch --set spice_consignment=spice_consignment-000001 --set code=SGB-39 --set mesh_size_mm=1 --set batch_grams=180000000 --set volatile_oil_bp=310 --set grinding_cents=1210.00 --set ground_on=2028-03-04
+manifestline --db demo.db entity create spice_auction_lot --set spice_consignment=spice_consignment-000001 --set code=SAL-48 --set auction_centre="Hill district spice exchange" --set bag_count=140 --set lot_weight_grams=98000000 --set hammer_cents=3650.00 --set auctioned_on=2028-02-27
+manifestline --db demo.db entity create spice_warehouse_receipt --set spice_consignment=spice_consignment-000001 --set code=SWR-57 --set warehouse_name="Aroma bonded warehouse" --set pallet_count=56 --set stored_weight_grams=2200000000 --set storage_cents=890.00 --set received_on=2028-03-07
+manifestline --db demo.db entity create spice_origin_certificate --set spice_consignment=spice_consignment-000001 --set code=SOC-66 --set origin_region="Western highlands" --set farm_count=214 --set certificate_cents=340.00 --set issued_on=2028-03-02
+manifestline --db demo.db entity transition spice_consignment spice_consignment-000001 packed
+manifestline --db demo.db report run spice-trade-logistics-pipeline
+manifestline --db demo.db report run spice-trade-logistics-by-spice-kind
+manifestline --db demo.db report run spice-trade-logistics-bag-lot-costs
+manifestline --db demo.db analytics spice-trade-logistics-health
+```
+
+## 144. Tobacco leaf logistics (tobacco_leaf_logistics)
+
+Worked tobacco-leaf-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tobacco_leaf_consignment --set reference=TOB-127 --set leaf_kind=flue_cured --set pack_form=case --set case_count=640 --set freight_cents=15800.00 --set ship_on=2028-01-12
+manifestline --db demo.db entity create tobacco_leaf_case_pack --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TCP-15 --set grade_name="Orange leaf grade two" --set case_count=160 --set pack_weight_grams=320000000 --set packing_cents=1670.00 --set packed_on=2028-01-09
+manifestline --db demo.db entity create tobacco_leaf_moisture_test --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TMT-24 --set moisture_bp=1240 --set sample_count=12 --set test_cents=390.00 --set tested_on=2028-01-08
+manifestline --db demo.db entity create tobacco_leaf_redrying_run --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TRR-31 --set plant_name="Riverbend redrying plant" --set throughput_grams=640000000 --set run_hours=48 --set redrying_cents=2890.00 --set run_on=2028-01-05
+manifestline --db demo.db entity create tobacco_leaf_auction_lot --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TAL-46 --set auction_floor="Central auction floor" --set bale_count=210 --set lot_weight_grams=210000000 --set hammer_cents=4410.00 --set auctioned_on=2028-01-03
+manifestline --db demo.db entity create tobacco_leaf_fumigation_treatment --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TFT-58 --set fumigant=phosphine --set exposure_hours=120 --set treatment_cents=820.00 --set treated_on=2028-01-10
+manifestline --db demo.db entity create tobacco_leaf_bonded_warehouse_receipt --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TBW-64 --set warehouse_name="Bonded leaf warehouse" --set case_count=640 --set stored_weight_grams=1280000000 --set storage_cents=1180.00 --set received_on=2028-01-13
+manifestline --db demo.db entity create tobacco_leaf_excise_movement --set tobacco_leaf_consignment=tobacco_leaf_consignment-000001 --set code=TEM-73 --set guarantee_cents=9600.00 --set duty_bp=1450 --set movement_cents=520.00 --set declared_on=2028-01-11
+manifestline --db demo.db entity transition tobacco_leaf_consignment tobacco_leaf_consignment-000001 packed
+manifestline --db demo.db report run tobacco-leaf-logistics-pipeline
+manifestline --db demo.db report run tobacco-leaf-logistics-by-leaf-kind
+manifestline --db demo.db report run tobacco-leaf-logistics-case-pack-costs
+manifestline --db demo.db analytics tobacco-leaf-logistics-health
+```
+
+## 145. Wool trade logistics (wool_trade_logistics)
+
+Worked wool-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create wool_consignment --set reference=WOL-173 --set wool_kind=merino --set micron_class=superfine --set bale_count=420 --set freight_cents=13200.00 --set ship_on=2028-09-04
+manifestline --db demo.db entity create wool_bale_lot --set wool_consignment=wool_consignment-000001 --set code=WBL-14 --set brand_name="High country merino" --set bale_count=105 --set lot_weight_grams=189000000 --set lot_cents=2440.00 --set packed_on=2028-09-01
+manifestline --db demo.db entity create wool_core_test_certificate --set wool_consignment=wool_consignment-000001 --set code=WCTC-23 --set yield_bp=6840 --set vegetable_matter_bp=120 --set sample_count=16 --set test_cents=670.00 --set tested_on=2028-08-31
+manifestline --db demo.db entity create wool_auction_lot --set wool_consignment=wool_consignment-000001 --set code=WAL-32 --set sale_centre="Southern wool exchange" --set bale_count=84 --set lot_weight_grams=151200000 --set hammer_cents=3980.00 --set auctioned_on=2028-08-29
+manifestline --db demo.db entity create wool_scouring_run --set wool_consignment=wool_consignment-000001 --set code=WSR-41 --set scour_name="Riverbend wool scour" --set greasy_grams=756000000 --set clean_grams=517000000 --set scouring_cents=2310.00 --set run_on=2028-09-06
+manifestline --db demo.db entity create wool_mulesing_declaration --set wool_consignment=wool_consignment-000001 --set code=WMD-50 --set status_kind=non_mulesed --set farm_count=38 --set declaration_cents=290.00 --set declared_on=2028-08-30
+manifestline --db demo.db entity create wool_warehouse_receipt --set wool_consignment=wool_consignment-000001 --set code=WWR-59 --set warehouse_name="Wool store warehouse" --set bale_count=420 --set stored_weight_grams=756000000 --set storage_cents=940.00 --set received_on=2028-09-05
+manifestline --db demo.db entity create wool_dumping_order --set wool_consignment=wool_consignment-000001 --set code=WDO-68 --set bale_count=420 --set dumped_weight_grams=529200000 --set dumping_cents=1120.00 --set ordered_on=2028-09-03
+manifestline --db demo.db entity transition wool_consignment wool_consignment-000001 baled
+manifestline --db demo.db report run wool-trade-logistics-pipeline
+manifestline --db demo.db report run wool-trade-logistics-by-wool-kind
+manifestline --db demo.db report run wool-trade-logistics-bale-lot-costs
+manifestline --db demo.db analytics wool-trade-logistics-health
+```
