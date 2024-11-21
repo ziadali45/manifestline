@@ -14,6 +14,7 @@ from manifestline import calculators_practice as _practice
 from manifestline import calculators_round6 as _round6
 from manifestline import calculators_round6b as _round6b
 from manifestline import calculators_round7 as _round7
+from manifestline import calculators_round7b as _round7b
 from manifestline import calculators_services as _services
 from manifestline import calculators_specialist as _specialist
 from manifestline import calculators_trade as _trade
@@ -214,3 +215,4 @@ REGISTRY.update(_specialist.REGISTRY)
 REGISTRY.update(_round6.REGISTRY)
 REGISTRY.update(_round6b.REGISTRY)
 REGISTRY.update(_round7.REGISTRY)
+REGISTRY.update(_round7b.REGISTRY)
