@@ -19,6 +19,7 @@ from manifestline import checks_practice as _practice
 from manifestline import checks_quality as _quality
 from manifestline import checks_round6 as _round6
 from manifestline import checks_round7 as _round7
+from manifestline import checks_round7b as _round7b
 from manifestline import checks_specialist as _specialist
 from manifestline import checks_trade as _trade
 from manifestline.checks_common import finding as _finding
@@ -257,5 +258,6 @@ for _module in (
     _specialist,
     _round6,
     _round7,
+    _round7b,
 ):
     REGISTRY.update(_module.REGISTRY)
