@@ -2819,3 +2819,87 @@ manifestline --db demo.db report run flexitank-liquid-logistics-by-liquid-kind
 manifestline --db demo.db report run flexitank-liquid-logistics-disposal-costs
 manifestline --db demo.db analytics flexitank-liquid-logistics-health
 ```
+
+## 134. Frozen meat logistics (frozen_meat_logistics)
+
+Worked frozen-meat-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create frozen_meat_consignment --set reference=FRM-482 --set meat_kind=beef --set cut_form=boxed_cuts --set carton_count=1840 --set freight_cents=29600.00 --set ship_on=2027-12-03
+manifestline --db demo.db entity create frozen_meat_carton_lot --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FCL-21 --set lot_form=vacuum_pack --set carton_count=460 --set lot_weight_grams=920000000 --set lot_cents=3880.00 --set packed_on=2027-11-30
+manifestline --db demo.db entity create frozen_meat_veterinary_certificate --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FVC-34 --set abattoir_name="Prairie export abattoir" --set establishment_count=2 --set certificate_cents=910.00 --set inspected_on=2027-12-01
+manifestline --db demo.db entity create frozen_meat_blast_freezing_run --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FBF-42 --set tunnel_name="Blast tunnel three" --set carton_count=460 --set run_hours=22 --set freezing_cents=1320.00 --set run_on=2027-11-29
+manifestline --db demo.db entity create frozen_meat_cold_store_receipt --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FCS-53 --set cold_store_name="Harbour cold store nine" --set pallet_count=84 --set stored_weight_grams=1680000000 --set storage_cents=2040.00 --set received_on=2027-12-04
+manifestline --db demo.db entity create frozen_meat_temperature_excursion --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FTE-60 --set peak_temp_c=9 --set excursion_hours=5 --set affected_cartons=38 --set assessment_cents=580.00 --set detected_on=2027-12-05
+manifestline --db demo.db entity create frozen_meat_halal_certification --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FHC-68 --set certifier_name="National halal authority" --set slaughter_day_count=4 --set certification_cents=760.00 --set audited_on=2027-11-28
+manifestline --db demo.db entity create frozen_meat_quota_licence --set frozen_meat_consignment=frozen_meat_consignment-000001 --set code=FQL-77 --set quota_kind=tariff_rate --set quota_grams=2500000000 --set in_quota_duty_bp=2000 --set licence_cents=430.00 --set issued_on=2027-11-27
+manifestline --db demo.db entity transition frozen_meat_consignment frozen_meat_consignment-000001 loaded
+manifestline --db demo.db report run frozen-meat-logistics-pipeline
+manifestline --db demo.db report run frozen-meat-logistics-by-meat-kind
+manifestline --db demo.db report run frozen-meat-logistics-lot-costs
+manifestline --db demo.db analytics frozen-meat-logistics-health
+```
+
+## 135. General average adjustment (general_average_adjustment)
+
+Worked general-average-adjustment records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create general_average_case --set reference=GAA-104 --set casualty_kind=fire --set vessel_name="MV Coral Trader" --set bill_count=842 --set freight_cents=48600.00 --set declared_on=2028-10-02
+manifestline --db demo.db entity create general_average_bond --set general_average_case=general_average_case-000001 --set code=GAB-21 --set bond_kind=insurer_guarantee --set contributory_value_cents=1250000.00 --set bond_cents=940.00 --set received_on=2028-10-09
+manifestline --db demo.db entity create general_average_expenditure --set general_average_case=general_average_case-000001 --set code=GAE-30 --set expense_kind=salvage --set claimed_cents=284000.00 --set allowed_cents=261000.00 --set claimed_on=2028-10-16
+manifestline --db demo.db entity create general_average_contribution --set general_average_case=general_average_case-000001 --set code=GAC-39 --set contributor_kind=cargo --set contribution_bp=812 --set contribution_cents=38400.00 --set assessed_on=2029-01-15
+manifestline --db demo.db entity create general_average_salvage_award --set general_average_case=general_average_case-000001 --set code=GASA-48 --set salvor_name="Ocean rescue consortium" --set salved_value_cents=6400000.00 --set award_cents=512000.00 --set awarded_on=2028-12-11
+manifestline --db demo.db entity create general_average_cargo_valuation --set general_average_case=general_average_case-000001 --set code=GACV-57 --set invoice_count=842 --set valued_cents=19850000.00 --set valuation_cents=1760.00 --set valued_on=2028-11-20
+manifestline --db demo.db entity create general_average_adjustment_statement --set general_average_case=general_average_case-000001 --set code=GAAS-66 --set adjuster_name="Harbour average adjusters" --set page_count=214 --set statement_cents=4280.00 --set issued_on=2029-01-10
+manifestline --db demo.db entity create general_average_cash_deposit --set general_average_case=general_average_case-000001 --set code=GACD-75 --set deposit_cents=96000.00 --set interest_bp=240 --set handling_cents=380.00 --set received_on=2028-10-12
+manifestline --db demo.db entity transition general_average_case general_average_case-000001 adjusting
+manifestline --db demo.db report run general-average-adjustment-pipeline
+manifestline --db demo.db report run general-average-adjustment-by-casualty-kind
+manifestline --db demo.db report run general-average-adjustment-bond-costs
+manifestline --db demo.db analytics general-average-adjustment-health
+```
+
+## 136. Granite and marble logistics (granite_marble_logistics)
+
+Worked granite-marble-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create stone_consignment --set reference=STN-418 --set stone_kind=granite --set product_form=slab --set crate_count=46 --set freight_cents=21300.00 --set ship_on=2028-05-08
+manifestline --db demo.db entity create stone_slab_crate --set stone_consignment=stone_consignment-000001 --set code=SSC-19 --set finish=polished --set slab_count=12 --set crate_weight_grams=864000000 --set crating_cents=1870.00 --set crated_on=2028-05-05
+manifestline --db demo.db entity create stone_block_quarry_lot --set stone_consignment=stone_consignment-000001 --set code=SBQL-28 --set quarry_name="Highland granite quarry" --set block_count=18 --set lot_weight_grams=4860000000 --set lot_cents=4120.00 --set extracted_on=2028-04-24
+manifestline --db demo.db entity create stone_slab_inspection --set stone_consignment=stone_consignment-000001 --set code=SSI-37 --set slab_length_mm=3200 --set slab_width_mm=1900 --set crack_count=1 --set inspection_cents=540.00 --set inspected_on=2028-05-04
+manifestline --db demo.db entity create stone_gang_saw_run --set stone_consignment=stone_consignment-000001 --set code=SGSR-46 --set saw_name="Gang saw line two" --set slab_count=84 --set blade_count=62 --set sawing_cents=2360.00 --set run_on=2028-04-29
+manifestline --db demo.db entity create stone_resin_treatment_batch --set stone_consignment=stone_consignment-000001 --set code=SRTB-55 --set resin_kind=epoxy --set slab_count=36 --set treatment_cents=920.00 --set treated_on=2028-05-02
+manifestline --db demo.db entity create stone_aframe_transport_order --set stone_consignment=stone_consignment-000001 --set code=SATO-64 --set carrier_name="Heavy stone haulage" --set aframe_count=9 --set load_weight_grams=2160000000 --set transport_cents=3180.00 --set loaded_on=2028-05-07
+manifestline --db demo.db entity create stone_warehouse_receipt --set stone_consignment=stone_consignment-000001 --set code=SWR-73 --set warehouse_name="Stone yard warehouse" --set crate_count=46 --set stored_weight_grams=3312000000 --set storage_cents=1260.00 --set received_on=2028-05-09
+manifestline --db demo.db entity transition stone_consignment stone_consignment-000001 loaded
+manifestline --db demo.db report run granite-marble-logistics-pipeline
+manifestline --db demo.db report run granite-marble-logistics-by-stone-kind
+manifestline --db demo.db report run granite-marble-logistics-crate-costs
+manifestline --db demo.db analytics granite-marble-logistics-health
+```
+
+## 137. Leather hide logistics (leather_hide_logistics)
+
+Worked leather-hide-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create leather_hide_consignment --set reference=LTH-194 --set hide_kind=bovine --set process_stage=wet_blue --set pallet_count=72 --set freight_cents=14100.00 --set ship_on=2028-04-10
+manifestline --db demo.db entity create leather_hide_pallet_lot --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LHPL-17 --set grade_name="Selection grade two" --set hide_count=540 --set lot_weight_grams=486000000 --set lot_cents=2980.00 --set packed_on=2028-04-07
+manifestline --db demo.db entity create leather_hide_grading_inspection --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LHGI-26 --set defect_count=17 --set thickness_mm=2 --set inspection_cents=660.00 --set inspected_on=2028-04-06
+manifestline --db demo.db entity create leather_wet_blue_drum_batch --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LWDB-35 --set tannery_name="Riverside tannery" --set hide_count=1080 --set chrome_content_bp=390 --set tanning_cents=2240.00 --set tanned_on=2028-04-02
+manifestline --db demo.db entity create leather_salted_hide_cure --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LSHC-44 --set salt_grams=54000000 --set cure_days=21 --set curing_cents=970.00 --set salted_on=2028-03-18
+manifestline --db demo.db entity create leather_chrome_compliance_test --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LCCT-53 --set hexavalent_chrome_bp=1 --set sample_count=10 --set test_cents=580.00 --set tested_on=2028-04-05
+manifestline --db demo.db entity create leather_warehouse_receipt --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LWR-62 --set warehouse_name="Tannery district warehouse" --set pallet_count=72 --set stored_weight_grams=1944000000 --set storage_cents=1030.00 --set received_on=2028-04-11
+manifestline --db demo.db entity create leather_traceability_declaration --set leather_hide_consignment=leather_hide_consignment-000001 --set code=LTD-71 --set farm_count=86 --set traced_share_bp=8800 --set declaration_cents=490.00 --set verified_on=2028-04-04
+manifestline --db demo.db entity transition leather_hide_consignment leather_hide_consignment-000001 loaded
+manifestline --db demo.db report run leather-hide-logistics-pipeline
+manifestline --db demo.db report run leather-hide-logistics-by-hide-kind
+manifestline --db demo.db report run leather-hide-logistics-pallet-lot-costs
+manifestline --db demo.db analytics leather-hide-logistics-health
+```
