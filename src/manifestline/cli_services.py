@@ -18,6 +18,7 @@ from manifestline import (
     services_round6,
     services_round6b,
     services_round7,
+    services_round7b,
     services_specialist,
     services_specialist2,
     services_trade,
@@ -107,6 +108,14 @@ POSITION_SERVICES = {
     "timber-shipment-position": services_round7,
     "produce-shipment-position": services_round7,
     "wine-shipment-position": services_round7,
+    "leather-hide-consignment-position": services_round7b,
+    "natural-rubber-consignment-position": services_round7b,
+    "ship-recycling-project-position": services_round7b,
+    "emissions-voyage-account-position": services_round7b,
+    "solar-panel-consignment-position": services_round7b,
+    "spice-consignment-position": services_round7b,
+    "tobacco-leaf-consignment-position": services_round7b,
+    "wool-consignment-position": services_round7b,
 }
 
 
