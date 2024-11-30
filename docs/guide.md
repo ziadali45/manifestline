@@ -2903,3 +2903,87 @@ manifestline --db demo.db report run leather-hide-logistics-by-hide-kind
 manifestline --db demo.db report run leather-hide-logistics-pallet-lot-costs
 manifestline --db demo.db analytics leather-hide-logistics-health
 ```
+
+## 138. Natural rubber logistics (natural_rubber_logistics)
+
+Worked natural-rubber-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create natural_rubber_consignment --set reference=NRB-208 --set rubber_grade=tsr20 --set pack_form=bale --set bale_count=1260 --set freight_cents=16900.00 --set ship_on=2028-02-07
+manifestline --db demo.db entity create natural_rubber_bale_lot --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRBL-14 --set wrap_kind=polythene --set bale_count=315 --set lot_weight_grams=1058400000 --set lot_cents=3420.00 --set packed_on=2028-02-04
+manifestline --db demo.db entity create natural_rubber_dirt_content_test --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRDT-23 --set dirt_content_bp=11 --set volatile_matter_bp=62 --set sample_count=9 --set test_cents=510.00 --set tested_on=2028-02-03
+manifestline --db demo.db entity create natural_rubber_latex_tank_loading --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRLT-32 --set dry_rubber_content_bp=6020 --set loaded_grams=480000000 --set ammonia_preserved=true --set loading_cents=1280.00 --set loaded_on=2028-02-06
+manifestline --db demo.db entity create natural_rubber_smokehouse_run --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRSR-41 --set smokehouse_name="Estate smokehouse four" --set sheet_count=2400 --set run_hours=96 --set smoking_cents=1960.00 --set run_on=2028-01-30
+manifestline --db demo.db entity create natural_rubber_warehouse_receipt --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRWR-50 --set warehouse_name="Port rubber warehouse" --set pallet_count=84 --set stored_weight_grams=4233600000 --set storage_cents=1420.00 --set received_on=2028-02-08
+manifestline --db demo.db entity create natural_rubber_deforestation_declaration --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRDD-59 --set plot_count=137 --set geolocated_share_bp=9400 --set declaration_cents=680.00 --set verified_on=2028-02-02
+manifestline --db demo.db entity create natural_rubber_price_fixation --set natural_rubber_consignment=natural_rubber_consignment-000001 --set code=NRPF-67 --set exchange=sicom --set contract_count=24 --set fixation_cents=590.00 --set fixed_on=2028-02-01
+manifestline --db demo.db entity transition natural_rubber_consignment natural_rubber_consignment-000001 baled
+manifestline --db demo.db report run natural-rubber-logistics-pipeline
+manifestline --db demo.db report run natural-rubber-logistics-by-rubber-grade
+manifestline --db demo.db report run natural-rubber-logistics-bale-lot-costs
+manifestline --db demo.db analytics natural-rubber-logistics-health
+```
+
+## 139. Nickel logistics (nickel_logistics)
+
+Worked nickel-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create nickel_consignment --set reference=NIC-310 --set product_form=cathode --set purity_grade=class_one --set drum_count=96 --set freight_cents=18750.00 --set ship_on=2027-10-04
+manifestline --db demo.db entity create nickel_cathode_bundle --set nickel_consignment=nickel_consignment-000001 --set code=NCB-18 --set bundle_form=full_plate --set plate_count=42 --set bundle_weight_grams=151200000 --set bundle_cents=3940.00 --set packed_on=2027-10-02
+manifestline --db demo.db entity create nickel_assay_certificate --set nickel_consignment=nickel_consignment-000001 --set code=NAC-27 --set laboratory_name="Harbour assay office" --set nickel_content_bp=9972 --set cobalt_content_bp=41 --set sample_count=6 --set assay_cents=720.00 --set sampled_on=2027-10-01
+manifestline --db demo.db entity create nickel_drum_pack --set nickel_consignment=nickel_consignment-000001 --set code=NDP-33 --set drum_kind=steel_open_head --set drum_count=96 --set pack_weight_grams=24000000 --set moisture_barrier=true --set packing_cents=1410.00 --set packed_on=2027-10-03
+manifestline --db demo.db entity create nickel_ferronickel_lot --set nickel_consignment=nickel_consignment-000001 --set code=NFL-44 --set furnace_name="Kestrel smelter line two" --set lot_weight_grams=880000000 --set nickel_grade_bp=2840 --set ingot_count=220 --set lot_cents=5120.00 --set cast_on=2027-09-28
+manifestline --db demo.db entity create nickel_bonded_warehouse_receipt --set nickel_consignment=nickel_consignment-000001 --set code=NBW-52 --set warehouse_name="Exchange metals shed" --set pallet_count=30 --set stored_weight_grams=151200000 --set warrant_issued=true --set storage_cents=980.00 --set received_on=2027-10-05
+manifestline --db demo.db entity create nickel_price_fixation --set nickel_consignment=nickel_consignment-000001 --set code=NPF-61 --set exchange=lme --set quotational_period=monthly_average --set contract_count=18 --set fixation_cents=840.00 --set fixed_on=2027-09-30
+manifestline --db demo.db entity create nickel_security_escort --set nickel_consignment=nickel_consignment-000001 --set code=NSE-70 --set escort_firm="Meridian secure transit" --set guard_count=4 --set route_km=612 --set sealed_load=true --set escort_cents=2650.00 --set escorted_on=2027-10-04
+manifestline --db demo.db entity transition nickel_consignment nickel_consignment-000001 loaded
+manifestline --db demo.db report run nickel-logistics-pipeline
+manifestline --db demo.db report run nickel-logistics-by-product-form
+manifestline --db demo.db report run nickel-logistics-bundle-costs
+manifestline --db demo.db analytics nickel-logistics-health
+```
+
+## 140. Ship recycling operations (ship_recycling_operations)
+
+Worked ship-recycling-operations records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ship_recycling_project --set reference=SRP-088 --set vessel_kind=bulk_carrier --set yard_name="Green tide recycling yard" --set lightweight_grams=18400000000 --set freight_cents=17400.00 --set contracted_on=2029-01-08
+manifestline --db demo.db entity create ship_recycling_inventory --set ship_recycling_project=ship_recycling_project-000001 --set code=SRI-17 --set hazard_count=214 --set asbestos_grams=3800000 --set inventory_cents=1960.00 --set surveyed_on=2029-01-15
+manifestline --db demo.db entity create ship_recycling_steel_lot --set ship_recycling_project=ship_recycling_project-000001 --set code=SRSL-26 --set steel_form=rerollable --set lot_weight_grams=2400000000 --set lot_cents=6840.00 --set cut_on=2029-03-12
+manifestline --db demo.db entity create ship_recycling_equipment_resale --set ship_recycling_project=ship_recycling_project-000001 --set code=SRER-35 --set equipment_kind=generator --set unit_count=3 --set resale_cents=4720.00 --set removed_on=2029-02-19
+manifestline --db demo.db entity create ship_recycling_waste_disposal --set ship_recycling_project=ship_recycling_project-000001 --set code=SRWD-44 --set waste_kind=oily_sludge --set waste_grams=124000000 --set disposal_cents=2380.00 --set collected_on=2029-02-26
+manifestline --db demo.db entity create ship_recycling_gas_free_certificate --set ship_recycling_project=ship_recycling_project-000001 --set code=SRGF-53 --set tank_count=18 --set oxygen_bp=2090 --set certificate_cents=710.00 --set tested_on=2029-01-22
+manifestline --db demo.db entity create ship_recycling_delivery_voyage --set ship_recycling_project=ship_recycling_project-000001 --set code=SRDV-62 --set delivery_crew_count=14 --set voyage_days=23 --set delivery_cents=5240.00 --set sailed_on=2029-01-29
+manifestline --db demo.db entity create ship_recycling_completion_statement --set ship_recycling_project=ship_recycling_project-000001 --set code=SRCS-71 --set recovery_bp=9640 --set statement_cents=390.00 --set issued_on=2029-06-18
+manifestline --db demo.db entity transition ship_recycling_project ship_recycling_project-000001 beached
+manifestline --db demo.db report run ship-recycling-operations-pipeline
+manifestline --db demo.db report run ship-recycling-operations-by-vessel-kind
+manifestline --db demo.db report run ship-recycling-operations-steel-lot-costs
+manifestline --db demo.db analytics ship-recycling-operations-health
+```
+
+## 141. Shipping emissions trading (shipping_emissions_trading)
+
+Worked shipping-emissions-trading records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create emissions_voyage_account --set reference=ETS-612 --set scheme=eu_ets --set vessel_name="MV Northern Gale" --set voyage_count=48 --set freight_cents=31200.00 --set opened_on=2028-11-06
+manifestline --db demo.db entity create emissions_allowance_purchase --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EAP-19 --set allowance_kind=spot --set allowance_count=12400 --set purchase_cents=964000.00 --set executed_on=2028-11-13
+manifestline --db demo.db entity create emissions_monitoring_report --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EMR-28 --set fuel_grams=3840000000 --set co2_grams=11960000000 --set report_cents=840.00 --set submitted_on=2029-01-20
+manifestline --db demo.db entity create emissions_fuel_intensity_pool --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EFIP-37 --set pool_name="North sea compliance pool" --set vessel_count=12 --set surplus_bp=340 --set pooling_cents=1260.00 --set formed_on=2028-12-04
+manifestline --db demo.db entity create emissions_surcharge_invoice --set emissions_voyage_account=emissions_voyage_account-000001 --set code=ESI-46 --set customer_name="Acme exports" --set surcharge_bp=275 --set invoice_cents=4120.00 --set issued_on=2028-11-20
+manifestline --db demo.db entity create emissions_verifier_engagement --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EVE-55 --set verifier_name="Maritime assurance group" --set audit_day_count=6 --set engagement_cents=2180.00 --set engaged_on=2028-11-27
+manifestline --db demo.db entity create emissions_allowance_surrender --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EAS-64 --set allowance_count=11960 --set shortfall_count=0 --set surrender_cents=460.00 --set submitted_on=2029-03-18
+manifestline --db demo.db entity create emissions_biofuel_claim --set emissions_voyage_account=emissions_voyage_account-000001 --set code=EBC-73 --set fuel_kind=hvo --set saving_bp=8200 --set claim_cents=1540.00 --set claimed_on=2028-12-15
+manifestline --db demo.db entity transition emissions_voyage_account emissions_voyage_account-000001 monitored
+manifestline --db demo.db report run shipping-emissions-trading-pipeline
+manifestline --db demo.db report run shipping-emissions-trading-by-scheme
+manifestline --db demo.db report run shipping-emissions-trading-allowance-purchase-costs
+manifestline --db demo.db analytics shipping-emissions-trading-health
+```
