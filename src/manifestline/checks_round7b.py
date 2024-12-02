@@ -11,53 +11,13 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
+from manifestline.checks_common import compare_declared as _compare
 from manifestline.checks_common import finding as _finding
+from manifestline.checks_common import summed as _summed
 from manifestline.engine import Engine
 from manifestline.validation import FULL_BP
 
 CheckFunc = Callable[[Engine, str, date], list[dict[str, Any]]]
-_Detail = Callable[[int, int], str]
-
-
-def _declared(
-    engine: Engine, actor: str, entity: str, states: tuple[str, ...], field: str
-) -> dict[str, int]:
-    return {
-        str(row["id"]): int(row[field] or 0)
-        for state in states
-        for row in engine.project(actor, entity, ("id", field), {"state": state})
-    }
-
-
-def _compare(
-    engine: Engine,
-    actor: str,
-    *,
-    name: str,
-    entity: str,
-    states: tuple[str, ...],
-    field: str,
-    accounted: dict[str, int],
-    exceeds: bool,
-    detail: _Detail,
-) -> list[dict[str, Any]]:
-    findings = []
-    for parent_id, declared in _declared(engine, actor, entity, states, field).items():
-        total = accounted.get(parent_id, 0)
-        if (total > declared) if exceeds else (total < declared):
-            findings.append(_finding(name, entity, parent_id, detail(total, declared)))
-    return findings
-
-
-def _summed(
-    engine: Engine,
-    actor: str,
-    child: str,
-    parent: str,
-    sum_field: str,
-    states: tuple[str, ...],
-) -> dict[str, int]:
-    return engine.group_totals(actor, child, parent, sum_field, include_states=states)
 
 
 def farm_machinery_delivered_units_exceed_consignment(
