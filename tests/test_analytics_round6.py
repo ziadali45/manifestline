@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import ACTOR, child_walker, seed_pair
+from conftest import ACTOR
 from manifestline.analytics_round6a import (
     canal_transit_operations_health,
     livestock_shipping_health,
@@ -24,10 +24,8 @@ from manifestline.analytics_round6c import (
 from manifestline.engine import Engine
 
 
-def test_offshore_wind_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_offshore_wind_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "offshore_wind_campaign",
         {
             "reference": "OWC-610-A",
@@ -44,7 +42,7 @@ def test_offshore_wind_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 3610000,
         },
     )
-    walk = child_walker(engine, seed, "offshore_wind_campaign", pid)
+    walk = walker("offshore_wind_campaign", pid)
     walk("offshore_wind_foundation_install", "accepted")
     walk("offshore_wind_foundation_install", "rejected")
     walk("offshore_wind_blade_lift", "inspected", lift_weight_grams=42000000)
@@ -68,10 +66,8 @@ def test_offshore_wind_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_canal_transit_operations_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_canal_transit_operations_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "canal_transit_booking",
         {
             "reference": "CTB-830-A",
@@ -88,7 +84,7 @@ def test_canal_transit_operations_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 910000,
         },
     )
-    walk = child_walker(engine, seed, "canal_transit_booking", pid)
+    walk = walker("canal_transit_booking", pid)
     walk("canal_transit_draft_survey", "cleared")
     walk("canal_transit_draft_survey", "restricted")
     walk("canal_transit_pilot_assignment", "completed", pilot_count=3)
@@ -107,10 +103,8 @@ def test_canal_transit_operations_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_livestock_shipping_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_livestock_shipping_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "livestock_consignment",
         {
             "reference": "LS-410-A",
@@ -127,7 +121,7 @@ def test_livestock_shipping_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 540000,
         },
     )
-    walk = child_walker(engine, seed, "livestock_consignment", pid)
+    walk = walker("livestock_consignment", pid)
     walk("livestock_welfare_inspection", "passed")
     walk("livestock_welfare_inspection", "failed")
     walk("livestock_disembarkation_record", "completed", landed_count=836)
@@ -146,10 +140,8 @@ def test_livestock_shipping_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_sugar_bulk_trade_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_sugar_bulk_trade_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "sugar_consignment",
         {
             "reference": "SG-720-A",
@@ -166,7 +158,7 @@ def test_sugar_bulk_trade_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 960000,
         },
     )
-    walk = child_walker(engine, seed, "sugar_consignment", pid)
+    walk = walker("sugar_consignment", pid)
     walk("sugar_hold_inspection", "passed")
     walk("sugar_hold_inspection", "failed")
     walk("sugar_warehouse_receipt", "pledged", stored_grams=24500000000)
@@ -190,10 +182,8 @@ def test_sugar_bulk_trade_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_tyre_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_tyre_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "tyre_consignment",
         {
             "reference": "TY-260-A",
@@ -210,7 +200,7 @@ def test_tyre_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 210000,
         },
     )
-    walk = child_walker(engine, seed, "tyre_consignment", pid)
+    walk = walker("tyre_consignment", pid)
     walk("tyre_batch_inspection", "passed")
     walk("tyre_batch_inspection", "failed")
     walk("tyre_retread_run", "dispatched", tread_rubber_grams=12500000)
@@ -234,10 +224,8 @@ def test_tyre_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_floriculture_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_floriculture_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "floriculture_consignment",
         {
             "reference": "FL-540-A",
@@ -254,7 +242,7 @@ def test_floriculture_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 456000,
         },
     )
-    walk = child_walker(engine, seed, "floriculture_consignment", pid)
+    walk = walker("floriculture_consignment", pid)
     walk("floriculture_quality_grade", "passed")
     walk("floriculture_quality_grade", "failed")
     walk("floriculture_cold_room", "dispatched", crate_count=320)
@@ -282,10 +270,8 @@ def test_floriculture_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_beverage_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_beverage_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "beverage_consignment",
         {
             "reference": "BV-190-A",
@@ -302,7 +288,7 @@ def test_beverage_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 342000,
         },
     )
-    walk = child_walker(engine, seed, "beverage_consignment", pid)
+    walk = walker("beverage_consignment", pid)
     walk("beverage_bottle_inspection", "passed")
     walk("beverage_bottle_inspection", "failed")
     walk("beverage_keg_pool", "dispatched", keg_count=260)
@@ -326,10 +312,8 @@ def test_beverage_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_rail_wagon_leasing_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_rail_wagon_leasing_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "rail_wagon_lease",
         {
             "reference": "RW-680-A",
@@ -346,7 +330,7 @@ def test_rail_wagon_leasing_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 510000,
         },
     )
-    walk = child_walker(engine, seed, "rail_wagon_lease", pid)
+    walk = walker("rail_wagon_lease", pid)
     walk("rail_wagon_inspection", "passed")
     walk("rail_wagon_inspection", "failed")
     walk("rail_wagon_maintenance_job", "completed", parts_count=137)
@@ -370,10 +354,8 @@ def test_rail_wagon_leasing_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_inland_container_depot_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_inland_container_depot_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "inland_depot_consignment",
         {
             "reference": "ICD-330-A",
@@ -390,7 +372,7 @@ def test_inland_container_depot_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 288000,
         },
     )
-    walk = child_walker(engine, seed, "inland_depot_consignment", pid)
+    walk = walker("inland_depot_consignment", pid)
     walk("inland_depot_customs_hold", "cleared")
     walk("inland_depot_customs_hold", "seized")
     walk("inland_depot_lift", "completed", lift_count=59)
@@ -408,10 +390,8 @@ def test_inland_container_depot_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_vessel_chartering_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_vessel_chartering_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "vessel_charter_fixture",
         {
             "reference": "VC-470-A",
@@ -428,7 +408,7 @@ def test_vessel_chartering_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 1350000,
         },
     )
-    walk = child_walker(engine, seed, "vessel_charter_fixture", pid)
+    walk = walker("vessel_charter_fixture", pid)
     walk("vessel_charter_redelivery_survey", "passed")
     walk("vessel_charter_redelivery_survey", "failed")
     walk("vessel_charter_hire_statement", "paid", hire_day_count=27)
@@ -451,10 +431,8 @@ def test_vessel_chartering_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_oil_spill_response_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_oil_spill_response_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "oil_spill_incident",
         {
             "reference": "OS-920-A",
@@ -471,7 +449,7 @@ def test_oil_spill_response_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 210000,
         },
     )
-    walk = child_walker(engine, seed, "oil_spill_incident", pid)
+    walk = walker("oil_spill_incident", pid)
     walk("oil_spill_wildlife_rescue", "released")
     walk("oil_spill_wildlife_rescue", "died")
     walk("oil_spill_skimmer_run", "completed", recovered_grams=2600000000)
@@ -495,10 +473,8 @@ def test_oil_spill_response_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_lng_terminal_operations_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_lng_terminal_operations_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "lng_cargo",
         {
             "reference": "LNG-150-A",
@@ -515,7 +491,7 @@ def test_lng_terminal_operations_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 2250000,
         },
     )
-    walk = child_walker(engine, seed, "lng_cargo", pid)
+    walk = walker("lng_cargo", pid)
     walk("lng_loading_arm_inspection", "passed")
     walk("lng_loading_arm_inspection", "failed")
     walk("lng_regasification_run", "completed", sendout_grams=39500000000)

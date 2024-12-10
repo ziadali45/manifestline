@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conftest import ACTOR, child_walker, seed_pair
+from conftest import ACTOR
 from manifestline.analytics_round7a import (
     agricultural_machinery_logistics_health,
     clinical_trial_logistics_health,
@@ -30,10 +30,8 @@ from manifestline.analytics_round7d import (
 from manifestline.engine import Engine
 
 
-def test_agricultural_machinery_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_agricultural_machinery_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "farm_machinery_consignment",
         {
             "reference": "FM-810-A",
@@ -48,7 +46,7 @@ def test_agricultural_machinery_logistics_health_exact(engine: Engine, seed) -> 
             "freight_cents": 704000,
         },
     )
-    walk = child_walker(engine, seed, "farm_machinery_consignment", pid)
+    walk = walker("farm_machinery_consignment", pid)
     walk("farm_machinery_plant_health_inspection", "passed", soil_residue_bp=120)
     walk("farm_machinery_plant_health_inspection", "failed", soil_residue_bp=940)
     walk("farm_machinery_wheel_set", "delivered", tyre_size="710/70R42", set_weight_grams=18400000)
@@ -72,10 +70,8 @@ def test_agricultural_machinery_logistics_health_exact(engine: Engine, seed) -> 
     }
 
 
-def test_clinical_trial_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_clinical_trial_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "clinical_trial_shipment",
         {
             "reference": "CT-260-A",
@@ -92,7 +88,7 @@ def test_clinical_trial_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 266000,
         },
     )
-    walk = child_walker(engine, seed, "clinical_trial_shipment", pid)
+    walk = walker("clinical_trial_shipment", pid)
     walk("clinical_trial_temperature_excursion", "passed", peak_temp_c=7, affected_kits=0)
     walk("clinical_trial_temperature_excursion", "failed", peak_temp_c=14, affected_kits=9)
     walk("clinical_trial_kit_pack", "despatched", kit_count=480, pack_weight_grams=3120000)
@@ -115,10 +111,8 @@ def test_clinical_trial_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_edible_oil_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_edible_oil_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "edible_oil_shipment",
         {
             "reference": "EO-540-A",
@@ -135,7 +129,7 @@ def test_edible_oil_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 552000,
         },
     )
-    walk = child_walker(engine, seed, "edible_oil_shipment", pid)
+    walk = walker("edible_oil_shipment", pid)
     walk("edible_oil_quality_certificate", "passed", free_fatty_acid_bp=86)
     walk("edible_oil_quality_certificate", "failed", free_fatty_acid_bp=410)
     walk("edible_oil_flexitank_loading", "sealed", container_count=38, loaded_grams=874000000)
@@ -159,10 +153,8 @@ def test_edible_oil_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_flexitank_liquid_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_flexitank_liquid_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "flexitank_shipment",
         {
             "reference": "FX-330-A",
@@ -177,7 +169,7 @@ def test_flexitank_liquid_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 297000,
         },
     )
-    walk = child_walker(engine, seed, "flexitank_shipment", pid)
+    walk = walker("flexitank_shipment", pid)
     walk("flexitank_container_suitability_check", "passed", checked_count=42, defect_count=0)
     walk("flexitank_container_suitability_check", "failed", checked_count=27, defect_count=5)
     walk("flexitank_loading_record", "sealed", loaded_grams=961000000, fill_share_bp=9150)
@@ -206,10 +198,8 @@ def test_flexitank_liquid_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_frozen_meat_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_frozen_meat_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "frozen_meat_consignment",
         {
             "reference": "FZ-690-A",
@@ -226,7 +216,7 @@ def test_frozen_meat_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 448000,
         },
     )
-    walk = child_walker(engine, seed, "frozen_meat_consignment", pid)
+    walk = walker("frozen_meat_consignment", pid)
     walk("frozen_meat_temperature_excursion", "passed", peak_temp_c=16, affected_cartons=0)
     walk("frozen_meat_temperature_excursion", "failed", peak_temp_c=7, affected_cartons=64)
     walk("frozen_meat_carton_lot", "shipped", lot_form="vacuum_pack", lot_weight_grams=214000000)
@@ -250,10 +240,8 @@ def test_frozen_meat_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_general_average_adjustment_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_general_average_adjustment_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "general_average_case",
         {
             "reference": "GA-120-A",
@@ -270,7 +258,7 @@ def test_general_average_adjustment_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 1295000,
         },
     )
-    walk = child_walker(engine, seed, "general_average_case", pid)
+    walk = walker("general_average_case", pid)
     walk("general_average_expenditure", "passed", expense_kind="salvage", claimed_cents=4820000)
     walk("general_average_expenditure", "failed", expense_kind="repairs", claimed_cents=936000)
     walk(
@@ -296,10 +284,8 @@ def test_general_average_adjustment_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_granite_marble_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_granite_marble_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "stone_consignment",
         {
             "reference": "ST-470-A",
@@ -316,7 +302,7 @@ def test_granite_marble_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 468000,
         },
     )
-    walk = child_walker(engine, seed, "stone_consignment", pid)
+    walk = walker("stone_consignment", pid)
     walk("stone_slab_inspection", "passed", slab_length_mm=3050, crack_count=0)
     walk("stone_slab_inspection", "failed", slab_length_mm=2440, crack_count=3)
     walk("stone_slab_crate", "shipped", finish="polished", crate_weight_grams=96200000)
@@ -340,10 +326,8 @@ def test_granite_marble_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_leather_hide_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_leather_hide_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "leather_hide_consignment",
         {
             "reference": "LH-280-A",
@@ -360,7 +344,7 @@ def test_leather_hide_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 261000,
         },
     )
-    walk = child_walker(engine, seed, "leather_hide_consignment", pid)
+    walk = walker("leather_hide_consignment", pid)
     walk("leather_hide_grading_inspection", "passed", defect_count=2, thickness_mm=14)
     walk("leather_hide_grading_inspection", "failed", defect_count=19, thickness_mm=9)
     walk("leather_hide_pallet_lot", "shipped", grade_name="TR1", lot_weight_grams=72400000)
@@ -383,10 +367,8 @@ def test_leather_hide_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_natural_rubber_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_natural_rubber_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "natural_rubber_consignment",
         {
             "reference": "NR-610-A",
@@ -403,7 +385,7 @@ def test_natural_rubber_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 356400,
         },
     )
-    walk = child_walker(engine, seed, "natural_rubber_consignment", pid)
+    walk = walker("natural_rubber_consignment", pid)
     walk("natural_rubber_dirt_content_test", "passed", dirt_content_bp=42)
     walk("natural_rubber_dirt_content_test", "failed", dirt_content_bp=186)
     walk("natural_rubber_bale_lot", "shipped", wrap_kind="polythene", lot_weight_grams=108400000)
@@ -427,10 +409,8 @@ def test_natural_rubber_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_nickel_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_nickel_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "nickel_consignment",
         {
             "reference": "NI-390-A",
@@ -447,7 +427,7 @@ def test_nickel_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 492000,
         },
     )
-    walk = child_walker(engine, seed, "nickel_consignment", pid)
+    walk = walker("nickel_consignment", pid)
     walk(
         "nickel_assay_certificate",
         "passed",
@@ -481,10 +461,8 @@ def test_nickel_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_ship_recycling_operations_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_ship_recycling_operations_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "ship_recycling_project",
         {
             "reference": "SR-150-A",
@@ -501,7 +479,7 @@ def test_ship_recycling_operations_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 1156000,
         },
     )
-    walk = child_walker(engine, seed, "ship_recycling_project", pid)
+    walk = walker("ship_recycling_project", pid)
     walk("ship_recycling_inventory", "passed", hazard_count=46, asbestos_grams=12400000)
     walk("ship_recycling_inventory", "failed", hazard_count=71, asbestos_grams=28600000)
     walk("ship_recycling_steel_lot", "shipped", steel_form="rerollable", lot_weight_grams=964000000)
@@ -522,10 +500,8 @@ def test_ship_recycling_operations_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_shipping_emissions_trading_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_shipping_emissions_trading_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "emissions_voyage_account",
         {
             "reference": "EM-720-A",
@@ -542,7 +518,7 @@ def test_shipping_emissions_trading_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 456000,
         },
     )
-    walk = child_walker(engine, seed, "emissions_voyage_account", pid)
+    walk = walker("emissions_voyage_account", pid)
     walk("emissions_monitoring_report", "passed", fuel_grams=842000000, co2_grams=2618000000)
     walk("emissions_monitoring_report", "failed", fuel_grams=391000000, co2_grams=1216000000)
     walk(
@@ -565,10 +541,8 @@ def test_shipping_emissions_trading_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_solar_panel_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_solar_panel_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "solar_panel_consignment",
         {
             "reference": "SP-880-A",
@@ -585,7 +559,7 @@ def test_solar_panel_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 356400,
         },
     )
-    walk = child_walker(engine, seed, "solar_panel_consignment", pid)
+    walk = walker("solar_panel_consignment", pid)
     walk("solar_panel_flash_test", "passed", rated_watts=585, measured_watts=589)
     walk("solar_panel_flash_test", "failed", rated_watts=545, measured_watts=498)
     walk("solar_panel_pallet_lot", "shipped", module_count=1860, lot_weight_grams=52100000)
@@ -609,10 +583,8 @@ def test_solar_panel_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_spice_trade_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_spice_trade_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "spice_consignment",
         {
             "reference": "SC-230-A",
@@ -629,7 +601,7 @@ def test_spice_trade_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 390000,
         },
     )
-    walk = child_walker(engine, seed, "spice_consignment", pid)
+    walk = walker("spice_consignment", pid)
     walk("spice_residue_test", "passed", analyte_count=214, detection_bp=12)
     walk("spice_residue_test", "failed", analyte_count=198, detection_bp=340)
     walk("spice_bag_lot", "shipped", grade_name="8mm bold", lot_weight_grams=46200000)
@@ -652,10 +624,8 @@ def test_spice_trade_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_tobacco_leaf_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_tobacco_leaf_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "tobacco_leaf_consignment",
         {
             "reference": "TB-560-A",
@@ -672,7 +642,7 @@ def test_tobacco_leaf_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 301000,
         },
     )
-    walk = child_walker(engine, seed, "tobacco_leaf_consignment", pid)
+    walk = walker("tobacco_leaf_consignment", pid)
     walk("tobacco_leaf_moisture_test", "passed", moisture_bp=1240)
     walk("tobacco_leaf_moisture_test", "failed", moisture_bp=1980)
     walk("tobacco_leaf_case_pack", "shipped", grade_name="L1L", pack_weight_grams=248000000)
@@ -696,10 +666,8 @@ def test_tobacco_leaf_logistics_health_exact(engine: Engine, seed) -> None:
     }
 
 
-def test_wool_trade_logistics_health_exact(engine: Engine, seed) -> None:
-    pid = seed_pair(
-        engine,
-        seed,
+def test_wool_trade_logistics_health_exact(engine: Engine, seed, pair, walker) -> None:
+    pid = pair(
         "wool_consignment",
         {
             "reference": "WL-940-A",
@@ -716,7 +684,7 @@ def test_wool_trade_logistics_health_exact(engine: Engine, seed) -> None:
             "freight_cents": 392000,
         },
     )
-    walk = child_walker(engine, seed, "wool_consignment", pid)
+    walk = walker("wool_consignment", pid)
     walk("wool_core_test_certificate", "passed", yield_bp=6840, vegetable_matter_bp=120)
     walk("wool_core_test_certificate", "failed", yield_bp=5210, vegetable_matter_bp=860)
     walk("wool_bale_lot", "shipped", brand_name="Kowhai Downs", lot_weight_grams=264000000)

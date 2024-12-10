@@ -278,3 +278,15 @@ def seed_pair(
     cancelled = seed(entity, **cancelled_fields)
     engine.transition(ACTOR, entity, cancelled["id"], "cancelled")
     return str(parent["id"])
+
+
+@pytest.fixture()
+def pair(engine: Engine, seed: Any):
+    """seed_pair bound to the test engine and seeder."""
+    return partial(seed_pair, engine, seed)
+
+
+@pytest.fixture()
+def walker(engine: Engine, seed: Any):
+    """child_walker bound to the test engine and seeder."""
+    return partial(child_walker, engine, seed)
