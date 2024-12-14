@@ -75,14 +75,3 @@ DISEASE_OUTBREAK_NOTIFICATION = declare(
     "response_cents:cents notified_on:date",
     transitions="suspected>notified notified>under_control under_control>closed",
 )
-
-ENTITIES = (
-    ANIMAL_HEALTH_CERTIFICATE_APPLICATION,
-    VETERINARY_INSPECTION,
-    ANIMAL_QUARANTINE_RECORD,
-    DISEASE_TEST_RESULT,
-    VACCINATION_RECORD,
-    LIVESTOCK_MOVEMENT_PERMIT,
-    ANIMAL_WELFARE_CHECK,
-    DISEASE_OUTBREAK_NOTIFICATION,
-)

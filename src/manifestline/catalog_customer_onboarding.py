@@ -75,14 +75,3 @@ PERIODIC_REVIEW = declare(
     transitions="scheduled>in_review scheduled>overdue scheduled>waived "
     "in_review>completed overdue>in_review overdue>waived",
 )
-
-ENTITIES = (
-    ONBOARDING_CASE,
-    KYC_DOCUMENT,
-    BENEFICIAL_OWNER,
-    CREDIT_ASSESSMENT,
-    ONBOARDING_CHECKLIST_ITEM,
-    SANCTIONS_CLEARANCE,
-    ACCOUNT_ACTIVATION,
-    PERIODIC_REVIEW,
-)
