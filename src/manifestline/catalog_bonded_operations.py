@@ -67,14 +67,3 @@ BONDED_COMPLIANCE_AUDIT = declare(
     transitions="scheduled>in_progress scheduled>closed in_progress>findings_raised "
     "findings_raised>closed",
 )
-
-ENTITIES = (
-    BONDED_WAREHOUSE,
-    BONDED_STOCK_LOT,
-    BONDED_RELEASE_ORDER,
-    BOND_GUARANTEE_RECORD,
-    BONDED_STOCK_COUNT,
-    DUTY_SUSPENSION_ENTRY,
-    BONDED_TRANSFER,
-    BONDED_COMPLIANCE_AUDIT,
-)

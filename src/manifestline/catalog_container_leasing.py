@@ -65,14 +65,3 @@ LEASE_RENEWAL = declare(
     "proposed_on:date",
     transitions="proposed>negotiating proposed>expired negotiating>agreed negotiating>rejected",
 )
-
-ENTITIES = (
-    LEASE_AGREEMENT,
-    CONTAINER_LEASE_UNIT,
-    LEASE_INVOICE_RUN,
-    DAMAGE_SURVEY,
-    REPAIR_ESTIMATE,
-    OFFHIRE_NOTICE,
-    INTERCHANGE_RECEIPT,
-    LEASE_RENEWAL,
-)

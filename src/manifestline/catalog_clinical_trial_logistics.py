@@ -62,13 +62,3 @@ CLINICAL_TRIAL_CHAIN_OF_CUSTODY = declare(
     "custody_cents:cents opened_on:date",
     transitions="opened>signed signed>verified verified>closed signed>disputed disputed>verified",
 )
-ENTITIES = (
-    CLINICAL_TRIAL_SHIPMENT,
-    CLINICAL_TRIAL_KIT_PACK,
-    CLINICAL_TRIAL_TEMPERATURE_EXCURSION,
-    CLINICAL_TRIAL_DEPOT_RECEIPT,
-    CLINICAL_TRIAL_SITE_DELIVERY,
-    CLINICAL_TRIAL_RETURN_SHIPMENT,
-    CLINICAL_TRIAL_IMPORT_LICENCE,
-    CLINICAL_TRIAL_CHAIN_OF_CUSTODY,
-)

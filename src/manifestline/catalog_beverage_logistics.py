@@ -69,13 +69,3 @@ BEVERAGE_BREAKAGE_CLAIM = declare(
     "reported_on:date",
     transitions="reported>assessed assessed>approved assessed>rejected approved>paid",
 )
-ENTITIES = (
-    BEVERAGE_CONSIGNMENT,
-    BEVERAGE_TEMPERATURE_LOG,
-    BEVERAGE_KEG_POOL,
-    BEVERAGE_BOTTLE_INSPECTION,
-    BEVERAGE_ROUTE_DELIVERY,
-    BEVERAGE_EXCISE_STAMP_BATCH,
-    BEVERAGE_COLD_CHAIN_AUDIT,
-    BEVERAGE_BREAKAGE_CLAIM,
-)

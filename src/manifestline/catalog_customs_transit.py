@@ -65,14 +65,3 @@ TRANSIT_ESCORT_ORDER = declare(
     "escort_cents:cents escort_on:date",
     transitions="requested>assigned requested>cancelled assigned>escorting escorting>completed",
 )
-
-ENTITIES = (
-    TRANSIT_DECLARATION,
-    TRANSIT_GUARANTEE,
-    TRANSIT_SEAL_CHECK,
-    TRANSIT_ROUTE_DEVIATION,
-    TRANSIT_OFFICE_PASSAGE,
-    TRANSIT_DISCHARGE_RECORD,
-    TRANSIT_DEBT_NOTICE,
-    TRANSIT_ESCORT_ORDER,
-)

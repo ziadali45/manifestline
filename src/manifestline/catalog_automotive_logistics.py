@@ -67,14 +67,3 @@ BATTERY_TRANSPORT_RECORD = declare(
     "handling_cents:cents declared_on:date",
     transitions="declared>approved declared>rejected approved>loaded loaded>delivered",
 )
-
-ENTITIES = (
-    VEHICLE_SHIPMENT,
-    VEHICLE_UNIT,
-    VEHICLE_DAMAGE_REPORT,
-    CAR_CARRIER_VOYAGE,
-    COMPOUND_STORAGE,
-    PDI_INSPECTION,
-    PARTS_SHIPMENT,
-    BATTERY_TRANSPORT_RECORD,
-)

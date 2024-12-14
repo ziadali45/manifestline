@@ -48,14 +48,3 @@ EQUIPMENT_POOL = declare(
     "carrier:ref:carrier:r depot:text:r "
     "equipment_type:enum:20gp|40gp|40hc|reefer|flat_rack:r available:count",
 )
-
-ENTITIES = (
-    CARRIER,
-    SERVICE_ROUTE,
-    VESSEL_VOYAGE,
-    FLIGHT_SCHEDULE,
-    HAULAGE_JOB,
-    CARRIER_RATE,
-    CAPACITY_ALLOCATION,
-    EQUIPMENT_POOL,
-)

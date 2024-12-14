@@ -69,14 +69,3 @@ BULK_DISCHARGE_RECORD = declare(
     transitions="planned>discharging discharging>completed discharging>short_landed "
     "completed>closed short_landed>closed",
 )
-
-ENTITIES = (
-    AGRI_BULK_SHIPMENT,
-    GRAIN_SILO_LOT,
-    AGRI_LOAD_SURVEY,
-    GRAIN_MOISTURE_TEST,
-    AGRI_HOLD_INSPECTION,
-    FERTILIZER_BULK_LOT,
-    GRAIN_FUMIGATION_RECORD,
-    BULK_DISCHARGE_RECORD,
-)
