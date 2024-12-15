@@ -63,13 +63,3 @@ STONE_WAREHOUSE_RECEIPT = declare(
     "crate_count:count stored_weight_grams:grams storage_cents:cents received_on:date",
     transitions="expected>received received>stored stored>released received>chipped chipped>stored",
 )
-ENTITIES = (
-    STONE_CONSIGNMENT,
-    STONE_SLAB_CRATE,
-    STONE_BLOCK_QUARRY_LOT,
-    STONE_SLAB_INSPECTION,
-    STONE_GANG_SAW_RUN,
-    STONE_RESIN_TREATMENT_BATCH,
-    STONE_AFRAME_TRANSPORT_ORDER,
-    STONE_WAREHOUSE_RECEIPT,
-)

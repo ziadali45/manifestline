@@ -69,14 +69,3 @@ DEPOT_GATE_APPOINTMENT = declare(
     "gate_minutes:count gate_cents:cents",
     transitions="booked>checked_in booked>no_show checked_in>completed",
 )
-
-ENTITIES = (
-    EMPTY_REPOSITIONING_PLAN,
-    EMPTY_CONTAINER_MOVE,
-    DEPOT_SURPLUS_SNAPSHOT,
-    REPOSITIONING_VESSEL_SLOT,
-    EMPTY_LEASE_RETURN,
-    CONTAINER_DEFICIT_FORECAST,
-    REPOSITIONING_RAIL_BLOCK,
-    DEPOT_GATE_APPOINTMENT,
-)

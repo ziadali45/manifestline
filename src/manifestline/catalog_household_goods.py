@@ -71,14 +71,3 @@ HOUSEHOLD_INSURANCE_VALUATION = declare(
     "valued_on:date",
     transitions="drafted>valued valued>insured insured>claim_open insured>closed claim_open>closed",
 )
-
-ENTITIES = (
-    HOUSEHOLD_MOVE,
-    HOUSEHOLD_SURVEY,
-    HOUSEHOLD_INVENTORY_ITEM,
-    HOUSEHOLD_PACKING_JOB,
-    HOUSEHOLD_STORAGE_BOOKING,
-    HOUSEHOLD_DELIVERY_APPOINTMENT,
-    HOUSEHOLD_CUSTOMS_DECLARATION,
-    HOUSEHOLD_INSURANCE_VALUATION,
-)

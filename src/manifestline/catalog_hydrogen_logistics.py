@@ -67,13 +67,3 @@ HYDROGEN_PURITY_CERTIFICATE = declare(
     "certificate_cents:cents sampled_on:date",
     transitions="sampled>analysed analysed>certified analysed>rejected",
 )
-ENTITIES = (
-    HYDROGEN_CONSIGNMENT,
-    HYDROGEN_TUBE_TRAILER_INSPECTION,
-    HYDROGEN_LIQUEFACTION_BATCH,
-    HYDROGEN_REFUELLING_DELIVERY,
-    HYDROGEN_LEAK_TEST,
-    HYDROGEN_BOILOFF_RECORD,
-    HYDROGEN_CYLINDER_BUNDLE,
-    HYDROGEN_PURITY_CERTIFICATE,
-)

@@ -67,13 +67,3 @@ INLAND_DEPOT_STORAGE_INVOICE = declare(
     "issued_on:date",
     transitions="drafted>issued issued>paid issued>overdue overdue>paid overdue>waived",
 )
-ENTITIES = (
-    INLAND_DEPOT_CONSIGNMENT,
-    INLAND_DEPOT_GATE_MOVE,
-    INLAND_DEPOT_YARD_SLOT,
-    INLAND_DEPOT_LIFT,
-    INLAND_DEPOT_CUSTOMS_HOLD,
-    INLAND_DEPOT_REEFER_CHECK,
-    INLAND_DEPOT_REPAIR_ESTIMATE,
-    INLAND_DEPOT_STORAGE_INVOICE,
-)

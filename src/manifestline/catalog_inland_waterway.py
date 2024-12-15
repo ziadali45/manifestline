@@ -59,14 +59,3 @@ INLAND_PORT_CALL = declare(
     "arrived_on:date dwell_hours:count port_dues_cents:cents",
     transitions="expected>berthed berthed>working working>departed",
 )
-
-ENTITIES = (
-    BARGE_VOYAGE,
-    LOCK_TRANSIT,
-    TOWAGE_ASSIGNMENT,
-    RIVER_GAUGE_READING,
-    BARGE_HOLD_SURVEY,
-    CANAL_TOLL_ASSESSMENT,
-    BARGE_COUPLING_RECORD,
-    INLAND_PORT_CALL,
-)

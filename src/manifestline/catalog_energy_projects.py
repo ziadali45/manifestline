@@ -72,14 +72,3 @@ ENERGY_SITE_DELIVERY_SLOT = declare(
     transitions="booked>confirmed booked>cancelled confirmed>arrived confirmed>missed "
     "arrived>unloaded missed>confirmed",
 )
-
-ENTITIES = (
-    ENERGY_PROJECT_CARGO,
-    WIND_TURBINE_LIFT,
-    SOLAR_MODULE_CONSIGNMENT,
-    TRANSFORMER_MOVE,
-    CABLE_DRUM_DELIVERY,
-    OFFSHORE_MODULE_LOADOUT,
-    BATTERY_STORAGE_DELIVERY,
-    ENERGY_SITE_DELIVERY_SLOT,
-)
