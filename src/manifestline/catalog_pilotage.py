@@ -69,14 +69,3 @@ PILOT_INCIDENT_REPORT = declare(
     "filed_on:date damage_cents:cents witness_count:count",
     transitions="filed>reviewing reviewing>closed reviewing>escalated escalated>closed",
 )
-
-ENTITIES = (
-    PILOTAGE_ASSIGNMENT,
-    PILOT_BOARDING,
-    PILOT_EXEMPTION_CERTIFICATE,
-    PILOTAGE_DELAY,
-    VESSEL_TRAFFIC_CLEARANCE,
-    PILOT_ROSTER_SHIFT,
-    PILOTAGE_TARIFF_LINE,
-    PILOT_INCIDENT_REPORT,
-)

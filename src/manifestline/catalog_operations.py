@@ -42,14 +42,3 @@ OPERATIONS_REVIEW = declare(
     "scheduled,held,actions_open,closed",
     "period_label:text:r held_on:date chair:text decisions:text",
 )
-
-ENTITIES = (
-    JOB_FILE,
-    JOB_NOTE,
-    HANDOVER,
-    ESCALATION,
-    SLA_BREACH,
-    SERVICE_INCIDENT,
-    CORRECTIVE_ACTION,
-    OPERATIONS_REVIEW,
-)

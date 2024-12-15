@@ -69,13 +69,3 @@ OIL_SPILL_CLAIM = declare(
     "evidence_count:count claimed_cents:cents filed_on:date",
     transitions="filed>assessed assessed>approved assessed>rejected approved>paid",
 )
-ENTITIES = (
-    OIL_SPILL_INCIDENT,
-    OIL_SPILL_BOOM_DEPLOYMENT,
-    OIL_SPILL_SKIMMER_RUN,
-    OIL_SPILL_DISPERSANT_APPLICATION,
-    OIL_SPILL_SHORELINE_SURVEY,
-    OIL_SPILL_WILDLIFE_RESCUE,
-    OIL_SPILL_WASTE_DISPOSAL,
-    OIL_SPILL_CLAIM,
-)
