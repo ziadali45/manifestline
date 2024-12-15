@@ -63,13 +63,3 @@ GENERAL_AVERAGE_CASH_DEPOSIT = declare(
     "interest_bp:bp handling_cents:cents received_on:date",
     transitions="requested>received received>held held>refunded held>applied",
 )
-ENTITIES = (
-    GENERAL_AVERAGE_CASE,
-    GENERAL_AVERAGE_BOND,
-    GENERAL_AVERAGE_EXPENDITURE,
-    GENERAL_AVERAGE_CONTRIBUTION,
-    GENERAL_AVERAGE_SALVAGE_AWARD,
-    GENERAL_AVERAGE_CARGO_VALUATION,
-    GENERAL_AVERAGE_ADJUSTMENT_STATEMENT,
-    GENERAL_AVERAGE_CASH_DEPOSIT,
-)

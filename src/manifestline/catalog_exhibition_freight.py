@@ -67,14 +67,3 @@ STAND_INSTALLATION_ORDER = declare(
     "installation_cents:cents",
     transitions="ordered>scheduled scheduled>installed installed>removed",
 )
-
-ENTITIES = (
-    EXHIBITION_SHIPMENT,
-    EXHIBITION_STAND_PLAN,
-    EXHIBIT_CRATE_RECORD,
-    EXHIBITION_CUSTOMS_ENTRY,
-    VENUE_DELIVERY_SLOT,
-    EXHIBIT_CONDITION_REPORT,
-    EXHIBITION_INSURANCE_COVER,
-    STAND_INSTALLATION_ORDER,
-)

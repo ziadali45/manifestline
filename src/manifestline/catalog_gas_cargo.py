@@ -65,14 +65,3 @@ GAS_SUPPLY_NOMINATION = declare(
     "tolerance_bp:bp contract_value_cents:cents delivery_on:date",
     transitions="nominated>confirmed nominated>cancelled confirmed>delivered confirmed>short",
 )
-
-ENTITIES = (
-    GAS_CARGO_SHIPMENT,
-    GAS_CYLINDER_BATCH,
-    GAS_PURITY_ASSAY,
-    BOIL_OFF_RECORD,
-    GAS_TERMINAL_SLOT,
-    CRYOGENIC_TANK_INSPECTION,
-    GAS_ODORISATION_RECORD,
-    GAS_SUPPLY_NOMINATION,
-)

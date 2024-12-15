@@ -63,14 +63,3 @@ FILM_SET_CATERING_RUN = declare(
     "catering_cents:cents service_on:date",
     transitions="planned>prepared prepared>delivered delivered>served served>cleared",
 )
-
-ENTITIES = (
-    FILM_SHIPMENT,
-    FILM_CAMERA_PACKAGE,
-    FILM_LOCATION_PERMIT,
-    FILM_COSTUME_RAIL,
-    FILM_GENERATOR_HIRE,
-    FILM_STUNT_RIGGING,
-    FILM_DAILIES_TRANSFER,
-    FILM_SET_CATERING_RUN,
-)

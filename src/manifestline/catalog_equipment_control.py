@@ -76,14 +76,3 @@ EQUIPMENT_RELEASE = declare(
     transitions="requested>authorised requested>cancelled authorised>collected "
     "authorised>expired authorised>cancelled",
 )
-
-ENTITIES = (
-    DEPOT_EQUIPMENT_POOL,
-    EQUIPMENT_MOVE,
-    EMPTY_REPOSITION,
-    EQUIPMENT_HOLD,
-    INTERCHANGE_OUT,
-    EQUIPMENT_COUNT,
-    MAINTENANCE_ORDER,
-    EQUIPMENT_RELEASE,
-)

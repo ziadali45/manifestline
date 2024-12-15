@@ -76,14 +76,3 @@ RECOVERY_PAYMENT = declare(
     transitions="expected>received expected>waived received>allocated received>short_paid "
     "short_paid>allocated short_paid>waived",
 )
-
-ENTITIES = (
-    AUDIT_CASE,
-    RATE_DISCREPANCY,
-    OVERCHARGE_CLAIM,
-    AUDIT_SAVING,
-    CARRIER_INVOICE_CHECK,
-    TARIFF_REFERENCE,
-    AUDIT_RULE,
-    RECOVERY_PAYMENT,
-)

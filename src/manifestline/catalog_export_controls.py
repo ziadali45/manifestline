@@ -71,14 +71,3 @@ CONTROL_CLASSIFICATION = declare(
     transitions="draft>classified classified>challenged classified>confirmed "
     "challenged>confirmed confirmed>superseded",
 )
-
-ENTITIES = (
-    LICENCE_APPLICATION,
-    EXPORT_LICENCE,
-    LICENCE_CONDITION,
-    CONTROLLED_GOODS,
-    END_USE_STATEMENT,
-    SCREENING_OVERRIDE,
-    RESTRICTED_PARTY_RECORD,
-    CONTROL_CLASSIFICATION,
-)

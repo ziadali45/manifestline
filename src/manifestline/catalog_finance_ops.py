@@ -43,14 +43,3 @@ CASH_FORECAST = declare(
     "draft,published,superseded",
     "period_label:text:r inflow_cents:cents outflow_cents:cents",
 )
-
-ENTITIES = (
-    BUDGET,
-    COST_CENTRE,
-    ACCRUAL,
-    PROVISION,
-    WRITE_OFF,
-    BANK_ACCOUNT,
-    BANK_RECONCILIATION,
-    CASH_FORECAST,
-)

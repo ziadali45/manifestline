@@ -65,13 +65,3 @@ FLEXITANK_LEAK_INCIDENT = declare(
     transitions="reported>contained contained>assessed assessed>closed assessed>escalated "
     "escalated>closed",
 )
-ENTITIES = (
-    FLEXITANK_SHIPMENT,
-    FLEXITANK_INSTALLATION,
-    FLEXITANK_LOADING_RECORD,
-    FLEXITANK_CONTAINER_SUITABILITY_CHECK,
-    FLEXITANK_HEATING_PAD_ORDER,
-    FLEXITANK_DISCHARGE_RECORD,
-    FLEXITANK_DISPOSAL_CERTIFICATE,
-    FLEXITANK_LEAK_INCIDENT,
-)
