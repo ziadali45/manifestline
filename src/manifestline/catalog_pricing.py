@@ -43,14 +43,3 @@ RATE_REVIEW = declare(
     "scheduled,held,actions_open,closed",
     "period_label:text:r held_on:date chair:text",
 )
-
-ENTITIES = (
-    PRICING_CONTRACT,
-    SURCHARGE,
-    TARIFF_TABLE,
-    DISCOUNT_AGREEMENT,
-    REBATE,
-    MINIMUM_CHARGE,
-    CURRENCY_ADJUSTMENT,
-    RATE_REVIEW,
-)

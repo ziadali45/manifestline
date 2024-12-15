@@ -72,14 +72,3 @@ LUXURY_INSURANCE_VALUATION = declare(
     "valid_until:date",
     transitions="requested>appraising appraising>valued appraising>disputed valued>expired",
 )
-
-ENTITIES = (
-    LUXURY_CONSIGNMENT,
-    AUTHENTICITY_CERTIFICATE,
-    BOUTIQUE_DELIVERY_APPOINTMENT,
-    LUXURY_VAULT_DEPOSIT,
-    SERIAL_NUMBER_AUDIT,
-    LUXURY_RETURN_AUTHORISATION,
-    WHITE_GLOVE_HANDLING_JOB,
-    LUXURY_INSURANCE_VALUATION,
-)

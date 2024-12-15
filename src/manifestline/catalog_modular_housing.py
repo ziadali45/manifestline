@@ -68,14 +68,3 @@ MODULAR_HANDOVER_PACK = declare(
     "manual_count:count key_count:count handover_cents:cents issued_on:date",
     transitions="compiled>reviewed reviewed>issued issued>acknowledged",
 )
-
-ENTITIES = (
-    MODULAR_HOME_SHIPMENT,
-    MODULAR_MODULE_MANIFEST,
-    MODULAR_FOUNDATION_READINESS,
-    MODULAR_SET_DAY_PLAN,
-    MODULAR_ESCORT_PERMIT,
-    MODULAR_UTILITY_HOOKUP,
-    MODULAR_WEATHERPROOFING_CHECK,
-    MODULAR_HANDOVER_PACK,
-)

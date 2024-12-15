@@ -63,13 +63,3 @@ POLAR_HULL_ICE_INSPECTION = declare(
     transitions="scheduled>inspected inspected>passed inspected>failed failed>rectified "
     "rectified>passed",
 )
-ENTITIES = (
-    POLAR_VOYAGE,
-    POLAR_ICE_ESCORT,
-    POLAR_COLD_WEATHER_KIT,
-    POLAR_ICE_CHART_BRIEFING,
-    POLAR_FUEL_CACHE,
-    POLAR_CREW_MEDICAL_SCREEN,
-    POLAR_RESUPPLY_DROP,
-    POLAR_HULL_ICE_INSPECTION,
-)

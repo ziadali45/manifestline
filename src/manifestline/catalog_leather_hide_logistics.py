@@ -62,13 +62,3 @@ LEATHER_TRACEABILITY_DECLARATION = declare(
     "traced_share_bp:bp declaration_cents:cents verified_on:date",
     transitions="drafted>mapped mapped>verified mapped>rejected",
 )
-ENTITIES = (
-    LEATHER_HIDE_CONSIGNMENT,
-    LEATHER_HIDE_PALLET_LOT,
-    LEATHER_HIDE_GRADING_INSPECTION,
-    LEATHER_WET_BLUE_DRUM_BATCH,
-    LEATHER_SALTED_HIDE_CURE,
-    LEATHER_CHROME_COMPLIANCE_TEST,
-    LEATHER_WAREHOUSE_RECEIPT,
-    LEATHER_TRACEABILITY_DECLARATION,
-)

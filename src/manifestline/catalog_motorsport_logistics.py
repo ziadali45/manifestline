@@ -67,13 +67,3 @@ MOTORSPORT_RETURN_LEG = declare(
     "return_cents:cents departs_on:date",
     transitions="scheduled>booked booked>loaded loaded>in_transit in_transit>closed",
 )
-ENTITIES = (
-    MOTORSPORT_CONSIGNMENT,
-    MOTORSPORT_CARNET,
-    MOTORSPORT_TYRE_SET,
-    MOTORSPORT_PIT_KIT,
-    MOTORSPORT_FUEL_RIG,
-    MOTORSPORT_SPARES_CASE,
-    MOTORSPORT_CATERING_LOAD,
-    MOTORSPORT_RETURN_LEG,
-)

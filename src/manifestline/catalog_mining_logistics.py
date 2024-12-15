@@ -71,14 +71,3 @@ CAMP_SUPPLY_DELIVERY = declare(
     transitions="planned>packed packed>dispatched dispatched>delivered dispatched>short "
     "short>delivered",
 )
-
-ENTITIES = (
-    MINING_FREIGHT_PROGRAMME,
-    ORE_EXPORT_SHIPMENT,
-    CONCENTRATE_LOT,
-    MINING_EQUIPMENT_DELIVERY,
-    REAGENT_SUPPLY_DELIVERY,
-    MINE_FUEL_DELIVERY,
-    ASSAY_SAMPLE_CONSIGNMENT,
-    CAMP_SUPPLY_DELIVERY,
-)

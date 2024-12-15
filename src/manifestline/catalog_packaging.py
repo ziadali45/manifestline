@@ -68,14 +68,3 @@ PACK_INSPECTION = declare(
     transitions="scheduled>inspected inspected>passed inspected>failed failed>rework "
     "rework>inspected",
 )
-
-ENTITIES = (
-    PACKING_SPEC,
-    CRATING_ORDER,
-    TIMBER_TREATMENT,
-    PACKING_PHOTO,
-    CARTON_LABEL,
-    PALLET_BUILD,
-    PACKAGING_MATERIAL,
-    PACK_INSPECTION,
-)
