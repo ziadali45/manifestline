@@ -45,14 +45,3 @@ MODAL_SHIFT = declare(
     "shipment:ref:shipment from_mode:enum:sea|air|road|rail:r "
     "to_mode:enum:sea|air|road|rail:r saving_bp:bp",
 )
-
-ENTITIES = (
-    EMISSION_RECORD,
-    CARBON_REPORT,
-    FUEL_RECORD,
-    OFFSET_PURCHASE,
-    EFFICIENCY_MEASURE,
-    GREEN_CORRIDOR,
-    SUSTAINABILITY_CERTIFICATE,
-    MODAL_SHIFT,
-)

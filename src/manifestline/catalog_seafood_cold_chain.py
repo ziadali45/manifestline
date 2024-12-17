@@ -64,13 +64,3 @@ SEAFOOD_HYGIENE_AUDIT = declare(
     "score_bp:bp audit_cents:cents audited_on:date",
     transitions="scheduled>audited audited>passed audited>failed passed>closed failed>closed",
 )
-ENTITIES = (
-    SEAFOOD_CONSIGNMENT,
-    SEAFOOD_TEMPERATURE_CHECK,
-    SEAFOOD_ICE_SUPPLY,
-    SEAFOOD_GRADING_RUN,
-    SEAFOOD_LIVE_TANK,
-    SEAFOOD_TRACEABILITY_LABEL,
-    SEAFOOD_MARKET_DELIVERY,
-    SEAFOOD_HYGIENE_AUDIT,
-)

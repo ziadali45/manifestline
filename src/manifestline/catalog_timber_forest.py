@@ -68,14 +68,3 @@ LOG_YARD_RECEIPT = declare(
     "storage_cents:cents",
     transitions="booked>received received>stored stored>released",
 )
-
-ENTITIES = (
-    TIMBER_SHIPMENT,
-    HARVEST_PERMIT,
-    LOG_SCALING_RECORD,
-    FOREST_HEALTH_CERTIFICATE,
-    CHAIN_OF_CUSTODY_RECORD,
-    KILN_DRYING_BATCH,
-    TIMBER_GRADING_REPORT,
-    LOG_YARD_RECEIPT,
-)

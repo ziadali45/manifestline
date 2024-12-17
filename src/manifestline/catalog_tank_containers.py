@@ -67,14 +67,3 @@ CARGO_RESIDUE_DISPOSAL = declare(
     "quantity_grams:grams disposal_cents:cents disposed_on:date",
     transitions="collected>manifested manifested>disposed disposed>certified",
 )
-
-ENTITIES = (
-    TANK_UNIT,
-    TANK_BOOKING,
-    TANK_CLEANING_RECORD,
-    TANK_HEATING_RECORD,
-    TANK_PERIODIC_TEST,
-    TANK_REPAIR_ORDER,
-    TANK_LEASE,
-    CARGO_RESIDUE_DISPOSAL,
-)

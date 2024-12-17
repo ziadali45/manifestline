@@ -61,13 +61,3 @@ SPICE_ORIGIN_CERTIFICATE = declare(
     "farm_count:count certificate_cents:cents issued_on:date",
     transitions="applied>verified verified>issued verified>rejected",
 )
-ENTITIES = (
-    SPICE_CONSIGNMENT,
-    SPICE_BAG_LOT,
-    SPICE_STEAM_STERILISATION_RUN,
-    SPICE_RESIDUE_TEST,
-    SPICE_GRINDING_BATCH,
-    SPICE_AUCTION_LOT,
-    SPICE_WAREHOUSE_RECEIPT,
-    SPICE_ORIGIN_CERTIFICATE,
-)

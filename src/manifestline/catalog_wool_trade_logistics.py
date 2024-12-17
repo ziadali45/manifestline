@@ -61,13 +61,3 @@ WOOL_DUMPING_ORDER = declare(
     "dumped_weight_grams:grams dumping_cents:cents ordered_on:date",
     transitions="requested>dumped requested>cancelled dumped>banded banded>despatched",
 )
-ENTITIES = (
-    WOOL_CONSIGNMENT,
-    WOOL_BALE_LOT,
-    WOOL_CORE_TEST_CERTIFICATE,
-    WOOL_AUCTION_LOT,
-    WOOL_SCOURING_RUN,
-    WOOL_MULESING_DECLARATION,
-    WOOL_WAREHOUSE_RECEIPT,
-    WOOL_DUMPING_ORDER,
-)
