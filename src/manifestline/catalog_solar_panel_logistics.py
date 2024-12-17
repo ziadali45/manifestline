@@ -62,13 +62,3 @@ SOLAR_PANEL_WARRANTY_REGISTRATION = declare(
     "warranty_years:count registration_cents:cents registered_on:date",
     transitions="drafted>registered registered>confirmed registered>rejected",
 )
-ENTITIES = (
-    SOLAR_PANEL_CONSIGNMENT,
-    SOLAR_PANEL_PALLET_LOT,
-    SOLAR_PANEL_FLASH_TEST,
-    SOLAR_PANEL_MICROCRACK_INSPECTION,
-    SOLAR_INVERTER_CRATE,
-    SOLAR_MOUNTING_STRUCTURE_BUNDLE,
-    SOLAR_PANEL_WAREHOUSE_RECEIPT,
-    SOLAR_PANEL_WARRANTY_REGISTRATION,
-)

@@ -62,14 +62,3 @@ WINE_DISTRIBUTION_ORDER = declare(
     "case_count:count:r order_value_cents:cents dispatch_on:date",
     transitions="drafted>allocated drafted>cancelled allocated>dispatched dispatched>delivered",
 )
-
-ENTITIES = (
-    WINE_SHIPMENT,
-    WINE_CASE_LOT,
-    SPIRITS_EXCISE_RECORD,
-    WINE_CELLAR_TEMPERATURE_CHECK,
-    BOTTLE_BREAKAGE_CLAIM,
-    WINE_LABEL_APPROVAL,
-    SPIRITS_DUTY_STAMP_RECORD,
-    WINE_DISTRIBUTION_ORDER,
-)

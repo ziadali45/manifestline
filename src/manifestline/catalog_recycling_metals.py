@@ -70,14 +70,3 @@ METAL_EXPORT_LICENCE_CHECK = declare(
     transitions="requested>checking checking>cleared checking>blocked cleared>expired "
     "blocked>checking",
 )
-
-ENTITIES = (
-    RECYCLED_METAL_SHIPMENT,
-    METAL_ASSAY_CERTIFICATE,
-    SCRAP_BALE_INSPECTION,
-    METAL_SORTING_BATCH,
-    METAL_PURCHASE_AGREEMENT,
-    METAL_CONTAMINATION_CLAIM,
-    BALE_WEIGHBRIDGE_TICKET,
-    METAL_EXPORT_LICENCE_CHECK,
-)

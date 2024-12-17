@@ -49,14 +49,3 @@ STATUS_SUBSCRIPTION = declare(
     "active,paused,closed",
     "shipment:ref:shipment:r subscriber_email:text:r channel:enum:email|webhook|portal:r",
 )
-
-ENTITIES = (
-    MILESTONE,
-    TRACKING_EVENT,
-    EXCEPTION_CASE,
-    ARRIVAL_NOTICE,
-    DELIVERY_APPOINTMENT,
-    PROOF_OF_DELIVERY,
-    DELAY_NOTICE,
-    STATUS_SUBSCRIPTION,
-)

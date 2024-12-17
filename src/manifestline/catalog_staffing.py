@@ -44,14 +44,3 @@ ON_CALL_ROTA = declare(
     "draft,published,closed",
     "period_label:text:r staff_member:ref:staff_member:r starts_on:date ends_on:date",
 )
-
-ENTITIES = (
-    STAFF_MEMBER,
-    TEAM,
-    ROLE_GRANT,
-    TRAINING_RECORD,
-    ABSENCE_RECORD,
-    PERFORMANCE_REVIEW,
-    DELEGATION,
-    ON_CALL_ROTA,
-)

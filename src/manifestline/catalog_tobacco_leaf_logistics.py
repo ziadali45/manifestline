@@ -62,13 +62,3 @@ TOBACCO_LEAF_EXCISE_MOVEMENT = declare(
     "guarantee_cents:cents duty_bp:bp movement_cents:cents declared_on:date",
     transitions="declared>despatched despatched>in_transit in_transit>received received>discharged",
 )
-ENTITIES = (
-    TOBACCO_LEAF_CONSIGNMENT,
-    TOBACCO_LEAF_CASE_PACK,
-    TOBACCO_LEAF_MOISTURE_TEST,
-    TOBACCO_LEAF_REDRYING_RUN,
-    TOBACCO_LEAF_AUCTION_LOT,
-    TOBACCO_LEAF_FUMIGATION_TREATMENT,
-    TOBACCO_LEAF_BONDED_WAREHOUSE_RECEIPT,
-    TOBACCO_LEAF_EXCISE_MOVEMENT,
-)

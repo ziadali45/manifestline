@@ -64,14 +64,3 @@ SUBCONTRACTOR_RATE = declare(
     "valid_until:date",
     transitions="draft>agreed agreed>active active>expired",
 )
-
-ENTITIES = (
-    HAULAGE_ORDER,
-    TRUCK_ASSIGNMENT,
-    DRIVER_RECORD,
-    CMR_NOTE,
-    ROAD_TOLL,
-    ROAD_DELIVERY_APPOINTMENT,
-    VEHICLE_INSPECTION,
-    SUBCONTRACTOR_RATE,
-)

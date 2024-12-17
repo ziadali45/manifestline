@@ -62,14 +62,3 @@ AGENCY_APPOINTMENT = declare(
     "retainer_cents:cents",
     transitions="proposed>accepted accepted>active active>terminated",
 )
-
-ENTITIES = (
-    AGENCY_PORT_CALL,
-    DISBURSEMENT_ACCOUNT,
-    CREW_CHANGE_ORDER,
-    HUSBANDRY_SERVICE,
-    PORT_CLEARANCE_FILING,
-    ADVANCE_FUNDING_REQUEST,
-    STATEMENT_OF_FACTS,
-    AGENCY_APPOINTMENT,
-)
