@@ -15,6 +15,7 @@ from manifestline import (
     analytics_lanes,
     analytics_marine,
     analytics_marine2,
+    analytics_operations,
     analytics_practice,
     analytics_round6a,
     analytics_round6b,
@@ -74,99 +75,40 @@ def _parse_sets(entity_name: str, sets: list[str]) -> dict[str, Any]:
     return payload
 
 
-ANALYTICS = {
-    "lane-performance": analytics.lane_performance,
-    "client-profitability": analytics.client_profitability,
-    "carrier-scorecard": analytics.carrier_scorecard,
-    "quote-win-rate": analytics.quote_win_rate,
-    "modal-mix": analytics_practice.modal_mix,
-    "audit-recovery-by-scope": analytics_practice.audit_recovery_by_scope,
-    "onboarding-funnel": analytics_practice.onboarding_funnel,
-    "credit-hold-exposure": analytics_practice.credit_hold_exposure,
-    "lease-portfolio": analytics_practice.lease_portfolio,
-    "pharma-lane-health": analytics_lanes.pharma_lane_health,
-    "tank-fleet-health": analytics_lanes.tank_fleet_health,
-    "bonded-duty-exposure": analytics_lanes.bonded_duty_exposure,
-    "feeder-network-load": analytics_lanes.feeder_network_load,
-    "inland-waterway-health": analytics_marine.inland_waterway_health,
-    "short-sea-network-health": analytics_marine.short_sea_network_health,
-    "ferry-network-health": analytics_marine.ferry_network_health,
-    "intermodal-network-health": analytics_marine.intermodal_network_health,
-    "ship-agency-health": analytics_marine.ship_agency_health,
-    "bunkering-health": analytics_marine.bunkering_health,
-    "marine-salvage-health": analytics_marine.marine_salvage_health,
-    "offshore-supply-health": analytics_marine2.offshore_supply_health,
-    "towage-health": analytics_marine2.towage_health,
-    "pilotage-health": analytics_marine2.pilotage_health,
-    "empty-repositioning-health": analytics_marine2.empty_repositioning_health,
-    "pallet-pooling-health": analytics_marine2.pallet_pooling_health,
-    "dangerous-goods-health": analytics_marine2.dangerous_goods_health,
-    "customs-transit-health": analytics_marine2.customs_transit_health,
-    "free-trade-zone-health": analytics_marine2.free_trade_zone_health,
-    "ballast-water-health": analytics_marine2.ballast_water_health,
-    "crew-change-health": analytics_marine2.crew_change_health,
-    "defence-freight-health": analytics_marine2.defence_freight_health,
-    "cement-aggregates-health": analytics_specialist.cement_aggregates_health,
-    "film-production-health": analytics_specialist.film_production_health,
-    "sports-event-health": analytics_specialist.sports_event_health,
-    "orchestra-touring-health": analytics_specialist.orchestra_touring_health,
-    "motorsport-logistics-health": analytics_specialist.motorsport_logistics_health,
-    "satellite-freight-health": analytics_specialist.satellite_freight_health,
-    "battery-logistics-health": analytics_specialist.battery_logistics_health,
-    "hydrogen-logistics-health": analytics_specialist.hydrogen_logistics_health,
-    "carbon-capture-health": analytics_specialist2.carbon_capture_health,
-    "hospital-equipment-health": analytics_specialist2.hospital_equipment_health,
-    "laboratory-samples-health": analytics_specialist2.laboratory_samples_health,
-    "retail-seasonal-health": analytics_specialist2.retail_seasonal_health,
-    "yacht-transport-health": analytics_specialist2.yacht_transport_health,
-    "aircraft-engines-health": analytics_specialist2.aircraft_engines_health,
-    "crane-hire-health": analytics_specialist2.crane_hire_health,
-    "modular-housing-health": analytics_specialist2.modular_housing_health,
-    "offshore-wind-logistics-health": analytics_round6a.offshore_wind_logistics_health,
-    "cruise-ship-supply-health": analytics_round6d.cruise_ship_supply_health,
-    "glass-ceramics-logistics-health": analytics_round6d.glass_ceramics_logistics_health,
-    "cotton-trade-health": analytics_round6d.cotton_trade_health,
-    "aluminium-logistics-health": analytics_round6d.aluminium_logistics_health,
-    "lng-terminal-operations-health": analytics_round6c.lng_terminal_operations_health,
-    "shore-power-operations-health": analytics_round6c.shore_power_operations_health,
-    "oil-spill-response-health": analytics_round6c.oil_spill_response_health,
-    "port-state-control-health": analytics_round6c.port_state_control_health,
-    "vessel-chartering-health": analytics_round6c.vessel_chartering_health,
-    "dry-dock-operations-health": analytics_round6c.dry_dock_operations_health,
-    "inland-container-depot-health": analytics_round6c.inland_container_depot_health,
-    "chassis-pooling-health": analytics_round6c.chassis_pooling_health,
-    "rail-wagon-leasing-health": analytics_round6b.rail_wagon_leasing_health,
-    "footwear-logistics-health": analytics_round6b.footwear_logistics_health,
-    "cosmetics-logistics-health": analytics_round6b.cosmetics_logistics_health,
-    "beverage-logistics-health": analytics_round6b.beverage_logistics_health,
-    "seafood-cold-chain-health": analytics_round6b.seafood_cold_chain_health,
-    "floriculture-logistics-health": analytics_round6b.floriculture_logistics_health,
-    "equine-transport-health": analytics_round6b.equine_transport_health,
-    "tyre-logistics-health": analytics_round6b.tyre_logistics_health,
-    "plastic-resin-logistics-health": analytics_round6a.plastic_resin_logistics_health,
-    "sugar-bulk-trade-health": analytics_round6a.sugar_bulk_trade_health,
-    "fertilizer-logistics-health": analytics_round6a.fertilizer_logistics_health,
-    "livestock-shipping-health": analytics_round6a.livestock_shipping_health,
-    "polar-shipping-health": analytics_round6a.polar_shipping_health,
-    "canal-transit-operations-health": analytics_round6a.canal_transit_operations_health,
-    "subsea-cable-logistics-health": analytics_round6a.subsea_cable_logistics_health,
-    "agricultural-machinery-logistics-health": analytics_round7a.agricultural_machinery_logistics_health,
-    "clinical-trial-logistics-health": analytics_round7a.clinical_trial_logistics_health,
-    "edible-oil-logistics-health": analytics_round7a.edible_oil_logistics_health,
-    "flexitank-liquid-logistics-health": analytics_round7a.flexitank_liquid_logistics_health,
-    "frozen-meat-logistics-health": analytics_round7b.frozen_meat_logistics_health,
-    "general-average-adjustment-health": analytics_round7b.general_average_adjustment_health,
-    "granite-marble-logistics-health": analytics_round7b.granite_marble_logistics_health,
-    "leather-hide-logistics-health": analytics_round7b.leather_hide_logistics_health,
-    "natural-rubber-logistics-health": analytics_round7c.natural_rubber_logistics_health,
-    "nickel-logistics-health": analytics_round7c.nickel_logistics_health,
-    "ship-recycling-operations-health": analytics_round7c.ship_recycling_operations_health,
-    "shipping-emissions-trading-health": analytics_round7c.shipping_emissions_trading_health,
-    "solar-panel-logistics-health": analytics_round7d.solar_panel_logistics_health,
-    "spice-trade-logistics-health": analytics_round7d.spice_trade_logistics_health,
-    "tobacco-leaf-logistics-health": analytics_round7d.tobacco_leaf_logistics_health,
-    "wool-trade-logistics-health": analytics_round7d.wool_trade_logistics_health,
-}
+_ANALYTICS_MODULES = (
+    analytics,
+    analytics_lanes,
+    analytics_marine,
+    analytics_marine2,
+    analytics_operations,
+    analytics_practice,
+    analytics_round6a,
+    analytics_round6b,
+    analytics_round6c,
+    analytics_round6d,
+    analytics_round7a,
+    analytics_round7b,
+    analytics_round7c,
+    analytics_round7d,
+    analytics_specialist,
+    analytics_specialist2,
+)
+
+
+def _analytics_registry() -> dict[str, Any]:
+    """Every public analytics function, named by its hyphenated name."""
+    registry: dict[str, Any] = {}
+    for module in _ANALYTICS_MODULES:
+        for name in dir(module):
+            if name.startswith("_"):
+                continue
+            func = getattr(module, name)
+            if callable(func) and getattr(func, "__module__", None) == module.__name__:
+                registry[name.replace("_", "-")] = func
+    return registry
+
+
+ANALYTICS = _analytics_registry()
 
 
 def build_parser() -> argparse.ArgumentParser:
