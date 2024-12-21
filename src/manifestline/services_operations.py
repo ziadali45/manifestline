@@ -7,7 +7,7 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.errors import refuse
-from manifestline.validation import ratio_bp
+from manifestline.validation import apply_bp, ratio_bp
 
 # Tiered daily demurrage: (last day in tier or None, cents per day).
 DEMURRAGE_TIERS: tuple[tuple[int | None, int], ...] = (
@@ -93,13 +93,16 @@ def detention_positions(
 def landed_cost(engine: Engine, actor: str, declaration_id: str) -> dict[str, Any]:
     """Customs value plus line duty for one declaration, exact cents."""
     declaration = engine.get(actor, "customs_declaration", declaration_id)
-    lines = engine.list_rows(actor, "declaration_line", {"customs_declaration": declaration_id})
-    value = 0
-    duty = 0
-    for line in lines:
-        line_value = int(line["value_cents"] or 0)
-        value += line_value
-        duty += (line_value * int(line["duty_bp"] or 0) + 5_000) // 10_000
+    lines = engine.project(
+        actor,
+        "declaration_line",
+        ("value_cents", "duty_bp"),
+        {"customs_declaration": declaration_id},
+    )
+    value = engine.field_totals(
+        actor, "declaration_line", ("value_cents",), filters={"customs_declaration": declaration_id}
+    )["value_cents"]
+    duty = sum(apply_bp(int(line["value_cents"] or 0), int(line["duty_bp"] or 0)) for line in lines)
     declared = declaration.get("customs_value_cents")
     return {
         "declaration": declaration_id,
