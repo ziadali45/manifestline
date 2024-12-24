@@ -14,25 +14,16 @@ def diary(
 ) -> list[dict[str, Any]]:
     """Open records whose diary date falls within the horizon."""
     engine.authorize_read(actor)
-    entries: list[dict[str, Any]] = []
-    for entity in catalog.ENTITIES:
-        if not entity.diary_date:
-            continue
-        for row in engine.store.rows_due(
-            entity, entity.diary_date, _plus_days(today, horizon_days)
-        ):
-            if row["state"] in entity.terminal_states:
-                continue
-            entries.append(
-                {
-                    "entity": entity.name,
-                    "id": row["id"],
-                    "state": row["state"],
-                    "due": row[entity.diary_date],
-                    "overdue": str(row[entity.diary_date]) < today.isoformat(),
-                }
-            )
-    entries.sort(key=lambda item: (str(item["due"]), str(item["entity"])))
+    entries = [
+        {
+            "entity": row["entity"],
+            "id": row["id"],
+            "state": row["state"],
+            "due": row["due"],
+            "overdue": str(row["due"]) < today.isoformat(),
+        }
+        for row in engine.store.diary_rows(catalog.ENTITIES, _plus_days(today, horizon_days))
+    ]
     return entries
 
 

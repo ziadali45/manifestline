@@ -62,14 +62,3 @@ FERRY_PORT_DUES = declare(
     "dues_cents:cents rebate_cents:cents assessed_on:date",
     transitions="assessed>confirmed assessed>disputed disputed>confirmed confirmed>paid",
 )
-
-ENTITIES = (
-    FERRY_SAILING,
-    VEHICLE_DECK_BOOKING,
-    DRIVER_ACCOMPANIMENT,
-    FERRY_LANE_ALLOCATION,
-    RAMP_OPERATION,
-    FERRY_DELAY_NOTICE,
-    UNACCOMPANIED_TRAILER,
-    FERRY_PORT_DUES,
-)

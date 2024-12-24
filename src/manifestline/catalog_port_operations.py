@@ -62,14 +62,3 @@ LOAD_LIST = declare(
     transitions="draft>confirmed confirmed>loading loading>completed loading>rolled "
     "rolled>confirmed",
 )
-
-ENTITIES = (
-    TERMINAL_CALL,
-    BERTH_WINDOW,
-    STEVEDORE_ORDER,
-    TERMINAL_CHARGE,
-    GATE_PASS,
-    VESSEL_ARRIVAL,
-    DISCHARGE_LIST,
-    LOAD_LIST,
-)

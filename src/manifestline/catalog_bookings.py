@@ -51,14 +51,3 @@ CUT_OFF = declare(
     "open,passed,waived",
     "booking:ref:booking:r kind:enum:documentation|gate_in|vgm|customs:r due_on:date:r met_on:date",
 )
-
-ENTITIES = (
-    BOOKING,
-    BOOKING_LEG,
-    SPACE_REQUEST,
-    RATE_QUOTE,
-    QUOTE_LINE,
-    BOOKING_AMENDMENT,
-    EQUIPMENT_REQUEST,
-    CUT_OFF,
-)

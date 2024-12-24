@@ -63,14 +63,3 @@ SLUDGE_REMOVAL_ORDER = declare(
     "sludge_tonnes:count certificate_number:text removed_on:date cost_cents:cents",
     transitions="ordered>scheduled scheduled>removed removed>certified",
 )
-
-ENTITIES = (
-    BUNKER_DELIVERY,
-    BUNKER_QUANTITY_SURVEY,
-    FUEL_SAMPLE_RECORD,
-    BUNKER_DELIVERY_NOTE,
-    FUEL_QUALITY_CLAIM,
-    BARGE_BUNKERING_OPERATION,
-    BUNKER_PRICE_FIXING,
-    SLUDGE_REMOVAL_ORDER,
-)

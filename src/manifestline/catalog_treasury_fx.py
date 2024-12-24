@@ -67,14 +67,3 @@ TREASURY_CASH_FORECAST = declare(
     "confidence_bp:bp",
     transitions="draft>published draft>withdrawn published>superseded published>withdrawn",
 )
-
-ENTITIES = (
-    FX_DEAL,
-    CURRENCY_POSITION,
-    FX_REVALUATION,
-    BANK_ACCOUNT_RECORD,
-    PAYMENT_RUN,
-    FX_RATE_TABLE,
-    HEDGING_CONTRACT,
-    TREASURY_CASH_FORECAST,
-)

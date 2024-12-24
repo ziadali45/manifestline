@@ -68,13 +68,3 @@ TRACTION_BATTERY_RETURN_SHIPMENT = declare(
     "refund_bp:bp return_cents:cents collected_on:date",
     transitions="authorised>collected collected>in_transit in_transit>received received>credited",
 )
-ENTITIES = (
-    TRACTION_BATTERY_CONSIGNMENT,
-    TRACTION_BATTERY_SOC_CHECK,
-    TRACTION_BATTERY_THERMAL_CASE,
-    TRACTION_BATTERY_QUARANTINE,
-    TRACTION_BATTERY_RECYCLING_BATCH,
-    TRACTION_BATTERY_SECOND_LIFE,
-    TRACTION_BATTERY_FIRE_KIT,
-    TRACTION_BATTERY_RETURN_SHIPMENT,
-)

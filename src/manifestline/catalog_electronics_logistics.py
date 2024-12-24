@@ -67,14 +67,3 @@ ELECTRONICS_INSURANCE_COVER = declare(
     "starts_on:date ends_on:date",
     transitions="quoted>bound quoted>cancelled bound>active active>expired",
 )
-
-ENTITIES = (
-    ELECTRONICS_SHIPMENT,
-    DEVICE_SERIAL_REGISTER,
-    LITHIUM_CELL_DECLARATION,
-    ESD_PACK_CHECK,
-    DEVICE_REFURBISHMENT_ORDER,
-    ELECTRONICS_SECURITY_ESCORT,
-    DEVICE_RETURN_AUTHORISATION,
-    ELECTRONICS_INSURANCE_COVER,
-)

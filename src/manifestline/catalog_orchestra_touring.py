@@ -61,14 +61,3 @@ ORCHESTRA_TUNING_SERVICE = declare(
     "piano_count:count deviation_bp:bp tuning_cents:cents tuned_on:date",
     transitions="booked>attended attended>tuned tuned>certified",
 )
-
-ENTITIES = (
-    ORCHESTRA_TOUR_CONSIGNMENT,
-    ORCHESTRA_INSTRUMENT_CASE,
-    ORCHESTRA_STAGE_RISER,
-    ORCHESTRA_SHEET_MUSIC_SET,
-    ORCHESTRA_ACOUSTIC_SHELL,
-    ORCHESTRA_MUSICIAN_TRANSFER,
-    ORCHESTRA_REHEARSAL_BOOKING,
-    ORCHESTRA_TUNING_SERVICE,
-)

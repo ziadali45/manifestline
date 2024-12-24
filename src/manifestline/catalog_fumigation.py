@@ -67,14 +67,3 @@ FUMIGATION_INVOICE = declare(
     transitions="draft>issued draft>voided issued>paid issued>disputed disputed>paid "
     "disputed>voided",
 )
-
-ENTITIES = (
-    TREATMENT_PROVIDER,
-    FUMIGATION_ORDER,
-    TREATMENT_CERTIFICATE,
-    GAS_READING,
-    VENTILATION_RECORD,
-    PHYTOSANITARY_CERT,
-    REINSPECTION,
-    FUMIGATION_INVOICE,
-)

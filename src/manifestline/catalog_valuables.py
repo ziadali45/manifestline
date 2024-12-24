@@ -65,14 +65,3 @@ VALUABLE_INSURANCE_COVER = declare(
     "starts_on:date ends_on:date",
     transitions="drafted>bound bound>active active>claim_open active>expired claim_open>expired",
 )
-
-ENTITIES = (
-    VALUABLE_SHIPMENT,
-    VALUABLE_PARCEL,
-    VAULT_DEPOSIT_RECORD,
-    ARMORED_VEHICLE_RUN,
-    VALUABLE_ESCORT_ASSIGNMENT,
-    BULLION_BAR_RECORD,
-    VALUABLE_SEAL_CHECK,
-    VALUABLE_INSURANCE_COVER,
-)

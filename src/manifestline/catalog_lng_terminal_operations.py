@@ -65,13 +65,3 @@ LNG_BERTH_COMPATIBILITY = declare(
     "mooring_count:count assessment_cents:cents assessed_on:date",
     transitions="requested>assessed assessed>approved assessed>rejected",
 )
-ENTITIES = (
-    LNG_CARGO,
-    LNG_STORAGE_TANK,
-    LNG_REGASIFICATION_RUN,
-    LNG_LOADING_ARM_INSPECTION,
-    LNG_BOILOFF_GAS_RECORD,
-    LNG_TRUCK_LOADING,
-    LNG_GAS_QUALITY_TEST,
-    LNG_BERTH_COMPATIBILITY,
-)

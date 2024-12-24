@@ -50,14 +50,3 @@ EXCHANGE_RATE = declare(
     "active,superseded",
     "currency:text:r rate_bp:bp:r effective_on:date:r source:text",
 )
-
-ENTITIES = (
-    CHARGE,
-    CHARGE_LINE,
-    INVOICE,
-    INVOICE_LINE,
-    PAYMENT,
-    CREDIT_NOTE,
-    DISBURSEMENT,
-    EXCHANGE_RATE,
-)

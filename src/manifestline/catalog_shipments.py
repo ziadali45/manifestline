@@ -51,14 +51,3 @@ SEAL_RECORD = declare(
     "applied,verified,broken,replaced",
     "container:ref:container:r seal_number:text:r applied_on:date verified_by:text",
 )
-
-ENTITIES = (
-    SHIPMENT,
-    SHIPMENT_LEG,
-    HOUSE_BILL,
-    MASTER_BILL,
-    CONSOLIDATION,
-    CONSOLIDATION_MEMBER,
-    CONTAINER,
-    SEAL_RECORD,
-)

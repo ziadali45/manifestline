@@ -66,14 +66,3 @@ GARMENT_DISTRIBUTION_PLAN = declare(
     "dispatch_on:date",
     transitions="drafted>allocated drafted>cancelled allocated>dispatched dispatched>completed",
 )
-
-ENTITIES = (
-    GARMENT_SHIPMENT,
-    FABRIC_LOT,
-    GARMENT_INSPECTION,
-    GARMENT_CARTON_PACK,
-    GARMENT_HANGER_LOAD,
-    TEXTILE_LAB_TEST,
-    GARMENT_REWORK_ORDER,
-    GARMENT_DISTRIBUTION_PLAN,
-)

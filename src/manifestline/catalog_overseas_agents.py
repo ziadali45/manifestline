@@ -69,14 +69,3 @@ REMITTANCE = declare(
     transitions="instructed>sent instructed>returned sent>received sent>returned "
     "received>reconciled",
 )
-
-ENTITIES = (
-    AGENT_AGREEMENT,
-    AGENT_COMMISSION,
-    PROFIT_SHARE,
-    AGENT_STATEMENT,
-    AGENT_VISIT,
-    SERVICE_LEVEL_REVIEW,
-    AGENT_DISPUTE,
-    REMITTANCE,
-)

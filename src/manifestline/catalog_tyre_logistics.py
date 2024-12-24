@@ -65,13 +65,3 @@ TYRE_WARRANTY_CLAIM = declare(
     "wear_bp:bp claim_cents:cents filed_on:date",
     transitions="filed>assessed assessed>approved assessed>rejected approved>paid",
 )
-ENTITIES = (
-    TYRE_CONSIGNMENT,
-    TYRE_BATCH_INSPECTION,
-    TYRE_RETREAD_RUN,
-    TYRE_WAREHOUSE_ALLOCATION,
-    TYRE_DISPOSAL_CERTIFICATE,
-    TYRE_PRESSURE_SENSOR_BATCH,
-    TYRE_FLEET_FITTING,
-    TYRE_WARRANTY_CLAIM,
-)

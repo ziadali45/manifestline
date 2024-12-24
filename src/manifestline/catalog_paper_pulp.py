@@ -62,14 +62,3 @@ PULP_QUALITY_CERTIFICATE = declare(
     "viscosity_count:count issuer:text fee_cents:cents issued_on:date",
     transitions="requested>testing testing>issued testing>refused",
 )
-
-ENTITIES = (
-    PULP_SHIPMENT,
-    PAPER_REEL_LOT,
-    PULP_MOISTURE_TEST,
-    PAPER_MILL_ORDER,
-    RECYCLED_FIBRE_INTAKE,
-    REEL_DAMAGE_CLAIM,
-    PAPER_ROLL_STOCK_LOT,
-    PULP_QUALITY_CERTIFICATE,
-)

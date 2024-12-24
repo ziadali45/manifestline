@@ -51,14 +51,3 @@ CLEARANCE_INSTRUCTION = declare(
     "draft,sent,acknowledged,completed",
     "shipment:ref:shipment:r broker:ref:customs_broker:r instruction:text:r due_on:date",
 )
-
-ENTITIES = (
-    CUSTOMS_DECLARATION,
-    DECLARATION_LINE,
-    TARIFF_CODE,
-    DUTY_ASSESSMENT,
-    CUSTOMS_EXAM,
-    PERMIT,
-    LICENCE,
-    CLEARANCE_INSTRUCTION,
-)

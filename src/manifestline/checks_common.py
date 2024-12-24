@@ -148,3 +148,55 @@ def check_registry(specs: tuple[str, ...]) -> dict[str, CheckFunc]:
             raise refuse("bad_value", f"duplicate check spec: {spec[1]!r}")
         registry[str(spec[1])] = builder(spec)
     return registry
+
+
+Detail = Callable[[int, int], str]
+
+
+def declared(
+    engine: Engine, actor: str, entity: str, states: tuple[str, ...], field: str
+) -> dict[str, int]:
+    """Declared quantity per parent record, projected in SQL."""
+    return {
+        str(row["id"]): int(row[field] or 0)
+        for state in states
+        for row in engine.project(actor, entity, ("id", field), {"state": state})
+    }
+
+
+def compare_declared(
+    engine: Engine,
+    actor: str,
+    *,
+    name: str,
+    entity: str,
+    states: tuple[str, ...],
+    field: str,
+    accounted: dict[str, int],
+    exceeds: bool,
+    detail: Detail,
+) -> list[dict[str, Any]]:
+    """Findings where accounted child totals break the declared quantity."""
+    findings = []
+    for parent_id, declared_value in declared(engine, actor, entity, states, field).items():
+        total = accounted.get(parent_id, 0)
+        if (total > declared_value) if exceeds else (total < declared_value):
+            findings.append(finding(name, entity, parent_id, detail(total, declared_value)))
+    return findings
+
+
+def summed(
+    engine: Engine,
+    actor: str,
+    child: str,
+    parent: str,
+    sum_field: str,
+    states: tuple[str, ...],
+) -> dict[str, int]:
+    return engine.group_totals(actor, child, parent, sum_field, include_states=states)
+
+
+def counted(
+    engine: Engine, actor: str, child: str, parent: str, states: tuple[str, ...]
+) -> dict[str, int]:
+    return engine.group_count(actor, child, parent, include_states=states)

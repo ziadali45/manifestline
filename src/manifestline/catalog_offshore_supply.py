@@ -68,14 +68,3 @@ SUPPLY_VESSEL_INSPECTION = declare(
     "fee_cents:cents",
     transitions="scheduled>passed scheduled>failed failed>rectified rectified>passed",
 )
-
-ENTITIES = (
-    OFFSHORE_SUPPLY_RUN,
-    PLATFORM_CARGO_ITEM,
-    OFFSHORE_CREW_TRANSFER,
-    DECK_CONTAINER_STOW,
-    RIG_FUEL_DELIVERY,
-    OFFSHORE_WASTE_BACKLOAD,
-    PLATFORM_STANDBY_CHARGE,
-    SUPPLY_VESSEL_INSPECTION,
-)

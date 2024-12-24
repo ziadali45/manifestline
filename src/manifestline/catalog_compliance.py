@@ -47,14 +47,3 @@ COMPLIANCE_FINDING = declare(
     "compliance_case:ref:compliance_case:r finding:text:r "
     "severity:enum:low|medium|high|critical:r due_on:date",
 )
-
-ENTITIES = (
-    SCREENING_CHECK,
-    SANCTION_HIT,
-    RESTRICTED_PARTY,
-    EXPORT_CONTROL,
-    DANGEROUS_GOODS,
-    DG_DECLARATION,
-    COMPLIANCE_CASE,
-    COMPLIANCE_FINDING,
-)

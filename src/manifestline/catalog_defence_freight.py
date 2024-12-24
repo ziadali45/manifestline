@@ -69,14 +69,3 @@ DEFENCE_DELIVERY_RECEIPT = declare(
     transitions="expected>received received>checked checked>closed "
     "checked>shortage_reported shortage_reported>closed",
 )
-
-ENTITIES = (
-    DEFENCE_CONSIGNMENT,
-    DEFENCE_MOVEMENT_ORDER,
-    DEFENCE_ESCORT_PLAN,
-    DEFENCE_SECURITY_CLEARANCE,
-    DEFENCE_PACKING_INSPECTION,
-    DEFENCE_ROUTE_CLEARANCE,
-    DEFENCE_CUSTODY_TRANSFER,
-    DEFENCE_DELIVERY_RECEIPT,
-)

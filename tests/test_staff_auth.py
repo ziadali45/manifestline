@@ -119,3 +119,16 @@ def test_read_seat_rechecks_after_mid_run_suspension(engine: Engine) -> None:
         engine.transition("boss", "staff_member", viewer["id"], "suspended")
         with refuses("forbidden"):
             engine.get("view1", "shipper", shipper["id"])
+
+
+def test_operator_cannot_escalate_own_role(engine: Engine) -> None:
+    _register(engine, ACTOR, "boss", "admin")
+    member = _register(engine, "boss", "op1", "operator")
+    with refuses("forbidden"):
+        engine.update("op1", "staff_member", member["id"], {"role": "admin"})
+    with refuses("forbidden"):
+        engine.transition("op1", "staff_member", member["id"], "suspended")
+    with refuses("forbidden"):
+        engine.write_derived("op1", "staff_member", member["id"], {"role": "admin"})
+    assert engine.get("boss", "staff_member", member["id"])["role"] == "operator"
+    engine.update("boss", "staff_member", member["id"], {"name": "Operator One"})

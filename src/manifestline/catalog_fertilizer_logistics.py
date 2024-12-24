@@ -63,13 +63,3 @@ FERTILIZER_SPREADER_DELIVERY = declare(
     "delivered_grams:grams spread_width_mm:mm delivery_cents:cents delivered_on:date",
     transitions="planned>routed routed>delivered delivered>calibrated calibrated>invoiced",
 )
-ENTITIES = (
-    FERTILIZER_CONSIGNMENT,
-    FERTILIZER_BLENDING_RUN,
-    FERTILIZER_BAGGING_LINE,
-    FERTILIZER_SILO_ALLOCATION,
-    FERTILIZER_NUTRIENT_ASSAY,
-    FERTILIZER_CAKING_TREATMENT,
-    FERTILIZER_HAZARD_LABEL_BATCH,
-    FERTILIZER_SPREADER_DELIVERY,
-)
