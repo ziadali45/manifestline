@@ -18,6 +18,8 @@ from manifestline import checks_operations as _operations
 from manifestline import checks_practice as _practice
 from manifestline import checks_quality as _quality
 from manifestline import checks_round6 as _round6
+from manifestline import checks_round7 as _round7
+from manifestline import checks_round7b as _round7b
 from manifestline import checks_specialist as _specialist
 from manifestline import checks_trade as _trade
 from manifestline.checks_common import finding as _finding
@@ -76,40 +78,30 @@ def credit_notes_exceed_invoice(engine: Engine, actor: str, today: date) -> list
 
 
 def stale_bookings(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    findings = []
-    for booking in engine.project(actor, "booking", ("id", "ready_on"), {"state": "draft"}):
-        ready = booking.get("ready_on")
-        if ready and date.fromisoformat(str(ready)) < today:
-            findings.append(
-                _finding(
-                    "stale-bookings", "booking", booking["id"], f"draft past ready date {ready}"
-                )
-            )
-    return findings
+    return [
+        _finding("stale-bookings", "booking", row["id"], f"draft past ready date {row['ready_on']}")
+        for row in engine.rows_due(
+            actor, "booking", "ready_on", today.isoformat(), state="draft", exclusive=True
+        )
+    ]
 
 
 def missed_milestones(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    findings = []
-    for milestone in engine.project(
-        actor, "milestone", ("id", "expected_on"), {"state": "expected"}
-    ):
-        expected = milestone.get("expected_on")
-        if expected and date.fromisoformat(str(expected)) < today:
-            findings.append(
-                _finding("missed-milestones", "milestone", milestone["id"], f"expected {expected}")
-            )
-    return findings
+    return [
+        _finding("missed-milestones", "milestone", row["id"], f"expected {row['expected_on']}")
+        for row in engine.rows_due(
+            actor, "milestone", "expected_on", today.isoformat(), state="expected", exclusive=True
+        )
+    ]
 
 
 def expired_quotes(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    findings = []
-    for quote in engine.project(actor, "rate_quote", ("id", "valid_until"), {"state": "sent"}):
-        valid = quote.get("valid_until")
-        if valid and date.fromisoformat(str(valid)) < today:
-            findings.append(
-                _finding("expired-quotes", "rate_quote", quote["id"], f"valid until {valid}")
-            )
-    return findings
+    return [
+        _finding("expired-quotes", "rate_quote", row["id"], f"valid until {row['valid_until']}")
+        for row in engine.rows_due(
+            actor, "rate_quote", "valid_until", today.isoformat(), state="sent", exclusive=True
+        )
+    ]
 
 
 def shipments_without_documents(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
@@ -255,5 +247,7 @@ for _module in (
     _marine2,
     _specialist,
     _round6,
+    _round7,
+    _round7b,
 ):
     REGISTRY.update(_module.REGISTRY)

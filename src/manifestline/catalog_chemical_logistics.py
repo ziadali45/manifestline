@@ -67,14 +67,3 @@ SAMPLE_RETENTION_RECORD = declare(
     "cost_cents:cents retained_on:date",
     transitions="retained>stored stored>released stored>destroyed",
 )
-
-ENTITIES = (
-    CHEMICAL_SHIPMENT,
-    SAFETY_DATA_SHEET_REVIEW,
-    CHEMICAL_COMPATIBILITY_CHECK,
-    IBC_RECONDITIONING_ORDER,
-    CHEMICAL_SPILL_RESPONSE,
-    RESTRICTED_SUBSTANCE_PERMIT,
-    CHEMICAL_WAREHOUSE_BAY,
-    SAMPLE_RETENTION_RECORD,
-)

@@ -68,14 +68,3 @@ CONDITION_REPORT = declare(
     "reported_on:date repair_estimate_cents:cents",
     transitions="drafted>issued issued>acknowledged issued>disputed disputed>issued",
 )
-
-ENTITIES = (
-    CARGO_SURVEY,
-    SURVEY_INSTRUCTION,
-    CARGO_SURVEY_REPORT,
-    DAMAGE_PHOTO,
-    QUANTITY_SURVEY,
-    DRAFT_SURVEY,
-    SURVEY_FEE,
-    CONDITION_REPORT,
-)

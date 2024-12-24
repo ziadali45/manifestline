@@ -66,13 +66,3 @@ EQUINE_PASSPORT_CHECK = declare(
     "submitted_on:date",
     transitions="submitted>verified submitted>rejected verified>endorsed",
 )
-ENTITIES = (
-    EQUINE_CONSIGNMENT,
-    EQUINE_VET_CHECK,
-    EQUINE_STABLE_ALLOCATION,
-    EQUINE_FEED_SUPPLY,
-    EQUINE_GROOM_ROSTER,
-    EQUINE_RAMP_LOADING,
-    EQUINE_WATERING_STOP,
-    EQUINE_PASSPORT_CHECK,
-)

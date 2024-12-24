@@ -66,14 +66,3 @@ SEASONAL_PACKAGING_RUN = declare(
     "packaging_cents:cents packed_on:date",
     transitions="briefed>proofed proofed>printing printing>packed packed>delivered",
 )
-
-ENTITIES = (
-    SEASONAL_RETAIL_CONSIGNMENT,
-    SEASONAL_STORE_ALLOCATION,
-    SEASONAL_DISPLAY_UNIT,
-    SEASONAL_MARKDOWN_PLAN,
-    SEASONAL_POP_UP_SITE,
-    SEASONAL_RETURNS_BATCH,
-    SEASONAL_STAFFING_ROTA,
-    SEASONAL_PACKAGING_RUN,
-)

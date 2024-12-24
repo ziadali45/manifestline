@@ -68,14 +68,3 @@ BREAKBULK_CLAIM = declare(
     "claimed_cents:cents settled_cents:cents filed_on:date",
     transitions=("filed>investigating filed>rejected investigating>settled investigating>rejected"),
 )
-
-ENTITIES = (
-    BREAKBULK_BOOKING,
-    STOWAGE_PLAN,
-    LIFT_PLAN,
-    DUNNAGE_RECORD,
-    LASHING_CERTIFICATE,
-    BREAKBULK_TALLY,
-    HOLD_CLEANING_ORDER,
-    BREAKBULK_CLAIM,
-)

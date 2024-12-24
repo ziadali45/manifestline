@@ -66,14 +66,3 @@ CREW_REPATRIATION_CASE = declare(
     "ticket_cents:cents hotel_nights:count opened_on:date",
     transitions="opened>arranged opened>cancelled arranged>travelled travelled>closed",
 )
-
-ENTITIES = (
-    CREW_CHANGE_REQUEST,
-    CREW_VISA_APPLICATION,
-    CREW_TRAVEL_ORDER,
-    CREW_MEDICAL_CERTIFICATE,
-    CREW_SIGN_ON_RECORD,
-    CREW_SIGN_OFF_RECORD,
-    CREW_HANDOVER_NOTE,
-    CREW_REPATRIATION_CASE,
-)

@@ -64,14 +64,3 @@ SPORTS_ATHLETE_TRANSPORT = declare(
     transitions="scheduled>boarding scheduled>cancelled boarding>en_route en_route>arrived "
     "arrived>completed",
 )
-
-ENTITIES = (
-    SPORTS_EVENT_CONSIGNMENT,
-    SPORTS_TIMING_SYSTEM,
-    SPORTS_BROADCAST_COMPOUND,
-    SPORTS_ANTI_DOPING_KIT,
-    SPORTS_MEDAL_CEREMONY,
-    SPORTS_TICKET_SCANNER_BATCH,
-    SPORTS_PITCH_PREPARATION,
-    SPORTS_ATHLETE_TRANSPORT,
-)

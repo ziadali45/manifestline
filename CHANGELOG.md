@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.7.0
+
+- Sixteen further freight areas (agricultural machinery, clinical
+  trials, edible oils, flexitanks, frozen meat, general average,
+  granite and marble, leather hides, natural rubber, nickel, ship
+  recycling, emissions trading, solar panels, spices, tobacco leaf,
+  wool): 1,216 record types across 152 areas, 589 reports, 138
+  checks and 170 calculators.
+- Staff records require the staff-management seat on every write
+  path, closing a role-escalation gap on update and transition.
+- Catalogue and report registries derive from one area list; diary
+  obligations and catalogue counts aggregate in chunked SQL; the
+  analytics registry derives from module functions.
+- Position services, health analytics, exact report outcomes and CLI
+  scenarios for the new areas, wired through the shared registries.
+
 ## 0.6.1
 
 - Overpaid-invoice and duplicate-reference checks compare in SQL

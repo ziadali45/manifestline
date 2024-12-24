@@ -67,14 +67,3 @@ PRODUCE_DISPATCH_NOTE = declare(
     "seal_number:text dispatch_cents:cents",
     transitions="drafted>dispatched dispatched>arrived arrived>closed",
 )
-
-ENTITIES = (
-    PRODUCE_SHIPMENT,
-    PRODUCE_HARVEST_LOT,
-    PACKHOUSE_GRADING_RECORD,
-    PRODUCE_PRECOOLING_RECORD,
-    SHELF_LIFE_ASSESSMENT,
-    PRODUCE_QUALITY_CLAIM,
-    ETHYLENE_CONTROL_RECORD,
-    PRODUCE_DISPATCH_NOTE,
-)

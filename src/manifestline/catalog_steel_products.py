@@ -62,14 +62,3 @@ STEEL_CUTTING_ORDER = declare(
     "requested_on:date",
     transitions="requested>cutting requested>cancelled cutting>completed",
 )
-
-ENTITIES = (
-    STEEL_SHIPMENT,
-    STEEL_COIL,
-    MILL_CERTIFICATE,
-    STEEL_BUNDLE,
-    RUST_DAMAGE_CLAIM,
-    STEEL_STORAGE_LOT,
-    STEEL_QUALITY_TEST,
-    STEEL_CUTTING_ORDER,
-)

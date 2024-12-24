@@ -42,14 +42,3 @@ WEBHOOK_ENDPOINT = declare(
     "active,paused,closed",
     "client_account:ref:client_account:r url:text:r event_kind:text:r secret_ref:text",
 )
-
-ENTITIES = (
-    PORTAL_USER,
-    PORTAL_ACCESS,
-    SHARED_DOCUMENT,
-    MESSAGE_THREAD,
-    NOTIFICATION,
-    SUBSCRIPTION_PREFERENCE,
-    API_KEY_RECORD,
-    WEBHOOK_ENDPOINT,
-)

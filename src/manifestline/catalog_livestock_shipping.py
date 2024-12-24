@@ -62,13 +62,3 @@ LIVESTOCK_DISEMBARKATION_RECORD = declare(
     transitions="berthed>unloading unloading>counted counted>completed counted>disputed "
     "disputed>completed",
 )
-ENTITIES = (
-    LIVESTOCK_CONSIGNMENT,
-    LIVESTOCK_HEALTH_CERTIFICATE,
-    LIVESTOCK_DECK_PLAN,
-    LIVESTOCK_FEED_RESERVE,
-    LIVESTOCK_WELFARE_INSPECTION,
-    LIVESTOCK_QUARANTINE_HOLD,
-    LIVESTOCK_WATERING_LOG,
-    LIVESTOCK_DISEMBARKATION_RECORD,
-)

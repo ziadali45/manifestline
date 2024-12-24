@@ -70,14 +70,3 @@ CONSTRUCTION_WASTE_COLLECTION = declare(
     "disposal_cents:cents collect_on:date",
     transitions="booked>collected collected>hauled hauled>disposed hauled>rejected",
 )
-
-ENTITIES = (
-    CONSTRUCTION_LOGISTICS_PLAN,
-    TOWER_CRANE_DELIVERY,
-    PRECAST_PANEL_DELIVERY,
-    STRUCTURAL_STEEL_DELIVERY,
-    READY_MIX_DELIVERY,
-    SCAFFOLD_EQUIPMENT_DELIVERY,
-    SITE_MATERIAL_CALLOFF,
-    CONSTRUCTION_WASTE_COLLECTION,
-)

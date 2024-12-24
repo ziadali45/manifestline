@@ -43,14 +43,3 @@ SYSTEM_INCIDENT = declare(
     "open,investigating,resolved,closed",
     "title:text:r severity:enum:low|medium|high|critical:r opened_on:date",
 )
-
-ENTITIES = (
-    EDI_MESSAGE,
-    INTEGRATION,
-    DATA_FEED,
-    MAPPING_RULE,
-    SYNC_RUN,
-    API_CLIENT,
-    FILE_TRANSFER,
-    SYSTEM_INCIDENT,
-)

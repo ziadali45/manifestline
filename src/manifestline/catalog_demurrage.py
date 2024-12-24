@@ -70,14 +70,3 @@ CLOCK_PAUSE = declare(
     "paused_days:count starts_on:date ends_on:date",
     transitions="requested>active requested>rejected active>ended",
 )
-
-ENTITIES = (
-    DEMURRAGE_CASE,
-    FREE_TIME_AGREEMENT,
-    DETENTION_INVOICE,
-    WAIVER_REQUEST,
-    TARIFF_CLOCK,
-    STORAGE_CHARGE,
-    DEMURRAGE_DISPUTE,
-    CLOCK_PAUSE,
-)

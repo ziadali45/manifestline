@@ -65,14 +65,3 @@ FTZ_GATE_PASS = declare(
     "vehicle_plate:text:r gate_fee_cents:cents pass_on:date",
     transitions="issued>used used>returned issued>expired",
 )
-
-ENTITIES = (
-    FTZ_ADMISSION,
-    FTZ_MANIPULATION_PERMIT,
-    FTZ_INVENTORY_COUNT,
-    FTZ_WITHDRAWAL_ORDER,
-    FTZ_ZONE_TRANSFER,
-    FTZ_OPERATOR_LICENCE,
-    FTZ_DESTRUCTION_RECORD,
-    FTZ_GATE_PASS,
-)

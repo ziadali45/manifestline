@@ -55,7 +55,13 @@ def assess_duty(
             calculators.duty_cents(int(line["value_cents"] or 0), int(line["duty_bp"] or 0))
             for line in lines
         )
-        vat_base = sum(int(line["value_cents"] or 0) for line in lines) + duty
+        value_total = engine.field_totals(
+            actor,
+            "declaration_line",
+            ("value_cents",),
+            filters={"customs_declaration": declaration_id},
+        )["value_cents"]
+        vat_base = value_total + duty
         assessment = engine.create(
             actor,
             "duty_assessment",
@@ -74,10 +80,12 @@ def issue_invoice(engine: Engine, actor: str, invoice_id: str) -> Row:
         invoice = engine.get(actor, "invoice", invoice_id)
         if invoice["state"] != "draft":
             raise refuse("state_conflict", f"invoice is {invoice['state']}, not draft")
-        lines = engine.list_rows(actor, "invoice_line", {"invoice": invoice_id})
-        if not lines:
+        totals = engine.field_totals(
+            actor, "invoice_line", ("amount_cents",), filters={"invoice": invoice_id}
+        )
+        if not engine.count_filtered(actor, "invoice_line", {"invoice": invoice_id}):
             raise refuse("state_conflict", "invoice has no lines")
-        total = sum(int(line["amount_cents"]) for line in lines)
+        total = totals["amount_cents"]
         engine.write_derived(actor, "invoice", invoice_id, {"total_cents": total})
         return engine.transition(actor, "invoice", invoice_id, "issued")
 
@@ -208,8 +216,14 @@ def advance_milestone(engine: Engine, actor: str, milestone_id: str, *, reached_
 
 
 def shipment_charge_total(engine: Engine, actor: str, shipment_id: str) -> int:
-    charges = engine.list_rows(actor, "charge", {"shipment": shipment_id})
-    return sum(int(row["amount_cents"]) for row in charges if row["state"] != "waived")
+    totals = engine.field_totals(
+        actor,
+        "charge",
+        ("amount_cents",),
+        exclude_states=("waived",),
+        filters={"shipment": shipment_id},
+    )
+    return totals["amount_cents"]
 
 
 def credit_position(engine: Engine, actor: str, client_account_id: str) -> dict[str, int | None]:

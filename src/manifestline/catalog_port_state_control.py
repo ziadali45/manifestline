@@ -68,13 +68,3 @@ PORT_STATE_CERTIFICATE_CHECK = declare(
     "page_count:count certificate_valid:bool check_cents:cents checked_on:date",
     transitions="requested>checked checked>accepted checked>rejected",
 )
-ENTITIES = (
-    PORT_STATE_INSPECTION,
-    PORT_STATE_DEFICIENCY,
-    PORT_STATE_DETENTION_ORDER,
-    PORT_STATE_RECTIFICATION,
-    PORT_STATE_REINSPECTION,
-    PORT_STATE_APPEAL,
-    PORT_STATE_TARGETING_PROFILE,
-    PORT_STATE_CERTIFICATE_CHECK,
-)

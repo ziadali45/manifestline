@@ -73,14 +73,3 @@ PLANT_HEALTH_NONCOMPLIANCE = declare(
     transitions="issued>responding issued>escalated responding>corrected corrected>closed "
     "escalated>closed",
 )
-
-ENTITIES = (
-    PLANT_HEALTH_CERTIFICATE_APPLICATION,
-    PHYTOSANITARY_INSPECTION,
-    PEST_INTERCEPTION_RECORD,
-    PLANT_TREATMENT_RECORD,
-    GROWING_SITE_REGISTRATION,
-    PLANT_PASSPORT_ISSUANCE,
-    WOOD_PACKAGING_MARK,
-    PLANT_HEALTH_NONCOMPLIANCE,
-)

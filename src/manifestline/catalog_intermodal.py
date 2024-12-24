@@ -62,14 +62,3 @@ MODAL_DELAY_CLAIM = declare(
     "evidence_count:count claimed_cents:cents filed_on:date",
     transitions="filed>investigating investigating>accepted investigating>rejected accepted>paid",
 )
-
-ENTITIES = (
-    INTERMODAL_JOURNEY,
-    MODE_TRANSFER_EVENT,
-    RAIL_ROAD_HANDOVER,
-    INTERMODAL_UNIT_CHECK,
-    TERMINAL_DWELL_RECORD,
-    COMBINED_TRANSPORT_DOCUMENT,
-    INTERMODAL_CAPACITY_RESERVATION,
-    MODAL_DELAY_CLAIM,
-)

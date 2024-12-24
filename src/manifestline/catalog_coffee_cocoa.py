@@ -66,14 +66,3 @@ EXPORT_CONTRACT_LOT = declare(
     "shipment_window_on:date",
     transitions="drafted>signed signed>shipping signed>defaulted shipping>fulfilled",
 )
-
-ENTITIES = (
-    COFFEE_COCOA_SHIPMENT,
-    COFFEE_CUPPING_SESSION,
-    COCOA_FERMENTATION_LOT,
-    COFFEE_BAG_MARKING_JOB,
-    COCOA_QUALITY_CLAIM,
-    COFFEE_STOCK_RECEIPT,
-    BEAN_MOISTURE_TEST,
-    EXPORT_CONTRACT_LOT,
-)

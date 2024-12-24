@@ -68,13 +68,3 @@ FOOTWEAR_LEATHER_TREATMENT = declare(
     "treatment_cents:cents treated_on:date",
     transitions="scheduled>treated treated>cured cured>inspected inspected>rejected",
 )
-ENTITIES = (
-    FOOTWEAR_CONSIGNMENT,
-    FOOTWEAR_SIZE_RUN_PLAN,
-    FOOTWEAR_CARTON_QC,
-    FOOTWEAR_MOISTURE_TEST,
-    FOOTWEAR_STORE_ALLOCATION,
-    FOOTWEAR_PAIRING_CHECK,
-    FOOTWEAR_RETURN_GRADING,
-    FOOTWEAR_LEATHER_TREATMENT,
-)

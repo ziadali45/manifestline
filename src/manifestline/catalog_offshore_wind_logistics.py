@@ -63,13 +63,3 @@ OFFSHORE_WIND_WEATHER_WINDOW = declare(
     "window_hour_count:count standby_cents:cents forecast_on:date",
     transitions="forecast>confirmed confirmed>open open>closed confirmed>missed",
 )
-ENTITIES = (
-    OFFSHORE_WIND_CAMPAIGN,
-    OFFSHORE_WIND_BLADE_LIFT,
-    OFFSHORE_WIND_NACELLE_DELIVERY,
-    OFFSHORE_WIND_FOUNDATION_INSTALL,
-    OFFSHORE_WIND_CREW_TRANSFER_RUN,
-    OFFSHORE_WIND_CABLE_PULL_IN,
-    OFFSHORE_WIND_SCOUR_PROTECTION,
-    OFFSHORE_WIND_WEATHER_WINDOW,
-)

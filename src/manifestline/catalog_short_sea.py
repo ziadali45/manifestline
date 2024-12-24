@@ -60,14 +60,3 @@ SHORT_SEA_CONNECTION = declare(
     "connection_port:text:r buffer_hours:count guaranteed_on:date penalty_cents:cents",
     transitions="planned>protected protected>connected protected>missed",
 )
-
-ENTITIES = (
-    SHORT_SEA_SAILING,
-    SHORT_SEA_SLOT,
-    PORT_ROTATION_CALL,
-    SHORT_SEA_MANIFEST,
-    CABOTAGE_PERMIT,
-    WEATHER_ROUTING_ADVICE,
-    SHORT_SEA_RATE_FILING,
-    SHORT_SEA_CONNECTION,
-)

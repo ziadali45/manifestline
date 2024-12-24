@@ -45,14 +45,3 @@ PROJECT_COST = declare(
     "project_cargo:ref:project_cargo:r "
     "kind:enum:freight|crane|survey|permit|other:r amount_cents:cents:r",
 )
-
-ENTITIES = (
-    PROJECT_CARGO,
-    HEAVY_LIFT,
-    CHARTER,
-    RIGGING_PLAN,
-    ROUTE_SURVEY,
-    LIFTING_PERMIT,
-    PROJECT_MILESTONE,
-    PROJECT_COST,
-)
