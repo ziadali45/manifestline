@@ -174,7 +174,8 @@ _MODULES: tuple[ModuleType, ...] = tuple(
 ENTITIES: tuple[Entity, ...] = tuple(
     replace(entity, area=module.__name__.rsplit("catalog_", 1)[1])
     for module in _MODULES
-    for entity in module.ENTITIES
+    for entity in module.__dict__.values()
+    if isinstance(entity, Entity)
 )
 BY_NAME: dict[str, Entity] = {entity.name: entity for entity in ENTITIES}
 AREAS: tuple[str, ...] = tuple(dict.fromkeys(entity.area for entity in ENTITIES))
