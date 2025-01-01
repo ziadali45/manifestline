@@ -67,14 +67,3 @@ DRY_BULK_SAMPLE_ANALYSIS = declare(
     transitions="sampled>analysing analysing>reported reported>disputed reported>closed "
     "disputed>closed",
 )
-
-ENTITIES = (
-    DRY_BULK_VOYAGE,
-    DRY_BULK_CARGO_LOT,
-    DRY_BULK_HOLD_INSPECTION,
-    DRY_BULK_LOADING_RECORD,
-    DRY_BULK_DISCHARGE_RECORD,
-    DRY_BULK_DRAFT_READING,
-    DRY_BULK_STOCKPILE,
-    DRY_BULK_SAMPLE_ANALYSIS,
-)

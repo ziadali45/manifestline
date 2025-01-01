@@ -65,13 +65,3 @@ FROZEN_MEAT_QUOTA_LICENCE = declare(
     "in_quota_duty_bp:bp licence_cents:cents issued_on:date",
     transitions="applied>allocated allocated>used allocated>expired",
 )
-ENTITIES = (
-    FROZEN_MEAT_CONSIGNMENT,
-    FROZEN_MEAT_CARTON_LOT,
-    FROZEN_MEAT_VETERINARY_CERTIFICATE,
-    FROZEN_MEAT_BLAST_FREEZING_RUN,
-    FROZEN_MEAT_COLD_STORE_RECEIPT,
-    FROZEN_MEAT_TEMPERATURE_EXCURSION,
-    FROZEN_MEAT_HALAL_CERTIFICATION,
-    FROZEN_MEAT_QUOTA_LICENCE,
-)

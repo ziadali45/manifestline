@@ -67,13 +67,3 @@ FLORICULTURE_PHYTOSANITARY_CERTIFICATE = declare(
     "infestation_bp:bp certificate_cents:cents applied_on:date",
     transitions="applied>inspected inspected>issued inspected>rejected",
 )
-ENTITIES = (
-    FLORICULTURE_CONSIGNMENT,
-    FLORICULTURE_QUALITY_GRADE,
-    FLORICULTURE_COLD_ROOM,
-    FLORICULTURE_BUNCHING_RUN,
-    FLORICULTURE_AUCTION_LOT,
-    FLORICULTURE_VASE_LIFE_TEST,
-    FLORICULTURE_DELIVERY_ROUND,
-    FLORICULTURE_PHYTOSANITARY_CERTIFICATE,
-)

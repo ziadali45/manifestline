@@ -70,14 +70,3 @@ FEEDER_PERFORMANCE_REVIEW = declare(
         "scheduled>completed completed>action_required completed>closed action_required>closed"
     ),
 )
-
-ENTITIES = (
-    FEEDER_SERVICE,
-    FEEDER_VOYAGE,
-    TRANSHIPMENT_CONNECTION,
-    FEEDER_SLOT_ALLOCATION,
-    HUB_DWELL_RECORD,
-    FEEDER_RATE_AGREEMENT,
-    MISSED_CONNECTION_CASE,
-    FEEDER_PERFORMANCE_REVIEW,
-)

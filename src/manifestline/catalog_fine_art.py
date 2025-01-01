@@ -66,14 +66,3 @@ FINE_ART_INSTALLATION_JOB = declare(
     "crew_size:count:r install_fee_cents:cents installed_on:date",
     transitions="scheduled>rigging rigging>installed installed>inspected scheduled>cancelled",
 )
-
-ENTITIES = (
-    FINE_ART_SHIPMENT,
-    FINE_ART_PIECE,
-    FINE_ART_CONDITION_CHECK,
-    FINE_ART_CRATE,
-    FINE_ART_COURIER_ASSIGNMENT,
-    FINE_ART_INSURANCE_VALUATION,
-    FINE_ART_LOAN_AGREEMENT,
-    FINE_ART_INSTALLATION_JOB,
-)

@@ -74,14 +74,3 @@ EBL_AUDIT_EVENT = declare(
     transitions="recorded>reviewed recorded>flagged reviewed>cleared reviewed>flagged "
     "flagged>cleared",
 )
-
-ENTITIES = (
-    EBL_RECORD,
-    EBL_TRANSFER,
-    EBL_SURRENDER,
-    PLATFORM_ENROLMENT,
-    DIGITAL_SIGNATURE,
-    EBL_AMENDMENT,
-    TITLE_HOLDER,
-    EBL_AUDIT_EVENT,
-)
