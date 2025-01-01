@@ -75,14 +75,3 @@ PARCEL_LINEHAUL_MANIFEST = declare(
     transitions="drafted>loaded loaded>departed departed>arrived arrived>reconciled "
     "arrived>short short>reconciled",
 )
-
-ENTITIES = (
-    CROSS_BORDER_PARCEL,
-    PARCEL_CUSTOMS_DECLARATION,
-    PARCEL_DUTY_PAYMENT,
-    PARCEL_HUB_SORT,
-    PARCEL_LAST_MILE_ATTEMPT,
-    PARCEL_RETURN_SHIPMENT,
-    PARCEL_LOCKER_DROP,
-    PARCEL_LINEHAUL_MANIFEST,
-)

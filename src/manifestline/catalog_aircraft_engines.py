@@ -68,14 +68,3 @@ AERO_ENGINE_RELEASE_NOTE = declare(
     "page_count:count release_cents:cents issued_on:date",
     transitions="drafted>signed signed>issued issued>superseded",
 )
-
-ENTITIES = (
-    AERO_ENGINE_CONSIGNMENT,
-    AERO_ENGINE_STAND_ALLOCATION,
-    AERO_ENGINE_BORESCOPE_REPORT,
-    AERO_ENGINE_PRESERVATION_RECORD,
-    AERO_ENGINE_EXPORT_CLEARANCE,
-    AERO_ENGINE_SHOCK_MONITOR,
-    AERO_ENGINE_TEST_CELL_SLOT,
-    AERO_ENGINE_RELEASE_NOTE,
-)

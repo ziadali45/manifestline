@@ -61,13 +61,3 @@ COTTON_PRICE_FIXATION = declare(
     "basis_cents:cents contract_count:count fixation_cents:cents fixed_on:date",
     transitions="offered>fixed offered>cancelled fixed>hedged hedged>settled",
 )
-ENTITIES = (
-    COTTON_CONTRACT,
-    COTTON_BALE_LOT,
-    COTTON_FIBRE_TEST,
-    COTTON_GIN_RUN,
-    COTTON_WAREHOUSE_RECEIPT,
-    COTTON_EXPORT_LICENCE,
-    COTTON_PHYTOSANITARY_CERTIFICATE,
-    COTTON_PRICE_FIXATION,
-)

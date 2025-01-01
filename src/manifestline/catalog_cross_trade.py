@@ -70,14 +70,3 @@ CROSS_TRADE_AGENT_APPOINTMENT = declare(
     "appointed_on:date",
     transitions="nominated>contracted nominated>terminated contracted>active active>terminated",
 )
-
-ENTITIES = (
-    CROSS_TRADE_BOOKING,
-    SWITCH_BILL_REQUEST,
-    TRIANGULAR_TRADE_LEG,
-    CROSS_TRADE_DOCUMENT_PACK,
-    CONFIDENTIALITY_INSTRUCTION,
-    CROSS_TRADE_SETTLEMENT,
-    THIRD_COUNTRY_INSPECTION,
-    CROSS_TRADE_AGENT_APPOINTMENT,
-)

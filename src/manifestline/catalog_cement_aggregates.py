@@ -63,14 +63,3 @@ CEMENT_POUR_SCHEDULE = declare(
     transitions="proposed>confirmed proposed>cancelled confirmed>pouring pouring>cured "
     "cured>completed",
 )
-
-ENTITIES = (
-    CEMENT_CONSIGNMENT,
-    CEMENT_SILO_ALLOCATION,
-    AGGREGATE_QUARRY_DISPATCH,
-    CEMENT_MIXER_ROTATION,
-    AGGREGATE_QUALITY_TEST,
-    CEMENT_BAGGING_RUN,
-    AGGREGATE_WEIGHBRIDGE_TICKET,
-    CEMENT_POUR_SCHEDULE,
-)

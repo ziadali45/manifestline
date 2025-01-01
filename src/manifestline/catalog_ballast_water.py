@@ -65,14 +65,3 @@ BALLAST_UPTAKE_RECORD = declare(
     "uptake_on:date",
     transitions="planned>uptaking planned>aborted uptaking>completed uptaking>aborted",
 )
-
-ENTITIES = (
-    BALLAST_WATER_PLAN,
-    BALLAST_TREATMENT_RUN,
-    BALLAST_SAMPLING_RECORD,
-    BALLAST_DISCHARGE_LOG,
-    BALLAST_EXEMPTION_REQUEST,
-    BALLAST_TANK_INSPECTION,
-    BALLAST_RECORD_BOOK_ENTRY,
-    BALLAST_UPTAKE_RECORD,
-)

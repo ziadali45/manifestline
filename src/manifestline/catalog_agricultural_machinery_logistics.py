@@ -64,13 +64,3 @@ FARM_MACHINERY_SPARE_PARTS_KIT = declare(
     "kit_weight_grams:grams kit_cents:cents packed_on:date",
     transitions="picked>packed picked>cancelled packed>despatched despatched>delivered",
 )
-ENTITIES = (
-    FARM_MACHINERY_CONSIGNMENT,
-    FARM_MACHINERY_UNIT_PREPARATION,
-    FARM_MACHINERY_WHEEL_SET,
-    FARM_MACHINERY_HEADER_TRAILER_LOAD,
-    FARM_MACHINERY_PLANT_HEALTH_INSPECTION,
-    FARM_MACHINERY_BATTERY_ISOLATION,
-    FARM_MACHINERY_DEALER_DELIVERY,
-    FARM_MACHINERY_SPARE_PARTS_KIT,
-)

@@ -66,13 +66,3 @@ ALUMINIUM_MILL_CERTIFICATE = declare(
     "elongation_bp:bp certificate_cents:cents sampled_on:date",
     transitions="sampled>analysed analysed>certified analysed>rejected",
 )
-ENTITIES = (
-    ALUMINIUM_CONSIGNMENT,
-    ALUMINIUM_INGOT_BUNDLE,
-    ALUMINIUM_COIL_INSPECTION,
-    ALUMINIUM_EXTRUSION_PACK,
-    ALUMINIUM_SCRAP_BALE,
-    ALUMINIUM_ANODISING_BATCH,
-    ALUMINIUM_WAREHOUSE_RECEIPT,
-    ALUMINIUM_MILL_CERTIFICATE,
-)

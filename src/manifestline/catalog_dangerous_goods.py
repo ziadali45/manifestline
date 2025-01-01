@@ -67,14 +67,3 @@ DG_ACCEPTANCE_CHECK = declare(
     "acceptance_cents:cents checked_on:date",
     transitions="pending>checked checked>accepted checked>rejected",
 )
-
-ENTITIES = (
-    HAZMAT_CONSIGNMENT,
-    DG_CLASSIFICATION_REVIEW,
-    HAZMAT_PACKAGE_CHECK,
-    DG_SEGREGATION_PLAN,
-    DG_PLACARD_RECORD,
-    DG_EMERGENCY_RESPONSE,
-    DG_COMPETENCY_RECORD,
-    DG_ACCEPTANCE_CHECK,
-)
