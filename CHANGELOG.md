@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.7.1
+
+- Analytics dispatch passes the reference date to the invoice
+  ageing command, which previously failed at runtime; every
+  analytics command is now exercised on an empty database.
+
 ## 0.7.0
 
 - Sixteen further freight areas (agricultural machinery, clinical
