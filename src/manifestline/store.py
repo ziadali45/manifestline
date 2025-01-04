@@ -138,18 +138,20 @@ class Store(AggregateQueries):
             "created_at TEXT NOT NULL",
             "updated_at TEXT NOT NULL",
         ]
+        definitions = {}
         for item in entity.fields:
             column = f"{item.name} {_column_type(item.kind)}"
             if item.kind == "ref" and item.ref:
                 column += f" REFERENCES {item.ref}(id)"
+            definitions[item.name] = column
             columns.append(column)
         self.conn.execute(f"CREATE TABLE IF NOT EXISTS {entity.name} ({', '.join(columns)})")
         existing = {row[1] for row in self.conn.execute(f"PRAGMA table_info({entity.name})")}
         for item in entity.fields:
             if item.name not in existing:
-                self.conn.execute(
-                    f"ALTER TABLE {entity.name} ADD COLUMN {item.name} {_column_type(item.kind)}"
-                )
+                # Same definition as CREATE, so a migrated reference column
+                # keeps its foreign key instead of becoming plain text.
+                self.conn.execute(f"ALTER TABLE {entity.name} ADD COLUMN {definitions[item.name]}")
         for name in entity.unique:
             self.conn.execute(
                 f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{entity.name}_{name} "

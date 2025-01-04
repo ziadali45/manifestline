@@ -75,6 +75,28 @@ def test_additive_migration_preserves_rows(tmp_path: Path) -> None:
     assert row["credit_limit_cents"] is None
 
 
+def test_migrated_reference_column_keeps_foreign_key(tmp_path: Path) -> None:
+    path = tmp_path / "legacy_ref.db"
+    conn = sqlite3.connect(str(path))
+    conn.execute(
+        "CREATE TABLE charge (id TEXT PRIMARY KEY, state TEXT NOT NULL, "
+        "created_at TEXT NOT NULL, updated_at TEXT NOT NULL, code TEXT)"
+    )
+    conn.commit()
+    conn.close()
+    engine = Engine(Store(path))
+    fks = {
+        (row[2], row[3], row[4])
+        for row in engine.store.conn.execute("PRAGMA foreign_key_list(charge)")
+    }
+    assert ("shipment", "shipment", "id") in fks
+    with pytest.raises(sqlite3.IntegrityError):
+        engine.store.conn.execute(
+            "INSERT INTO charge (id, state, created_at, updated_at, shipment) "
+            "VALUES ('charge-x', 'draft', 't', 't', 'shipment-missing')"
+        )
+
+
 def test_integrity_and_counts(engine: Engine) -> None:
     assert engine.store.integrity_ok()
     assert engine.store.count(catalog.entity("shipper")) == 0
