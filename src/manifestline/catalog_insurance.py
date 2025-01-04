@@ -47,14 +47,3 @@ DEDUCTIBLE_RECORD = declare(
     "applied,waived,closed",
     "insurance_claim:ref:insurance_claim:r amount_cents:cents:r",
 )
-
-ENTITIES = (
-    INSURANCE_POLICY,
-    INSURANCE_CLAIM,
-    CLAIM_ASSESSMENT,
-    SURVEYOR,
-    SURVEY_REPORT,
-    SUBROGATION,
-    COVERAGE_CLAUSE,
-    DEDUCTIBLE_RECORD,
-)

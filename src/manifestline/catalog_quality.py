@@ -42,14 +42,3 @@ IMPROVEMENT_ACTION = declare(
     "open,in_progress,done,verified",
     "title:text:r owner:text due_on:date saving_cents:cents",
 )
-
-ENTITIES = (
-    QUALITY_AUDIT,
-    NONCONFORMANCE,
-    SUPPLIER_EVALUATION,
-    PROCESS_DEVIATION,
-    CALIBRATION_RECORD,
-    DOCUMENT_CONTROL,
-    TRAINING_NEED,
-    IMPROVEMENT_ACTION,
-)

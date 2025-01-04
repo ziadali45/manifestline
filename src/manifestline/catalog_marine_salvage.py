@@ -64,14 +64,3 @@ CASUALTY_CARGO_DISCHARGE = declare(
     "packages_count:count:r discharged_on:date handling_cents:cents",
     transitions="planned>stripping stripping>ashore ashore>cleared",
 )
-
-ENTITIES = (
-    SALVAGE_CASE,
-    SALVAGE_TUG_DEPLOYMENT,
-    WRECK_SURVEY,
-    REFLOAT_PLAN,
-    SALVAGE_SECURITY,
-    POLLUTION_CONTAINMENT,
-    SALVAGE_AWARD_ASSESSMENT,
-    CASUALTY_CARGO_DISCHARGE,
-)

@@ -45,14 +45,3 @@ PARTY_ADDRESS = declare(
     "active,closed",
     "party_name:text:r line_one:text:r city:text:r country:text:r postcode:text is_primary:bool",
 )
-
-ENTITIES = (
-    SHIPPER,
-    CONSIGNEE,
-    NOTIFY_PARTY,
-    OVERSEAS_AGENT,
-    CUSTOMS_BROKER,
-    CLIENT_ACCOUNT,
-    CREDIT_REVIEW,
-    PARTY_ADDRESS,
-)

@@ -68,13 +68,3 @@ NATURAL_RUBBER_PRICE_FIXATION = declare(
     "exchange:enum:sicom|ose|shfe:r contract_count:count fixation_cents:cents fixed_on:date",
     transitions="offered>fixed offered>expired fixed>confirmed",
 )
-ENTITIES = (
-    NATURAL_RUBBER_CONSIGNMENT,
-    NATURAL_RUBBER_BALE_LOT,
-    NATURAL_RUBBER_DIRT_CONTENT_TEST,
-    NATURAL_RUBBER_LATEX_TANK_LOADING,
-    NATURAL_RUBBER_SMOKEHOUSE_RUN,
-    NATURAL_RUBBER_WAREHOUSE_RECEIPT,
-    NATURAL_RUBBER_DEFORESTATION_DECLARATION,
-    NATURAL_RUBBER_PRICE_FIXATION,
-)

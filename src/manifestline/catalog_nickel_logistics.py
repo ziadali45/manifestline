@@ -67,13 +67,3 @@ NICKEL_SECURITY_ESCORT = declare(
     "guard_count:count route_km:count sealed_load:bool escort_cents:cents escorted_on:date",
     transitions="booked>escorted booked>cancelled escorted>handed_over",
 )
-ENTITIES = (
-    NICKEL_CONSIGNMENT,
-    NICKEL_CATHODE_BUNDLE,
-    NICKEL_ASSAY_CERTIFICATE,
-    NICKEL_DRUM_PACK,
-    NICKEL_FERRONICKEL_LOT,
-    NICKEL_BONDED_WAREHOUSE_RECEIPT,
-    NICKEL_PRICE_FIXATION,
-    NICKEL_SECURITY_ESCORT,
-)

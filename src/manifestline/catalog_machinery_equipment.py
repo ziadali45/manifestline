@@ -70,14 +70,3 @@ MACHINERY_DIMENSION_SURVEY = declare(
     transitions="requested>measuring measuring>reported measuring>disputed "
     "reported>closed disputed>closed",
 )
-
-ENTITIES = (
-    MACHINERY_SHIPMENT,
-    MACHINERY_CRATING_JOB,
-    MACHINERY_INSTALLATION_JOB,
-    MACHINERY_SPARE_PARTS_KIT,
-    MACHINERY_ACCEPTANCE_TEST,
-    MACHINERY_WARRANTY_CLAIM,
-    MACHINERY_RIGGING_JOB,
-    MACHINERY_DIMENSION_SURVEY,
-)

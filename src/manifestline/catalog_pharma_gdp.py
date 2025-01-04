@@ -64,14 +64,3 @@ GDP_AUDIT = declare(
     "fee_cents:cents audited_on:date next_due_on:date",
     transitions="scheduled>conducted conducted>findings_open conducted>closed findings_open>closed",
 )
-
-ENTITIES = (
-    PHARMA_SHIPMENT,
-    GDP_QUALIFICATION,
-    TEMPERATURE_MAPPING,
-    EXCURSION_ASSESSMENT,
-    BATCH_RELEASE,
-    VALIDATION_STUDY,
-    STABILITY_BUDGET,
-    GDP_AUDIT,
-)

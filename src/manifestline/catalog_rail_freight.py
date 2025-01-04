@@ -68,14 +68,3 @@ INTERMODAL_TRANSFER = declare(
     "transfer_on:date",
     transitions="planned>lifted planned>failed lifted>transferred transferred>completed",
 )
-
-ENTITIES = (
-    RAIL_CONSIGNMENT,
-    WAGON_ASSIGNMENT,
-    RAIL_SCHEDULE,
-    BORDER_TRANSHIPMENT,
-    RAIL_TARIFF,
-    TRAIN_SLOT,
-    RAIL_DELAY,
-    INTERMODAL_TRANSFER,
-)

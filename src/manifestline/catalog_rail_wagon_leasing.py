@@ -67,13 +67,3 @@ RAIL_WAGON_AVAILABILITY_SLOT = declare(
     "idle_day_count:count reservation_cents:cents offered_on:date",
     transitions="offered>reserved reserved>confirmed reserved>released offered>expired",
 )
-ENTITIES = (
-    RAIL_WAGON_LEASE,
-    RAIL_WAGON_INSPECTION,
-    RAIL_WAGON_MAINTENANCE_JOB,
-    RAIL_WAGON_HIRE_INVOICE,
-    RAIL_WAGON_RELOCATION,
-    RAIL_WAGON_DAMAGE_REPORT,
-    RAIL_WAGON_CLEANING_CERTIFICATE,
-    RAIL_WAGON_AVAILABILITY_SLOT,
-)

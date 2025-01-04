@@ -66,14 +66,3 @@ LAB_RESULT_REPORT = declare(
     "reporting_scientist:text:r finding_count:count report_cents:cents issued_on:date",
     transitions="drafted>reviewed reviewed>authorised authorised>issued issued>amended",
 )
-
-ENTITIES = (
-    LAB_SAMPLE_CONSIGNMENT,
-    LAB_ACCESSION_RECORD,
-    LAB_ASSAY_RUN,
-    LAB_COLD_CHAIN_LOG,
-    LAB_REAGENT_LOT,
-    LAB_CUSTODY_HANDOVER,
-    LAB_RETENTION_DISPOSAL,
-    LAB_RESULT_REPORT,
-)
