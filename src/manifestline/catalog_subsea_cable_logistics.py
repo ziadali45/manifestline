@@ -66,13 +66,3 @@ SUBSEA_CABLE_ARMOUR_INSPECTION = declare(
     transitions="scheduled>inspected inspected>passed inspected>failed failed>rectified "
     "rectified>passed",
 )
-ENTITIES = (
-    SUBSEA_CABLE_PROJECT,
-    SUBSEA_CABLE_ROUTE_SURVEY,
-    SUBSEA_CABLE_DRUM_LOAD,
-    SUBSEA_CABLE_LAY_OPERATION,
-    SUBSEA_CABLE_JOINTING,
-    SUBSEA_CABLE_SHORE_LANDING,
-    SUBSEA_CABLE_REPAIR_MOBILISATION,
-    SUBSEA_CABLE_ARMOUR_INSPECTION,
-)

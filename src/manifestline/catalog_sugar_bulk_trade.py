@@ -64,13 +64,3 @@ SUGAR_BAGGING_CONTRACT = declare(
     "bag_weight_grams:grams stitch_failure_bp:bp contract_cents:cents signed_on:date",
     transitions="drafted>signed signed>bagging bagging>completed signed>terminated",
 )
-ENTITIES = (
-    SUGAR_CONSIGNMENT,
-    SUGAR_POLARISATION_TEST,
-    SUGAR_HOLD_INSPECTION,
-    SUGAR_MOISTURE_ASSAY,
-    SUGAR_WAREHOUSE_RECEIPT,
-    SUGAR_REFINERY_INTAKE,
-    SUGAR_SAMPLING_SURVEY,
-    SUGAR_BAGGING_CONTRACT,
-)

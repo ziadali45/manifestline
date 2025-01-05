@@ -43,14 +43,3 @@ PAYMENT_TERM = declare(
     "active,retired",
     "code:text:r label:text:r days:count:r discount_bp:bp",
 )
-
-ENTITIES = (
-    LETTER_OF_CREDIT,
-    LC_AMENDMENT,
-    BILL_OF_EXCHANGE,
-    DOCUMENTARY_COLLECTION,
-    TRADE_LOAN,
-    BANK_GUARANTEE,
-    ESCROW_RECORD,
-    PAYMENT_TERM,
-)

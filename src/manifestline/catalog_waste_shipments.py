@@ -63,14 +63,3 @@ SCRAP_METAL_LOT = declare(
     "code:text:r metal_type:text:r lot_grams:grams:r purity_bp:bp sale_cents:cents graded_on:date",
     transitions="received>graded graded>sold sold>shipped",
 )
-
-ENTITIES = (
-    WASTE_SHIPMENT,
-    WASTE_TRANSFER_NOTE,
-    HAZARDOUS_WASTE_CONSIGNMENT,
-    RECYCLING_FACILITY_RECEIPT,
-    WASTE_BROKER_REGISTRATION,
-    LANDFILL_DISPOSAL_TICKET,
-    WASTE_REJECTION_NOTICE,
-    SCRAP_METAL_LOT,
-)

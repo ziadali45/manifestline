@@ -67,14 +67,3 @@ GENSET_ASSIGNMENT = declare(
     "fuel_litres:count hire_cents:cents mounted_on:date returned_on:date",
     transitions="reserved>mounted reserved>cancelled mounted>running running>returned",
 )
-
-ENTITIES = (
-    REEFER_BOOKING,
-    TEMPERATURE_LOG,
-    PRECOOL_RECORD,
-    REEFER_ALARM,
-    SETPOINT_CHANGE,
-    COLD_CHAIN_BREACH,
-    REEFER_INSPECTION,
-    GENSET_ASSIGNMENT,
-)

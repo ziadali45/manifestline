@@ -67,13 +67,3 @@ SATELLITE_RECOVERY_PLAN = declare(
     "crew_count:count response_minutes:count plan_cents:cents exercised_on:date",
     transitions="drafted>approved approved>exercised exercised>closed",
 )
-ENTITIES = (
-    SATELLITE_CONSIGNMENT,
-    SATELLITE_CLEANROOM_PACK,
-    SATELLITE_SHOCK_LOGGER,
-    SATELLITE_PROPELLANT_DRUM,
-    SATELLITE_GROUND_KIT,
-    SATELLITE_LAUNCH_SLOT,
-    SATELLITE_THERMAL_COVER,
-    SATELLITE_RECOVERY_PLAN,
-)
