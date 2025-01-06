@@ -8,26 +8,11 @@ import inspect
 import json
 import sys
 from datetime import date
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from manifestline import (
-    analytics,
-    analytics_lanes,
-    analytics_marine,
-    analytics_marine2,
-    analytics_operations,
-    analytics_practice,
-    analytics_round6a,
-    analytics_round6b,
-    analytics_round6c,
-    analytics_round6d,
-    analytics_round7a,
-    analytics_round7b,
-    analytics_round7c,
-    analytics_round7d,
-    analytics_specialist,
-    analytics_specialist2,
     backup,
     calculators,
     catalog,
@@ -76,23 +61,26 @@ def _parse_sets(entity_name: str, sets: list[str]) -> dict[str, Any]:
     return payload
 
 
-_ANALYTICS_MODULES = (
-    analytics,
-    analytics_lanes,
-    analytics_marine,
-    analytics_marine2,
-    analytics_operations,
-    analytics_practice,
-    analytics_round6a,
-    analytics_round6b,
-    analytics_round6c,
-    analytics_round6d,
-    analytics_round7a,
-    analytics_round7b,
-    analytics_round7c,
-    analytics_round7d,
-    analytics_specialist,
-    analytics_specialist2,
+_ANALYTICS_MODULES = tuple(
+    import_module(f"manifestline.{name}")
+    for name in (
+        "analytics",
+        "analytics_lanes",
+        "analytics_marine",
+        "analytics_marine2",
+        "analytics_operations",
+        "analytics_practice",
+        "analytics_round6a",
+        "analytics_round6b",
+        "analytics_round6c",
+        "analytics_round6d",
+        "analytics_round7a",
+        "analytics_round7b",
+        "analytics_round7c",
+        "analytics_round7d",
+        "analytics_specialist",
+        "analytics_specialist2",
+    )
 )
 
 
