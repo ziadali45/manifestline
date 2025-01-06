@@ -324,3 +324,99 @@ class AggregateQueries:
             f"GROUP BY {field_name} HAVING COUNT(*) > 1) ORDER BY id"
         ).fetchall()
         return [dict(row) for row in rows]
+
+    def joined_ref_rows(
+        self,
+        entity: Entity,
+        ref_field: str,
+        other: Entity,
+        columns: tuple[str, ...],
+        other_columns: tuple[str, ...],
+    ) -> list[Row]:
+        """Rows joined to their referenced record in one SQL pass.
+
+        Own columns keep their names; referenced columns are prefixed
+        ``ref_``. Rows whose reference is missing or dangling are
+        excluded by the inner join, matching a dict lookup miss.
+        """
+        self._checked(entity, ref_field)
+        for name in columns:
+            self._checked(entity, name)
+        for name in other_columns:
+            self._checked(other, name)
+        selected = ", ".join(
+            [f"c.{name} AS {name}" for name in columns]
+            + [f"p.{name} AS ref_{name}" for name in other_columns]
+        )
+        rows = self.conn.execute(
+            f"SELECT {selected} FROM {entity.name} c "
+            f"JOIN {other.name} p ON c.{ref_field} = p.id ORDER BY c.id"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def parent_child_totals(
+        self,
+        parent: Entity,
+        child: Entity,
+        child_ref: str,
+        sum_field: str,
+        parent_columns: tuple[str, ...],
+        *,
+        order_field: str = "id",
+        include_child_states: Sequence[str] = (),
+    ) -> list[Row]:
+        """Every parent row with its summed child field, one LEFT JOIN.
+
+        Parents without children report a zero total, never a missing
+        row; child state filtering is a bound JSON parameter.
+        """
+        self._checked(child, child_ref)
+        self._checked(child, sum_field)
+        for name in parent_columns:
+            self._checked(parent, name)
+        self._checked(parent, order_field)
+        selected = ", ".join(f"p.{name} AS {name}" for name in parent_columns)
+        state_clause, params = "", []
+        if include_child_states:
+            state_clause = " AND c.state IN (SELECT value FROM json_each(?))"
+            params.append(json.dumps(list(include_child_states)))
+        rows = self.conn.execute(
+            f"SELECT {selected}, COALESCE(SUM(c.{sum_field}), 0) AS child_total "
+            f"FROM {parent.name} p LEFT JOIN {child.name} c "
+            f"ON c.{child_ref} = p.id{state_clause} "
+            f"GROUP BY p.id ORDER BY p.{order_field}",
+            params,
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def joined_date_diff_stats(
+        self,
+        entity: Entity,
+        ref_field: str,
+        other: Entity,
+        date_field: str,
+        other_date_field: str,
+    ) -> dict[str, int | None]:
+        """Day-difference statistics across a reference join, in SQL.
+
+        Difference is own date minus referenced date; pairs with either
+        date unknown are excluded, never counted as zero.
+        """
+        self._checked(entity, ref_field)
+        self._checked(entity, date_field)
+        self._checked(other, other_date_field)
+        diff = f"CAST(julianday(c.{date_field}) - julianday(p.{other_date_field}) AS INTEGER)"
+        row = self.conn.execute(
+            f"SELECT COUNT(*) AS n, MIN({diff}) AS lo, MAX({diff}) AS hi, "
+            f"COALESCE(SUM({diff}), 0) AS total, "
+            f"COALESCE(SUM(CASE WHEN {diff} < 0 THEN 1 ELSE 0 END), 0) AS negative "
+            f"FROM {entity.name} c JOIN {other.name} p ON c.{ref_field} = p.id "
+            f"WHERE c.{date_field} IS NOT NULL AND p.{other_date_field} IS NOT NULL"
+        ).fetchone()
+        return {
+            "count": int(row["n"]),
+            "min": int(row["lo"]) if row["lo"] is not None else None,
+            "max": int(row["hi"]) if row["hi"] is not None else None,
+            "total": int(row["total"]),
+            "negative": int(row["negative"]),
+        }
