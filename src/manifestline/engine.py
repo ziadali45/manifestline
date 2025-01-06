@@ -42,24 +42,13 @@ class Engine:
         store.initialise(catalog.ENTITIES)
 
     # -- authorisation -------------------------------------------------
-    def _staff(self) -> list[Row]:
-        return self.store.find(catalog.entity("staff_member"), {})
-
-    def _actor_row(self, actor: str, staff: list[Row]) -> Row | None:
+    def authorize(self, actor: str, permission: str) -> None:
         if not actor or not actor.strip():
             raise refuse("actor_required", "an actor is required for every operation")
-        for row in staff:
-            if row["code"] == actor or row["name"] == actor:
-                return row
-        return None
-
-    def authorize(self, actor: str, permission: str) -> None:
-        staff = self._staff()
-        if not staff:
-            if not actor or not actor.strip():
-                raise refuse("actor_required", "an actor is required")
+        staff = catalog.entity("staff_member")
+        if self.store.count(staff) == 0:
             return  # single-operator mode until first admin registers
-        row = self._actor_row(actor, staff)
+        row = self.store.first_where_any(staff, {"code": actor, "name": actor})
         if row is None:
             raise refuse("forbidden", f"actor {actor!r} is not registered staff")
         if row["state"] != "active":
@@ -158,8 +147,7 @@ class Engine:
     def create(self, actor: str, entity_name: str, payload: Row) -> Row:
         entity = catalog.entity(entity_name)
         if entity_name == "staff_member":
-            staff = self._staff()
-            if not staff:
+            if self.store.count(entity) == 0:
                 if payload.get("role") != "admin":
                     raise refuse("staff_bootstrap", "the first staff member must be an admin")
             else:
