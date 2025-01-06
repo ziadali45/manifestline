@@ -54,26 +54,24 @@ def invoice_overpaid(engine: Engine, actor: str, today: date) -> list[dict[str, 
 
 
 def credit_notes_exceed_invoice(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    totals = engine.group_totals(
+    rows = engine.parent_child_totals(
         actor,
+        "invoice",
         "credit_note",
         "invoice",
         "amount_cents",
-        include_states=("issued", "applied"),
+        ("id", "total_cents"),
+        include_child_states=("issued", "applied"),
     )
-    invoice_totals = {
-        str(row["id"]): int(row["total_cents"] or 0)
-        for row in engine.project(actor, "invoice", ("id", "total_cents"))
-    }
     return [
         _finding(
             "credit-notes-exceed-invoice",
             "invoice",
-            invoice_id,
+            row["id"],
             "credit notes exceed invoice total",
         )
-        for invoice_id, credited in totals.items()
-        if credited > invoice_totals.get(invoice_id, 0)
+        for row in rows
+        if int(row["child_total"]) > int(row.get("total_cents") or 0)
     ]
 
 
