@@ -73,14 +73,14 @@ def test_read_seat_authorises_once_per_run(engine: Engine) -> None:
     _register(engine, ACTOR, "boss", "admin")
     _register(engine, "boss", "view1", "viewer")
     scans = 0
-    original = engine._staff
+    original = engine.store.first_where_any
 
-    def counting() -> list:
+    def counting(entity, filters):  # type: ignore[no-untyped-def]
         nonlocal scans
         scans += 1
-        return original()
+        return original(entity, filters)
 
-    engine._staff = counting  # type: ignore[method-assign]
+    engine.store.first_where_any = counting  # type: ignore[method-assign]
     result = reports.run_report(engine, "view1", "catalogue-summary")
     assert result["entities"] > 0
     assert scans == 1
