@@ -69,14 +69,3 @@ RELIEF_CONVOY_ESCORT = declare(
     "escort_cents:cents",
     transitions="requested>approved requested>cancelled approved>underway underway>completed",
 )
-
-ENTITIES = (
-    RELIEF_SHIPMENT,
-    RELIEF_SUPPLY_LOT,
-    RELIEF_DISTRIBUTION_RECORD,
-    DONOR_REPORTING_RECORD,
-    RELIEF_WAREHOUSE_RECEIPT,
-    COLD_BOX_ASSIGNMENT,
-    RELIEF_NEEDS_ASSESSMENT,
-    RELIEF_CONVOY_ESCORT,
-)

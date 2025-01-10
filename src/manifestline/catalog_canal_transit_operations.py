@@ -66,13 +66,3 @@ CANAL_TRANSIT_DELAY_NOTICE = declare(
     "demurrage_cents:cents raised_on:date",
     transitions="raised>assessed assessed>notified notified>resolved notified>escalated",
 )
-ENTITIES = (
-    CANAL_TRANSIT_BOOKING,
-    CANAL_TRANSIT_LOCKAGE,
-    CANAL_TRANSIT_PILOT_ASSIGNMENT,
-    CANAL_TRANSIT_TUG_ESCORT,
-    CANAL_TRANSIT_CONVOY_SLOT,
-    CANAL_TRANSIT_DRAFT_SURVEY,
-    CANAL_TRANSIT_TOLL_SETTLEMENT,
-    CANAL_TRANSIT_DELAY_NOTICE,
-)

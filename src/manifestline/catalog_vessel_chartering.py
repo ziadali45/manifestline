@@ -64,13 +64,3 @@ VESSEL_CHARTER_COMMISSION = declare(
     "commission_bp:bp invoice_count:count commission_cents:cents invoiced_on:date",
     transitions="drafted>invoiced invoiced>paid invoiced>disputed invoiced>waived disputed>paid",
 )
-ENTITIES = (
-    VESSEL_CHARTER_FIXTURE,
-    VESSEL_CHARTER_HIRE_STATEMENT,
-    VESSEL_CHARTER_OFFHIRE_EVENT,
-    VESSEL_CHARTER_BUNKER_SURVEY,
-    VESSEL_CHARTER_SPEED_CLAIM,
-    VESSEL_CHARTER_DELIVERY_NOTICE,
-    VESSEL_CHARTER_REDELIVERY_SURVEY,
-    VESSEL_CHARTER_COMMISSION,
-)

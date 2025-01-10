@@ -65,14 +65,3 @@ AIRLINE_CLAIM = declare(
     "settled_cents:cents pieces_affected:count filed_on:date",
     transitions="filed>under_review under_review>settled under_review>rejected",
 )
-
-ENTITIES = (
-    AIR_WAYBILL,
-    FLIGHT_BOOKING,
-    ULD,
-    AIR_SCREENING,
-    KNOWN_SHIPPER,
-    AIR_CAPACITY,
-    DIM_WEIGHT_CHECK,
-    AIRLINE_CLAIM,
-)

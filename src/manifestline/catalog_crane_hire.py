@@ -66,14 +66,3 @@ CRANE_HIRE_OFFHIRE_RECORD = declare(
     transitions="expected>inspected inspected>charged charged>closed charged>disputed "
     "disputed>closed",
 )
-
-ENTITIES = (
-    CRANE_HIRE_BOOKING,
-    CRANE_HIRE_SITE_ASSESSMENT,
-    CRANE_HIRE_OPERATOR_ASSIGNMENT,
-    CRANE_HIRE_GROUND_CHECK,
-    CRANE_HIRE_RIGGING_KIT,
-    CRANE_HIRE_EXCLUSION_ZONE,
-    CRANE_HIRE_WIND_WATCH,
-    CRANE_HIRE_OFFHIRE_RECORD,
-)

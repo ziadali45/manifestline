@@ -69,14 +69,3 @@ CO2_COMPRESSOR_SERVICE = declare(
     transitions="scheduled>in_progress scheduled>overdue overdue>in_progress "
     "in_progress>tested tested>returned",
 )
-
-ENTITIES = (
-    CO2_CAPTURE_CONSIGNMENT,
-    CO2_PIPELINE_BOOKING,
-    CO2_PURITY_ASSAY,
-    CO2_STORAGE_INJECTION,
-    CO2_MONITORING_SURVEY,
-    CO2_CREDIT_ISSUANCE,
-    CO2_LEAK_RESPONSE,
-    CO2_COMPRESSOR_SERVICE,
-)

@@ -63,14 +63,3 @@ TUG_FUEL_BUNKER = declare(
     "unit_price_cents:cents bunkered_on:date supplier:text",
     transitions="ordered>delivered delivered>consumed consumed>reconciled",
 )
-
-ENTITIES = (
-    TOWAGE_JOB,
-    TUG_DISPATCH,
-    TOW_WIRE_INSPECTION,
-    BERTHING_ASSIST,
-    TOWAGE_DELAY,
-    ESCORT_TUG_ASSIGNMENT,
-    TOWAGE_INVOICE_LINE,
-    TUG_FUEL_BUNKER,
-)

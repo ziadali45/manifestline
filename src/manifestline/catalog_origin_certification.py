@@ -73,14 +73,3 @@ ORIGIN_CERTIFICATE_AMENDMENT = declare(
     "copies_reissued:count amendment_fee_cents:cents requested_on:date",
     transitions="requested>approved requested>rejected approved>reissued",
 )
-
-ENTITIES = (
-    ORIGIN_CERTIFICATE_APPLICATION,
-    PREFERENTIAL_ORIGIN_CLAIM,
-    SUPPLIER_ORIGIN_DECLARATION,
-    ORIGIN_VERIFICATION_VISIT,
-    ORIGIN_CERTIFICATE_ISSUANCE,
-    ORIGIN_AUDIT_CASE,
-    RULES_OF_ORIGIN_ASSESSMENT,
-    ORIGIN_CERTIFICATE_AMENDMENT,
-)

@@ -68,14 +68,3 @@ YACHT_HANDOVER_INSPECTION = declare(
     transitions="scheduled>walked_through walked_through>snagged walked_through>signed_off "
     "snagged>signed_off",
 )
-
-ENTITIES = (
-    YACHT_SHIPMENT,
-    YACHT_CRADLE_PLAN,
-    YACHT_RIGGING_PLAN,
-    YACHT_MARINE_SURVEY,
-    YACHT_CUSTOMS_ENTRY,
-    YACHT_BERTH_BOOKING,
-    YACHT_CREW_DELIVERY,
-    YACHT_HANDOVER_INSPECTION,
-)

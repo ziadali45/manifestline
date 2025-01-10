@@ -66,13 +66,3 @@ CHASSIS_POOL_UTILISATION_SNAPSHOT = declare(
     "captured_on:date",
     transitions="captured>reviewed reviewed>published published>archived",
 )
-ENTITIES = (
-    CHASSIS_POOL_AGREEMENT,
-    CHASSIS_POOL_UNIT,
-    CHASSIS_POOL_INSPECTION,
-    CHASSIS_POOL_DISPATCH,
-    CHASSIS_POOL_REPAIR,
-    CHASSIS_POOL_BILLING,
-    CHASSIS_POOL_REPOSITION,
-    CHASSIS_POOL_UTILISATION_SNAPSHOT,
-)

@@ -64,13 +64,3 @@ DRYDOCK_REFLOAT_CHECK = declare(
     "pump_count:count check_cents:cents checked_on:date",
     transitions="prepared>flooded flooded>checked checked>passed checked>failed",
 )
-ENTITIES = (
-    DRYDOCK_BOOKING,
-    DRYDOCK_BLOCKING_PLAN,
-    DRYDOCK_HULL_SURVEY,
-    DRYDOCK_COATING_RUN,
-    DRYDOCK_PROPELLER_REPAIR,
-    DRYDOCK_BALLAST_DISCHARGE,
-    DRYDOCK_SCAFFOLD_PERMIT,
-    DRYDOCK_REFLOAT_CHECK,
-)

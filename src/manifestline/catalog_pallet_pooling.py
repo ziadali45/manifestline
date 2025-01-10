@@ -64,14 +64,3 @@ PALLET_QUALITY_GRADE = declare(
     "graded_on:date grading_cents:cents",
     transitions="sampled>graded graded>quarantined graded>released quarantined>released",
 )
-
-ENTITIES = (
-    PALLET_POOL_ACCOUNT,
-    PALLET_ISSUE,
-    PALLET_RETURN,
-    PALLET_REPAIR_BATCH,
-    PALLET_LOSS_CLAIM,
-    PALLET_STOCKTAKE,
-    PALLET_HIRE_INVOICE_LINE,
-    PALLET_QUALITY_GRADE,
-)

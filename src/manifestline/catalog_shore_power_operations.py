@@ -69,13 +69,3 @@ SHORE_POWER_BERTH_UPGRADE = declare(
     "completed_on:date",
     transitions="proposed>approved proposed>cancelled approved>installed installed>commissioned",
 )
-ENTITIES = (
-    SHORE_POWER_CONNECTION,
-    SHORE_POWER_METER_READING,
-    SHORE_POWER_CABLE_INSPECTION,
-    SHORE_POWER_SUBSTATION_MAINTENANCE,
-    SHORE_POWER_TARIFF_CONTRACT,
-    SHORE_POWER_FAULT_REPORT,
-    SHORE_POWER_EMISSIONS_SAVING,
-    SHORE_POWER_BERTH_UPGRADE,
-)

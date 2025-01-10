@@ -64,13 +64,3 @@ RESIN_CONVERTER_DELIVERY = declare(
     "delivered_grams:grams pallet_count:count delivery_cents:cents delivered_on:date",
     transitions="planned>routed routed>delivered delivered>accepted accepted>invoiced",
 )
-ENTITIES = (
-    RESIN_CONSIGNMENT,
-    RESIN_SILO_STORAGE,
-    RESIN_MELT_FLOW_TEST,
-    RESIN_BAGGING_RUN,
-    RESIN_CONTAMINATION_CHECK,
-    RESIN_RECYCLED_CONTENT_CLAIM,
-    RESIN_TANKER_WASH,
-    RESIN_CONVERTER_DELIVERY,
-)

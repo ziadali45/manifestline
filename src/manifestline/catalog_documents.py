@@ -46,14 +46,3 @@ DOCUMENT_AMENDMENT = declare(
     "requested,approved,rejected,applied",
     "document:ref:document:r field_name:text:r old_value:text new_value:text:r fee_cents:cents",
 )
-
-ENTITIES = (
-    DOCUMENT,
-    DOCUMENT_CHECK,
-    BILL_OF_LADING_DRAFT,
-    CERTIFICATE_ORIGIN,
-    PACKING_LIST,
-    COMMERCIAL_INVOICE_DOC,
-    DELIVERY_ORDER,
-    DOCUMENT_AMENDMENT,
-)

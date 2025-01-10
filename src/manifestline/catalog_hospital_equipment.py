@@ -68,14 +68,3 @@ HOSPITAL_ACCEPTANCE_TEST = declare(
     transitions="scheduled>testing testing>accepted testing>rejected rejected>retesting "
     "retesting>testing",
 )
-
-ENTITIES = (
-    HOSPITAL_EQUIPMENT_CONSIGNMENT,
-    HOSPITAL_INSTALLATION_PLAN,
-    HOSPITAL_STERILISATION_CYCLE,
-    HOSPITAL_CALIBRATION_RECORD,
-    HOSPITAL_MAINTENANCE_CONTRACT,
-    HOSPITAL_LOAN_UNIT,
-    HOSPITAL_DECOMMISSIONING,
-    HOSPITAL_ACCEPTANCE_TEST,
-)

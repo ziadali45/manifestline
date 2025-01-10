@@ -105,6 +105,11 @@ class Engine:
             self._read_seat = outer
 
     # -- validation ----------------------------------------------------
+    def _authorize_write(self, actor: str, entity_name: str) -> None:
+        # Staff records carry roles: only staff managers may write them,
+        # on every path, not just create.
+        self.authorize(actor, "staff.manage" if entity_name == "staff_member" else "write")
+
     def _validate_value(self, entity: Entity, item: Field, value: Any) -> Any:
         if value is None:
             if item.required:
@@ -215,7 +220,7 @@ class Engine:
         return self.list_rows(actor, entity_name)
 
     def update(self, actor: str, entity_name: str, record_id: str, payload: Row) -> Row:
-        self.authorize(actor, "write")
+        self._authorize_write(actor, entity_name)
         entity = catalog.entity(entity_name)
         with self.store.transaction():
             current = self.store.get(entity, record_id)
@@ -232,6 +237,8 @@ class Engine:
             self.store.audit(
                 actor, "update", entity_name, record_id, json.dumps(payload, default=str), stamp
             )
+            if entity_name == "staff_member":
+                self._staff_generation += 1
             updated = self.store.get(entity, record_id)
             if updated is None:
                 raise refuse("database_error", f"{entity_name} {record_id} vanished")
@@ -239,7 +246,7 @@ class Engine:
 
     def write_derived(self, actor: str, entity_name: str, record_id: str, payload: Row) -> Row:
         """Service-only write for derived totals, still validated/audited."""
-        self.authorize(actor, "write")
+        self._authorize_write(actor, entity_name)
         entity = catalog.entity(entity_name)
         with self.store.transaction():
             if self.store.get(entity, record_id) is None:
@@ -258,7 +265,7 @@ class Engine:
             return updated
 
     def transition(self, actor: str, entity_name: str, record_id: str, target: str) -> Row:
-        self.authorize(actor, "write")
+        self._authorize_write(actor, entity_name)
         entity = catalog.entity(entity_name)
         if target not in entity.states:
             raise refuse("bad_value", f"{entity_name} has no state {target!r}")

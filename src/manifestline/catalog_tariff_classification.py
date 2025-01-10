@@ -71,14 +71,3 @@ TARIFF_SCHEDULE_UPDATE = declare(
     transitions="announced>reviewing announced>withdrawn reviewing>adopted "
     "reviewing>withdrawn adopted>effective",
 )
-
-ENTITIES = (
-    HS_CLASSIFICATION_CASE,
-    BINDING_TARIFF_RULING,
-    CLASSIFICATION_OPINION,
-    TARIFF_LINE_ASSESSMENT,
-    DUTY_RELIEF_CLAIM,
-    CLASSIFICATION_APPEAL,
-    COMMODITY_CODE_MAPPING,
-    TARIFF_SCHEDULE_UPDATE,
-)

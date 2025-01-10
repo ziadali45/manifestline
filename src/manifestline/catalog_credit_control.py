@@ -70,14 +70,3 @@ PAYMENT_BEHAVIOUR = declare(
     transitions="observed>scored scored>watchlisted scored>improved watchlisted>improved "
     "watchlisted>closed improved>closed",
 )
-
-ENTITIES = (
-    CREDIT_LIMIT_REVIEW,
-    DUNNING_LETTER,
-    PAYMENT_PROMISE,
-    CREDIT_HOLD,
-    COLLECTION_CASE,
-    BAD_DEBT_PROVISION,
-    CREDIT_INSURANCE_LIMIT,
-    PAYMENT_BEHAVIOUR,
-)
