@@ -114,3 +114,35 @@ def test_reference_fields_are_indexed(engine: Engine) -> None:
     assert "idx_charge_shipment" in names
     assert "idx_shipment_shipper" in names
     assert "idx_invoice_client_account" in names
+
+
+def test_reopen_skips_ddl_when_catalogue_unchanged(tmp_path: Path) -> None:
+    path = tmp_path / "fingerprinted.db"
+    engine = Engine(Store(path))
+    make_shipper(engine, code="KEEP")
+    engine.store.close()
+    reopened = Store(path)
+    statements: list[str] = []
+    reopened.conn.set_trace_callback(statements.append)
+    Engine(reopened)
+    reopened.conn.set_trace_callback(None)
+    assert not [sql for sql in statements if "CREATE TABLE" in sql and "schema_meta" not in sql]
+    assert Engine(reopened).list_rows(ACTOR, "shipper")[0]["code"] == "KEEP"
+
+
+def test_catalogue_change_reruns_additive_ddl(tmp_path: Path) -> None:
+    path = tmp_path / "changed.db"
+    engine = Engine(Store(path))
+    engine.store.conn.execute("DROP TABLE charge")
+    engine.store.conn.execute(
+        "UPDATE schema_meta SET value = 'stale' WHERE key = 'catalogue_fingerprint'"
+    )
+    engine.store.close()
+    reopened = Engine(Store(path))
+    tables = {
+        row[0]
+        for row in reopened.store.conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        )
+    }
+    assert "charge" in tables

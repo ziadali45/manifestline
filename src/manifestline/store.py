@@ -8,6 +8,7 @@ sidecars are created mode 0600.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -100,20 +101,41 @@ class Store(AggregateQueries):
         else:
             self.conn.execute(f"RELEASE {name}")
 
+    @staticmethod
+    def _catalogue_fingerprint(entities: Sequence[Entity]) -> str:
+        """Hash of every declaration that shapes DDL, for init skipping."""
+        digest = hashlib.sha256()
+        for entity in entities:
+            digest.update(entity.name.encode())
+            for item in entity.fields:
+                digest.update(f"|{item.name}:{item.kind}:{item.ref or ''}".encode())
+            digest.update(f"#{','.join(entity.unique)};".encode())
+        return digest.hexdigest()
+
     def initialise(self, entities: Sequence[Entity]) -> None:
-        """Create tables additively; refuse a newer stored schema."""
+        """Create tables additively; refuse a newer stored schema.
+
+        When the stored catalogue fingerprint matches, the DDL pass is
+        skipped: opening an existing database stays O(1) however many
+        record types are declared. Any declaration change re-runs the
+        additive pass and rewrites the fingerprint.
+        """
+        fingerprint = self._catalogue_fingerprint(entities)
         with self.transaction():
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
             )
-            row = self.conn.execute(
-                "SELECT value FROM schema_meta WHERE key = ?", ("version",)
-            ).fetchone()
-            if row is not None and int(row[0]) > SCHEMA_VERSION:
+            meta = {
+                row[0]: row[1] for row in self.conn.execute("SELECT key, value FROM schema_meta")
+            }
+            version = meta.get("version")
+            if version is not None and int(version) > SCHEMA_VERSION:
                 raise refuse(
                     "schema_too_new",
-                    f"database schema {row[0]} is newer than supported {SCHEMA_VERSION}",
+                    f"database schema {version} is newer than supported {SCHEMA_VERSION}",
                 )
+            if meta.get("catalogue_fingerprint") == fingerprint:
+                return
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS audit_log ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL, "
@@ -126,9 +148,9 @@ class Store(AggregateQueries):
             )
             for entity in entities:
                 self._create_table(entity)
-            self.conn.execute(
+            self.conn.executemany(
                 "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-                ("version", str(SCHEMA_VERSION)),
+                [("version", str(SCHEMA_VERSION)), ("catalogue_fingerprint", fingerprint)],
             )
 
     def _create_table(self, entity: Entity) -> None:
