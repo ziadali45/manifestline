@@ -1,5 +1,7 @@
 """Outcome tests for the bunkering catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_bunkering import (
@@ -8,110 +10,114 @@ from manifestline.reports_bunkering import (
     bunkering_survey_costs,
 )
 
-
-def test_bunker_delivery_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "bunker_delivery",
         "completed>confirmed",
-        reference="BD-601",
-        vessel_name="MV Suez Trader",
-        port_name="Port Said",
-        fuel_grade="vlsfo",
-        quantity_tonnes=1450,
-        total_cents=81200000,
-        delivery_on="2027-09-02",
-    )
-
-
-def test_bunker_quantity_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BD-601",
+            "vessel_name": "MV Suez Trader",
+            "port_name": "Port Said",
+            "fuel_grade": "vlsfo",
+            "quantity_tonnes": 1450,
+            "total_cents": 81200000,
+            "delivery_on": "2027-09-02",
+        },
+    ),
+    (
         "bunker_quantity_survey",
         "reported>measured",
-        code="BQS-16",
-        surveyor_name="H. Farouk",
-        measured_tonnes=1442,
-        variance_tonnes=8,
-        surveyed_on="2027-09-02",
-        fee_cents=68000,
-    )
-
-
-def test_fuel_sample_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BQS-16",
+            "surveyor_name": "H. Farouk",
+            "measured_tonnes": 1442,
+            "variance_tonnes": 8,
+            "surveyed_on": "2027-09-02",
+            "fee_cents": 68000,
+        },
+    ),
+    (
         "fuel_sample_record",
         "reported>sealed",
-        code="FSR-23",
-        sample_seal="SEAL-77120",
-        lab_name="Marine Fuels Laboratory",
-        sulphur_bp=480,
-        taken_on="2027-09-02",
-        test_cents=41500,
-    )
-
-
-def test_bunker_delivery_note_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FSR-23",
+            "sample_seal": "SEAL-77120",
+            "lab_name": "Marine Fuels Laboratory",
+            "sulphur_bp": 480,
+            "taken_on": "2027-09-02",
+            "test_cents": 41500,
+        },
+    ),
+    (
         "bunker_delivery_note",
         "archived>issued",
-        code="BDN-57",
-        supplier_name="Canal Bunkering Co",
-        signed_by="Chief Engineer",
-        copies_count=4,
-        issued_on="2027-09-02",
-        fee_cents=12000,
-    )
-
-
-def test_fuel_quality_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BDN-57",
+            "supplier_name": "Canal Bunkering Co",
+            "signed_by": "Chief Engineer",
+            "copies_count": 4,
+            "issued_on": "2027-09-02",
+            "fee_cents": 12000,
+        },
+    ),
+    (
         "fuel_quality_claim",
         "settled>investigating",
-        code="FQC-10",
-        claim_type="short_delivery",
-        evidence_count=6,
-        lab_reference="LAB-2291",
-        claimed_cents=448000,
-        filed_on="2027-09-09",
-    )
-
-
-def test_barge_bunkering_operation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FQC-10",
+            "claim_type": "short_delivery",
+            "evidence_count": 6,
+            "lab_reference": "LAB-2291",
+            "claimed_cents": 448000,
+            "filed_on": "2027-09-09",
+        },
+    ),
+    (
         "barge_bunkering_operation",
         "completed>moored",
-        code="BBO-34",
-        bunker_barge="Barge Canal 9",
-        pumping_hours=7,
-        hose_count=2,
-        started_on="2027-09-02",
-        service_cents=185000,
-    )
-
-
-def test_bunker_price_fixing_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BBO-34",
+            "bunker_barge": "Barge Canal 9",
+            "pumping_hours": 7,
+            "hose_count": 2,
+            "started_on": "2027-09-02",
+            "service_cents": 185000,
+        },
+    ),
+    (
         "bunker_price_fixing",
         "confirmed>fixed",
-        code="BPF-45",
-        pricing_basis="index_linked",
-        price_per_tonne_cents=56000,
-        valid_days=5,
-        fixed_on="2027-08-30",
-        hedge_cents=240000,
-    )
-
-
-def test_sludge_removal_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BPF-45",
+            "pricing_basis": "index_linked",
+            "price_per_tonne_cents": 56000,
+            "valid_days": 5,
+            "fixed_on": "2027-08-30",
+            "hedge_cents": 240000,
+        },
+    ),
+    (
         "sludge_removal_order",
         "certified>scheduled",
-        code="SRO-19",
-        contractor_name="Port Waste Services",
-        sludge_tonnes=12,
-        certificate_number="CERT-5521",
-        removed_on="2027-09-03",
-        cost_cents=98000,
-    )
+        {
+            "code": "SRO-19",
+            "contractor_name": "Port Waste Services",
+            "sludge_tonnes": 12,
+            "certificate_number": "CERT-5521",
+            "removed_on": "2027-09-03",
+            "cost_cents": 98000,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_bunkering_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_bunkering_reports_exact(engine: Engine, seed) -> None:
