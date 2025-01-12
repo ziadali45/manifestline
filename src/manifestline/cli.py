@@ -4,6 +4,7 @@ or partial, 2 unusable input/environment."""
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import sys
 from datetime import date
@@ -386,7 +387,11 @@ def dispatch(args: argparse.Namespace, engine: Engine, config: Config | None = N
         _emit(args, payload, render_json(payload))
         return 0 if payload["total"] else 1
     if command == "analytics":
-        payload = ANALYTICS[args.name](engine, actor)
+        func = ANALYTICS[args.name]
+        if "today" in inspect.signature(func).parameters:
+            payload = func(engine, actor, today=_today(args.today))
+        else:
+            payload = func(engine, actor)
         _emit(args, payload, render_json(payload))
         return 0
     if command == "audit":

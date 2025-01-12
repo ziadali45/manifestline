@@ -20,7 +20,7 @@ def _analytics_choices() -> list[str]:
 
 def test_analytics_choices_match_dispatch() -> None:
     assert _analytics_choices() == sorted(ANALYTICS)
-    assert len(ANALYTICS) == 47
+    assert len(ANALYTICS) == 97
 
 
 def test_marine_analytics_reachable() -> None:
@@ -31,3 +31,16 @@ def test_marine_analytics_reachable() -> None:
         "defence-freight-health",
     ):
         assert name in _analytics_choices()
+
+
+def test_every_analytics_command_runs_on_empty_db(engine) -> None:
+    from datetime import date
+
+    from conftest import ACTOR
+    from manifestline.cli import dispatch
+
+    for name in sorted(ANALYTICS):
+        args = argparse.Namespace(command="analytics", name=name, today="2027-01-15", json=True)
+        assert dispatch(args, engine) == 0, name
+    assert date(2027, 1, 15).isoformat() == "2027-01-15"
+    assert ACTOR
