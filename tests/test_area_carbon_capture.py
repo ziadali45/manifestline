@@ -1,5 +1,7 @@
 """Outcome tests for the carbon_capture catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_carbon_capture import (
@@ -8,107 +10,111 @@ from manifestline.reports_carbon_capture import (
     carbon_capture_pipeline,
 )
 
-
-def test_co2_capture_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "co2_capture_consignment",
         "injected>loaded",
-        reference="CC-410",
-        source_type="post_combustion",
-        capture_medium="amine",
-        shipment_grams=18400000,
-        freight_cents=965000,
-        load_on="2027-10-04",
-    )
-
-
-def test_co2_pipeline_booking_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CC-410",
+            "source_type": "post_combustion",
+            "capture_medium": "amine",
+            "shipment_grams": 18400000,
+            "freight_cents": 965000,
+            "load_on": "2027-10-04",
+        },
+    ),
+    (
         "co2_pipeline_booking",
         "completed>confirmed",
-        code="CPB-18",
-        pipeline_name="north trunk line",
-        inlet_purity_bp=9850,
-        booked_grams=17500000,
-        booking_cents=412000,
-        window_on="2027-10-05",
-    )
-
-
-def test_co2_purity_assay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CPB-18",
+            "pipeline_name": "north trunk line",
+            "inlet_purity_bp": 9850,
+            "booked_grams": 17500000,
+            "booking_cents": 412000,
+            "window_on": "2027-10-05",
+        },
+    ),
+    (
         "co2_purity_assay",
         "certified>analysed",
-        code="CPA-27",
-        assay_method="chromatography",
-        impurity_count=3,
-        assay_cents=28400,
-        sampled_on="2027-10-03",
-    )
-
-
-def test_co2_storage_injection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CPA-27",
+            "assay_method": "chromatography",
+            "impurity_count": 3,
+            "assay_cents": 28400,
+            "sampled_on": "2027-10-03",
+        },
+    ),
+    (
         "co2_storage_injection",
         "sealed>pressurised",
-        code="CSI-09",
-        well_name="saline aquifer well 4",
-        well_depth_mm=2450000,
-        injected_grams=17900000,
-        injection_cents=538000,
-        injected_on="2027-10-09",
-    )
-
-
-def test_co2_monitoring_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CSI-09",
+            "well_name": "saline aquifer well 4",
+            "well_depth_mm": 2450000,
+            "injected_grams": 17900000,
+            "injection_cents": 538000,
+            "injected_on": "2027-10-09",
+        },
+    ),
+    (
         "co2_monitoring_survey",
         "reported>approved",
-        code="CMS-33",
-        survey_type="seismic",
-        sensor_count=240,
-        plume_radius_mm=1850000,
-        survey_cents=127500,
-        surveyed_on="2027-10-12",
-    )
-
-
-def test_co2_credit_issuance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CMS-33",
+            "survey_type": "seismic",
+            "sensor_count": 240,
+            "plume_radius_mm": 1850000,
+            "survey_cents": 127500,
+            "surveyed_on": "2027-10-12",
+        },
+    ),
+    (
         "co2_credit_issuance",
         "retired>verified",
-        code="CCI-51",
-        registry_name="voluntary carbon registry",
-        credit_count=18400,
-        vintage_year=2027,
-        issuance_cents=69200,
-        issued_on="2027-11-02",
-    )
-
-
-def test_co2_leak_response_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CCI-51",
+            "registry_name": "voluntary carbon registry",
+            "credit_count": 18400,
+            "vintage_year": 2027,
+            "issuance_cents": 69200,
+            "issued_on": "2027-11-02",
+        },
+    ),
+    (
         "co2_leak_response",
         "closed>contained",
-        code="CLR-06",
-        severity="minor",
-        vented_grams=42000,
-        response_cents=91300,
-        detected_on="2027-10-07",
-    )
-
-
-def test_co2_compressor_service_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CLR-06",
+            "severity": "minor",
+            "vented_grams": 42000,
+            "response_cents": 91300,
+            "detected_on": "2027-10-07",
+        },
+    ),
+    (
         "co2_compressor_service",
         "returned>in_progress",
-        code="CCS-44",
-        compressor_tag="booster compressor B2",
-        downtime_hours=36,
-        seal_kit_count=4,
-        service_cents=156800,
-        serviced_on="2027-10-15",
-    )
+        {
+            "code": "CCS-44",
+            "compressor_tag": "booster compressor B2",
+            "downtime_hours": 36,
+            "seal_kit_count": 4,
+            "service_cents": 156800,
+            "serviced_on": "2027-10-15",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_carbon_capture_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_carbon_capture_reports_exact(engine: Engine, seed) -> None:
