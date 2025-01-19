@@ -1,111 +1,117 @@
 """Outcome tests for the electronics_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_electronics_logistics import REGISTRY
 
-
-def test_electronics_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "electronics_shipment",
         "delivered>packed",
-        reference="ES-100",
-        manufacturer="Nile Devices",
-        device_type="phones",
-        carton_count=260,
-        unit_count=5200,
-        freight_cents=890000,
-        dispatch_on="2027-04-02",
-        delivery_on="2027-04-20",
-    )
-
-
-def test_device_serial_register_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ES-100",
+            "manufacturer": "Nile Devices",
+            "device_type": "phones",
+            "carton_count": 260,
+            "unit_count": 5200,
+            "freight_cents": 890000,
+            "dispatch_on": "2027-04-02",
+            "delivery_on": "2027-04-20",
+        },
+    ),
+    (
         "device_serial_register",
         "verified>registered",
-        code="DSR-7",
-        model_name="ND Phone 12",
-        serial_count=5200,
-        value_cents=156000000,
-        registered_on="2027-04-01",
-    )
-
-
-def test_lithium_cell_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DSR-7",
+            "model_name": "ND Phone 12",
+            "serial_count": 5200,
+            "value_cents": 156000000,
+            "registered_on": "2027-04-01",
+        },
+    ),
+    (
         "lithium_cell_declaration",
         "approved>submitted",
-        code="LCD-3",
-        battery_type="lithium_ion",
-        cell_count=5200,
-        charge_bp=3000,
-        fee_cents=64000,
-        declared_on="2027-03-28",
-    )
-
-
-def test_esd_pack_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LCD-3",
+            "battery_type": "lithium_ion",
+            "cell_count": 5200,
+            "charge_bp": 3000,
+            "fee_cents": 64000,
+            "declared_on": "2027-03-28",
+        },
+    ),
+    (
         "esd_pack_check",
         "passed>checking",
-        code="EPC-9",
-        checker="R. Samy",
-        sample_count=200,
-        failed_count=2,
-        pass_bp=9900,
-        fee_cents=38000,
-        checked_on="2027-03-30",
-    )
-
-
-def test_device_refurbishment_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EPC-9",
+            "checker": "R. Samy",
+            "sample_count": 200,
+            "failed_count": 2,
+            "pass_bp": 9900,
+            "fee_cents": 38000,
+            "checked_on": "2027-03-30",
+        },
+    ),
+    (
         "device_refurbishment_order",
         "repairing>diagnosed",
-        code="DRO-4",
-        device_model="ND Tablet 8",
-        unit_count=140,
-        repair_cents=420000,
-        due_on="2027-04-25",
-    )
-
-
-def test_electronics_security_escort_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DRO-4",
+            "device_model": "ND Tablet 8",
+            "unit_count": 140,
+            "repair_cents": 420000,
+            "due_on": "2027-04-25",
+        },
+    ),
+    (
         "electronics_security_escort",
         "escorting>assigned",
-        code="ESE-2",
-        provider_name="SafeRoute Security",
-        guard_count=4,
-        escort_cents=180000,
-        escort_on="2027-04-02",
-    )
-
-
-def test_device_return_authorisation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ESE-2",
+            "provider_name": "SafeRoute Security",
+            "guard_count": 4,
+            "escort_cents": 180000,
+            "escort_on": "2027-04-02",
+        },
+    ),
+    (
         "device_return_authorisation",
         "received>approved",
-        code="DRA-5",
-        reason="dead on arrival",
-        unit_count=38,
-        refund_cents=1140000,
-        requested_on="2027-04-22",
-    )
-
-
-def test_electronics_insurance_cover_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DRA-5",
+            "reason": "dead on arrival",
+            "unit_count": 38,
+            "refund_cents": 1140000,
+            "requested_on": "2027-04-22",
+        },
+    ),
+    (
         "electronics_insurance_cover",
         "active>bound",
-        code="EIC-6",
-        insurer_name="Delta Marine Insurance",
-        insured_value_cents=156000000,
-        premium_cents=312000,
-        starts_on="2027-04-02",
-        ends_on="2027-05-02",
-    )
+        {
+            "code": "EIC-6",
+            "insurer_name": "Delta Marine Insurance",
+            "insured_value_cents": 156000000,
+            "premium_cents": 312000,
+            "starts_on": "2027-04-02",
+            "ends_on": "2027-05-02",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_electronics_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_electronics_logistics_reports_exact(engine: Engine, seed) -> None:
