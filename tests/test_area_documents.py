@@ -1,72 +1,74 @@
 """Outcome tests for the documents catalogue area."""
 
+import pytest
 
-def test_document_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "document",
         "superseded>issued",
-        reference="DOCUMENT-D1",
-        doc_type="bill_of_lading",
-        issued_on="2027-04-01",
-        file_name="document file_name",
-    )
-
-
-def test_document_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DOCUMENT-D1",
+            "doc_type": "bill_of_lading",
+            "issued_on": "2027-04-01",
+            "file_name": "document file_name",
+        },
+    ),
+    (
         "document_check",
         "failed>passed",
-        checker="document_check checker",
-        checked_on="2027-04-02",
-        notes="document_check notes",
-    )
-
-
-def test_bill_of_lading_draft_behaviour(behaviour) -> None:
-    behaviour("bill_of_lading_draft", "approved>sent", freight_terms="prepaid", originals=6)
-
-
-def test_certificate_origin_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "checker": "document_check checker",
+            "checked_on": "2027-04-02",
+            "notes": "document_check notes",
+        },
+    ),
+    ("bill_of_lading_draft", "approved>sent", {"freight_terms": "prepaid", "originals": 6}),
+    (
         "certificate_origin",
         "void>issued",
-        number="CERTIFICATE_ORIGIN-D1",
-        origin_country="certificate_origin origin_country",
-        issued_on="2027-04-04",
-    )
-
-
-def test_packing_list_behaviour(behaviour) -> None:
-    behaviour("packing_list", "superseded>final", pieces=8, gross_grams=7065, net_grams=7065)
-
-
-def test_commercial_invoice_doc_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "CERTIFICATE_ORIGIN-D1",
+            "origin_country": "certificate_origin origin_country",
+            "issued_on": "2027-04-04",
+        },
+    ),
+    ("packing_list", "superseded>final", {"pieces": 8, "gross_grams": 7065, "net_grams": 7065}),
+    (
         "commercial_invoice_doc",
         "superseded>final",
-        invoice_no="commercial_invoice_doc invoice_no",
-        total_cents=182200,
-        currency="commercial_invoice_doc currency",
-    )
-
-
-def test_delivery_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "invoice_no": "commercial_invoice_doc invoice_no",
+            "total_cents": 182200,
+            "currency": "commercial_invoice_doc currency",
+        },
+    ),
+    (
         "delivery_order",
         "released>issued",
-        number="DELIVERY_ORDER-D1",
-        issued_on="2027-04-07",
-        expires_on="2027-04-07",
-        released_to="delivery_order released_to",
-    )
-
-
-def test_document_amendment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "DELIVERY_ORDER-D1",
+            "issued_on": "2027-04-07",
+            "expires_on": "2027-04-07",
+            "released_to": "delivery_order released_to",
+        },
+    ),
+    (
         "document_amendment",
         "rejected>approved",
-        field_name="document_amendment field_name",
-        old_value="document_amendment old_value",
-        new_value="document_amendment new_value",
-        fee_cents=209600,
-    )
+        {
+            "field_name": "document_amendment field_name",
+            "old_value": "document_amendment old_value",
+            "new_value": "document_amendment new_value",
+            "fee_cents": 209600,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_documents_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)

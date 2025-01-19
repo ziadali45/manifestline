@@ -1,5 +1,7 @@
 """Outcome tests for the cosmetics_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cosmetics_logistics import (
@@ -8,108 +10,112 @@ from manifestline.reports_cosmetics_logistics import (
     cosmetics_logistics_sample_kit_costs,
 )
 
-
-def test_cosmetics_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cosmetics_consignment",
         "delivered>packed",
-        reference="COS-320",
-        product_family="skincare",
-        temperature_class="cool",
-        carton_count=420,
-        freight_cents=1325000,
-        ship_on="2027-09-08",
-    )
-
-
-def test_cosmetics_expiry_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "COS-320",
+            "product_family": "skincare",
+            "temperature_class": "cool",
+            "carton_count": 420,
+            "freight_cents": 1325000,
+            "ship_on": "2027-09-08",
+        },
+    ),
+    (
         "cosmetics_expiry_check",
         "passed>checked",
-        code="CEC-14",
-        warehouse_name="Eastvale beauty hub",
-        batch_count=58,
-        near_expiry_count=6,
-        check_cents=89000,
-        checked_on="2027-09-06",
-    )
-
-
-def test_cosmetics_sample_kit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CEC-14",
+            "warehouse_name": "Eastvale beauty hub",
+            "batch_count": 58,
+            "near_expiry_count": 6,
+            "check_cents": 89000,
+            "checked_on": "2027-09-06",
+        },
+    ),
+    (
         "cosmetics_sample_kit",
         "returned>packed",
-        code="CSK-47",
-        campaign_name="Autumn glow launch",
-        kit_count=2400,
-        sample_count=9600,
-        kit_cents=288000,
-        packed_on="2027-09-07",
-    )
-
-
-def test_cosmetics_hazmat_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CSK-47",
+            "campaign_name": "Autumn glow launch",
+            "kit_count": 2400,
+            "sample_count": 9600,
+            "kit_cents": 288000,
+            "packed_on": "2027-09-07",
+        },
+    ),
+    (
         "cosmetics_hazmat_declaration",
         "accepted>declared",
-        code="CHD-29",
-        hazard_kind="aerosol",
-        aerosol_count=1800,
-        flammable_bp=4200,
-        declaration_cents=64000,
-        declared_on="2027-09-05",
-    )
-
-
-def test_cosmetics_fragile_packing_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CHD-29",
+            "hazard_kind": "aerosol",
+            "aerosol_count": 1800,
+            "flammable_bp": 4200,
+            "declaration_cents": 64000,
+            "declared_on": "2027-09-05",
+        },
+    ),
+    (
         "cosmetics_fragile_packing",
         "damaged>packed",
-        code="CFP-51",
-        glass_jar_count=720,
-        cushion_mm=25,
-        packing_cents=104000,
-        packed_on="2027-09-07",
-    )
-
-
-def test_cosmetics_label_compliance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CFP-51",
+            "glass_jar_count": 720,
+            "cushion_mm": 25,
+            "packing_cents": 104000,
+            "packed_on": "2027-09-07",
+        },
+    ),
+    (
         "cosmetics_label_compliance",
         "approved>reviewed",
-        code="CLC-76",
-        market="eu",
-        label_count=15000,
-        language_count=9,
-        review_cents=121000,
-        reviewed_on="2027-09-04",
-    )
-
-
-def test_cosmetics_return_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CLC-76",
+            "market": "eu",
+            "label_count": 15000,
+            "language_count": 9,
+            "review_cents": 121000,
+            "reviewed_on": "2027-09-04",
+        },
+    ),
+    (
         "cosmetics_return_inspection",
         "credited>inspected",
-        code="CRI-33",
-        reason="damaged",
-        returned_count=143,
-        opened_count=31,
-        handling_cents=57000,
-        received_on="2027-09-09",
-    )
-
-
-def test_cosmetics_temperature_excursion_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CRI-33",
+            "reason": "damaged",
+            "returned_count": 143,
+            "opened_count": 31,
+            "handling_cents": 57000,
+            "received_on": "2027-09-09",
+        },
+    ),
+    (
         "cosmetics_temperature_excursion",
         "closed>assessed",
-        code="CTE-68",
-        storage_zone="Zone C cool room",
-        affected_count=96,
-        excursion_bp=850,
-        assessment_cents=73000,
-        detected_on="2027-09-10",
-    )
+        {
+            "code": "CTE-68",
+            "storage_zone": "Zone C cool room",
+            "affected_count": 96,
+            "excursion_bp": 850,
+            "assessment_cents": 73000,
+            "detected_on": "2027-09-10",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_cosmetics_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_cosmetics_logistics_reports_exact(engine: Engine, seed) -> None:
