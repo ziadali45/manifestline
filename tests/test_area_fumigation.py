@@ -1,5 +1,7 @@
 """Outcome tests for the fumigation catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_fumigation import (
@@ -8,104 +10,108 @@ from manifestline.reports_fumigation import (
     treatment_compliance,
 )
 
-
-def test_treatment_provider_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "treatment_provider",
         "suspended>accredited",
-        code="FUM-EG-07",
-        provider_name="Delta Fumigation Services",
-        country="EG",
-        accreditation_no="NPPO-EG-447",
-        licence_expires_on="2027-12-31",
-        crew_count=5,
-        day_rate_cents=65000,
-    )
-
-
-def test_fumigation_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FUM-EG-07",
+            "provider_name": "Delta Fumigation Services",
+            "country": "EG",
+            "accreditation_no": "NPPO-EG-447",
+            "licence_expires_on": "2027-12-31",
+            "crew_count": 5,
+            "day_rate_cents": 65000,
+        },
+    ),
+    (
         "fumigation_order",
         "in_treatment>scheduled",
-        reference="FMO-663",
-        commodity="Sesame seed, bagged",
-        fumigant="phosphine",
-        dose_grams=1200,
-        quoted_cents=48000,
-        treatment_on="2027-02-15",
-    )
-
-
-def test_treatment_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FMO-663",
+            "commodity": "Sesame seed, bagged",
+            "fumigant": "phosphine",
+            "dose_grams": 1200,
+            "quoted_cents": 48000,
+            "treatment_on": "2027-02-15",
+        },
+    ),
+    (
         "treatment_certificate",
         "amended>issued",
-        number="TC-2027-091",
-        issued_on="2027-02-22",
-        standard="importing_country",
-        exposure_hours=168,
-        fee_cents=7500,
-    )
-
-
-def test_gas_reading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "TC-2027-091",
+            "issued_on": "2027-02-22",
+            "standard": "importing_country",
+            "exposure_hours": 168,
+            "fee_cents": 7500,
+        },
+    ),
+    (
         "gas_reading",
         "cleared>within_range",
-        reference="GAS-3308",
-        reading_ppm=850,
-        taken_on="2027-02-17",
-        location="Container door, top probe",
-        probe_count=4,
-    )
-
-
-def test_ventilation_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "GAS-3308",
+            "reading_ppm": 850,
+            "taken_on": "2027-02-17",
+            "location": "Container door, top probe",
+            "probe_count": 4,
+        },
+    ),
+    (
         "ventilation_record",
         "cleared>ventilating",
-        reference="VEN-412",
-        started_on="2027-02-22",
-        clearance_ppm=1,
-        fans_count=2,
-        duration_hours=9,
-    )
-
-
-def test_phytosanitary_cert_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "VEN-412",
+            "started_on": "2027-02-22",
+            "clearance_ppm": 1,
+            "fans_count": 2,
+            "duration_hours": 9,
+        },
+    ),
+    (
         "phytosanitary_cert",
         "issued>inspected",
-        number="PC-EG-88120",
-        commodity="Sesame seed, bagged",
-        origin_country="EG",
-        inspected_on="2027-02-23",
-        fee_cents=12000,
-    )
-
-
-def test_reinspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "PC-EG-88120",
+            "commodity": "Sesame seed, bagged",
+            "origin_country": "EG",
+            "inspected_on": "2027-02-23",
+            "fee_cents": 12000,
+        },
+    ),
+    (
         "reinspection",
         "passed>scheduled",
-        reference="REI-057",
-        reason="certificate_query",
-        requested_on="2027-02-25",
-        live_pests_count=0,
-        fee_cents=15000,
-    )
-
-
-def test_fumigation_invoice_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "REI-057",
+            "reason": "certificate_query",
+            "requested_on": "2027-02-25",
+            "live_pests_count": 0,
+            "fee_cents": 15000,
+        },
+    ),
+    (
         "fumigation_invoice",
         "paid>issued",
-        number="FINV-2291",
-        amount_cents=55500,
-        due_on="2027-03-24",
-        gas_cost_cents=19500,
-        labour_cents=28500,
-    )
+        {
+            "number": "FINV-2291",
+            "amount_cents": 55500,
+            "due_on": "2027-03-24",
+            "gas_cost_cents": 19500,
+            "labour_cents": 28500,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_fumigation_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_fumigation_pipeline_report(engine: Engine, seed) -> None:
