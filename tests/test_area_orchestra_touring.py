@@ -1,5 +1,7 @@
 """Outcome tests for the orchestra_touring catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_orchestra_touring import (
@@ -8,106 +10,110 @@ from manifestline.reports_orchestra_touring import (
     orchestra_touring_pipeline,
 )
 
-
-def test_orchestra_tour_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "orchestra_tour_consignment",
         "returned>packed",
-        reference="ORC-260",
-        ensemble="full_orchestra",
-        case_count=96,
-        freight_cents=1528000,
-        tour_on="2027-09-19",
-    )
-
-
-def test_orchestra_instrument_case_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ORC-260",
+            "ensemble": "full_orchestra",
+            "case_count": 96,
+            "freight_cents": 1528000,
+            "tour_on": "2027-09-19",
+        },
+    ),
+    (
         "orchestra_instrument_case",
         "checked>packed",
-        code="OIC-33",
-        instrument="double bass",
-        case_weight_grams=28500,
-        case_length_mm=1950,
-        handling_cents=86400,
-        packed_on="2027-09-18",
-    )
-
-
-def test_orchestra_stage_riser_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OIC-33",
+            "instrument": "double bass",
+            "case_weight_grams": 28500,
+            "case_length_mm": 1950,
+            "handling_cents": 86400,
+            "packed_on": "2027-09-18",
+        },
+    ),
+    (
         "orchestra_stage_riser",
         "struck>delivered",
-        code="OSR-47",
-        riser_count=18,
-        riser_height_mm=400,
-        hire_cents=196500,
-        assembled_on="2027-09-19",
-    )
-
-
-def test_orchestra_sheet_music_set_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSR-47",
+            "riser_count": 18,
+            "riser_height_mm": 400,
+            "hire_cents": 196500,
+            "assembled_on": "2027-09-19",
+        },
+    ),
+    (
         "orchestra_sheet_music_set",
         "archived>shipped",
-        code="OSM-81",
-        work_title="Symphony No. 9",
-        part_count=64,
-        page_count=1120,
-        printing_cents=58300,
-        distributed_on="2027-09-18",
-    )
-
-
-def test_orchestra_acoustic_shell_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSM-81",
+            "work_title": "Symphony No. 9",
+            "part_count": 64,
+            "page_count": 1120,
+            "printing_cents": 58300,
+            "distributed_on": "2027-09-18",
+        },
+    ),
+    (
         "orchestra_acoustic_shell",
         "removed>transported",
-        code="OAS-25",
-        panel_count=14,
-        panel_height_mm=6200,
-        install_cents=428000,
-        installed_on="2027-09-19",
-    )
-
-
-def test_orchestra_musician_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OAS-25",
+            "panel_count": 14,
+            "panel_height_mm": 6200,
+            "install_cents": 428000,
+            "installed_on": "2027-09-19",
+        },
+    ),
+    (
         "orchestra_musician_transfer",
         "completed>boarding",
-        code="OMT-59",
-        hotel_name="grand hotel",
-        musician_count=78,
-        coach_count=2,
-        transfer_cents=274000,
-        departs_on="2027-09-19",
-    )
-
-
-def test_orchestra_rehearsal_booking_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OMT-59",
+            "hotel_name": "grand hotel",
+            "musician_count": 78,
+            "coach_count": 2,
+            "transfer_cents": 274000,
+            "departs_on": "2027-09-19",
+        },
+    ),
+    (
         "orchestra_rehearsal_booking",
         "completed>confirmed",
-        code="ORB-16",
-        hall_name="concert hall",
-        session="dress",
-        chair_count=92,
-        hall_cents=315000,
-        rehearsal_on="2027-09-19",
-    )
-
-
-def test_orchestra_tuning_service_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ORB-16",
+            "hall_name": "concert hall",
+            "session": "dress",
+            "chair_count": 92,
+            "hall_cents": 315000,
+            "rehearsal_on": "2027-09-19",
+        },
+    ),
+    (
         "orchestra_tuning_service",
         "certified>attended",
-        code="OTS-70",
-        technician="M. Alvarez",
-        piano_count=2,
-        deviation_bp=35,
-        tuning_cents=42000,
-        tuned_on="2027-09-19",
-    )
+        {
+            "code": "OTS-70",
+            "technician": "M. Alvarez",
+            "piano_count": 2,
+            "deviation_bp": 35,
+            "tuning_cents": 42000,
+            "tuned_on": "2027-09-19",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_orchestra_touring_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_orchestra_touring_reports_exact(engine: Engine, seed) -> None:

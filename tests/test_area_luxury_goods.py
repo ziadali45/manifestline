@@ -1,114 +1,120 @@
 """Outcome tests for the luxury_goods catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_luxury_goods import REGISTRY
 
-
-def test_luxury_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "luxury_consignment",
         "delivered>authenticated",
-        reference="LG-100",
-        brand_name="Maison Verre",
-        category="watch",
-        piece_count=24,
-        declared_value_cents=48000000,
-        freight_cents=450000,
-        dispatch_on="2027-04-06",
-        insured=True,
-    )
-
-
-def test_authenticity_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "LG-100",
+            "brand_name": "Maison Verre",
+            "category": "watch",
+            "piece_count": 24,
+            "declared_value_cents": 48000000,
+            "freight_cents": 450000,
+            "dispatch_on": "2027-04-06",
+            "insured": True,
+        },
+    ),
+    (
         "authenticity_certificate",
         "issued>examining",
-        code="AC-7",
-        brand_name="Maison Verre",
-        serial_number="MV-8841",
-        verdict="genuine",
-        fee_cents=95000,
-        issued_on="2027-04-03",
-    )
-
-
-def test_boutique_delivery_appointment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AC-7",
+            "brand_name": "Maison Verre",
+            "serial_number": "MV-8841",
+            "verdict": "genuine",
+            "fee_cents": 95000,
+            "issued_on": "2027-04-03",
+        },
+    ),
+    (
         "boutique_delivery_appointment",
         "completed>confirmed",
-        code="BD-12",
-        boutique_name="Verre Flagship",
-        city="Paris",
-        piece_count=24,
-        window_on="2027-04-12",
-        fee_cents=60000,
-        signature_required=True,
-    )
-
-
-def test_luxury_vault_deposit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BD-12",
+            "boutique_name": "Verre Flagship",
+            "city": "Paris",
+            "piece_count": 24,
+            "window_on": "2027-04-12",
+            "fee_cents": 60000,
+            "signature_required": True,
+        },
+    ),
+    (
         "luxury_vault_deposit",
         "retrieved>deposited",
-        code="VD-4",
-        vault_name="Geneva Freeport vault 9",
-        tray_count=6,
-        storage_cents=125000,
-        deposited_on="2027-04-08",
-        retrieved_on="2027-05-08",
-    )
-
-
-def test_serial_number_audit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "VD-4",
+            "vault_name": "Geneva Freeport vault 9",
+            "tray_count": 6,
+            "storage_cents": 125000,
+            "deposited_on": "2027-04-08",
+            "retrieved_on": "2027-05-08",
+        },
+    ),
+    (
         "serial_number_audit",
         "closed>counting",
-        code="SA-9",
-        auditor="R. Nasser",
-        checked_count=24,
-        mismatch_count=0,
-        fee_cents=80000,
-        audited_on="2027-04-07",
-    )
-
-
-def test_luxury_return_authorisation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SA-9",
+            "auditor": "R. Nasser",
+            "checked_count": 24,
+            "mismatch_count": 0,
+            "fee_cents": 80000,
+            "audited_on": "2027-04-07",
+        },
+    ),
+    (
         "luxury_return_authorisation",
         "received>approved",
-        code="LR-3",
-        reason="defect",
-        piece_count=2,
-        refund_cents=320000,
-        requested_on="2027-04-15",
-    )
-
-
-def test_white_glove_handling_job_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LR-3",
+            "reason": "defect",
+            "piece_count": 2,
+            "refund_cents": 320000,
+            "requested_on": "2027-04-15",
+        },
+    ),
+    (
         "white_glove_handling_job",
         "completed>assigned",
-        code="WG-6",
-        handler_name="Atelier Handling",
-        glove_change_count=8,
-        handling_cents=110000,
-        scheduled_on="2027-04-09",
-        fragile_only=True,
-    )
-
-
-def test_luxury_insurance_valuation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WG-6",
+            "handler_name": "Atelier Handling",
+            "glove_change_count": 8,
+            "handling_cents": 110000,
+            "scheduled_on": "2027-04-09",
+            "fragile_only": True,
+        },
+    ),
+    (
         "luxury_insurance_valuation",
         "valued>appraising",
-        code="LV-2",
-        valuer="H. Laurent",
-        appraised_value_cents=12500000,
-        premium_cents=187500,
-        valued_on="2027-04-02",
-        valid_until="2028-04-01",
-    )
+        {
+            "code": "LV-2",
+            "valuer": "H. Laurent",
+            "appraised_value_cents": 12500000,
+            "premium_cents": 187500,
+            "valued_on": "2027-04-02",
+            "valid_until": "2028-04-01",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_luxury_goods_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_luxury_goods_reports_exact(engine: Engine, seed) -> None:
