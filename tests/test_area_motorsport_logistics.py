@@ -1,5 +1,7 @@
 """Outcome tests for the motorsport_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_motorsport_logistics import (
@@ -8,110 +10,114 @@ from manifestline.reports_motorsport_logistics import (
     motorsport_logistics_tyre_costs,
 )
 
-
-def test_motorsport_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "motorsport_consignment",
         "returned>packed",
-        reference="MSP-410",
-        series="endurance",
-        cargo_kind="race_car",
-        crate_count=26,
-        freight_cents=9840000,
-        ship_on="2027-06-14",
-    )
-
-
-def test_motorsport_carnet_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "MSP-410",
+            "series": "endurance",
+            "cargo_kind": "race_car",
+            "crate_count": 26,
+            "freight_cents": 9840000,
+            "ship_on": "2027-06-14",
+        },
+    ),
+    (
         "motorsport_carnet",
         "discharged>lodged",
-        code="MCA-18",
-        issuing_chamber="motorsport federation office",
-        vehicle_count=4,
-        border_crossings=6,
-        guarantee_cents=2500000,
-        valid_until="2027-12-31",
-    )
-
-
-def test_motorsport_tyre_set_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MCA-18",
+            "issuing_chamber": "motorsport federation office",
+            "vehicle_count": 4,
+            "border_crossings": 6,
+            "guarantee_cents": 2500000,
+            "valid_until": "2027-12-31",
+        },
+    ),
+    (
         "motorsport_tyre_set",
         "scrapped>shipped",
-        code="MTY-72",
-        compound="medium",
-        set_count=14,
-        tread_depth_mm=7,
-        tyre_cents=1960000,
-        fitted_on="2027-06-18",
-    )
-
-
-def test_motorsport_pit_kit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MTY-72",
+            "compound": "medium",
+            "set_count": 14,
+            "tread_depth_mm": 7,
+            "tyre_cents": 1960000,
+            "fitted_on": "2027-06-18",
+        },
+    ),
+    (
         "motorsport_pit_kit",
         "repacked>sealed",
-        code="MPK-33",
-        kit_kind="pit_wall",
-        case_count=18,
-        case_weight_grams=1240000,
-        kit_cents=845000,
-        packed_on="2027-06-13",
-    )
-
-
-def test_motorsport_fuel_rig_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MPK-33",
+            "kit_kind": "pit_wall",
+            "case_count": 18,
+            "case_weight_grams": 1240000,
+            "kit_cents": 845000,
+            "packed_on": "2027-06-13",
+        },
+    ),
+    (
         "motorsport_fuel_rig",
         "emptied>filled",
-        code="MFR-09",
-        fuel_grade="race_102",
-        drum_count=12,
-        litres_count=2400,
-        ullage_bp=450,
-        rig_cents=672000,
-        filled_on="2027-06-15",
-    )
-
-
-def test_motorsport_spares_case_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MFR-09",
+            "fuel_grade": "race_102",
+            "drum_count": 12,
+            "litres_count": 2400,
+            "ullage_bp": 450,
+            "rig_cents": 672000,
+            "filled_on": "2027-06-15",
+        },
+    ),
+    (
         "motorsport_spares_case",
         "restocked>checked",
-        code="MSC-54",
-        part_family="gearbox",
-        part_count=9,
-        case_weight_grams=386000,
-        case_cents=1125000,
-        dispatched_on="2027-06-14",
-    )
-
-
-def test_motorsport_catering_load_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MSC-54",
+            "part_family": "gearbox",
+            "part_count": 9,
+            "case_weight_grams": 386000,
+            "case_cents": 1125000,
+            "dispatched_on": "2027-06-14",
+        },
+    ),
+    (
         "motorsport_catering_load",
         "consumed>prepared",
-        code="MCL-21",
-        service_style="hospitality",
-        covers_count=180,
-        coolbox_count=16,
-        catering_cents=438000,
-        service_on="2027-06-19",
-    )
-
-
-def test_motorsport_return_leg_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MCL-21",
+            "service_style": "hospitality",
+            "covers_count": 180,
+            "coolbox_count": 16,
+            "catering_cents": 438000,
+            "service_on": "2027-06-19",
+        },
+    ),
+    (
         "motorsport_return_leg",
         "closed>booked",
-        code="MRL-47",
-        return_mode="air",
-        pallet_count=22,
-        damage_count=0,
-        return_cents=7210000,
-        departs_on="2027-06-22",
-    )
+        {
+            "code": "MRL-47",
+            "return_mode": "air",
+            "pallet_count": 22,
+            "damage_count": 0,
+            "return_cents": 7210000,
+            "departs_on": "2027-06-22",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_motorsport_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_motorsport_logistics_reports_exact(engine: Engine, seed) -> None:

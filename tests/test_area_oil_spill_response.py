@@ -1,5 +1,7 @@
 """Outcome tests for the oil_spill_response catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_oil_spill_response import (
@@ -8,110 +10,114 @@ from manifestline.reports_oil_spill_response import (
     oil_spill_response_recovery_costs,
 )
 
-
-def test_oil_spill_incident_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "oil_spill_incident",
         "closed>contained",
-        reference="OIL-720",
-        oil_kind="crude",
-        source="vessel",
-        spill_grams=840000000,
-        freight_cents=2950000,
-        reported_on="2027-08-05",
-    )
-
-
-def test_oil_spill_boom_deployment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OIL-720",
+            "oil_kind": "crude",
+            "source": "vessel",
+            "spill_grams": 840000000,
+            "freight_cents": 2950000,
+            "reported_on": "2027-08-05",
+        },
+    ),
+    (
         "oil_spill_boom_deployment",
         "recovered>deployed",
-        code="OSB-18",
-        boom_kind="harbour",
-        boom_length_mm=1200000,
-        section_count=24,
-        deployment_cents=386000,
-        deployed_on="2027-08-05",
-    )
-
-
-def test_oil_spill_skimmer_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSB-18",
+            "boom_kind": "harbour",
+            "boom_length_mm": 1200000,
+            "section_count": 24,
+            "deployment_cents": 386000,
+            "deployed_on": "2027-08-05",
+        },
+    ),
+    (
         "oil_spill_skimmer_run",
         "completed>skimming",
-        code="OSS-27",
-        skimmer_kind="weir",
-        recovered_grams=126000000,
-        recovery_bp=1500,
-        run_cents=514000,
-        run_on="2027-08-06",
-    )
-
-
-def test_oil_spill_dispersant_application_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSS-27",
+            "skimmer_kind": "weir",
+            "recovered_grams": 126000000,
+            "recovery_bp": 1500,
+            "run_cents": 514000,
+            "run_on": "2027-08-06",
+        },
+    ),
+    (
         "oil_spill_dispersant_application",
         "closed>sprayed",
-        code="OSD-09",
-        product_name="SeaClean dispersant",
-        dispersant_grams=4500000,
-        coverage_bp=6200,
-        sortie_count=3,
-        application_cents=267000,
-        applied_on="2027-08-07",
-    )
-
-
-def test_oil_spill_shoreline_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSD-09",
+            "product_name": "SeaClean dispersant",
+            "dispersant_grams": 4500000,
+            "coverage_bp": 6200,
+            "sortie_count": 3,
+            "application_cents": 267000,
+            "applied_on": "2027-08-07",
+        },
+    ),
+    (
         "oil_spill_shoreline_survey",
         "cleared>surveyed",
-        code="OSH-33",
-        shoreline_kind="marsh",
-        oiled_length_mm=3400000,
-        sample_count=48,
-        survey_cents=118000,
-        surveyed_on="2027-08-08",
-    )
-
-
-def test_oil_spill_wildlife_rescue_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSH-33",
+            "shoreline_kind": "marsh",
+            "oiled_length_mm": 3400000,
+            "sample_count": 48,
+            "survey_cents": 118000,
+            "surveyed_on": "2027-08-08",
+        },
+    ),
+    (
         "oil_spill_wildlife_rescue",
         "released>captured",
-        code="OSW-51",
-        species_group="seabird",
-        animal_count=132,
-        released_count=97,
-        rescue_cents=203000,
-        rescued_on="2027-08-09",
-    )
-
-
-def test_oil_spill_waste_disposal_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OSW-51",
+            "species_group": "seabird",
+            "animal_count": 132,
+            "released_count": 97,
+            "rescue_cents": 203000,
+            "rescued_on": "2027-08-09",
+        },
+    ),
+    (
         "oil_spill_waste_disposal",
         "disposed>manifested",
-        code="OWD-64",
-        waste_kind="oiled_sand",
-        waste_grams=96000000,
-        load_count=18,
-        disposal_cents=342000,
-        disposed_on="2027-08-12",
-    )
-
-
-def test_oil_spill_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OWD-64",
+            "waste_kind": "oiled_sand",
+            "waste_grams": 96000000,
+            "load_count": 18,
+            "disposal_cents": 342000,
+            "disposed_on": "2027-08-12",
+        },
+    ),
+    (
         "oil_spill_claim",
         "paid>assessed",
-        code="OSC-77",
-        claimant_name="North Bay fishers cooperative",
-        claim_kind="fisheries",
-        evidence_count=26,
-        claimed_cents=1840000,
-        filed_on="2027-08-15",
-    )
+        {
+            "code": "OSC-77",
+            "claimant_name": "North Bay fishers cooperative",
+            "claim_kind": "fisheries",
+            "evidence_count": 26,
+            "claimed_cents": 1840000,
+            "filed_on": "2027-08-15",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_oil_spill_response_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_oil_spill_response_reports_exact(engine: Engine, seed) -> None:

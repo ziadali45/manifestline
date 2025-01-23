@@ -1,113 +1,119 @@
 """Outcome tests for the origin_certification catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_origin_certification import REGISTRY
 
-
-def test_origin_certificate_application_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "origin_certificate_application",
         "approved>submitted",
-        reference="OCA-100",
-        exporter_name="Acme Exports",
-        destination_country="DE",
-        goods_description="cotton t-shirts",
-        certificate_kind="preferential",
-        invoice_value_cents=2400000,
-        applied_on="2027-03-01",
-    )
-
-
-def test_preferential_origin_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OCA-100",
+            "exporter_name": "Acme Exports",
+            "destination_country": "DE",
+            "goods_description": "cotton t-shirts",
+            "certificate_kind": "preferential",
+            "invoice_value_cents": 2400000,
+            "applied_on": "2027-03-01",
+        },
+    ),
+    (
         "preferential_origin_claim",
         "accepted>evidenced",
-        reference="POC-21",
-        agreement_code="EU-EG",
-        origin_criterion="value_added",
-        local_content_bp=6200,
-        duty_saved_cents=120000,
-        claimed_on="2027-03-03",
-    )
-
-
-def test_supplier_origin_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "POC-21",
+            "agreement_code": "EU-EG",
+            "origin_criterion": "value_added",
+            "local_content_bp": 6200,
+            "duty_saved_cents": 120000,
+            "claimed_on": "2027-03-03",
+        },
+    ),
+    (
         "supplier_origin_declaration",
         "verified>received",
-        code="SOD-EG-441",
-        supplier_name="Nile Textiles",
-        product_code="FAB-COT-180",
-        declaration_kind="long_term",
-        admin_cents=9000,
-        valid_from="2027-01-01",
-        valid_until="2027-12-31",
-    )
-
-
-def test_origin_verification_visit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SOD-EG-441",
+            "supplier_name": "Nile Textiles",
+            "product_code": "FAB-COT-180",
+            "declaration_kind": "long_term",
+            "admin_cents": 9000,
+            "valid_from": "2027-01-01",
+            "valid_until": "2027-12-31",
+        },
+    ),
+    (
         "origin_verification_visit",
         "reported>conducted",
-        reference="OVV-9",
-        factory_name="Nile Textiles Plant",
-        inspector="S. Nasser",
-        visited_on="2027-03-06",
-        findings_count=2,
-        travel_cents=65000,
-    )
-
-
-def test_origin_certificate_issuance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OVV-9",
+            "factory_name": "Nile Textiles Plant",
+            "inspector": "S. Nasser",
+            "visited_on": "2027-03-06",
+            "findings_count": 2,
+            "travel_cents": 65000,
+        },
+    ),
+    (
         "origin_certificate_issuance",
         "dispatched>issued",
-        number="COO-EG-88120",
-        issuing_chamber="Alexandria Chamber",
-        issued_on="2027-03-07",
-        copies=3,
-        fee_cents=4500,
-    )
-
-
-def test_origin_audit_case_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "COO-EG-88120",
+            "issuing_chamber": "Alexandria Chamber",
+            "issued_on": "2027-03-07",
+            "copies": 3,
+            "fee_cents": 4500,
+        },
+    ),
+    (
         "origin_audit_case",
         "responded>evidence_gathering",
-        reference="OAC-4",
-        audit_kind="customs",
-        exposure_cents=180000,
-        documents_count=17,
-        opened_on="2027-03-09",
-    )
-
-
-def test_rules_of_origin_assessment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OAC-4",
+            "audit_kind": "customs",
+            "exposure_cents": 180000,
+            "documents_count": 17,
+            "opened_on": "2027-03-09",
+        },
+    ),
+    (
         "rules_of_origin_assessment",
         "reviewed>calculated",
-        reference="ROO-12",
-        product_code="TSHIRT-COT-M",
-        ex_works_price_cents=2000000,
-        non_originating_cents=700000,
-        value_added_bp=6500,
-        assessed_on="2027-03-02",
-    )
-
-
-def test_origin_certificate_amendment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ROO-12",
+            "product_code": "TSHIRT-COT-M",
+            "ex_works_price_cents": 2000000,
+            "non_originating_cents": 700000,
+            "value_added_bp": 6500,
+            "assessed_on": "2027-03-02",
+        },
+    ),
+    (
         "origin_certificate_amendment",
         "reissued>approved",
-        reference="OAM-3",
-        field_name="consignee_name",
-        old_value="Buyer GmbH",
-        new_value="Buyer Holding GmbH",
-        copies_reissued=3,
-        amendment_fee_cents=1500,
-        requested_on="2027-03-11",
-    )
+        {
+            "reference": "OAM-3",
+            "field_name": "consignee_name",
+            "old_value": "Buyer GmbH",
+            "new_value": "Buyer Holding GmbH",
+            "copies_reissued": 3,
+            "amendment_fee_cents": 1500,
+            "requested_on": "2027-03-11",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_origin_certification_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_origin_certification_reports_exact(engine: Engine, seed) -> None:

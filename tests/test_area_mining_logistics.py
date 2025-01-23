@@ -1,114 +1,120 @@
 """Outcome tests for the mining_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_mining_logistics import REGISTRY
 
-
-def test_mining_freight_programme_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "mining_freight_programme",
         "completed>active",
-        code="MFP-1",
-        mine_name="Eastern Desert gold mine",
-        commodity="gold",
-        annual_tonnes=420000,
-        contract_cents=385000000,
-        starts_on="2027-01-15",
-        ends_on="2029-12-31",
-    )
-
-
-def test_ore_export_shipment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MFP-1",
+            "mine_name": "Eastern Desert gold mine",
+            "commodity": "gold",
+            "annual_tonnes": 420000,
+            "contract_cents": 385000000,
+            "starts_on": "2027-01-15",
+            "ends_on": "2029-12-31",
+        },
+    ),
+    (
         "ore_export_shipment",
         "sailed>stockpiled",
-        reference="ORE-100",
-        load_port="Safaga",
-        discharge_port="Rotterdam",
-        tonnes=55000,
-        moisture_bp=840,
-        freight_cents=198000000,
-        load_on="2027-04-12",
-    )
-
-
-def test_concentrate_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ORE-100",
+            "load_port": "Safaga",
+            "discharge_port": "Rotterdam",
+            "tonnes": 55000,
+            "moisture_bp": 840,
+            "freight_cents": 198000000,
+            "load_on": "2027-04-12",
+        },
+    ),
+    (
         "concentrate_lot",
         "shipped>assayed",
-        code="CL-44",
-        grade_bp=2850,
-        moisture_bp=900,
-        weight_grams=24000000000,
-        value_cents=264000000,
-        sampled_on="2027-04-02",
-    )
-
-
-def test_mining_equipment_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CL-44",
+            "grade_bp": 2850,
+            "moisture_bp": 900,
+            "weight_grams": 24000000000,
+            "value_cents": 264000000,
+            "sampled_on": "2027-04-02",
+        },
+    ),
+    (
         "mining_equipment_delivery",
         "delivered>packed",
-        code="MED-12",
-        equipment_name="large wheel loader",
-        unit_count=3,
-        weight_grams=580000000,
-        freight_cents=14600000,
-        eta_on="2027-05-19",
-    )
-
-
-def test_reagent_supply_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MED-12",
+            "equipment_name": "large wheel loader",
+            "unit_count": 3,
+            "weight_grams": 580000000,
+            "freight_cents": 14600000,
+            "eta_on": "2027-05-19",
+        },
+    ),
+    (
         "reagent_supply_delivery",
         "delivered>approved",
-        code="RSD-8",
-        reagent_name="sodium cyanide briquettes",
-        drum_count=720,
-        hazmat_class="UN1689 class 6.1",
-        freight_cents=6350000,
-        deliver_on="2027-04-25",
-    )
-
-
-def test_mine_fuel_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RSD-8",
+            "reagent_name": "sodium cyanide briquettes",
+            "drum_count": 720,
+            "hazmat_class": "UN1689 class 6.1",
+            "freight_cents": 6350000,
+            "deliver_on": "2027-04-25",
+        },
+    ),
+    (
         "mine_fuel_delivery",
         "reconciled>loaded",
-        reference="MFD-63",
-        fuel_type="diesel",
-        litres=180000,
-        tanker_count=6,
-        cost_cents=16200000,
-        deliver_on="2027-04-08",
-    )
-
-
-def test_assay_sample_consignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "MFD-63",
+            "fuel_type": "diesel",
+            "litres": 180000,
+            "tanker_count": 6,
+            "cost_cents": 16200000,
+            "deliver_on": "2027-04-08",
+        },
+    ),
+    (
         "assay_sample_consignment",
         "reported>dispatched",
-        code="ASC-27",
-        sample_count=480,
-        lab_name="Alexandria assay laboratory",
-        weight_grams=960000,
-        courier_cents=285000,
-        dispatched_on="2027-04-05",
-    )
-
-
-def test_camp_supply_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ASC-27",
+            "sample_count": 480,
+            "lab_name": "Alexandria assay laboratory",
+            "weight_grams": 960000,
+            "courier_cents": 285000,
+            "dispatched_on": "2027-04-05",
+        },
+    ),
+    (
         "camp_supply_delivery",
         "delivered>packed",
-        code="CSD-15",
-        ration_days=30,
-        headcount=850,
-        pallet_count=64,
-        freight_cents=4970000,
-        deliver_on="2027-04-18",
-    )
+        {
+            "code": "CSD-15",
+            "ration_days": 30,
+            "headcount": 850,
+            "pallet_count": 64,
+            "freight_cents": 4970000,
+            "deliver_on": "2027-04-18",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_mining_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_mining_logistics_reports_exact(engine: Engine, seed) -> None:
