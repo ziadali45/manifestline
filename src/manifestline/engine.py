@@ -513,3 +513,62 @@ class Engine:
     ) -> list[Row]:
         self.authorize_read(actor)
         return self.store.duplicate_value_rows(catalog.entity(entity_name), field_name, columns)
+
+    def joined_ref_rows(
+        self,
+        actor: str,
+        entity_name: str,
+        ref_field: str,
+        other_name: str,
+        columns: tuple[str, ...],
+        other_columns: tuple[str, ...],
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.joined_ref_rows(
+            catalog.entity(entity_name),
+            ref_field,
+            catalog.entity(other_name),
+            columns,
+            other_columns,
+        )
+
+    def parent_child_totals(
+        self,
+        actor: str,
+        parent_name: str,
+        child_name: str,
+        child_ref: str,
+        sum_field: str,
+        parent_columns: tuple[str, ...],
+        *,
+        order_field: str = "id",
+        include_child_states: tuple[str, ...] = (),
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.parent_child_totals(
+            catalog.entity(parent_name),
+            catalog.entity(child_name),
+            child_ref,
+            sum_field,
+            parent_columns,
+            order_field=order_field,
+            include_child_states=include_child_states,
+        )
+
+    def joined_date_diff_stats(
+        self,
+        actor: str,
+        entity_name: str,
+        ref_field: str,
+        other_name: str,
+        date_field: str,
+        other_date_field: str,
+    ) -> dict[str, int | None]:
+        self.authorize_read(actor)
+        return self.store.joined_date_diff_stats(
+            catalog.entity(entity_name),
+            ref_field,
+            catalog.entity(other_name),
+            date_field,
+            other_date_field,
+        )
