@@ -1,5 +1,7 @@
 """Outcome tests for the shipping_emissions_trading catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_shipping_emissions_trading import (
@@ -8,103 +10,107 @@ from manifestline.reports_shipping_emissions_trading import (
     shipping_emissions_trading_pipeline,
 )
 
-
-def test_emissions_voyage_account_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "emissions_voyage_account",
         "surrendered>monitored",
-        reference="ETS-612",
-        scheme="eu_ets",
-        vessel_name="MV Northern Gale",
-        voyage_count=48,
-        freight_cents=3120000,
-        opened_on="2028-11-06",
-    )
-
-
-def test_emissions_allowance_purchase_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ETS-612",
+            "scheme": "eu_ets",
+            "vessel_name": "MV Northern Gale",
+            "voyage_count": 48,
+            "freight_cents": 3120000,
+            "opened_on": "2028-11-06",
+        },
+    ),
+    (
         "emissions_allowance_purchase",
         "settled>executed",
-        code="EAP-19",
-        allowance_kind="spot",
-        allowance_count=12400,
-        purchase_cents=96400000,
-        executed_on="2028-11-13",
-    )
-
-
-def test_emissions_monitoring_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EAP-19",
+            "allowance_kind": "spot",
+            "allowance_count": 12400,
+            "purchase_cents": 96400000,
+            "executed_on": "2028-11-13",
+        },
+    ),
+    (
         "emissions_monitoring_report",
         "corrected>submitted",
-        code="EMR-28",
-        fuel_grams=3840000000,
-        co2_grams=11960000000,
-        report_cents=84000,
-        submitted_on="2029-01-20",
-    )
-
-
-def test_emissions_fuel_intensity_pool_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EMR-28",
+            "fuel_grams": 3840000000,
+            "co2_grams": 11960000000,
+            "report_cents": 84000,
+            "submitted_on": "2029-01-20",
+        },
+    ),
+    (
         "emissions_fuel_intensity_pool",
         "dissolved>balanced",
-        code="EFIP-37",
-        pool_name="North sea compliance pool",
-        vessel_count=12,
-        surplus_bp=340,
-        pooling_cents=126000,
-        formed_on="2028-12-04",
-    )
-
-
-def test_emissions_surcharge_invoice_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EFIP-37",
+            "pool_name": "North sea compliance pool",
+            "vessel_count": 12,
+            "surplus_bp": 340,
+            "pooling_cents": 126000,
+            "formed_on": "2028-12-04",
+        },
+    ),
+    (
         "emissions_surcharge_invoice",
         "credited>issued",
-        code="ESI-46",
-        customer_name="Acme exports",
-        surcharge_bp=275,
-        invoice_cents=412000,
-        issued_on="2028-11-20",
-    )
-
-
-def test_emissions_verifier_engagement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ESI-46",
+            "customer_name": "Acme exports",
+            "surcharge_bp": 275,
+            "invoice_cents": 412000,
+            "issued_on": "2028-11-20",
+        },
+    ),
+    (
         "emissions_verifier_engagement",
         "closed>engaged",
-        code="EVE-55",
-        verifier_name="Maritime assurance group",
-        audit_day_count=6,
-        engagement_cents=218000,
-        engaged_on="2028-11-27",
-    )
-
-
-def test_emissions_allowance_surrender_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EVE-55",
+            "verifier_name": "Maritime assurance group",
+            "audit_day_count": 6,
+            "engagement_cents": 218000,
+            "engaged_on": "2028-11-27",
+        },
+    ),
+    (
         "emissions_allowance_surrender",
         "rejected>submitted",
-        code="EAS-64",
-        allowance_count=11960,
-        shortfall_count=0,
-        surrender_cents=46000,
-        submitted_on="2029-03-18",
-    )
-
-
-def test_emissions_biofuel_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EAS-64",
+            "allowance_count": 11960,
+            "shortfall_count": 0,
+            "surrender_cents": 46000,
+            "submitted_on": "2029-03-18",
+        },
+    ),
+    (
         "emissions_biofuel_claim",
         "credited>evidenced",
-        code="EBC-73",
-        fuel_kind="hvo",
-        saving_bp=8200,
-        claim_cents=154000,
-        claimed_on="2028-12-15",
-    )
+        {
+            "code": "EBC-73",
+            "fuel_kind": "hvo",
+            "saving_bp": 8200,
+            "claim_cents": 154000,
+            "claimed_on": "2028-12-15",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_shipping_emissions_trading_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_shipping_emissions_trading_reports_exact(engine: Engine, seed) -> None:

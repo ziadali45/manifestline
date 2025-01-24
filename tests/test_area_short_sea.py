@@ -1,5 +1,7 @@
 """Outcome tests for the short_sea catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_short_sea import (
@@ -8,108 +10,112 @@ from manifestline.reports_short_sea import (
     short_sea_pipeline,
 )
 
-
-def test_short_sea_sailing_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "short_sea_sailing",
         "berthed>loading",
-        reference="SSS-201",
-        route_name="Alexandria Limassol",
-        vessel_name="MV Levant Trader",
-        teu_capacity=850,
-        freight_cents=4120000,
-        sails_on="2027-05-03",
-    )
-
-
-def test_short_sea_slot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SSS-201",
+            "route_name": "Alexandria Limassol",
+            "vessel_name": "MV Levant Trader",
+            "teu_capacity": 850,
+            "freight_cents": 4120000,
+            "sails_on": "2027-05-03",
+        },
+    ),
+    (
         "short_sea_slot",
         "loaded>confirmed",
-        code="SSL-44",
-        shipper_name="Delta Textiles",
-        teu_count=24,
-        slot_rate_cents=68500,
-        booked_on="2027-04-28",
-    )
-
-
-def test_port_rotation_call_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSL-44",
+            "shipper_name": "Delta Textiles",
+            "teu_count": 24,
+            "slot_rate_cents": 68500,
+            "booked_on": "2027-04-28",
+        },
+    ),
+    (
         "port_rotation_call",
         "departed>confirmed",
-        code="PRC-12",
-        port_name="Limassol",
-        call_sequence=2,
-        eta_on="2027-05-05",
-        dwell_hours=14,
-        call_cost_cents=392000,
-    )
-
-
-def test_short_sea_manifest_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PRC-12",
+            "port_name": "Limassol",
+            "call_sequence": 2,
+            "eta_on": "2027-05-05",
+            "dwell_hours": 14,
+            "call_cost_cents": 392000,
+        },
+    ),
+    (
         "short_sea_manifest",
         "accepted>filed",
-        code="SSM-8",
-        manifest_type="export",
-        line_count=137,
-        gross_grams=486000000,
-        filed_on="2027-05-02",
-        filing_fee_cents=18000,
-    )
-
-
-def test_cabotage_permit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSM-8",
+            "manifest_type": "export",
+            "line_count": 137,
+            "gross_grams": 486000000,
+            "filed_on": "2027-05-02",
+            "filing_fee_cents": 18000,
+        },
+    ),
+    (
         "cabotage_permit",
         "granted>under_review",
-        code="CBP-3",
-        flag_state="Cyprus",
-        permit_type="coastal",
-        valid_from="2027-05-01",
-        valid_to="2027-10-31",
-        fee_cents=95000,
-    )
-
-
-def test_weather_routing_advice_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CBP-3",
+            "flag_state": "Cyprus",
+            "permit_type": "coastal",
+            "valid_from": "2027-05-01",
+            "valid_to": "2027-10-31",
+            "fee_cents": 95000,
+        },
+    ),
+    (
         "weather_routing_advice",
         "closed>acknowledged",
-        code="WRA-19",
-        sea_area="Eastern Mediterranean",
-        wave_height_mm=2800,
-        delay_hours=6,
-        issued_on="2027-05-04",
-        advisory_cents=12500,
-    )
-
-
-def test_short_sea_rate_filing_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WRA-19",
+            "sea_area": "Eastern Mediterranean",
+            "wave_height_mm": 2800,
+            "delay_hours": 6,
+            "issued_on": "2027-05-04",
+            "advisory_cents": 12500,
+        },
+    ),
+    (
         "short_sea_rate_filing",
         "effective>filed",
-        code="SRF-51",
-        trade_lane="Egypt Cyprus",
-        base_rate_cents=54000,
-        bunker_surcharge_cents=8200,
-        effective_on="2027-05-01",
-        teu_minimum=10,
-    )
-
-
-def test_short_sea_connection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SRF-51",
+            "trade_lane": "Egypt Cyprus",
+            "base_rate_cents": 54000,
+            "bunker_surcharge_cents": 8200,
+            "effective_on": "2027-05-01",
+            "teu_minimum": 10,
+        },
+    ),
+    (
         "short_sea_connection",
         "connected>protected",
-        code="SSC-26",
-        connecting_vessel="MV Aegean Bridge",
-        connection_port="Piraeus",
-        buffer_hours=18,
-        guaranteed_on="2027-05-06",
-        penalty_cents=150000,
-    )
+        {
+            "code": "SSC-26",
+            "connecting_vessel": "MV Aegean Bridge",
+            "connection_port": "Piraeus",
+            "buffer_hours": 18,
+            "guaranteed_on": "2027-05-06",
+            "penalty_cents": 150000,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_short_sea_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_short_sea_reports_exact(engine: Engine, seed) -> None:
