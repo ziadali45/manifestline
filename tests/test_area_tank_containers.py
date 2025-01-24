@@ -1,108 +1,114 @@
 """Outcome tests for the tank_containers catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_tank_containers import REGISTRY
 
-
-def test_tank_unit_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "tank_unit",
         "in_service>leased",
-        code="TCLU-1001",
-        capacity_litres=26000,
-        lining="stainless",
-        tare_grams=3850000,
-        purchase_cents=4200000,
-        built_on="2024-06-15",
-    )
-
-
-def test_tank_booking_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TCLU-1001",
+            "capacity_litres": 26000,
+            "lining": "stainless",
+            "tare_grams": 3850000,
+            "purchase_cents": 4200000,
+            "built_on": "2024-06-15",
+        },
+    ),
+    (
         "tank_booking",
         "discharged>confirmed",
-        reference="TB-300",
-        cargo_name="caustic soda solution",
-        hazard_class="8",
-        freight_cents=540000,
-        load_on="2027-06-01",
-    )
-
-
-def test_tank_cleaning_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TB-300",
+            "cargo_name": "caustic soda solution",
+            "hazard_class": "8",
+            "freight_cents": 540000,
+            "load_on": "2027-06-01",
+        },
+    ),
+    (
         "tank_cleaning_record",
         "certified>cleaning",
-        code="TC-18",
-        previous_cargo="palm oil",
-        wash_type="steam",
-        residue_ppm=12,
-        cost_cents=95000,
-        cleaned_on="2027-05-28",
-    )
-
-
-def test_tank_heating_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TC-18",
+            "previous_cargo": "palm oil",
+            "wash_type": "steam",
+            "residue_ppm": 12,
+            "cost_cents": 95000,
+            "cleaned_on": "2027-05-28",
+        },
+    ),
+    (
         "tank_heating_record",
         "completed>heating",
-        code="TH-9",
-        target_celsius="60.0",
-        steam_hours=14,
-        heating_cents=72000,
-        started_on="2027-06-02",
-    )
-
-
-def test_tank_periodic_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TH-9",
+            "target_celsius": "60.0",
+            "steam_hours": 14,
+            "heating_cents": 72000,
+            "started_on": "2027-06-02",
+        },
+    ),
+    (
         "tank_periodic_test",
         "passed>testing",
-        code="TPT-5",
-        test_type="hydraulic",
-        pressure_bar=6,
-        fee_cents=110000,
-        tested_on="2027-05-20",
-        next_due_on="2032-05-20",
-    )
-
-
-def test_tank_repair_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TPT-5",
+            "test_type": "hydraulic",
+            "pressure_bar": 6,
+            "fee_cents": 110000,
+            "tested_on": "2027-05-20",
+            "next_due_on": "2032-05-20",
+        },
+    ),
+    (
         "tank_repair_order",
         "completed>quoted",
-        reference="TRO-12",
-        defect="valve seat corrosion",
-        labour_minutes=360,
-        repair_cents=230000,
-        raised_on="2027-05-22",
-    )
-
-
-def test_tank_lease_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TRO-12",
+            "defect": "valve seat corrosion",
+            "labour_minutes": 360,
+            "repair_cents": 230000,
+            "raised_on": "2027-05-22",
+        },
+    ),
+    (
         "tank_lease",
         "closed>active",
-        reference="TL-40",
-        lessee_name="Chembulk Trading",
-        daily_rate_cents=1850,
-        deposit_cents=500000,
-        start_on="2027-06-01",
-        end_on="2028-05-31",
-    )
-
-
-def test_cargo_residue_disposal_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TL-40",
+            "lessee_name": "Chembulk Trading",
+            "daily_rate_cents": 1850,
+            "deposit_cents": 500000,
+            "start_on": "2027-06-01",
+            "end_on": "2028-05-31",
+        },
+    ),
+    (
         "cargo_residue_disposal",
         "certified>manifested",
-        code="CRD-3",
-        waste_type="oily_water",
-        quantity_grams=820000,
-        disposal_cents=64000,
-        disposed_on="2027-05-29",
-    )
+        {
+            "code": "CRD-3",
+            "waste_type": "oily_water",
+            "quantity_grams": 820000,
+            "disposal_cents": 64000,
+            "disposed_on": "2027-05-29",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_tank_containers_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_tank_containers_reports_exact(engine: Engine, seed) -> None:
