@@ -1,110 +1,111 @@
 """Outcome tests for the wine_spirits catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_wine_spirits import REGISTRY
 
-
-def test_wine_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "wine_shipment",
         "delivered>packed",
-        reference="WS-100",
-        producer_name="Delta Vineyards",
-        beverage_type="wine",
-        case_count=900,
-        bottle_count=10800,
-        freight_cents=720000,
-        dispatch_on="2027-04-03",
-        delivery_on="2027-04-27",
-    )
-
-
-def test_wine_case_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "WS-100",
+            "producer_name": "Delta Vineyards",
+            "beverage_type": "wine",
+            "case_count": 900,
+            "bottle_count": 10800,
+            "freight_cents": 720000,
+            "dispatch_on": "2027-04-03",
+            "delivery_on": "2027-04-27",
+        },
+    ),
+    (
         "wine_case_lot",
         "picked>stored",
-        code="WCL-7",
-        wine_name="cabernet reserve",
-        vintage_year=2021,
-        case_count=300,
-        bottle_count=3600,
-        value_cents=5400000,
-        received_on="2027-04-28",
-    )
-
-
-def test_spirits_excise_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WCL-7",
+            "wine_name": "cabernet reserve",
+            "vintage_year": 2021,
+            "case_count": 300,
+            "bottle_count": 3600,
+            "value_cents": 5400000,
+            "received_on": "2027-04-28",
+        },
+    ),
+    (
         "spirits_excise_record",
         "approved>submitted",
-        code="SER-3",
-        excise_office="Hamburg excise office",
-        duty_cents=1620000,
-        bottle_count=10800,
-        submitted_on="2027-04-20",
-    )
-
-
-def test_wine_cellar_temperature_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SER-3",
+            "excise_office": "Hamburg excise office",
+            "duty_cents": 1620000,
+            "bottle_count": 10800,
+            "submitted_on": "2027-04-20",
+        },
+    ),
+    (
         "wine_cellar_temperature_check",
         "passed>checking",
-        code="WCTC-9",
-        cellar_name="Hamburg bonded cellar",
-        sensor_count=24,
-        average_celsius="13.5",
-        fee_cents=45000,
-        checked_on="2027-04-29",
-    )
-
-
-def test_bottle_breakage_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WCTC-9",
+            "cellar_name": "Hamburg bonded cellar",
+            "sensor_count": 24,
+            "average_celsius": "13.5",
+            "fee_cents": 45000,
+            "checked_on": "2027-04-29",
+        },
+    ),
+    (
         "bottle_breakage_claim",
         "approved>assessing",
-        code="BBC-4",
-        broken_count=72,
-        claim_cents=108000,
-        raised_on="2027-04-28",
-    )
-
-
-def test_wine_label_approval_behaviour(behaviour) -> None:
-    behaviour(
+        {"code": "BBC-4", "broken_count": 72, "claim_cents": 108000, "raised_on": "2027-04-28"},
+    ),
+    (
         "wine_label_approval",
         "approved>submitted",
-        code="WLA-5",
-        label_name="cabernet reserve 2021",
-        market_country="DE",
-        fee_cents=60000,
-        submitted_on="2027-03-18",
-        valid_until="2028-03-17",
-    )
-
-
-def test_spirits_duty_stamp_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WLA-5",
+            "label_name": "cabernet reserve 2021",
+            "market_country": "DE",
+            "fee_cents": 60000,
+            "submitted_on": "2027-03-18",
+            "valid_until": "2028-03-17",
+        },
+    ),
+    (
         "spirits_duty_stamp_record",
         "applied>printed",
-        code="SDSR-2",
-        stamp_series="DE-2027-A",
-        stamp_count=10800,
-        cost_cents=54000,
-        ordered_on="2027-04-10",
-    )
-
-
-def test_wine_distribution_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SDSR-2",
+            "stamp_series": "DE-2027-A",
+            "stamp_count": 10800,
+            "cost_cents": 54000,
+            "ordered_on": "2027-04-10",
+        },
+    ),
+    (
         "wine_distribution_order",
         "dispatched>allocated",
-        code="WDO-6",
-        customer_name="Hamburg wine merchants",
-        case_count=180,
-        order_value_cents=3240000,
-        dispatch_on="2027-05-03",
-    )
+        {
+            "code": "WDO-6",
+            "customer_name": "Hamburg wine merchants",
+            "case_count": 180,
+            "order_value_cents": 3240000,
+            "dispatch_on": "2027-05-03",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_wine_spirits_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_wine_spirits_reports_exact(engine: Engine, seed) -> None:
