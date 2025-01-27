@@ -102,7 +102,7 @@ class Store(AggregateQueries):
             self.conn.execute(f"RELEASE {name}")
 
     @staticmethod
-    def _catalogue_fingerprint(entities: Sequence[Entity]) -> str:
+    def _catalogue_digest(entities: Sequence[Entity]) -> str:
         """Hash of every declaration that shapes DDL, for init skipping."""
         digest = hashlib.sha256()
         for entity in entities:
@@ -120,7 +120,7 @@ class Store(AggregateQueries):
         record types are declared. Any declaration change re-runs the
         additive pass and rewrites the fingerprint.
         """
-        fingerprint = self._catalogue_fingerprint(entities)
+        fingerprint = self._catalogue_digest(entities)
         with self.transaction():
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
