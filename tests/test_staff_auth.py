@@ -132,3 +132,16 @@ def test_operator_cannot_escalate_own_role(engine: Engine) -> None:
         engine.write_derived("op1", "staff_member", member["id"], {"role": "admin"})
     assert engine.get("boss", "staff_member", member["id"])["role"] == "operator"
     engine.update("boss", "staff_member", member["id"], {"name": "Operator One"})
+
+
+def test_bootstrap_admin_needs_an_actor(engine: Engine) -> None:
+    with refuses("actor_required"):
+        engine.create("  ", "staff_member", {"code": "boss", "name": "Boss", "role": "admin"})
+
+
+def test_write_derived_staff_change_bumps_generation(engine: Engine) -> None:
+    _register(engine, ACTOR, "boss", "admin")
+    viewer = _register(engine, "boss", "view1", "viewer")
+    before = engine._staff_generation
+    engine.write_derived("boss", "staff_member", viewer["id"], {"role": "operator"})
+    assert engine._staff_generation == before + 1
