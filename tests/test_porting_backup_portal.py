@@ -134,3 +134,24 @@ def test_diary_entries_and_summary(engine: Engine) -> None:
     summary = diary.diary_summary(engine, ACTOR, today=date(2027, 1, 15))
     assert summary["total"] >= 1
     assert summary["overdue"] >= 1
+
+
+def test_import_raw_database_error_quarantines_one_row(engine: Engine) -> None:
+    import sqlite3
+
+    original = engine.create
+
+    def flaky(actor, entity_name, payload):  # type: ignore[no-untyped-def]
+        if payload.get("code") == "BOOM":
+            raise sqlite3.OperationalError("disk I/O error")
+        return original(actor, entity_name, payload)
+
+    engine.create = flaky  # type: ignore[method-assign]
+    rows = [
+        {"code": "OK1", "name": "One", "country": "EG"},
+        {"code": "BOOM", "name": "Two", "country": "EG"},
+        {"code": "OK2", "name": "Three", "country": "DE"},
+    ]
+    result = porting.import_rows(engine, ACTOR, "shipper", rows)
+    assert len(result["landed"]) == 2
+    assert [item["code"] for item in result["quarantined"]] == ["database_error"]
