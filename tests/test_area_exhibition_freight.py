@@ -1,113 +1,119 @@
 """Outcome tests for the exhibition_freight catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_exhibition_freight import REGISTRY
 
-
-def test_exhibition_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "exhibition_shipment",
         "delivered>confirmed",
-        reference="EXS-100",
-        exhibitor_name="Atlas Machinery",
-        fair_name="Hannover Messe",
-        venue_city="Hanover",
-        freight_cents=640000,
-        load_on="2027-04-10",
-    )
-
-
-def test_exhibition_stand_plan_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "EXS-100",
+            "exhibitor_name": "Atlas Machinery",
+            "fair_name": "Hannover Messe",
+            "venue_city": "Hanover",
+            "freight_cents": 640000,
+            "load_on": "2027-04-10",
+        },
+    ),
+    (
         "exhibition_stand_plan",
         "built>approved",
-        code="ESP-4",
-        hall_name="Hall 9",
-        stand_number="B-214",
-        floor_area_centi=4800,
-        build_on="2027-04-14",
-        dismantle_on="2027-04-24",
-        plan_cents=88000,
-    )
-
-
-def test_exhibit_crate_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ESP-4",
+            "hall_name": "Hall 9",
+            "stand_number": "B-214",
+            "floor_area_centi": 4800,
+            "build_on": "2027-04-14",
+            "dismantle_on": "2027-04-24",
+            "plan_cents": 88000,
+        },
+    ),
+    (
         "exhibit_crate_record",
         "delivered>labelled",
-        code="ECR-11",
-        crate_label="ATLAS-01",
-        contents_summary="demo press unit",
-        gross_grams=1250000,
-        length_mm=2400,
-        width_mm=1200,
-        value_cents=8500000,
-    )
-
-
-def test_exhibition_customs_entry_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ECR-11",
+            "crate_label": "ATLAS-01",
+            "contents_summary": "demo press unit",
+            "gross_grams": 1250000,
+            "length_mm": 2400,
+            "width_mm": 1200,
+            "value_cents": 8500000,
+        },
+    ),
+    (
         "exhibition_customs_entry",
         "cleared>lodged",
-        reference="ECE-7",
-        entry_kind="ata_carnet",
-        broker_name="Fair Customs GmbH",
-        lodged_on="2027-04-08",
-        duty_cents=0,
-        reexport_due_on="2027-10-08",
-    )
-
-
-def test_venue_delivery_slot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ECE-7",
+            "entry_kind": "ata_carnet",
+            "broker_name": "Fair Customs GmbH",
+            "lodged_on": "2027-04-08",
+            "duty_cents": 0,
+            "reexport_due_on": "2027-10-08",
+        },
+    ),
+    (
         "venue_delivery_slot",
         "used>confirmed",
-        code="VDS-22",
-        venue_name="Messegelande",
-        slot_on="2027-04-14",
-        slot_start="08:30",
-        dock_number="D-6",
-        slot_fee_cents=14000,
-    )
-
-
-def test_exhibit_condition_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "VDS-22",
+            "venue_name": "Messegelande",
+            "slot_on": "2027-04-14",
+            "slot_start": "08:30",
+            "dock_number": "D-6",
+            "slot_fee_cents": 14000,
+        },
+    ),
+    (
         "exhibit_condition_report",
         "closed>reviewed",
-        code="ECND-3",
-        inspector="K. Weber",
-        condition="scuffed",
-        photo_count=14,
-        reported_on="2027-04-16",
-        fee_cents=7500,
-    )
-
-
-def test_exhibition_insurance_cover_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ECND-3",
+            "inspector": "K. Weber",
+            "condition": "scuffed",
+            "photo_count": 14,
+            "reported_on": "2027-04-16",
+            "fee_cents": 7500,
+        },
+    ),
+    (
         "exhibition_insurance_cover",
         "expired>bound",
-        reference="EIC-5",
-        insurer_name="Meridian Marine",
-        insured_value_cents=8500000,
-        premium_cents=127500,
-        cover_from="2027-04-10",
-        cover_until="2027-05-10",
-    )
-
-
-def test_stand_installation_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "EIC-5",
+            "insurer_name": "Meridian Marine",
+            "insured_value_cents": 8500000,
+            "premium_cents": 127500,
+            "cover_from": "2027-04-10",
+            "cover_until": "2027-05-10",
+        },
+    ),
+    (
         "stand_installation_order",
         "installed>scheduled",
-        reference="SIO-16",
-        contractor_name="Standbau Nord",
-        install_on="2027-04-14",
-        crew_count=6,
-        installation_cents=210000,
-    )
+        {
+            "reference": "SIO-16",
+            "contractor_name": "Standbau Nord",
+            "install_on": "2027-04-14",
+            "crew_count": 6,
+            "installation_cents": 210000,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_exhibition_freight_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_exhibition_freight_reports_exact(engine: Engine, seed) -> None:

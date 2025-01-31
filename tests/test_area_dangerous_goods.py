@@ -1,5 +1,7 @@
 """Outcome tests for the dangerous_goods catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_dangerous_goods import (
@@ -8,107 +10,111 @@ from manifestline.reports_dangerous_goods import (
     dangerous_goods_pipeline,
 )
 
-
-def test_hazmat_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "hazmat_consignment",
         "delivered>accepted",
-        reference="DG-100",
-        hazard_class="flammable",
-        un_number="UN1203",
-        packing_group="II",
-        net_mass_grams=18400000,
-        freight_cents=365000,
-        load_on="2027-04-06",
-    )
-
-
-def test_dg_classification_review_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DG-100",
+            "hazard_class": "flammable",
+            "un_number": "UN1203",
+            "packing_group": "II",
+            "net_mass_grams": 18400000,
+            "freight_cents": 365000,
+            "load_on": "2027-04-06",
+        },
+    ),
+    (
         "dg_classification_review",
         "confirmed>under_review",
-        code="DGC-11",
-        substance_name="acetone solution",
-        subsidiary_risk="none recorded",
-        review_fee_cents=18500,
-        reviewed_on="2027-04-01",
-        flashpoint_celsius="-18",
-    )
-
-
-def test_hazmat_package_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DGC-11",
+            "substance_name": "acetone solution",
+            "subsidiary_risk": "none recorded",
+            "review_fee_cents": 18500,
+            "reviewed_on": "2027-04-01",
+            "flashpoint_celsius": "-18",
+        },
+    ),
+    (
         "hazmat_package_check",
         "passed>inspected",
-        code="HPC-22",
-        package_type="drum",
-        package_count=48,
-        defect_count=2,
-        check_fee_cents=12400,
-        checked_on="2027-04-02",
-    )
-
-
-def test_dg_segregation_plan_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "HPC-22",
+            "package_type": "drum",
+            "package_count": 48,
+            "defect_count": 2,
+            "check_fee_cents": 12400,
+            "checked_on": "2027-04-02",
+        },
+    ),
+    (
         "dg_segregation_plan",
         "applied>approved",
-        code="DSP-5",
-        stowage_category="b",
-        separation_metres=6,
-        incompatible_count=3,
-        planning_cents=9800,
-        planned_on="2027-04-03",
-    )
-
-
-def test_dg_placard_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DSP-5",
+            "stowage_category": "b",
+            "separation_metres": 6,
+            "incompatible_count": 3,
+            "planning_cents": 9800,
+            "planned_on": "2027-04-03",
+        },
+    ),
+    (
         "dg_placard_record",
         "affixed>printed",
-        code="DPL-8",
-        placard_class="class 3",
-        placard_count=4,
-        label_cents=3600,
-        affixed_on="2027-04-04",
-    )
-
-
-def test_dg_emergency_response_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DPL-8",
+            "placard_class": "class 3",
+            "placard_count": 4,
+            "label_cents": 3600,
+            "affixed_on": "2027-04-04",
+        },
+    ),
+    (
         "dg_emergency_response",
         "closed>responding",
-        code="DER-3",
-        incident_type="leak",
-        response_minutes=55,
-        cleanup_cents=142000,
-        raised_on="2027-04-07",
-    )
-
-
-def test_dg_competency_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DER-3",
+            "incident_type": "leak",
+            "response_minutes": 55,
+            "cleanup_cents": 142000,
+            "raised_on": "2027-04-07",
+        },
+    ),
+    (
         "dg_competency_record",
         "certified>trained",
-        code="DCT-19",
-        trainee_name="L. Farouk",
-        course_hours=16,
-        score_bp=9200,
-        course_cents=27500,
-        assessed_on="2027-03-20",
-    )
-
-
-def test_dg_acceptance_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DCT-19",
+            "trainee_name": "L. Farouk",
+            "course_hours": 16,
+            "score_bp": 9200,
+            "course_cents": 27500,
+            "assessed_on": "2027-03-20",
+        },
+    ),
+    (
         "dg_acceptance_check",
         "accepted>checked",
-        code="DAC-41",
-        document_count=6,
-        discrepancy_count=0,
-        acceptance_cents=7300,
-        checked_on="2027-04-05",
-    )
+        {
+            "code": "DAC-41",
+            "document_count": 6,
+            "discrepancy_count": 0,
+            "acceptance_cents": 7300,
+            "checked_on": "2027-04-05",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_dangerous_goods_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_dangerous_goods_reports_exact(engine: Engine, seed) -> None:

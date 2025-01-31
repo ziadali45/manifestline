@@ -1,5 +1,7 @@
 """Outcome tests for the export_controls catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_export_controls import (
@@ -8,106 +10,110 @@ from manifestline.reports_export_controls import (
     screening_overrides,
 )
 
-
-def test_licence_application_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "licence_application",
         "queried>submitted",
-        reference="APP-771",
-        applicant="Nile Precision Industries",
-        goods_description="CNC milling centres, 5-axis",
-        value_cents=48500000,
-        submitted_on="2027-01-18",
-        authority="Export Control Authority",
-    )
-
-
-def test_export_licence_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "APP-771",
+            "applicant": "Nile Precision Industries",
+            "goods_description": "CNC milling centres, 5-axis",
+            "value_cents": 48500000,
+            "submitted_on": "2027-01-18",
+            "authority": "Export Control Authority",
+        },
+    ),
+    (
         "export_licence",
         "granted>under_review",
-        number="EL-2027-0031",
-        destination_country="DE",
-        licence_kind="individual",
-        value_cap_cents=48500000,
-        quantity_cap=4,
-        valid_from="2027-02-01",
-        valid_to="2027-08-31",
-    )
-
-
-def test_licence_condition_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "EL-2027-0031",
+            "destination_country": "DE",
+            "licence_kind": "individual",
+            "value_cap_cents": 48500000,
+            "quantity_cap": 4,
+            "valid_from": "2027-02-01",
+            "valid_to": "2027-08-31",
+        },
+    ),
+    (
         "licence_condition",
         "met>acknowledged",
-        code="EL31-C1",
-        condition_kind="reporting",
-        description="Quarterly end-use reports to the authority",
-        due_on="2027-05-01",
-    )
-
-
-def test_controlled_goods_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EL31-C1",
+            "condition_kind": "reporting",
+            "description": "Quarterly end-use reports to the authority",
+            "due_on": "2027-05-01",
+        },
+    ),
+    (
         "controlled_goods",
         "held>classified",
-        code="CG-220",
-        description="5-axis CNC milling centre",
-        control_code="2B001",
-        quantity=2,
-        gross_grams=8400000,
-        value_cents=24250000,
-    )
-
-
-def test_end_use_statement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CG-220",
+            "description": "5-axis CNC milling centre",
+            "control_code": "2B001",
+            "quantity": 2,
+            "gross_grams": 8400000,
+            "value_cents": 24250000,
+        },
+    ),
+    (
         "end_use_statement",
         "verified>received",
-        reference="EUS-540",
-        stated_use="Civilian automotive component machining",
-        signed_on="2027-01-28",
-        signatory="K. Weber",
-    )
-
-
-def test_screening_override_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "EUS-540",
+            "stated_use": "Civilian automotive component machining",
+            "signed_on": "2027-01-28",
+            "signatory": "K. Weber",
+        },
+    ),
+    (
         "screening_override",
         "expired>approved",
-        reference="OVR-119",
-        party_name="Weber Maschinen GmbH",
-        list_name="Consolidated screening list",
-        reason="Name match only; registration number differs",
-        approved_by="Compliance lead",
-        expires_on="2027-04-30",
-        matches_count=1,
-    )
-
-
-def test_restricted_party_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OVR-119",
+            "party_name": "Weber Maschinen GmbH",
+            "list_name": "Consolidated screening list",
+            "reason": "Name match only; registration number differs",
+            "approved_by": "Compliance lead",
+            "expires_on": "2027-04-30",
+            "matches_count": 1,
+        },
+    ),
+    (
         "restricted_party_record",
         "delisted>under_review",
-        code="RP-6630",
-        party_name="Example Trading FZE",
-        country="AE",
-        list_source="entity_list",
-        listed_on="2026-11-02",
-        aliases_count=3,
-    )
-
-
-def test_control_classification_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RP-6630",
+            "party_name": "Example Trading FZE",
+            "country": "AE",
+            "list_source": "entity_list",
+            "listed_on": "2026-11-02",
+            "aliases_count": 3,
+        },
+    ),
+    (
         "control_classification",
         "challenged>classified",
-        code="CLS-2B001-A",
-        classification_code="2B001.a",
-        regime="wassenaar",
-        classified_on="2027-01-22",
-        review_fee_cents=35000,
-    )
+        {
+            "code": "CLS-2B001-A",
+            "classification_code": "2B001.a",
+            "regime": "wassenaar",
+            "classified_on": "2027-01-22",
+            "review_fee_cents": 35000,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_export_controls_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_export_licence_position_report(engine: Engine, seed) -> None:

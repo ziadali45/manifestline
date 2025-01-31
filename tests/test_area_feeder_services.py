@@ -1,109 +1,106 @@
 """Outcome tests for the feeder_services catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_feeder_services import REGISTRY
 
-
-def test_feeder_service_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "feeder_service",
         "suspended>active",
-        code="FDR-BAL",
-        name="Baltic Loop",
-        rotation="DEHAM-PLGDN-SESTO",
-        frequency="weekly",
-        capacity_teu=850,
-        reefer_plugs=True,
-        start_on="2027-04-05",
-    )
-
-
-def test_feeder_voyage_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FDR-BAL",
+            "name": "Baltic Loop",
+            "rotation": "DEHAM-PLGDN-SESTO",
+            "frequency": "weekly",
+            "capacity_teu": 850,
+            "reefer_plugs": True,
+            "start_on": "2027-04-05",
+        },
+    ),
+    (
         "feeder_voyage",
         "arrived>departed",
-        reference="FV-114",
-        vessel_name="MV Kestrel",
-        voyage_number="114N",
-        etd_on="2027-04-06",
-        eta_on="2027-04-09",
-        teu_loaded=640,
-        teu_discharged=512,
-    )
-
-
-def test_transhipment_connection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FV-114",
+            "vessel_name": "MV Kestrel",
+            "voyage_number": "114N",
+            "etd_on": "2027-04-06",
+            "eta_on": "2027-04-09",
+            "teu_loaded": 640,
+            "teu_discharged": 512,
+        },
+    ),
+    (
         "transhipment_connection",
         "loaded>confirmed",
-        hub_port="DEHAM",
-        priority="guaranteed",
-        dwell_hours=36,
-        cost_cents=42000,
-    )
-
-
-def test_feeder_slot_allocation_behaviour(behaviour) -> None:
-    behaviour(
+        {"hub_port": "DEHAM", "priority": "guaranteed", "dwell_hours": 36, "cost_cents": 42000},
+    ),
+    (
         "feeder_slot_allocation",
         "exhausted>confirmed",
-        code="SLOT-8",
-        partner="Nordic Feeders",
-        allocated_teu=120,
-        used_teu=96,
-        slot_rate_cents=18500,
-        valid_from="2027-04-01",
-        valid_to="2027-06-30",
-    )
-
-
-def test_hub_dwell_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SLOT-8",
+            "partner": "Nordic Feeders",
+            "allocated_teu": 120,
+            "used_teu": 96,
+            "slot_rate_cents": 18500,
+            "valid_from": "2027-04-01",
+            "valid_to": "2027-06-30",
+        },
+    ),
+    (
         "hub_dwell_record",
         "closed>released",
-        arrived_on="2027-04-07",
-        dwell_hours=41,
-        storage_cents=9600,
-    )
-
-
-def test_feeder_rate_agreement_behaviour(behaviour) -> None:
-    behaviour(
+        {"arrived_on": "2027-04-07", "dwell_hours": 41, "storage_cents": 9600},
+    ),
+    (
         "feeder_rate_agreement",
         "active>agreed",
-        reference="FRA-17",
-        origin_port="PLGDN",
-        destination_port="DEHAM",
-        rate_cents_per_teu=18500,
-        valid_from="2027-04-01",
-        valid_to="2027-09-30",
-    )
-
-
-def test_missed_connection_case_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FRA-17",
+            "origin_port": "PLGDN",
+            "destination_port": "DEHAM",
+            "rate_cents_per_teu": 18500,
+            "valid_from": "2027-04-01",
+            "valid_to": "2027-09-30",
+        },
+    ),
+    (
         "missed_connection_case",
         "compensated>rebooked",
-        reference="MCC-5",
-        reason="late_arrival",
-        affected_teu=14,
-        extra_cost_cents=27500,
-        rebooked_on="2027-04-08",
-    )
-
-
-def test_feeder_performance_review_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "MCC-5",
+            "reason": "late_arrival",
+            "affected_teu": 14,
+            "extra_cost_cents": 27500,
+            "rebooked_on": "2027-04-08",
+        },
+    ),
+    (
         "feeder_performance_review",
         "closed>completed",
-        code="FPR-Q1",
-        period_label="2027-Q1",
-        on_time_bp=8730,
-        rollover_bp=420,
-        reviewer="L. Berg",
-        reviewed_on="2027-04-12",
-    )
+        {
+            "code": "FPR-Q1",
+            "period_label": "2027-Q1",
+            "on_time_bp": 8730,
+            "rollover_bp": 420,
+            "reviewer": "L. Berg",
+            "reviewed_on": "2027-04-12",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_feeder_services_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_feeder_services_reports_exact(engine: Engine, seed) -> None:
