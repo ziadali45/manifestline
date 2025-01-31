@@ -1,0 +1,36 @@
+"""Health analytics for round-8a freight areas."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from manifestline.analytics_common import Scope as _Scope
+from manifestline.engine import Engine
+from manifestline.validation import ratio_bp
+
+
+def lithium_brine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Lithium brine logistics consignments by brine kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "lithium_brine_consignment", ("tanker_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("lithium_brine_assay_certificate")
+    done = q.totals("lithium_carbonate_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("lithium_brine_consignment"),
+        "consignments_by_brine_kind": q.count("lithium_brine_consignment", "brine_kind"),
+        "tanker_count": loads["tanker_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "bagged_output_grams_by_converter_name": q.group(
+            "lithium_hydroxide_conversion_run",
+            "converter_name",
+            "output_grams",
+            ("bagged",),
+        ),
+        "declarations_by_permit_kind": q.count("lithium_export_permit_declaration", "permit_kind"),
+    }
