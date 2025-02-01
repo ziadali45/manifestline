@@ -3071,3 +3071,24 @@ manifestline --db demo.db report run wool-trade-logistics-by-wool-kind
 manifestline --db demo.db report run wool-trade-logistics-bale-lot-costs
 manifestline --db demo.db analytics wool-trade-logistics-health
 ```
+
+## 146. Lithium brine logistics (lithium_brine_logistics)
+
+Worked lithium-brine-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lithium_brine_consignment --set reference=LIB-241 --set brine_kind=salar --set product_form=carbonate --set tanker_count=18 --set freight_cents=14850.00 --set ship_on=2028-11-06
+manifestline --db demo.db entity create lithium_carbonate_lot --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LCL-11 --set plant_name="Salar carbonate plant" --set bag_count=640 --set lot_weight_grams=16000000 --set lot_cents=3120.00 --set packed_on=2028-11-02
+manifestline --db demo.db entity create lithium_brine_assay_certificate --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LBAC-19 --set lithium_grade_bp=610 --set impurity_bp=840 --set sample_count=24 --set test_cents=880.00 --set tested_on=2028-10-29
+manifestline --db demo.db entity create lithium_evaporation_pond_batch --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LEPB-27 --set pond_stage=secondary --set evaporation_method=solar --set brine_source=salar --set pond_count=42 --set brine_grams=920000000 --set evaporation_cents=1960.00 --set started_on=2028-08-14
+manifestline --db demo.db entity create lithium_hydroxide_conversion_run --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LHCR-35 --set converter_name="Antofagasta conversion works" --set feed_grams=24000000 --set output_grams=19800000 --set conversion_cents=2640.00 --set run_on=2028-11-09
+manifestline --db demo.db entity create lithium_export_permit_declaration --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LEPD-43 --set permit_kind=strategic --set shipment_count=6 --set declaration_cents=470.00 --set declared_on=2028-10-31
+manifestline --db demo.db entity create lithium_brine_tank_receipt --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LBTR-51 --set terminal_name="Mejillones brine terminal" --set tank_count=9 --set stored_grams=450000000 --set storage_cents=1210.00 --set received_on=2028-11-04
+manifestline --db demo.db entity create lithium_isotank_loading_order --set lithium_brine_consignment=lithium_brine_consignment-000001 --set code=LILO-59 --set container_count=36 --set loaded_grams=864000000 --set loading_cents=1580.00 --set ordered_on=2028-11-05
+manifestline --db demo.db entity transition lithium_brine_consignment lithium_brine_consignment-000001 pumped
+manifestline --db demo.db report run lithium-brine-logistics-pipeline
+manifestline --db demo.db report run lithium-brine-logistics-by-brine-kind
+manifestline --db demo.db report run lithium-brine-logistics-lithium-carbonate-lot-costs
+manifestline --db demo.db analytics lithium-brine-logistics-health
+```
