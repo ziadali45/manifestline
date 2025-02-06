@@ -1,5 +1,7 @@
 """Outcome tests for the livestock_shipping catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_livestock_shipping import (
@@ -8,110 +10,114 @@ from manifestline.reports_livestock_shipping import (
     livestock_shipping_pipeline,
 )
 
-
-def test_livestock_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "livestock_consignment",
         "delivered>loaded",
-        reference="LV-730",
-        species="cattle",
-        route_mode="sea",
-        head_count=840,
-        freight_cents=4825000,
-        load_on="2027-09-06",
-    )
-
-
-def test_livestock_health_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "LV-730",
+            "species": "cattle",
+            "route_mode": "sea",
+            "head_count": 840,
+            "freight_cents": 4825000,
+            "load_on": "2027-09-06",
+        },
+    ),
+    (
         "livestock_health_certificate",
         "issued>examined",
-        code="LHC-41",
-        vet_name="Dr. M. Okafor",
-        animal_count=840,
-        vaccination_bp=9850,
-        certificate_cents=126000,
-        examined_on="2027-09-03",
-    )
-
-
-def test_livestock_deck_plan_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LHC-41",
+            "vet_name": "Dr. M. Okafor",
+            "animal_count": 840,
+            "vaccination_bp": 9850,
+            "certificate_cents": 126000,
+            "examined_on": "2027-09-03",
+        },
+    ),
+    (
         "livestock_deck_plan",
         "loaded>fitted",
-        code="LDP-18",
-        deck_count=6,
-        pen_count=84,
-        bedding_grams=12600000,
-        fitting_cents=894000,
-        fitted_on="2027-09-05",
-    )
-
-
-def test_livestock_feed_reserve_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LDP-18",
+            "deck_count": 6,
+            "pen_count": 84,
+            "bedding_grams": 12600000,
+            "fitting_cents": 894000,
+            "fitted_on": "2027-09-05",
+        },
+    ),
+    (
         "livestock_feed_reserve",
         "depleted>stored",
-        code="LFR-27",
-        feed_kind="hay",
-        reserve_grams=42000000,
-        daily_ration_grams=1800000,
-        reserve_cents=735000,
-        stored_on="2027-09-04",
-    )
-
-
-def test_livestock_welfare_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LFR-27",
+            "feed_kind": "hay",
+            "reserve_grams": 42000000,
+            "daily_ration_grams": 1800000,
+            "reserve_cents": 735000,
+            "stored_on": "2027-09-04",
+        },
+    ),
+    (
         "livestock_welfare_inspection",
         "passed>inspected",
-        code="LWI-63",
-        inspector_name="S. Hartley",
-        mortality_bp=12,
-        injury_count=3,
-        inspection_cents=148000,
-        inspected_on="2027-09-07",
-    )
-
-
-def test_livestock_quarantine_hold_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LWI-63",
+            "inspector_name": "S. Hartley",
+            "mortality_bp": 12,
+            "injury_count": 3,
+            "inspection_cents": 148000,
+            "inspected_on": "2027-09-07",
+        },
+    ),
+    (
         "livestock_quarantine_hold",
         "released>observed",
-        code="LQH-09",
-        station_name="Northport animal station",
-        hold_days=14,
-        tested_count=840,
-        vet_present=True,
-        hold_cents=962000,
-        imposed_on="2027-09-13",
-    )
-
-
-def test_livestock_watering_log_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LQH-09",
+            "station_name": "Northport animal station",
+            "hold_days": 14,
+            "tested_count": 840,
+            "vet_present": True,
+            "hold_cents": 962000,
+            "imposed_on": "2027-09-13",
+        },
+    ),
+    (
         "livestock_watering_log",
         "closed>filled",
-        code="LWL-35",
-        tank_count=12,
-        water_grams=96000000,
-        chlorination_bp=50,
-        watering_cents=214000,
-        logged_on="2027-09-08",
-    )
-
-
-def test_livestock_disembarkation_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LWL-35",
+            "tank_count": 12,
+            "water_grams": 96000000,
+            "chlorination_bp": 50,
+            "watering_cents": 214000,
+            "logged_on": "2027-09-08",
+        },
+    ),
+    (
         "livestock_disembarkation_record",
         "completed>unloading",
-        code="LDR-52",
-        berth_name="Berth 7 livestock ramp",
-        landed_count=837,
-        short_count=3,
-        handling_cents=386000,
-        landed_on="2027-09-18",
-    )
+        {
+            "code": "LDR-52",
+            "berth_name": "Berth 7 livestock ramp",
+            "landed_count": 837,
+            "short_count": 3,
+            "handling_cents": 386000,
+            "landed_on": "2027-09-18",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_livestock_shipping_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_livestock_shipping_reports_exact(engine: Engine, seed) -> None:
