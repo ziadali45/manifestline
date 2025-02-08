@@ -1,5 +1,7 @@
 """Outcome tests for the retail_seasonal catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_retail_seasonal import (
@@ -8,103 +10,107 @@ from manifestline.reports_retail_seasonal import (
     retail_seasonal_pipeline,
 )
 
-
-def test_seasonal_retail_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "seasonal_retail_consignment",
         "cleared>produced",
-        reference="SR-540",
-        season="christmas",
-        channel="stores",
-        carton_count=3200,
-        freight_cents=1730000,
-        launch_on="2027-11-15",
-    )
-
-
-def test_seasonal_store_allocation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SR-540",
+            "season": "christmas",
+            "channel": "stores",
+            "carton_count": 3200,
+            "freight_cents": 1730000,
+            "launch_on": "2027-11-15",
+        },
+    ),
+    (
         "seasonal_store_allocation",
         "received>allocated",
-        code="SSA-14",
-        region_name="northern region",
-        allocated_cartons=840,
-        allocation_cents=296000,
-        allocated_on="2027-10-20",
-    )
-
-
-def test_seasonal_display_unit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSA-14",
+            "region_name": "northern region",
+            "allocated_cartons": 840,
+            "allocation_cents": 296000,
+            "allocated_on": "2027-10-20",
+        },
+    ),
+    (
         "seasonal_display_unit",
         "stored>approved",
-        code="SDU-38",
-        display_type="gondola_end",
-        store_count=126,
-        display_cents=441000,
-        installed_on="2027-11-10",
-    )
-
-
-def test_seasonal_markdown_plan_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SDU-38",
+            "display_type": "gondola_end",
+            "store_count": 126,
+            "display_cents": 441000,
+            "installed_on": "2027-11-10",
+        },
+    ),
+    (
         "seasonal_markdown_plan",
         "ended>approved",
-        code="SMP-47",
-        trigger="end_of_season",
-        markdown_bp=4000,
-        markdown_cents=918000,
-        starts_on="2027-12-27",
-    )
-
-
-def test_seasonal_pop_up_site_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SMP-47",
+            "trigger": "end_of_season",
+            "markdown_bp": 4000,
+            "markdown_cents": 918000,
+            "starts_on": "2027-12-27",
+        },
+    ),
+    (
         "seasonal_pop_up_site",
         "closed>leased",
-        code="SPS-22",
-        site_name="harbour market hall",
-        trading_days=38,
-        rent_cents=1250000,
-        opens_on="2027-11-20",
-    )
-
-
-def test_seasonal_returns_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPS-22",
+            "site_name": "harbour market hall",
+            "trading_days": 38,
+            "rent_cents": 1250000,
+            "opens_on": "2027-11-20",
+        },
+    ),
+    (
         "seasonal_returns_batch",
         "restocked>received",
-        code="SRB-71",
-        return_reason="unsold",
-        returned_units=1950,
-        handling_cents=183400,
-        returned_on="2028-01-12",
-    )
-
-
-def test_seasonal_staffing_rota_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SRB-71",
+            "return_reason": "unsold",
+            "returned_units": 1950,
+            "handling_cents": 183400,
+            "returned_on": "2028-01-12",
+        },
+    ),
+    (
         "seasonal_staffing_rota",
         "completed>published",
-        code="SSR-85",
-        store_name="city centre flagship",
-        seasonal_hires=34,
-        training_hours=272,
-        rota_cents=764000,
-        starts_on="2027-11-01",
-    )
-
-
-def test_seasonal_packaging_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSR-85",
+            "store_name": "city centre flagship",
+            "seasonal_hires": 34,
+            "training_hours": 272,
+            "rota_cents": 764000,
+            "starts_on": "2027-11-01",
+        },
+    ),
+    (
         "seasonal_packaging_run",
         "delivered>proofed",
-        code="SPR-60",
-        pack_format="gift_set",
-        pack_count=48000,
-        packaging_cents=529600,
-        packed_on="2027-10-28",
-    )
+        {
+            "code": "SPR-60",
+            "pack_format": "gift_set",
+            "pack_count": 48000,
+            "packaging_cents": 529600,
+            "packed_on": "2027-10-28",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_retail_seasonal_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_retail_seasonal_reports_exact(engine: Engine, seed) -> None:
