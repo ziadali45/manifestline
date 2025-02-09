@@ -1,5 +1,7 @@
 """Outcome tests for the towage catalogue area."""
 
+import pytest
+
 from conftest import ACTOR
 from manifestline.engine import Engine
 from manifestline.reports_towage import (
@@ -8,103 +10,107 @@ from manifestline.reports_towage import (
     towage_revenue_by_kind,
 )
 
-
-def test_towage_job_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "towage_job",
         "berthed>dispatched",
-        reference="TOW-501",
-        vessel_name="MV Sphinx Bulk",
-        tug_name="Alexandria Star",
-        tow_kind="harbour",
-        bollard_pull_tonnes=72,
-        towage_cents=6850000,
-        tow_on="2027-06-03",
-    )
-
-
-def test_tug_dispatch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TOW-501",
+            "vessel_name": "MV Sphinx Bulk",
+            "tug_name": "Alexandria Star",
+            "tow_kind": "harbour",
+            "bollard_pull_tonnes": 72,
+            "towage_cents": 6850000,
+            "tow_on": "2027-06-03",
+        },
+    ),
+    (
         "tug_dispatch",
         "released>underway",
-        code="TD-64",
-        tug_name="Alexandria Star",
-        transit_minutes=38,
-        dispatched_on="2027-06-03",
-        callout_cents=950000,
-    )
-
-
-def test_tow_wire_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TD-64",
+            "tug_name": "Alexandria Star",
+            "transit_minutes": 38,
+            "dispatched_on": "2027-06-03",
+            "callout_cents": 950000,
+        },
+    ),
+    (
         "tow_wire_inspection",
         "replaced>passed",
-        code="TWI-12",
-        wire_length_mm=220000,
-        breaking_strain_tonnes=310,
-        inspected_on="2027-06-01",
-        fee_cents=275000,
-    )
-
-
-def test_berthing_assist_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TWI-12",
+            "wire_length_mm": 220000,
+            "breaking_strain_tonnes": 310,
+            "inspected_on": "2027-06-01",
+            "fee_cents": 275000,
+        },
+    ),
+    (
         "berthing_assist",
         "completed>positioned",
-        reference="BA-29",
-        berth="Alexandria berth 14",
-        assist_minutes=74,
-        assist_on="2027-06-03",
-        charge_cents=3400000,
-    )
-
-
-def test_towage_delay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BA-29",
+            "berth": "Alexandria berth 14",
+            "assist_minutes": 74,
+            "assist_on": "2027-06-03",
+            "charge_cents": 3400000,
+        },
+    ),
+    (
         "towage_delay",
         "accepted>investigating",
-        reference="TDL-4",
-        delay_minutes=96,
-        cause="berth_not_ready",
-        reported_on="2027-06-03",
-        demurrage_cents=1180000,
-    )
-
-
-def test_escort_tug_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TDL-4",
+            "delay_minutes": 96,
+            "cause": "berth_not_ready",
+            "reported_on": "2027-06-03",
+            "demurrage_cents": 1180000,
+        },
+    ),
+    (
         "escort_tug_assignment",
         "stood_down>shadowing",
-        code="ETA-18",
-        escort_zone="western harbour approach",
-        escort_hours=5,
-        assigned_on="2027-06-03",
-        escort_cents=2900000,
-    )
-
-
-def test_towage_invoice_line_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ETA-18",
+            "escort_zone": "western harbour approach",
+            "escort_hours": 5,
+            "assigned_on": "2027-06-03",
+            "escort_cents": 2900000,
+        },
+    ),
+    (
         "towage_invoice_line",
         "paid>issued",
-        reference="TIL-501-1",
-        description="harbour towage, two tugs",
-        amount_cents=6850000,
-        issued_on="2027-06-04",
-        due_on="2027-07-04",
-    )
-
-
-def test_tug_fuel_bunker_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TIL-501-1",
+            "description": "harbour towage, two tugs",
+            "amount_cents": 6850000,
+            "issued_on": "2027-06-04",
+            "due_on": "2027-07-04",
+        },
+    ),
+    (
         "tug_fuel_bunker",
         "reconciled>delivered",
-        code="TFB-77",
-        litres_count=18400,
-        unit_price_cents=86,
-        bunkered_on="2027-06-02",
-        supplier="Misr Petroleum bunkering",
-    )
+        {
+            "code": "TFB-77",
+            "litres_count": 18400,
+            "unit_price_cents": 86,
+            "bunkered_on": "2027-06-02",
+            "supplier": "Misr Petroleum bunkering",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_towage_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_towage_reports_exact(engine: Engine, seed) -> None:
