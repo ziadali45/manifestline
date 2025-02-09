@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import shutil
 from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -23,9 +24,24 @@ EXPECTED_AREAS = 152
 _counter = itertools.count(1)
 
 
+@pytest.fixture(scope="session")
+def _template_db(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """One fully-initialised empty database, copied per test.
+
+    Creating every declared table per test dominates suite time; the
+    catalogue fingerprint makes reopening a copy O(1), so each test
+    still gets an isolated database file.
+    """
+    path = tmp_path_factory.mktemp("template") / "template.db"
+    Engine(Store(path)).store.close()
+    return path
+
+
 @pytest.fixture()
-def engine(tmp_path: Path) -> Engine:
-    return Engine(Store(tmp_path / "test.db"))
+def engine(tmp_path: Path, _template_db: Path) -> Engine:
+    path = tmp_path / "test.db"
+    shutil.copyfile(_template_db, path)
+    return Engine(Store(path))
 
 
 def unique_token() -> str:
