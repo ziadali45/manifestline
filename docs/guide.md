@@ -3092,3 +3092,24 @@ manifestline --db demo.db report run lithium-brine-logistics-by-brine-kind
 manifestline --db demo.db report run lithium-brine-logistics-lithium-carbonate-lot-costs
 manifestline --db demo.db analytics lithium-brine-logistics-health
 ```
+
+## 147. Rare earth logistics (rare_earth_logistics)
+
+Worked rare-earth-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rare_earth_consignment --set reference=REE-317 --set oxide_kind=neodymium --set separation_stage=separated_oxide --set drum_count=380 --set freight_cents=22100.00 --set ship_on=2029-02-12
+manifestline --db demo.db entity create rare_earth_oxide_lot --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REOL-13 --set refinery_name="Kuantan separation refinery" --set drum_count=190 --set lot_weight_grams=47500000 --set lot_cents=4860.00 --set packed_on=2029-02-08
+manifestline --db demo.db entity create rare_earth_purity_assay --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REPA-21 --set purity_bp=9950 --set impurity_bp=38 --set sample_count=30 --set test_cents=1420.00 --set tested_on=2029-02-05
+manifestline --db demo.db entity create rare_earth_separation_run --set rare_earth_consignment=rare_earth_consignment-000001 --set code=RESR-29 --set plant_name="Narva separation plant" --set feed_grams=68000000 --set oxide_grams=21400000 --set separation_cents=3580.00 --set run_on=2029-02-15
+manifestline --db demo.db entity create rare_earth_export_quota_declaration --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REQD-37 --set quota_kind=export --set licence_count=4 --set declaration_cents=690.00 --set declared_on=2029-02-01
+manifestline --db demo.db entity create rare_earth_bonded_warehouse_receipt --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REBWR-45 --set warehouse_name="Rotterdam bonded metals store" --set drum_count=380 --set stored_weight_grams=95000000 --set storage_cents=1730.00 --set received_on=2029-02-10
+manifestline --db demo.db entity create rare_earth_magnet_alloy_batch --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REMAB-53 --set alloy_kind=ndfeb --set coating_kind=nickel --set batch_count=12 --set alloy_grams=9600000 --set alloy_cents=4290.00 --set cast_on=2029-02-18
+manifestline --db demo.db entity create rare_earth_bulk_bag_order --set rare_earth_consignment=rare_earth_consignment-000001 --set code=REBBO-61 --set bag_count=240 --set bagged_grams=240000000 --set bagging_cents=990.00 --set ordered_on=2029-02-11
+manifestline --db demo.db entity transition rare_earth_consignment rare_earth_consignment-000001 packed
+manifestline --db demo.db report run rare-earth-logistics-pipeline
+manifestline --db demo.db report run rare-earth-logistics-by-oxide-kind
+manifestline --db demo.db report run rare-earth-logistics-rare-earth-oxide-lot-costs
+manifestline --db demo.db analytics rare-earth-logistics-health
+```
