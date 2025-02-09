@@ -29,3 +29,24 @@ def lithium_brine_consignment_position(
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def rare_earth_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one rare earth consignment."""
+    q = _bound(engine, actor, "rare_earth_consignment", parent_id)
+    test = q.states("rare_earth_purity_assay")
+    lot = q.totals("rare_earth_oxide_lot", ("drum_count", "lot_cents"), ("shipped",))
+    warehouse = q.totals(
+        "rare_earth_bonded_warehouse_receipt", ("drum_count",), ("stored", "released")
+    )
+    process = q.totals("rare_earth_separation_run", ("oxide_grams",), ("drummed",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "oxide_kind", "separation_stage", "drum_count") | {
+        "shipped_drum_count": lot["drum_count"],
+        "shipped_lot_cents": lot["lot_cents"],
+        "shipped_drum_count_bp": ratio_bp(lot["drum_count"], int(q.row["drum_count"] or 0)),
+        "stored_drum_count": warehouse["drum_count"],
+        "drummed_oxide_grams": process["oxide_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }

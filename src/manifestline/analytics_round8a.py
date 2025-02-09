@@ -34,3 +34,28 @@ def lithium_brine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         ),
         "declarations_by_permit_kind": q.count("lithium_export_permit_declaration", "permit_kind"),
     }
+
+
+def rare_earth_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Rare earth logistics consignments by oxide kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("rare_earth_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("rare_earth_purity_assay")
+    done = q.totals("rare_earth_oxide_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("rare_earth_consignment"),
+        "consignments_by_oxide_kind": q.count("rare_earth_consignment", "oxide_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "drummed_oxide_grams_by_plant_name": q.group(
+            "rare_earth_separation_run",
+            "plant_name",
+            "oxide_grams",
+            ("drummed",),
+        ),
+        "declarations_by_quota_kind": q.count("rare_earth_export_quota_declaration", "quota_kind"),
+    }
