@@ -50,3 +50,22 @@ def rare_earth_consignment_position(engine: Engine, actor: str, parent_id: str) 
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def graphite_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one graphite consignment."""
+    q = _bound(engine, actor, "graphite_consignment", parent_id)
+    test = q.states("graphite_carbon_assay")
+    lot = q.totals("graphite_flake_lot", ("bag_count", "lot_cents"), ("shipped",))
+    warehouse = q.totals("graphite_warehouse_receipt", ("pallet_count",), ("stored", "released"))
+    process = q.totals("graphite_spheronisation_run", ("spherical_grams",), ("classified",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "graphite_kind", "mesh_class", "bag_count") | {
+        "shipped_bag_count": lot["bag_count"],
+        "shipped_lot_cents": lot["lot_cents"],
+        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "stored_pallet_count": warehouse["pallet_count"],
+        "classified_spherical_grams": process["spherical_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
