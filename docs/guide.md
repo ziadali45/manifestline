@@ -3113,3 +3113,24 @@ manifestline --db demo.db report run rare-earth-logistics-by-oxide-kind
 manifestline --db demo.db report run rare-earth-logistics-rare-earth-oxide-lot-costs
 manifestline --db demo.db analytics rare-earth-logistics-health
 ```
+
+## 148. Graphite logistics (graphite_logistics)
+
+Worked graphite-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create graphite_consignment --set reference=GRA-428 --set graphite_kind=flake --set mesh_class=medium --set bag_count=1200 --set freight_cents=8600.00 --set ship_on=2028-06-19
+manifestline --db demo.db entity create graphite_flake_lot --set graphite_consignment=graphite_consignment-000001 --set code=GFL-15 --set mine_name="Balama graphite mine" --set bag_count=600 --set lot_weight_grams=600000000 --set lot_cents=2380.00 --set packed_on=2028-06-15
+manifestline --db demo.db entity create graphite_carbon_assay --set graphite_consignment=graphite_consignment-000001 --set code=GCA-23 --set carbon_bp=9640 --set ash_bp=210 --set sample_count=18 --set test_cents=540.00 --set tested_on=2028-06-12
+manifestline --db demo.db entity create graphite_spheronisation_run --set graphite_consignment=graphite_consignment-000001 --set code=GSR-31 --set plant_name="Vittangi spheronisation plant" --set feed_grams=180000000 --set spherical_grams=126000000 --set processing_cents=2870.00 --set run_on=2028-06-22
+manifestline --db demo.db entity create graphite_export_control_declaration --set graphite_consignment=graphite_consignment-000001 --set code=GECD-39 --set control_kind=battery_grade --set licence_count=3 --set declaration_cents=380.00 --set declared_on=2028-06-10
+manifestline --db demo.db entity create graphite_warehouse_receipt --set graphite_consignment=graphite_consignment-000001 --set code=GWR-47 --set warehouse_name="Qingdao graphite warehouse" --set pallet_count=480 --set stored_weight_grams=1200000000 --set storage_cents=1080.00 --set received_on=2028-06-17
+manifestline --db demo.db entity create graphite_anode_material_batch --set graphite_consignment=graphite_consignment-000001 --set code=GAMB-55 --set anode_kind=blend --set coating_kind=pitch --set batch_count=20 --set material_grams=400000000 --set material_cents=5120.00 --set blended_on=2028-06-25
+manifestline --db demo.db entity create graphite_bulk_bag_filling_order --set graphite_consignment=graphite_consignment-000001 --set code=GBBFO-63 --set bag_count=1200 --set filled_grams=1200000000 --set filling_cents=840.00 --set ordered_on=2028-06-18
+manifestline --db demo.db entity transition graphite_consignment graphite_consignment-000001 bagged
+manifestline --db demo.db report run graphite-logistics-pipeline
+manifestline --db demo.db report run graphite-logistics-by-graphite-kind
+manifestline --db demo.db report run graphite-logistics-graphite-flake-lot-costs
+manifestline --db demo.db analytics graphite-logistics-health
+```
