@@ -48,6 +48,14 @@ def assess_duty(
                 "state_conflict",
                 f"declaration is {declaration['state']}; duty needs submitted/accepted",
             )
+        existing = engine.list_rows(
+            actor, "duty_assessment", {"customs_declaration": declaration_id}
+        )
+        if existing:
+            raise refuse(
+                "state_conflict",
+                f"declaration already assessed as {existing[0]['id']}",
+            )
         lines = engine.list_rows(actor, "declaration_line", {"customs_declaration": declaration_id})
         if not lines:
             raise refuse("state_conflict", "declaration has no lines to assess")
