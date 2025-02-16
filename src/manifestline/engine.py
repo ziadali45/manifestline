@@ -149,6 +149,8 @@ class Engine(EngineAggregates):
         entity = catalog.entity(entity_name)
         if entity_name == "staff_member":
             if self.store.count(entity) == 0:
+                if not actor or not actor.strip():
+                    raise refuse("actor_required", "an actor is required for every operation")
                 if payload.get("role") != "admin":
                     raise refuse("staff_bootstrap", "the first staff member must be an admin")
             else:
@@ -248,6 +250,8 @@ class Engine(EngineAggregates):
             self.store.audit(
                 actor, "derive", entity_name, record_id, json.dumps(payload, default=str), stamp
             )
+            if entity_name == "staff_member":
+                self._staff_generation += 1
             updated = self.store.get(entity, record_id)
             if updated is None:
                 raise refuse("database_error", f"{entity_name} {record_id} vanished")
