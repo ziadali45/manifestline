@@ -120,6 +120,7 @@ POSITION_SERVICES = {
     "lithium-brine-consignment-position": services_round8a,
     "rare-earth-consignment-position": services_round8a,
     "graphite-consignment-position": services_round8a,
+    "phosphate-consignment-position": services_round8a,
 }
 
 

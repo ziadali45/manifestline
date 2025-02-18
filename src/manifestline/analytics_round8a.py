@@ -86,3 +86,28 @@ def graphite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "graphite_export_control_declaration", "control_kind"
         ),
     }
+
+
+def phosphate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Phosphate logistics consignments by phosphate kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("phosphate_consignment", ("parcel_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("phosphate_p2o5_assay")
+    done = q.totals("phosphate_rock_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("phosphate_consignment"),
+        "consignments_by_phosphate_kind": q.count("phosphate_consignment", "phosphate_kind"),
+        "parcel_count": loads["parcel_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "dried_concentrate_grams_by_plant_name": q.group(
+            "phosphate_beneficiation_run",
+            "plant_name",
+            "concentrate_grams",
+            ("dried",),
+        ),
+        "declarations_by_cadmium_class": q.count("phosphate_cadmium_declaration", "cadmium_class"),
+    }
