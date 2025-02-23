@@ -3134,3 +3134,24 @@ manifestline --db demo.db report run graphite-logistics-by-graphite-kind
 manifestline --db demo.db report run graphite-logistics-graphite-flake-lot-costs
 manifestline --db demo.db analytics graphite-logistics-health
 ```
+
+## 149. Phosphate logistics (phosphate_logistics)
+
+Worked phosphate-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create phosphate_consignment --set reference=PHO-512 --set phosphate_kind=rock --set grade_class=premium --set parcel_count=14 --set freight_cents=17400.00 --set ship_on=2029-05-07
+manifestline --db demo.db entity create phosphate_rock_lot --set phosphate_consignment=phosphate_consignment-000001 --set code=PRL-17 --set mine_name="Khouribga phosphate mine" --set parcel_count=7 --set lot_weight_grams=42000000000 --set lot_cents=6640.00 --set loaded_on=2029-05-03
+manifestline --db demo.db entity create phosphate_p2o5_assay --set phosphate_consignment=phosphate_consignment-000001 --set code=PPA-25 --set p2o5_bp=3250 --set moisture_bp=180 --set sample_count=40 --set test_cents=610.00 --set tested_on=2029-04-28
+manifestline --db demo.db entity create phosphate_beneficiation_run --set phosphate_consignment=phosphate_consignment-000001 --set code=PBR-33 --set plant_name="Jorf Lasfar beneficiation plant" --set feed_grams=90000000000 --set concentrate_grams=58000000000 --set beneficiation_cents=4020.00 --set run_on=2029-05-10
+manifestline --db demo.db entity create phosphate_cadmium_declaration --set phosphate_consignment=phosphate_consignment-000001 --set code=PCD-41 --set cadmium_class=low --set lot_count=14 --set declaration_cents=290.00 --set declared_on=2029-04-30
+manifestline --db demo.db entity create phosphate_silo_storage_receipt --set phosphate_consignment=phosphate_consignment-000001 --set code=PSSR-49 --set silo_name="Safi phosphate silo" --set cell_count=22 --set stored_grams=66000000000 --set storage_cents=1890.00 --set received_on=2029-05-05
+manifestline --db demo.db entity create phosphate_fertilizer_blending_batch --set phosphate_consignment=phosphate_consignment-000001 --set code=PFBB-57 --set blend_kind=dap --set nutrient_class=high --set batch_count=16 --set blend_grams=32000000000 --set blending_cents=4480.00 --set blended_on=2029-05-14
+manifestline --db demo.db entity create phosphate_bulk_vessel_loading_order --set phosphate_consignment=phosphate_consignment-000001 --set code=PBVLO-65 --set hold_count=7 --set loaded_grams=84000000000 --set loading_cents=2260.00 --set ordered_on=2029-05-06
+manifestline --db demo.db entity transition phosphate_consignment phosphate_consignment-000001 loaded
+manifestline --db demo.db report run phosphate-logistics-pipeline
+manifestline --db demo.db report run phosphate-logistics-by-phosphate-kind
+manifestline --db demo.db report run phosphate-logistics-phosphate-rock-lot-costs
+manifestline --db demo.db analytics phosphate-logistics-health
+```
