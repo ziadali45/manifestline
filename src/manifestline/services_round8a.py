@@ -88,3 +88,22 @@ def phosphate_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def potash_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one potash consignment."""
+    q = _bound(engine, actor, "potash_consignment", parent_id)
+    test = q.states("potash_k2o_assay")
+    lot = q.totals("potash_granular_lot", ("wagon_count", "lot_cents"), ("shipped",))
+    warehouse = q.totals("potash_warehouse_receipt", ("bay_count",), ("stored", "released"))
+    process = q.totals("potash_flotation_run", ("concentrate_grams",), ("dried",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "potash_kind", "grade_class", "bag_count") | {
+        "shipped_wagon_count": lot["wagon_count"],
+        "shipped_lot_cents": lot["lot_cents"],
+        "shipped_wagon_count_bp": ratio_bp(lot["wagon_count"], int(q.row["bag_count"] or 0)),
+        "stored_bay_count": warehouse["bay_count"],
+        "dried_concentrate_grams": process["concentrate_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }

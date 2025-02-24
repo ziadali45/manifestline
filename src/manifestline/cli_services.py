@@ -121,6 +121,7 @@ POSITION_SERVICES = {
     "rare-earth-consignment-position": services_round8a,
     "graphite-consignment-position": services_round8a,
     "phosphate-consignment-position": services_round8a,
+    "potash-consignment-position": services_round8a,
 }
 
 
