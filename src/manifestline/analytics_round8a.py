@@ -111,3 +111,28 @@ def phosphate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "declarations_by_cadmium_class": q.count("phosphate_cadmium_declaration", "cadmium_class"),
     }
+
+
+def potash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Potash logistics consignments by potash kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("potash_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("potash_k2o_assay")
+    done = q.totals("potash_granular_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("potash_consignment"),
+        "consignments_by_potash_kind": q.count("potash_consignment", "potash_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "dried_concentrate_grams_by_plant_name": q.group(
+            "potash_flotation_run",
+            "plant_name",
+            "concentrate_grams",
+            ("dried",),
+        ),
+        "declarations_by_origin_kind": q.count("potash_origin_declaration", "origin_kind"),
+    }
