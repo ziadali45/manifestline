@@ -3155,3 +3155,24 @@ manifestline --db demo.db report run phosphate-logistics-by-phosphate-kind
 manifestline --db demo.db report run phosphate-logistics-phosphate-rock-lot-costs
 manifestline --db demo.db analytics phosphate-logistics-health
 ```
+
+## 150. Potash logistics (potash_logistics)
+
+Worked potash-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create potash_consignment --set reference=POT-603 --set potash_kind=mop --set grade_class=granular --set bag_count=2400 --set freight_cents=11900.00 --set ship_on=2028-09-21
+manifestline --db demo.db entity create potash_granular_lot --set potash_consignment=potash_consignment-000001 --set code=PGL-19 --set mine_name="Esterhazy potash mine" --set wagon_count=110 --set lot_weight_grams=11000000000 --set lot_cents=3910.00 --set loaded_on=2028-09-17
+manifestline --db demo.db entity create potash_k2o_assay --set potash_consignment=potash_consignment-000001 --set code=PKA-27 --set k2o_bp=6050 --set chloride_bp=4620 --set sample_count=26 --set test_cents=470.00 --set tested_on=2028-09-14
+manifestline --db demo.db entity create potash_flotation_run --set potash_consignment=potash_consignment-000001 --set code=PFR-35 --set plant_name="Bethune flotation plant" --set feed_grams=54000000000 --set concentrate_grams=19000000000 --set flotation_cents=3180.00 --set run_on=2028-09-24
+manifestline --db demo.db entity create potash_origin_declaration --set potash_consignment=potash_consignment-000001 --set code=POD-43 --set origin_kind=solution_mined --set lot_count=9 --set declaration_cents=240.00 --set declared_on=2028-09-15
+manifestline --db demo.db entity create potash_warehouse_receipt --set potash_consignment=potash_consignment-000001 --set code=PWR-51 --set warehouse_name="Vancouver potash warehouse" --set bay_count=18 --set stored_weight_grams=36000000000 --set storage_cents=1410.00 --set received_on=2028-09-19
+manifestline --db demo.db entity create potash_fertilizer_blend_batch --set potash_consignment=potash_consignment-000001 --set code=PFBB-59 --set blend_kind=npk --set coating_kind=anti_caking --set batch_count=15 --set blend_grams=15000000000 --set blending_cents=2760.00 --set blended_on=2028-09-27
+manifestline --db demo.db entity create potash_rail_wagon_order --set potash_consignment=potash_consignment-000001 --set code=PRWO-67 --set wagon_count=110 --set loaded_grams=11000000000 --set wagon_cents=1320.00 --set ordered_on=2028-09-20
+manifestline --db demo.db entity transition potash_consignment potash_consignment-000001 bagged
+manifestline --db demo.db report run potash-logistics-pipeline
+manifestline --db demo.db report run potash-logistics-by-potash-kind
+manifestline --db demo.db report run potash-logistics-potash-granular-lot-costs
+manifestline --db demo.db analytics potash-logistics-health
+```
