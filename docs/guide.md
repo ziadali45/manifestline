@@ -3176,3 +3176,24 @@ manifestline --db demo.db report run potash-logistics-by-potash-kind
 manifestline --db demo.db report run potash-logistics-potash-granular-lot-costs
 manifestline --db demo.db analytics potash-logistics-health
 ```
+
+## 151. Ammonia logistics (ammonia_logistics)
+
+Worked ammonia-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ammonia_consignment --set reference=AMM-714 --set ammonia_kind=blue --set cargo_form=refrigerated --set tank_count=12 --set freight_cents=19800.00 --set ship_on=2029-08-16
+manifestline --db demo.db entity create ammonia_refrigerated_lot --set ammonia_consignment=ammonia_consignment-000001 --set code=ARL-21 --set plant_name="Point Lisas ammonia plant" --set tank_count=6 --set lot_weight_grams=30000000000 --set lot_cents=5730.00 --set loaded_on=2029-08-12
+manifestline --db demo.db entity create ammonia_purity_assay --set ammonia_consignment=ammonia_consignment-000001 --set code=APA-29 --set purity_bp=9980 --set water_bp=12 --set sample_count=14 --set test_cents=730.00 --set tested_on=2029-08-09
+manifestline --db demo.db entity create ammonia_synthesis_run --set ammonia_consignment=ammonia_consignment-000001 --set code=ASR-37 --set plant_name="Sluiskil synthesis plant" --set feed_gas_grams=44000000000 --set ammonia_grams=38000000000 --set synthesis_cents=6940.00 --set run_on=2029-08-20
+manifestline --db demo.db entity create ammonia_hazard_declaration --set ammonia_consignment=ammonia_consignment-000001 --set code=AHD-45 --set hazard_class=toxic_gas --set shipment_count=5 --set declaration_cents=520.00 --set declared_on=2029-08-08
+manifestline --db demo.db entity create ammonia_sphere_storage_receipt --set ammonia_consignment=ammonia_consignment-000001 --set code=ASSR-53 --set terminal_name="Wilhelmshaven ammonia terminal" --set sphere_count=8 --set stored_grams=24000000000 --set storage_cents=1640.00 --set received_on=2029-08-14
+manifestline --db demo.db entity create ammonia_cracking_batch --set ammonia_consignment=ammonia_consignment-000001 --set code=ACB-61 --set cracker_kind=catalytic --set hydrogen_grade=fuel_cell --set batch_count=10 --set hydrogen_grams=5100000000 --set cracking_cents=3810.00 --set cracked_on=2029-08-23
+manifestline --db demo.db entity create ammonia_tank_container_order --set ammonia_consignment=ammonia_consignment-000001 --set code=ATCO-69 --set container_count=48 --set filled_grams=960000000 --set filling_cents=1170.00 --set ordered_on=2029-08-15
+manifestline --db demo.db entity transition ammonia_consignment ammonia_consignment-000001 loaded
+manifestline --db demo.db report run ammonia-logistics-pipeline
+manifestline --db demo.db report run ammonia-logistics-by-ammonia-kind
+manifestline --db demo.db report run ammonia-logistics-ammonia-refrigerated-lot-costs
+manifestline --db demo.db analytics ammonia-logistics-health
+```
