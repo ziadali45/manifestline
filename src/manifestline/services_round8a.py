@@ -107,3 +107,24 @@ def potash_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def ammonia_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one ammonia consignment."""
+    q = _bound(engine, actor, "ammonia_consignment", parent_id)
+    test = q.states("ammonia_purity_assay")
+    lot = q.totals("ammonia_refrigerated_lot", ("tank_count", "lot_cents"), ("shipped",))
+    warehouse = q.totals(
+        "ammonia_sphere_storage_receipt", ("sphere_count",), ("stored", "released")
+    )
+    process = q.totals("ammonia_synthesis_run", ("ammonia_grams",), ("stored",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "ammonia_kind", "cargo_form", "tank_count") | {
+        "shipped_tank_count": lot["tank_count"],
+        "shipped_lot_cents": lot["lot_cents"],
+        "shipped_tank_count_bp": ratio_bp(lot["tank_count"], int(q.row["tank_count"] or 0)),
+        "stored_sphere_count": warehouse["sphere_count"],
+        "stored_ammonia_grams": process["ammonia_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
