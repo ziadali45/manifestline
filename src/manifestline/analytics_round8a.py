@@ -59,3 +59,30 @@ def rare_earth_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "declarations_by_quota_kind": q.count("rare_earth_export_quota_declaration", "quota_kind"),
     }
+
+
+def graphite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Graphite logistics consignments by graphite kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("graphite_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("graphite_carbon_assay")
+    done = q.totals("graphite_flake_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("graphite_consignment"),
+        "consignments_by_graphite_kind": q.count("graphite_consignment", "graphite_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "classified_spherical_grams_by_plant_name": q.group(
+            "graphite_spheronisation_run",
+            "plant_name",
+            "spherical_grams",
+            ("classified",),
+        ),
+        "declarations_by_control_kind": q.count(
+            "graphite_export_control_declaration", "control_kind"
+        ),
+    }
