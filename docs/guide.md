@@ -3197,3 +3197,24 @@ manifestline --db demo.db report run ammonia-logistics-by-ammonia-kind
 manifestline --db demo.db report run ammonia-logistics-ammonia-refrigerated-lot-costs
 manifestline --db demo.db analytics ammonia-logistics-health
 ```
+
+## 152. Methanol logistics (methanol_logistics)
+
+Worked methanol-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create methanol_consignment --set reference=MTH-481 --set grade_kind=aa_grade --set carriage_kind=chemical_tanker --set tank_count=6 --set freight_cents=48250.00 --set load_on=2028-11-14
+manifestline --db demo.db entity create methanol_shore_tank_lot --set methanol_consignment=methanol_consignment-000001 --set code=MSTL-31 --set terminal_name="North jetty tank farm" --set tank_count=4 --set lot_weight_grams=18400000000 --set lot_cents=6120.00 --set received_on=2028-11-10
+manifestline --db demo.db entity create methanol_purity_assay --set methanol_consignment=methanol_consignment-000001 --set code=MPA-42 --set purity_bp=9985 --set water_content_bp=42 --set sample_count=12 --set assay_cents=845.00 --set sampled_on=2028-11-09
+manifestline --db demo.db entity create methanol_tank_cleaning_certificate --set methanol_consignment=methanol_consignment-000001 --set code=MTCC-53 --set cleaning_kind=methanol_rinse --set previous_cargo="Vegetable oil" --set tank_count=6 --set cleaning_cents=2980.00 --set cleaned_on=2028-11-08
+manifestline --db demo.db entity create methanol_vapour_recovery_record --set methanol_consignment=methanol_consignment-000001 --set code=MVRR-64 --set recovery_method=vapour_return_line --set recovered_grams=9200000 --set recovery_bp=9640 --set recovery_cents=1760.00 --set recovered_on=2028-11-14
+manifestline --db demo.db entity create methanol_dangerous_goods_declaration --set methanol_consignment=methanol_consignment-000001 --set code=MDGD-75 --set hazard_class=flammable_toxic --set un_code=UN1230 --set package_count=240 --set declaration_cents=385.00 --set declared_on=2028-11-07
+manifestline --db demo.db entity create methanol_tank_farm_receipt --set methanol_consignment=methanol_consignment-000001 --set code=MTFR-86 --set tank_farm_name="Harbour chemical terminal" --set tank_count=6 --set stored_weight_grams=18400000000 --set storage_cents=4550.00 --set received_on=2028-11-11
+manifestline --db demo.db entity create methanol_bunkering_delivery --set methanol_consignment=methanol_consignment-000001 --set code=MBD-97 --set vessel_name="MV Aurora Star" --set hose_count=3 --set delivery_grams=2400000000 --set bunkering_cents=6890.00 --set delivered_on=2028-11-16
+manifestline --db demo.db entity transition methanol_consignment methanol_consignment-000001 loaded
+manifestline --db demo.db report run methanol-logistics-pipeline
+manifestline --db demo.db report run methanol-logistics-by-grade-kind
+manifestline --db demo.db report run methanol-logistics-shore-tank-lot-costs
+manifestline --db demo.db analytics methanol-logistics-health
+```
