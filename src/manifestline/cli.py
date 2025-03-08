@@ -79,6 +79,7 @@ _ANALYTICS_MODULES = tuple(
         "analytics_round7c",
         "analytics_round7d",
         "analytics_round8a",
+        "analytics_round8b",
         "analytics_specialist",
         "analytics_specialist2",
     )
