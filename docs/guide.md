@@ -3218,3 +3218,24 @@ manifestline --db demo.db report run methanol-logistics-by-grade-kind
 manifestline --db demo.db report run methanol-logistics-shore-tank-lot-costs
 manifestline --db demo.db analytics methanol-logistics-health
 ```
+
+## 153. Soda ash logistics (soda_ash_logistics)
+
+Worked soda-ash-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create soda_ash_consignment --set reference=SDA-274 --set soda_kind=dense --set pack_kind=big_bag --set bag_count=18400 --set freight_cents=27600.00 --set ship_on=2029-02-18
+manifestline --db demo.db entity create soda_ash_silo_lot --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SASL-21 --set plant_name="Lakeside soda works" --set bag_count=9200 --set lot_weight_grams=9200000000 --set lot_cents=3840.00 --set siloed_on=2029-02-12
+manifestline --db demo.db entity create soda_ash_assay_certificate --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SAA-32 --set purity_bp=9940 --set chloride_bp=85 --set sample_count=18 --set assay_cents=592.00 --set tested_on=2029-02-11
+manifestline --db demo.db entity create soda_ash_bagging_run --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SABR-43 --set bag_kind=woven_pp --set bag_count=18400 --set filled_grams=9200000000 --set bagging_cents=2470.00 --set run_on=2029-02-15
+manifestline --db demo.db entity create soda_ash_caking_inspection --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SACI-54 --set moisture_bp=38 --set caked_bag_count=126 --set inspection_cents=413.00 --set inspected_on=2029-02-16
+manifestline --db demo.db entity create soda_ash_export_declaration --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SAED-65 --set end_use_kind=glass_making --set document_count=9 --set declaration_cents=274.00 --set filed_on=2029-02-10
+manifestline --db demo.db entity create soda_ash_warehouse_receipt --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SAWR-76 --set warehouse_name="Portside dry bulk store" --set bag_count=18400 --set stored_weight_grams=9200000000 --set storage_cents=1680.00 --set received_on=2029-02-17
+manifestline --db demo.db entity create soda_ash_bulk_loading_order --set soda_ash_consignment=soda_ash_consignment-000001 --set code=SABL-87 --set hold_count=5 --set loaded_grams=4600000000 --set loading_cents=3190.00 --set ordered_on=2029-02-19
+manifestline --db demo.db entity transition soda_ash_consignment soda_ash_consignment-000001 bagged
+manifestline --db demo.db report run soda-ash-logistics-pipeline
+manifestline --db demo.db report run soda-ash-logistics-by-soda-kind
+manifestline --db demo.db report run soda-ash-logistics-silo-lot-costs
+manifestline --db demo.db analytics soda-ash-logistics-health
+```
