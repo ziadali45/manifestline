@@ -59,3 +59,30 @@ def soda_ash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "export_declarations_by_end_use": q.count("soda_ash_export_declaration", "end_use_kind"),
     }
+
+
+def salt_bulk_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Salt consignments by salt kind, purity assays and stockpile lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("salt_bulk_consignment", ("hold_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("salt_purity_assay")
+    done = q.totals("salt_stockpile_lot", ("lot_weight_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("salt_bulk_consignment"),
+        "consignments_by_salt_kind": q.count("salt_bulk_consignment", "salt_kind"),
+        "hold_count": loads["hold_count"],
+        "freight_cents": loads["freight_cents"],
+        "purity_assays_by_state": checks,
+        "purity_assays_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_lot_weight_grams": done["lot_weight_grams"],
+        "delivered_grams_by_depot_name": q.group(
+            "salt_deicing_delivery",
+            "depot_name",
+            "delivery_grams",
+            ("despatched", "delivered"),
+        ),
+        "food_safety_declarations_by_standard": q.count(
+            "salt_food_safety_declaration", "standard_kind"
+        ),
+    }
