@@ -136,3 +136,28 @@ def potash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "declarations_by_origin_kind": q.count("potash_origin_declaration", "origin_kind"),
     }
+
+
+def ammonia_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Ammonia logistics consignments by ammonia kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("ammonia_consignment", ("tank_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("ammonia_purity_assay")
+    done = q.totals("ammonia_refrigerated_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("ammonia_consignment"),
+        "consignments_by_ammonia_kind": q.count("ammonia_consignment", "ammonia_kind"),
+        "tank_count": loads["tank_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "stored_ammonia_grams_by_plant_name": q.group(
+            "ammonia_synthesis_run",
+            "plant_name",
+            "ammonia_grams",
+            ("stored",),
+        ),
+        "declarations_by_hazard_class": q.count("ammonia_hazard_declaration", "hazard_class"),
+    }
