@@ -1,116 +1,122 @@
 """Outcome tests for the lithium_brine_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_lithium_brine_logistics import (
-    lithium_brine_logistics_lithium_carbonate_lot_costs,
     lithium_brine_logistics_by_brine_kind,
+    lithium_brine_logistics_lithium_carbonate_lot_costs,
     lithium_brine_logistics_pipeline,
 )
 
-
-def test_lithium_brine_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "lithium_brine_consignment",
         "delivered>pumped",
-        reference="LIB-241",
-        brine_kind="salar",
-        product_form="carbonate",
-        tanker_count=18,
-        freight_cents=1485000,
-        ship_on="2028-11-06",
-    )
-
-
-def test_lithium_carbonate_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "LIB-241",
+            "brine_kind": "salar",
+            "product_form": "carbonate",
+            "tanker_count": 18,
+            "freight_cents": 1485000,
+            "ship_on": "2028-11-06",
+        },
+    ),
+    (
         "lithium_carbonate_lot",
         "shipped>palletised",
-        code="LCL-11",
-        plant_name="Salar carbonate plant",
-        bag_count=640,
-        lot_weight_grams=16000000,
-        lot_cents=312000,
-        packed_on="2028-11-02",
-    )
-
-
-def test_lithium_brine_assay_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LCL-11",
+            "plant_name": "Salar carbonate plant",
+            "bag_count": 640,
+            "lot_weight_grams": 16000000,
+            "lot_cents": 312000,
+            "packed_on": "2028-11-02",
+        },
+    ),
+    (
         "lithium_brine_assay_certificate",
         "retested>assayed",
-        code="LBAC-19",
-        lithium_grade_bp=610,
-        impurity_bp=840,
-        sample_count=24,
-        test_cents=88000,
-        tested_on="2028-10-29",
-    )
-
-
-def test_lithium_evaporation_pond_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LBAC-19",
+            "lithium_grade_bp": 610,
+            "impurity_bp": 840,
+            "sample_count": 24,
+            "test_cents": 88000,
+            "tested_on": "2028-10-29",
+        },
+    ),
+    (
         "lithium_evaporation_pond_batch",
         "harvested>evaporating",
-        code="LEPB-27",
-        pond_stage="secondary",
-        evaporation_method="solar",
-        brine_source="salar",
-        pond_count=42,
-        brine_grams=920000000,
-        evaporation_cents=196000,
-        started_on="2028-08-14",
-    )
-
-
-def test_lithium_hydroxide_conversion_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LEPB-27",
+            "pond_stage": "secondary",
+            "evaporation_method": "solar",
+            "brine_source": "salar",
+            "pond_count": 42,
+            "brine_grams": 920000000,
+            "evaporation_cents": 196000,
+            "started_on": "2028-08-14",
+        },
+    ),
+    (
         "lithium_hydroxide_conversion_run",
         "failed>converting",
-        code="LHCR-35",
-        converter_name="Antofagasta conversion works",
-        feed_grams=24000000,
-        output_grams=19800000,
-        conversion_cents=264000,
-        run_on="2028-11-09",
-    )
-
-
-def test_lithium_export_permit_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LHCR-35",
+            "converter_name": "Antofagasta conversion works",
+            "feed_grams": 24000000,
+            "output_grams": 19800000,
+            "conversion_cents": 264000,
+            "run_on": "2028-11-09",
+        },
+    ),
+    (
         "lithium_export_permit_declaration",
         "rejected>submitted",
-        code="LEPD-43",
-        permit_kind="strategic",
-        shipment_count=6,
-        declaration_cents=47000,
-        declared_on="2028-10-31",
-    )
-
-
-def test_lithium_brine_tank_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LEPD-43",
+            "permit_kind": "strategic",
+            "shipment_count": 6,
+            "declaration_cents": 47000,
+            "declared_on": "2028-10-31",
+        },
+    ),
+    (
         "lithium_brine_tank_receipt",
         "contaminated>received",
-        code="LBTR-51",
-        terminal_name="Mejillones brine terminal",
-        tank_count=9,
-        stored_grams=450000000,
-        storage_cents=121000,
-        received_on="2028-11-04",
-    )
-
-
-def test_lithium_isotank_loading_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LBTR-51",
+            "terminal_name": "Mejillones brine terminal",
+            "tank_count": 9,
+            "stored_grams": 450000000,
+            "storage_cents": 121000,
+            "received_on": "2028-11-04",
+        },
+    ),
+    (
         "lithium_isotank_loading_order",
         "despatched>filled",
-        code="LILO-59",
-        container_count=36,
-        loaded_grams=864000000,
-        loading_cents=158000,
-        ordered_on="2028-11-05",
-    )
+        {
+            "code": "LILO-59",
+            "container_count": 36,
+            "loaded_grams": 864000000,
+            "loading_cents": 158000,
+            "ordered_on": "2028-11-05",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_lithium_brine_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_lithium_brine_logistics_reports_exact(engine: Engine, seed) -> None:

@@ -1,115 +1,121 @@
 """Outcome tests for the phosphate_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_phosphate_logistics import (
-    phosphate_logistics_phosphate_rock_lot_costs,
     phosphate_logistics_by_phosphate_kind,
+    phosphate_logistics_phosphate_rock_lot_costs,
     phosphate_logistics_pipeline,
 )
 
-
-def test_phosphate_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "phosphate_consignment",
         "delivered>loaded",
-        reference="PHO-512",
-        phosphate_kind="rock",
-        grade_class="premium",
-        parcel_count=14,
-        freight_cents=1740000,
-        ship_on="2029-05-07",
-    )
-
-
-def test_phosphate_rock_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PHO-512",
+            "phosphate_kind": "rock",
+            "grade_class": "premium",
+            "parcel_count": 14,
+            "freight_cents": 1740000,
+            "ship_on": "2029-05-07",
+        },
+    ),
+    (
         "phosphate_rock_lot",
         "shipped>crushed",
-        code="PRL-17",
-        mine_name="Khouribga phosphate mine",
-        parcel_count=7,
-        lot_weight_grams=42000000000,
-        lot_cents=664000,
-        loaded_on="2029-05-03",
-    )
-
-
-def test_phosphate_p2o5_assay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PRL-17",
+            "mine_name": "Khouribga phosphate mine",
+            "parcel_count": 7,
+            "lot_weight_grams": 42000000000,
+            "lot_cents": 664000,
+            "loaded_on": "2029-05-03",
+        },
+    ),
+    (
         "phosphate_p2o5_assay",
         "retested>assayed",
-        code="PPA-25",
-        p2o5_bp=3250,
-        moisture_bp=180,
-        sample_count=40,
-        test_cents=61000,
-        tested_on="2029-04-28",
-    )
-
-
-def test_phosphate_beneficiation_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PPA-25",
+            "p2o5_bp": 3250,
+            "moisture_bp": 180,
+            "sample_count": 40,
+            "test_cents": 61000,
+            "tested_on": "2029-04-28",
+        },
+    ),
+    (
         "phosphate_beneficiation_run",
         "failed>washing",
-        code="PBR-33",
-        plant_name="Jorf Lasfar beneficiation plant",
-        feed_grams=90000000000,
-        concentrate_grams=58000000000,
-        beneficiation_cents=402000,
-        run_on="2029-05-10",
-    )
-
-
-def test_phosphate_cadmium_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PBR-33",
+            "plant_name": "Jorf Lasfar beneficiation plant",
+            "feed_grams": 90000000000,
+            "concentrate_grams": 58000000000,
+            "beneficiation_cents": 402000,
+            "run_on": "2029-05-10",
+        },
+    ),
+    (
         "phosphate_cadmium_declaration",
         "rejected>declared",
-        code="PCD-41",
-        cadmium_class="low",
-        lot_count=14,
-        declaration_cents=29000,
-        declared_on="2029-04-30",
-    )
-
-
-def test_phosphate_silo_storage_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PCD-41",
+            "cadmium_class": "low",
+            "lot_count": 14,
+            "declaration_cents": 29000,
+            "declared_on": "2029-04-30",
+        },
+    ),
+    (
         "phosphate_silo_storage_receipt",
         "contaminated>received",
-        code="PSSR-49",
-        silo_name="Safi phosphate silo",
-        cell_count=22,
-        stored_grams=66000000000,
-        storage_cents=189000,
-        received_on="2029-05-05",
-    )
-
-
-def test_phosphate_fertilizer_blending_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PSSR-49",
+            "silo_name": "Safi phosphate silo",
+            "cell_count": 22,
+            "stored_grams": 66000000000,
+            "storage_cents": 189000,
+            "received_on": "2029-05-05",
+        },
+    ),
+    (
         "phosphate_fertilizer_blending_batch",
         "bagged>blended",
-        code="PFBB-57",
-        blend_kind="dap",
-        nutrient_class="high",
-        batch_count=16,
-        blend_grams=32000000000,
-        blending_cents=448000,
-        blended_on="2029-05-14",
-    )
-
-
-def test_phosphate_bulk_vessel_loading_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PFBB-57",
+            "blend_kind": "dap",
+            "nutrient_class": "high",
+            "batch_count": 16,
+            "blend_grams": 32000000000,
+            "blending_cents": 448000,
+            "blended_on": "2029-05-14",
+        },
+    ),
+    (
         "phosphate_bulk_vessel_loading_order",
         "sailed>loading",
-        code="PBVLO-65",
-        hold_count=7,
-        loaded_grams=84000000000,
-        loading_cents=226000,
-        ordered_on="2029-05-06",
-    )
+        {
+            "code": "PBVLO-65",
+            "hold_count": 7,
+            "loaded_grams": 84000000000,
+            "loading_cents": 226000,
+            "ordered_on": "2029-05-06",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_phosphate_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_phosphate_logistics_reports_exact(engine: Engine, seed) -> None:
