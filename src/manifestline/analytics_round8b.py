@@ -86,3 +86,30 @@ def salt_bulk_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "salt_food_safety_declaration", "standard_kind"
         ),
     }
+
+
+def gypsum_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Gypsum consignments by gypsum kind, purity assays and quarry lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("gypsum_consignment", ("wagon_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("gypsum_purity_assay")
+    done = q.totals("gypsum_quarry_lot", ("lot_weight_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("gypsum_consignment"),
+        "consignments_by_gypsum_kind": q.count("gypsum_consignment", "gypsum_kind"),
+        "wagon_count": loads["wagon_count"],
+        "freight_cents": loads["freight_cents"],
+        "purity_assays_by_state": checks,
+        "purity_assays_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_lot_weight_grams": done["lot_weight_grams"],
+        "delivered_grams_by_plant_name": q.group(
+            "gypsum_board_plant_delivery",
+            "plant_name",
+            "delivery_grams",
+            ("despatched", "delivered"),
+        ),
+        "radioactivity_declarations_by_source": q.count(
+            "gypsum_radioactivity_declaration", "source_kind"
+        ),
+    }
