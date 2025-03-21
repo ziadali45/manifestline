@@ -127,6 +127,7 @@ POSITION_SERVICES = {
     "methanol-consignment-position": services_round8b,
     "soda-ash-consignment-position": services_round8b,
     "salt-bulk-consignment-position": services_round8b,
+    "gypsum-consignment-position": services_round8b,
 }
 
 
