@@ -113,3 +113,34 @@ def gypsum_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "gypsum_radioactivity_declaration", "source_kind"
         ),
     }
+
+
+def copper_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Copper concentrate consignments by kind, assays and stockpile lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "copper_concentrate_consignment", ("hold_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("copper_concentrate_assay_certificate")
+    done = q.totals("copper_concentrate_stockpile_lot", ("lot_weight_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("copper_concentrate_consignment"),
+        "consignments_by_concentrate_kind": q.count(
+            "copper_concentrate_consignment", "concentrate_kind"
+        ),
+        "hold_count": loads["hold_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_lot_weight_grams": done["lot_weight_grams"],
+        "delivered_grams_by_smelter_name": q.group(
+            "copper_concentrate_smelter_delivery",
+            "smelter_name",
+            "delivery_grams",
+            ("despatched", "delivered"),
+        ),
+        "imsbc_declarations_by_cargo_group": q.count(
+            "copper_concentrate_imsbc_declaration", "cargo_group"
+        ),
+    }
