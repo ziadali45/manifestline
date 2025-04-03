@@ -3281,3 +3281,24 @@ manifestline --db demo.db report run gypsum-logistics-by-gypsum-kind
 manifestline --db demo.db report run gypsum-logistics-quarry-lot-costs
 manifestline --db demo.db analytics gypsum-logistics-health
 ```
+
+## 156. Copper concentrate logistics (copper_concentrate_logistics)
+
+Worked copper-concentrate-logistics records, created in dependency order so
+every reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create copper_concentrate_consignment --set reference=CUC-927 --set concentrate_kind=chalcopyrite --set destination_kind=smelter --set hold_count=5 --set freight_cents=54800.00 --set ship_on=2028-10-03
+manifestline --db demo.db entity create copper_concentrate_stockpile_lot --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCSL-24 --set terminal_name="Andean concentrate terminal" --set pile_count=9 --set lot_weight_grams=42000000000 --set lot_cents=9180.00 --set received_on=2028-09-26
+manifestline --db demo.db entity create copper_concentrate_assay_certificate --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCAC-35 --set copper_grade_bp=2840 --set moisture_bp=780 --set sample_count=36 --set assay_cents=1124.00 --set assayed_on=2028-09-27
+manifestline --db demo.db entity create copper_concentrate_moisture_test --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCMT-46 --set moisture_bp=780 --set tml_bp=920 --set sample_count=18 --set test_cents=639.00 --set tested_on=2028-09-28
+manifestline --db demo.db entity create copper_concentrate_blending_run --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCBR-57 --set feed_grams=21000000000 --set blended_grams=20850000000 --set blending_cents=4860.00 --set run_on=2028-09-30
+manifestline --db demo.db entity create copper_concentrate_imsbc_declaration --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCID-68 --set cargo_group=group_a --set document_count=13 --set declaration_cents=348.00 --set declared_on=2028-09-25
+manifestline --db demo.db entity create copper_concentrate_warehouse_receipt --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCWR-79 --set warehouse_name="Port concentrate warehouse" --set bay_count=12 --set stored_weight_grams=21000000000 --set storage_cents=2740.00 --set received_on=2028-10-01
+manifestline --db demo.db entity create copper_concentrate_smelter_delivery --set copper_concentrate_consignment=copper_concentrate_consignment-000001 --set code=CCSD-80 --set smelter_name="Coastal copper smelter" --set wagon_count=96 --set delivery_grams=7680000000 --set delivery_cents=4020.00 --set delivered_on=2028-10-05
+manifestline --db demo.db entity transition copper_concentrate_consignment copper_concentrate_consignment-000001 stockpiled
+manifestline --db demo.db report run copper-concentrate-logistics-pipeline
+manifestline --db demo.db report run copper-concentrate-logistics-by-concentrate-kind
+manifestline --db demo.db report run copper-concentrate-logistics-stockpile-lot-costs
+manifestline --db demo.db analytics copper-concentrate-logistics-health
+```
