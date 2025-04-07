@@ -34,3 +34,28 @@ def methanol_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "methanol_dangerous_goods_declaration", "hazard_class"
         ),
     }
+
+
+def soda_ash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Soda ash consignments by soda kind, assays and silo lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("soda_ash_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("soda_ash_assay_certificate")
+    done = q.totals("soda_ash_silo_lot", ("lot_weight_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("soda_ash_consignment"),
+        "consignments_by_soda_kind": q.count("soda_ash_consignment", "soda_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_lot_weight_grams": done["lot_weight_grams"],
+        "filled_grams_by_bag_kind": q.group(
+            "soda_ash_bagging_run",
+            "bag_kind",
+            "filled_grams",
+            ("sealed", "palletised"),
+        ),
+        "export_declarations_by_end_use": q.count("soda_ash_export_declaration", "end_use_kind"),
+    }
