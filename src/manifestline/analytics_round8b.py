@@ -144,3 +144,32 @@ def copper_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str,
             "copper_concentrate_imsbc_declaration", "cargo_group"
         ),
     }
+
+
+def manganese_ore_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Manganese ore consignments by ore kind, assays and stockpile lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "manganese_ore_consignment", ("hold_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("manganese_ore_assay_certificate")
+    done = q.totals("manganese_ore_stockpile_lot", ("lot_weight_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("manganese_ore_consignment"),
+        "consignments_by_ore_kind": q.count("manganese_ore_consignment", "ore_kind"),
+        "hold_count": loads["hold_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assays_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_lot_weight_grams": done["lot_weight_grams"],
+        "delivered_grams_by_plant_name": q.group(
+            "manganese_ore_ferroalloy_delivery",
+            "plant_name",
+            "delivery_grams",
+            ("despatched", "delivered"),
+        ),
+        "export_declarations_by_end_use": q.count(
+            "manganese_ore_export_declaration", "end_use_kind"
+        ),
+    }
