@@ -107,3 +107,26 @@ def copper_concentrate_consignment_position(
         "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def manganese_ore_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one manganese ore consignment."""
+    q = _bound(engine, actor, "manganese_ore_consignment", parent_id)
+    test = q.states("manganese_ore_assay_certificate")
+    lot = q.totals("manganese_ore_stockpile_lot", ("pile_count", "lot_cents"), ("loaded",))
+    warehouse = q.totals(
+        "manganese_ore_port_stockyard_receipt", ("pile_count",), ("stored", "released")
+    )
+    extra = q.totals("manganese_ore_sintering_run", ("sinter_grams",), ("crushed",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "ore_kind", "grade_class", "hold_count") | {
+        "loaded_pile_count": lot["pile_count"],
+        "loaded_lot_cents": lot["lot_cents"],
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "stored_pile_count": warehouse["pile_count"],
+        "crushed_sinter_grams": extra["sinter_grams"],
+        "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
