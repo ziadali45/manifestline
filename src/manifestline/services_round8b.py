@@ -46,3 +46,22 @@ def soda_ash_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def salt_bulk_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one salt bulk consignment."""
+    q = _bound(engine, actor, "salt_bulk_consignment", parent_id)
+    test = q.states("salt_purity_assay")
+    lot = q.totals("salt_stockpile_lot", ("pile_count", "lot_cents"), ("loaded",))
+    warehouse = q.totals("salt_silo_receipt", ("cell_count",), ("stored", "released"))
+    extra = q.totals("salt_washing_run", ("washed_grams",), ("dried",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "salt_kind", "grade_kind", "hold_count") | {
+        "loaded_pile_count": lot["pile_count"],
+        "loaded_lot_cents": lot["lot_cents"],
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "stored_cell_count": warehouse["cell_count"],
+        "dried_washed_grams": extra["washed_grams"],
+        "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_purity_assays": test.get("failed", 0),
+    }
