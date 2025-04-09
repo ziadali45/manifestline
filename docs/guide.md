@@ -3302,3 +3302,24 @@ manifestline --db demo.db report run copper-concentrate-logistics-by-concentrate
 manifestline --db demo.db report run copper-concentrate-logistics-stockpile-lot-costs
 manifestline --db demo.db analytics copper-concentrate-logistics-health
 ```
+
+## 157. Manganese ore logistics (manganese_ore_logistics)
+
+Worked manganese-ore-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create manganese_ore_consignment --set reference=MNO-743 --set ore_kind=lump_ore --set grade_class=high_grade --set hold_count=6 --set freight_cents=36750.00 --set ship_on=2029-08-21
+manifestline --db demo.db entity create manganese_ore_stockpile_lot --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOSL-13 --set mine_name="Kalahari manganese mine" --set pile_count=11 --set lot_weight_grams=54000000000 --set lot_cents=7640.00 --set mined_on=2029-08-14
+manifestline --db demo.db entity create manganese_ore_assay_certificate --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOAC-25 --set manganese_grade_bp=4650 --set iron_content_bp=820 --set sample_count=30 --set assay_cents=987.00 --set assayed_on=2029-08-15
+manifestline --db demo.db entity create manganese_ore_sintering_run --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOSR-36 --set feed_grams=12000000000 --set sinter_grams=10900000000 --set sintering_cents=5310.00 --set run_on=2029-08-18
+manifestline --db demo.db entity create manganese_ore_washing_plant_run --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOWR-47 --set feed_grams=9000000000 --set washed_grams=7350000000 --set washing_cents=3180.00 --set run_on=2029-08-17
+manifestline --db demo.db entity create manganese_ore_export_declaration --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOED-58 --set end_use_kind=ferromanganese --set document_count=10 --set declaration_cents=301.00 --set filed_on=2029-08-13
+manifestline --db demo.db entity create manganese_ore_port_stockyard_receipt --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOPR-69 --set stockyard_name="Bulk ore stockyard" --set pile_count=8 --set stored_weight_grams=27000000000 --set storage_cents=2190.00 --set received_on=2029-08-19
+manifestline --db demo.db entity create manganese_ore_ferroalloy_delivery --set manganese_ore_consignment=manganese_ore_consignment-000001 --set code=MOFD-70 --set plant_name="Alloy works furnace plant" --set wagon_count=72 --set delivery_grams=5760000000 --set delivery_cents=3460.00 --set delivered_on=2029-08-23
+manifestline --db demo.db entity transition manganese_ore_consignment manganese_ore_consignment-000001 stockpiled
+manifestline --db demo.db report run manganese-ore-logistics-pipeline
+manifestline --db demo.db report run manganese-ore-logistics-by-ore-kind
+manifestline --db demo.db report run manganese-ore-logistics-stockpile-lot-costs
+manifestline --db demo.db analytics manganese-ore-logistics-health
+```
