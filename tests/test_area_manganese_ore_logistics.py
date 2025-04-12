@@ -1,5 +1,7 @@
 """Outcome tests for the manganese_ore_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_manganese_ore_logistics import (
@@ -8,106 +10,110 @@ from manifestline.reports_manganese_ore_logistics import (
     manganese_ore_logistics_stockpile_lot_costs,
 )
 
-
-def test_manganese_ore_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "manganese_ore_consignment",
         "discharged>stockpiled",
-        reference="MNO-743",
-        ore_kind="lump_ore",
-        grade_class="high_grade",
-        hold_count=6,
-        freight_cents=3675000,
-        ship_on="2029-08-21",
-    )
-
-
-def test_manganese_ore_stockpile_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "MNO-743",
+            "ore_kind": "lump_ore",
+            "grade_class": "high_grade",
+            "hold_count": 6,
+            "freight_cents": 3675000,
+            "ship_on": "2029-08-21",
+        },
+    ),
+    (
         "manganese_ore_stockpile_lot",
         "loaded>crushed",
-        code="MOSL-13",
-        mine_name="Kalahari manganese mine",
-        pile_count=11,
-        lot_weight_grams=54000000000,
-        lot_cents=764000,
-        mined_on="2029-08-14",
-    )
-
-
-def test_manganese_ore_assay_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOSL-13",
+            "mine_name": "Kalahari manganese mine",
+            "pile_count": 11,
+            "lot_weight_grams": 54000000000,
+            "lot_cents": 764000,
+            "mined_on": "2029-08-14",
+        },
+    ),
+    (
         "manganese_ore_assay_certificate",
         "passed>assayed",
-        code="MOAC-25",
-        manganese_grade_bp=4650,
-        iron_content_bp=820,
-        sample_count=30,
-        assay_cents=98700,
-        assayed_on="2029-08-15",
-    )
-
-
-def test_manganese_ore_sintering_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOAC-25",
+            "manganese_grade_bp": 4650,
+            "iron_content_bp": 820,
+            "sample_count": 30,
+            "assay_cents": 98700,
+            "assayed_on": "2029-08-15",
+        },
+    ),
+    (
         "manganese_ore_sintering_run",
         "crushed>sintering",
-        code="MOSR-36",
-        feed_grams=12000000000,
-        sinter_grams=10900000000,
-        sintering_cents=531000,
-        run_on="2029-08-18",
-    )
-
-
-def test_manganese_ore_washing_plant_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOSR-36",
+            "feed_grams": 12000000000,
+            "sinter_grams": 10900000000,
+            "sintering_cents": 531000,
+            "run_on": "2029-08-18",
+        },
+    ),
+    (
         "manganese_ore_washing_plant_run",
         "dewatered>washing",
-        code="MOWR-47",
-        feed_grams=9000000000,
-        washed_grams=7350000000,
-        washing_cents=318000,
-        run_on="2029-08-17",
-    )
-
-
-def test_manganese_ore_export_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOWR-47",
+            "feed_grams": 9000000000,
+            "washed_grams": 7350000000,
+            "washing_cents": 318000,
+            "run_on": "2029-08-17",
+        },
+    ),
+    (
         "manganese_ore_export_declaration",
         "rejected>filed",
-        code="MOED-58",
-        end_use_kind="ferromanganese",
-        document_count=10,
-        declaration_cents=30100,
-        filed_on="2029-08-13",
-    )
-
-
-def test_manganese_ore_port_stockyard_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOED-58",
+            "end_use_kind": "ferromanganese",
+            "document_count": 10,
+            "declaration_cents": 30100,
+            "filed_on": "2029-08-13",
+        },
+    ),
+    (
         "manganese_ore_port_stockyard_receipt",
         "contaminated>received",
-        code="MOPR-69",
-        stockyard_name="Bulk ore stockyard",
-        pile_count=8,
-        stored_weight_grams=27000000000,
-        storage_cents=219000,
-        received_on="2029-08-19",
-    )
-
-
-def test_manganese_ore_ferroalloy_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MOPR-69",
+            "stockyard_name": "Bulk ore stockyard",
+            "pile_count": 8,
+            "stored_weight_grams": 27000000000,
+            "storage_cents": 219000,
+            "received_on": "2029-08-19",
+        },
+    ),
+    (
         "manganese_ore_ferroalloy_delivery",
         "delivered>loaded",
-        code="MOFD-70",
-        plant_name="Alloy works furnace plant",
-        wagon_count=72,
-        delivery_grams=5760000000,
-        delivery_cents=346000,
-        delivered_on="2029-08-23",
-    )
+        {
+            "code": "MOFD-70",
+            "plant_name": "Alloy works furnace plant",
+            "wagon_count": 72,
+            "delivery_grams": 5760000000,
+            "delivery_cents": 346000,
+            "delivered_on": "2029-08-23",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_manganese_ore_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_manganese_ore_logistics_reports_exact(engine: Engine, seed) -> None:

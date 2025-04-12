@@ -1,5 +1,7 @@
 """Outcome tests for the salt_bulk_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_salt_bulk_logistics import (
@@ -8,107 +10,111 @@ from manifestline.reports_salt_bulk_logistics import (
     salt_bulk_logistics_stockpile_lot_costs,
 )
 
-
-def test_salt_bulk_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "salt_bulk_consignment",
         "delivered>stockpiled",
-        reference="SLT-619",
-        salt_kind="solar_salt",
-        grade_kind="chlor_alkali",
-        hold_count=5,
-        freight_cents=1935000,
-        ship_on="2028-06-22",
-    )
-
-
-def test_salt_stockpile_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SLT-619",
+            "salt_kind": "solar_salt",
+            "grade_kind": "chlor_alkali",
+            "hold_count": 5,
+            "freight_cents": 1935000,
+            "ship_on": "2028-06-22",
+        },
+    ),
+    (
         "salt_stockpile_lot",
         "loaded>washed",
-        code="SSPL-18",
-        salt_pan_name="Kestrel salt pans",
-        pile_count=7,
-        lot_weight_grams=28500000000,
-        lot_cents=428000,
-        harvested_on="2028-06-15",
-    )
-
-
-def test_salt_purity_assay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSPL-18",
+            "salt_pan_name": "Kestrel salt pans",
+            "pile_count": 7,
+            "lot_weight_grams": 28500000000,
+            "lot_cents": 428000,
+            "harvested_on": "2028-06-15",
+        },
+    ),
+    (
         "salt_purity_assay",
         "passed>tested",
-        code="SPA-29",
-        sodium_chloride_bp=9860,
-        moisture_bp=210,
-        sample_count=24,
-        assay_cents=47600,
-        tested_on="2028-06-16",
-    )
-
-
-def test_salt_washing_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPA-29",
+            "sodium_chloride_bp": 9860,
+            "moisture_bp": 210,
+            "sample_count": 24,
+            "assay_cents": 47600,
+            "tested_on": "2028-06-16",
+        },
+    ),
+    (
         "salt_washing_run",
         "dried>washing",
-        code="SWR-30",
-        brine_grams=3200000000,
-        washed_grams=27100000000,
-        washing_cents=264000,
-        run_on="2028-06-18",
-    )
-
-
-def test_salt_iodisation_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SWR-30",
+            "brine_grams": 3200000000,
+            "washed_grams": 27100000000,
+            "washing_cents": 264000,
+            "run_on": "2028-06-18",
+        },
+    ),
+    (
         "salt_iodisation_batch",
         "bagged>dosing",
-        code="SIB-41",
-        dosage_bp=32,
-        bag_count=6400,
-        batch_grams=320000000,
-        iodisation_cents=118000,
-        batched_on="2028-06-19",
-    )
-
-
-def test_salt_food_safety_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SIB-41",
+            "dosage_bp": 32,
+            "bag_count": 6400,
+            "batch_grams": 320000000,
+            "iodisation_cents": 118000,
+            "batched_on": "2028-06-19",
+        },
+    ),
+    (
         "salt_food_safety_declaration",
         "rejected>declared",
-        code="SFSD-52",
-        standard_kind="food_grade",
-        certificate_count=11,
-        declaration_cents=23900,
-        declared_on="2028-06-14",
-    )
-
-
-def test_salt_silo_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SFSD-52",
+            "standard_kind": "food_grade",
+            "certificate_count": 11,
+            "declaration_cents": 23900,
+            "declared_on": "2028-06-14",
+        },
+    ),
+    (
         "salt_silo_receipt",
         "caked>received",
-        code="SSR-63",
-        silo_name="Estuary salt silos",
-        cell_count=8,
-        stored_weight_grams=14250000000,
-        storage_cents=132000,
-        received_on="2028-06-20",
-    )
-
-
-def test_salt_deicing_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSR-63",
+            "silo_name": "Estuary salt silos",
+            "cell_count": 8,
+            "stored_weight_grams": 14250000000,
+            "storage_cents": 132000,
+            "received_on": "2028-06-20",
+        },
+    ),
+    (
         "salt_deicing_delivery",
         "delivered>loaded",
-        code="SDD-74",
-        depot_name="Northern highways depot",
-        truck_count=46,
-        delivery_grams=1150000000,
-        delivery_cents=203000,
-        delivered_on="2028-06-24",
-    )
+        {
+            "code": "SDD-74",
+            "depot_name": "Northern highways depot",
+            "truck_count": 46,
+            "delivery_grams": 1150000000,
+            "delivery_cents": 203000,
+            "delivered_on": "2028-06-24",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_salt_bulk_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_salt_bulk_logistics_reports_exact(engine: Engine, seed) -> None:
