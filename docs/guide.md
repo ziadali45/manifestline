@@ -3239,3 +3239,24 @@ manifestline --db demo.db report run soda-ash-logistics-by-soda-kind
 manifestline --db demo.db report run soda-ash-logistics-silo-lot-costs
 manifestline --db demo.db analytics soda-ash-logistics-health
 ```
+
+## 154. Salt bulk logistics (salt_bulk_logistics)
+
+Worked salt-bulk-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create salt_bulk_consignment --set reference=SLT-619 --set salt_kind=solar_salt --set grade_kind=chlor_alkali --set hold_count=5 --set freight_cents=19350.00 --set ship_on=2028-06-22
+manifestline --db demo.db entity create salt_stockpile_lot --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SSPL-18 --set salt_pan_name="Kestrel salt pans" --set pile_count=7 --set lot_weight_grams=28500000000 --set lot_cents=4280.00 --set harvested_on=2028-06-15
+manifestline --db demo.db entity create salt_purity_assay --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SPA-29 --set sodium_chloride_bp=9860 --set moisture_bp=210 --set sample_count=24 --set assay_cents=476.00 --set tested_on=2028-06-16
+manifestline --db demo.db entity create salt_washing_run --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SWR-30 --set brine_grams=3200000000 --set washed_grams=27100000000 --set washing_cents=2640.00 --set run_on=2028-06-18
+manifestline --db demo.db entity create salt_iodisation_batch --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SIB-41 --set dosage_bp=32 --set bag_count=6400 --set batch_grams=320000000 --set iodisation_cents=1180.00 --set batched_on=2028-06-19
+manifestline --db demo.db entity create salt_food_safety_declaration --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SFSD-52 --set standard_kind=food_grade --set certificate_count=11 --set declaration_cents=239.00 --set declared_on=2028-06-14
+manifestline --db demo.db entity create salt_silo_receipt --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SSR-63 --set silo_name="Estuary salt silos" --set cell_count=8 --set stored_weight_grams=14250000000 --set storage_cents=1320.00 --set received_on=2028-06-20
+manifestline --db demo.db entity create salt_deicing_delivery --set salt_bulk_consignment=salt_bulk_consignment-000001 --set code=SDD-74 --set depot_name="Northern highways depot" --set truck_count=46 --set delivery_grams=1150000000 --set delivery_cents=2030.00 --set delivered_on=2028-06-24
+manifestline --db demo.db entity transition salt_bulk_consignment salt_bulk_consignment-000001 stockpiled
+manifestline --db demo.db report run salt-bulk-logistics-pipeline
+manifestline --db demo.db report run salt-bulk-logistics-by-salt-kind
+manifestline --db demo.db report run salt-bulk-logistics-stockpile-lot-costs
+manifestline --db demo.db analytics salt-bulk-logistics-health
+```
