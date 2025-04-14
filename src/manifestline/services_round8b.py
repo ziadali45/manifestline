@@ -65,3 +65,22 @@ def salt_bulk_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_purity_assays": test.get("failed", 0),
     }
+
+
+def gypsum_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one gypsum consignment."""
+    q = _bound(engine, actor, "gypsum_consignment", parent_id)
+    test = q.states("gypsum_purity_assay")
+    lot = q.totals("gypsum_quarry_lot", ("wagon_count", "lot_cents"), ("loaded",))
+    warehouse = q.totals("gypsum_stockpile_receipt", ("pile_count",), ("stored", "released"))
+    extra = q.totals("gypsum_calcining_run", ("stucco_grams",), ("milled",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "gypsum_kind", "end_use_kind", "wagon_count") | {
+        "loaded_wagon_count": lot["wagon_count"],
+        "loaded_lot_cents": lot["lot_cents"],
+        "loaded_wagon_count_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "stored_pile_count": warehouse["pile_count"],
+        "milled_stucco_grams": extra["stucco_grams"],
+        "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_purity_assays": test.get("failed", 0),
+    }
