@@ -3260,3 +3260,24 @@ manifestline --db demo.db report run salt-bulk-logistics-by-salt-kind
 manifestline --db demo.db report run salt-bulk-logistics-stockpile-lot-costs
 manifestline --db demo.db analytics salt-bulk-logistics-health
 ```
+
+## 155. Gypsum logistics (gypsum_logistics)
+
+Worked gypsum-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create gypsum_consignment --set reference=GYP-358 --set gypsum_kind=mined_gypsum --set end_use_kind=plasterboard --set wagon_count=84 --set freight_cents=16400.00 --set ship_on=2029-05-09
+manifestline --db demo.db entity create gypsum_quarry_lot --set gypsum_consignment=gypsum_consignment-000001 --set code=GQL-16 --set quarry_name="Whitecliff gypsum quarry" --set wagon_count=42 --set lot_weight_grams=3360000000 --set lot_cents=2960.00 --set blasted_on=2029-05-02
+manifestline --db demo.db entity create gypsum_purity_assay --set gypsum_consignment=gypsum_consignment-000001 --set code=GPA-27 --set calcium_sulfate_bp=9210 --set free_moisture_bp=145 --set sample_count=20 --set assay_cents=438.00 --set tested_on=2029-05-03
+manifestline --db demo.db entity create gypsum_calcining_run --set gypsum_consignment=gypsum_consignment-000001 --set code=GCR-38 --set feed_grams=1800000000 --set stucco_grams=1510000000 --set calcining_cents=3570.00 --set run_on=2029-05-06
+manifestline --db demo.db entity create gypsum_board_plant_delivery --set gypsum_consignment=gypsum_consignment-000001 --set code=GBPD-49 --set plant_name="Meridian board plant" --set truck_count=58 --set delivery_grams=1740000000 --set delivery_cents=1890.00 --set delivered_on=2029-05-10
+manifestline --db demo.db entity create gypsum_radioactivity_declaration --set gypsum_consignment=gypsum_consignment-000001 --set code=GRD-50 --set source_kind=mined --set survey_count=14 --set activity_bp=18 --set declaration_cents=517.00 --set declared_on=2029-05-01
+manifestline --db demo.db entity create gypsum_stockpile_receipt --set gypsum_consignment=gypsum_consignment-000001 --set code=GSR-61 --set stockyard_name="Quarryhead stockyard" --set pile_count=6 --set stored_weight_grams=3360000000 --set storage_cents=970.00 --set received_on=2029-05-07
+manifestline --db demo.db entity create gypsum_dust_control_record --set gypsum_consignment=gypsum_consignment-000001 --set code=GDCR-72 --set suppressant_kind=polymer_crust --set spray_count=23 --set dust_bp=64 --set control_cents=684.00 --set recorded_on=2029-05-08
+manifestline --db demo.db entity transition gypsum_consignment gypsum_consignment-000001 crushed
+manifestline --db demo.db report run gypsum-logistics-pipeline
+manifestline --db demo.db report run gypsum-logistics-by-gypsum-kind
+manifestline --db demo.db report run gypsum-logistics-quarry-lot-costs
+manifestline --db demo.db analytics gypsum-logistics-health
+```
