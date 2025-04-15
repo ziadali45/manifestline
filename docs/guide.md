@@ -3323,3 +3323,24 @@ manifestline --db demo.db report run manganese-ore-logistics-by-ore-kind
 manifestline --db demo.db report run manganese-ore-logistics-stockpile-lot-costs
 manifestline --db demo.db analytics manganese-ore-logistics-health
 ```
+
+## 158. Iron ore logistics (iron_ore_logistics)
+
+Worked iron-ore-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create iron_ore_shipment --set reference=IOR-211 --set ore_kind=hematite --set grade_class=direct_shipping --set wagon_count=612 --set freight_cents=18400.00 --set ship_on=2028-10-12
+manifestline --db demo.db entity create iron_ore_stockpile_lot --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOSL-18 --set stockpile_name="North ridge stockpile" --set wagon_count=204 --set lot_weight_grams=16320000000 --set handling_cents=3860.00 --set formed_on=2028-10-08
+manifestline --db demo.db entity create iron_ore_assay_certificate --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOAC-27 --set iron_content_bp=6240 --set silica_bp=410 --set alumina_bp=180 --set sample_count=24 --set assay_cents=920.00 --set assayed_on=2028-10-09
+manifestline --db demo.db entity create iron_ore_train_rake --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOTR-36 --set rail_operator="Pilbara heavy haul" --set wagon_count=204 --set rake_weight_grams=16320000000 --set haulage_cents=5120.00 --set assembled_on=2028-10-10
+manifestline --db demo.db entity create iron_ore_port_stockyard_receipt --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOPR-45 --set stockyard_name="Port Hedland stockyard" --set wagon_count=612 --set stored_weight_grams=48960000000 --set storage_cents=2740.00 --set received_on=2028-10-11
+manifestline --db demo.db entity create iron_ore_moisture_declaration --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOMD-54 --set moisture_basis=transportable_limit --set moisture_bp=820 --set hold_count=7 --set declaration_cents=410.00 --set declared_on=2028-10-07
+manifestline --db demo.db entity create iron_ore_ship_loader_run --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOSR-63 --set loader_name="Berth two shiploader" --set hold_count=7 --set loaded_grams=48960000000 --set loading_cents=6980.00 --set run_on=2028-10-13
+manifestline --db demo.db entity create iron_ore_blending_order --set iron_ore_shipment=iron_ore_shipment-000001 --set code=IOBO-72 --set target_iron_bp=6150 --set wagon_count=306 --set blended_grams=24480000000 --set blending_cents=1930.00 --set ordered_on=2028-10-06
+manifestline --db demo.db entity transition iron_ore_shipment iron_ore_shipment-000001 stockpiled
+manifestline --db demo.db report run iron-ore-logistics-pipeline
+manifestline --db demo.db report run iron-ore-logistics-by-ore-kind
+manifestline --db demo.db report run iron-ore-logistics-lot-costs
+manifestline --db demo.db analytics iron-ore-logistics-health
+```
