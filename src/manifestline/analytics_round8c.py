@@ -34,3 +34,30 @@ def iron_ore_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "iron_ore_moisture_declaration", "moisture_basis"
         ),
     }
+
+
+def coking_coal_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Coking coal logistics shipments by coal kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("coking_coal_shipment", ("wagon_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("coking_coal_quality_certificate")
+    done = q.totals("coking_coal_wash_lot", ("lot_weight_grams",), ("stockpiled",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "shipments_by_state": q.count("coking_coal_shipment"),
+        "shipments_by_coal_kind": q.count("coking_coal_shipment", "coal_kind"),
+        "wagon_count": loads["wagon_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assay_pass_bp": ratio_bp(passed, passed + failed),
+        "stockpiled_lot_weight_grams": done["lot_weight_grams"],
+        "grouped_grams_by_rail_operator": q.group(
+            "coking_coal_rail_consist",
+            "rail_operator",
+            "consist_grams",
+            ("loaded", "departed"),
+        ),
+        "declarations_by_hazard_kind": q.count(
+            "coking_coal_dangerous_goods_declaration", "hazard_kind"
+        ),
+    }
