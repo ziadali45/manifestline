@@ -27,3 +27,22 @@ def iron_ore_shipment_position(engine: Engine, actor: str, parent_id: str) -> di
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def coking_coal_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one coking coal shipment."""
+    q = _bound(engine, actor, "coking_coal_shipment", parent_id)
+    test = q.states("coking_coal_quality_certificate")
+    lot = q.totals("coking_coal_wash_lot", ("wagon_count", "washing_cents"), ("stockpiled",))
+    stored = q.totals("coking_coal_stockpile_receipt", ("wagon_count",), ("stored", "reclaimed"))
+    extra = q.totals("coking_coal_port_loading_order", ("loaded_grams",), ("completed",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "coal_kind", "rank_class", "wagon_count") | {
+        "stockpiled_lot_wagon_count": lot["wagon_count"],
+        "stockpiled_lot_cents": lot["washing_cents"],
+        "stockpiled_lot_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "stored_wagon_count": stored["wagon_count"],
+        "loaded_grams": extra["loaded_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
