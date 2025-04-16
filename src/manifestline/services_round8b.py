@@ -84,3 +84,26 @@ def gypsum_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_purity_assays": test.get("failed", 0),
     }
+
+
+def copper_concentrate_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one copper concentrate consignment."""
+    q = _bound(engine, actor, "copper_concentrate_consignment", parent_id)
+    test = q.states("copper_concentrate_assay_certificate")
+    lot = q.totals("copper_concentrate_stockpile_lot", ("pile_count", "lot_cents"), ("loaded",))
+    warehouse = q.totals(
+        "copper_concentrate_warehouse_receipt", ("bay_count",), ("stored", "released")
+    )
+    extra = q.totals("copper_concentrate_blending_run", ("blended_grams",), ("loaded",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "concentrate_kind", "destination_kind", "hold_count") | {
+        "loaded_pile_count": lot["pile_count"],
+        "loaded_lot_cents": lot["lot_cents"],
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "stored_bay_count": warehouse["bay_count"],
+        "loaded_blended_grams": extra["blended_grams"],
+        "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
