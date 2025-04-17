@@ -3344,3 +3344,24 @@ manifestline --db demo.db report run iron-ore-logistics-by-ore-kind
 manifestline --db demo.db report run iron-ore-logistics-lot-costs
 manifestline --db demo.db analytics iron-ore-logistics-health
 ```
+
+## 159. Coking coal logistics (coking_coal_logistics)
+
+Worked coking-coal-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create coking_coal_shipment --set reference=CCO-318 --set coal_kind=hard_coking --set rank_class=prime --set wagon_count=540 --set freight_cents=22150.00 --set ship_on=2029-02-18
+manifestline --db demo.db entity create coking_coal_wash_lot --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCWL-21 --set plant_name="Bowen basin wash plant" --set wagon_count=180 --set lot_weight_grams=12600000000 --set washing_cents=4470.00 --set washed_on=2029-02-12
+manifestline --db demo.db entity create coking_coal_quality_certificate --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCQC-30 --set ash_bp=960 --set sulphur_bp=55 --set volatile_matter_bp=2180 --set sample_count=30 --set test_cents=1080.00 --set tested_on=2029-02-13
+manifestline --db demo.db entity create coking_coal_blend_recipe --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCBR-39 --set blend_kind=ternary --set target_csr_bp=6800 --set component_count=3 --set blending_cents=760.00 --set approved_on=2029-02-10
+manifestline --db demo.db entity create coking_coal_stockpile_receipt --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCSR-48 --set stockyard_name="Gladstone coal stockyard" --set wagon_count=540 --set stored_grams=37800000000 --set storage_cents=3190.00 --set received_on=2029-02-15
+manifestline --db demo.db entity create coking_coal_dangerous_goods_declaration --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCDG-57 --set hazard_kind=self_heating --set gas_bp=12 --set hold_count=9 --set declaration_cents=530.00 --set declared_on=2029-02-11
+manifestline --db demo.db entity create coking_coal_rail_consist --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCRC-66 --set rail_operator="Central Queensland rail" --set wagon_count=180 --set consist_grams=12600000000 --set haulage_cents=4860.00 --set assembled_on=2029-02-14
+manifestline --db demo.db entity create coking_coal_port_loading_order --set coking_coal_shipment=coking_coal_shipment-000001 --set code=CCLO-75 --set loader_name="RG Tanna shiploader" --set hold_count=9 --set loaded_grams=37800000000 --set loading_cents=8120.00 --set ordered_on=2029-02-16
+manifestline --db demo.db entity transition coking_coal_shipment coking_coal_shipment-000001 stockpiled
+manifestline --db demo.db report run coking-coal-logistics-pipeline
+manifestline --db demo.db report run coking-coal-logistics-by-coal-kind
+manifestline --db demo.db report run coking-coal-logistics-lot-costs
+manifestline --db demo.db analytics coking-coal-logistics-health
+```
