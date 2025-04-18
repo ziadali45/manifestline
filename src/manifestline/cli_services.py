@@ -133,6 +133,7 @@ POSITION_SERVICES = {
     "manganese-ore-consignment-position": services_round8b,
     "iron-ore-shipment-position": services_round8c,
     "coking-coal-shipment-position": services_round8c,
+    "wood-pellet-shipment-position": services_round8c,
 }
 
 
