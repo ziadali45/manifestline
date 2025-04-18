@@ -129,6 +129,7 @@ POSITION_SERVICES = {
     "salt-bulk-consignment-position": services_round8b,
     "gypsum-consignment-position": services_round8b,
     "copper-concentrate-consignment-position": services_round8b,
+    "manganese-ore-consignment-position": services_round8b,
 }
 
 
