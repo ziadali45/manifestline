@@ -3365,3 +3365,24 @@ manifestline --db demo.db report run coking-coal-logistics-by-coal-kind
 manifestline --db demo.db report run coking-coal-logistics-lot-costs
 manifestline --db demo.db analytics coking-coal-logistics-health
 ```
+
+## 160. Wood pellet logistics (wood_pellet_logistics)
+
+Worked wood-pellet-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create wood_pellet_shipment --set reference=WPL-427 --set pellet_kind=industrial --set certification_class=industrial_grade --set bag_count=9600 --set freight_cents=8640.00 --set ship_on=2028-11-21
+manifestline --db demo.db entity create wood_pellet_production_lot --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPPL-24 --set mill_name="Baltic pellet mill" --set bag_count=3200 --set lot_weight_grams=4800000000 --set production_cents=5290.00 --set produced_on=2028-11-14
+manifestline --db demo.db entity create wood_pellet_quality_certificate --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPQC-33 --set moisture_bp=740 --set ash_bp=65 --set fines_bp=38 --set sample_count=18 --set test_cents=640.00 --set tested_on=2028-11-15
+manifestline --db demo.db entity create wood_pellet_silo_receipt --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPSR-42 --set silo_name="Riga port silo" --set bag_count=9600 --set stored_grams=14400000000 --set storage_cents=1480.00 --set received_on=2028-11-18
+manifestline --db demo.db entity create wood_pellet_sustainability_declaration --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPSD-51 --set scheme_kind=sbp --set feedstock_kind=residues --set supplier_count=14 --set declaration_cents=470.00 --set declared_on=2028-11-12
+manifestline --db demo.db entity create wood_pellet_bagging_run --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPBR-60 --set line_name="Bagging line three" --set bag_count=3200 --set bagged_grams=4800000000 --set bagging_cents=1760.00 --set run_on=2028-11-19
+manifestline --db demo.db entity create wood_pellet_dust_control_inspection --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPDI-69 --set area_name="Silo gallery" --set dust_bp=22 --set zone_count=6 --set inspection_cents=380.00 --set inspected_on=2028-11-16
+manifestline --db demo.db entity create wood_pellet_vessel_loading_order --set wood_pellet_shipment=wood_pellet_shipment-000001 --set code=WPVO-78 --set loader_name="Riga bulk loader" --set hold_count=5 --set loaded_grams=14400000000 --set loading_cents=2960.00 --set ordered_on=2028-11-20
+manifestline --db demo.db entity transition wood_pellet_shipment wood_pellet_shipment-000001 bagged
+manifestline --db demo.db report run wood-pellet-logistics-pipeline
+manifestline --db demo.db report run wood-pellet-logistics-by-pellet-kind
+manifestline --db demo.db report run wood-pellet-logistics-lot-costs
+manifestline --db demo.db analytics wood-pellet-logistics-health
+```
