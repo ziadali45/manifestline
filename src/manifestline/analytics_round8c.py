@@ -61,3 +61,30 @@ def coking_coal_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "coking_coal_dangerous_goods_declaration", "hazard_kind"
         ),
     }
+
+
+def wood_pellet_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Wood pellet logistics shipments by pellet kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("wood_pellet_shipment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("wood_pellet_quality_certificate")
+    done = q.totals("wood_pellet_production_lot", ("lot_weight_grams",), ("bagged",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "shipments_by_state": q.count("wood_pellet_shipment"),
+        "shipments_by_pellet_kind": q.count("wood_pellet_shipment", "pellet_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assay_pass_bp": ratio_bp(passed, passed + failed),
+        "bagged_lot_weight_grams": done["lot_weight_grams"],
+        "grouped_grams_by_loader_name": q.group(
+            "wood_pellet_vessel_loading_order",
+            "loader_name",
+            "loaded_grams",
+            ("trimmed", "completed"),
+        ),
+        "declarations_by_scheme_kind": q.count(
+            "wood_pellet_sustainability_declaration", "scheme_kind"
+        ),
+    }
