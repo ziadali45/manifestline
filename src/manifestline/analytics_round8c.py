@@ -88,3 +88,30 @@ def wood_pellet_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "wood_pellet_sustainability_declaration", "scheme_kind"
         ),
     }
+
+
+def wheat_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Wheat export logistics shipments by wheat kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("wheat_export_shipment", ("wagon_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("wheat_quality_certificate")
+    done = q.totals("wheat_elevator_lot", ("lot_weight_grams",), ("shipped",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "shipments_by_state": q.count("wheat_export_shipment"),
+        "shipments_by_wheat_kind": q.count("wheat_export_shipment", "wheat_kind"),
+        "wagon_count": loads["wagon_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assay_pass_bp": ratio_bp(passed, passed + failed),
+        "shipped_lot_weight_grams": done["lot_weight_grams"],
+        "grouped_grams_by_loader_name": q.group(
+            "wheat_barge_loading_order",
+            "loader_name",
+            "loaded_grams",
+            ("trimmed", "completed"),
+        ),
+        "declarations_by_treatment_kind": q.count(
+            "wheat_phytosanitary_certificate", "treatment_kind"
+        ),
+    }

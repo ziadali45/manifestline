@@ -134,6 +134,7 @@ POSITION_SERVICES = {
     "iron-ore-shipment-position": services_round8c,
     "coking-coal-shipment-position": services_round8c,
     "wood-pellet-shipment-position": services_round8c,
+    "wheat-export-shipment-position": services_round8c,
 }
 
 
