@@ -3407,3 +3407,24 @@ manifestline --db demo.db report run wheat-export-logistics-by-wheat-kind
 manifestline --db demo.db report run wheat-export-logistics-lot-costs
 manifestline --db demo.db analytics wheat-export-logistics-health
 ```
+
+## 162. Rice export logistics (rice_export_logistics)
+
+Worked rice-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rice_export_shipment --set reference=RCE-641 --set rice_kind=basmati --set grade_class=premium --set bag_count=12500 --set freight_cents=11725.00 --set ship_on=2028-12-16
+manifestline --db demo.db entity create rice_milling_lot --set rice_export_shipment=rice_export_shipment-000001 --set code=RCML-19 --set mill_name="Punjab rice mill" --set bag_count=6250 --set lot_weight_grams=312500000 --set milling_cents=3420.00 --set milled_on=2028-12-09
+manifestline --db demo.db entity create rice_quality_certificate --set rice_export_shipment=rice_export_shipment-000001 --set code=RCQC-28 --set broken_bp=420 --set moisture_bp=1310 --set chalky_bp=160 --set sample_count=22 --set test_cents=580.00 --set tested_on=2028-12-10
+manifestline --db demo.db entity create rice_warehouse_receipt --set rice_export_shipment=rice_export_shipment-000001 --set code=RCWR-37 --set warehouse_name="Kandla bagged warehouse" --set bag_count=12500 --set stored_grams=625000000 --set storage_cents=1190.00 --set received_on=2028-12-12
+manifestline --db demo.db entity create rice_origin_declaration --set rice_export_shipment=rice_export_shipment-000001 --set code=RCOD-46 --set origin_kind=single_origin --set farm_count=86 --set declaration_cents=340.00 --set declared_on=2028-12-08
+manifestline --db demo.db entity create rice_parboiling_run --set rice_export_shipment=rice_export_shipment-000001 --set code=RCPR-55 --set plant_name="Parboiling plant two" --set batch_count=9 --set parboiled_grams=450000000 --set parboiling_cents=2070.00 --set run_on=2028-12-11
+manifestline --db demo.db entity create rice_container_stuffing_order --set rice_export_shipment=rice_export_shipment-000001 --set code=RCCO-64 --set depot_name="Mundra container depot" --set container_count=25 --set stuffed_grams=625000000 --set stuffing_cents=2380.00 --set ordered_on=2028-12-13
+manifestline --db demo.db entity create rice_fortification_batch --set rice_export_shipment=rice_export_shipment-000001 --set code=RCFB-73 --set nutrient_kind=multi_nutrient --set dosage_bp=95 --set batch_count=12 --set fortification_cents=870.00 --set produced_on=2028-12-07
+manifestline --db demo.db entity transition rice_export_shipment rice_export_shipment-000001 milled
+manifestline --db demo.db report run rice-export-logistics-pipeline
+manifestline --db demo.db report run rice-export-logistics-by-rice-kind
+manifestline --db demo.db report run rice-export-logistics-lot-costs
+manifestline --db demo.db analytics rice-export-logistics-health
+```
