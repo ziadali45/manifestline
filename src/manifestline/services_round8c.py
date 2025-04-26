@@ -84,3 +84,22 @@ def wheat_export_shipment_position(engine: Engine, actor: str, parent_id: str) -
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def rice_export_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one rice export shipment."""
+    q = _bound(engine, actor, "rice_export_shipment", parent_id)
+    test = q.states("rice_quality_certificate")
+    lot = q.totals("rice_milling_lot", ("bag_count", "milling_cents"), ("bagged",))
+    stored = q.totals("rice_warehouse_receipt", ("bag_count",), ("stored", "released"))
+    extra = q.totals("rice_container_stuffing_order", ("stuffed_grams",), ("despatched",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "rice_kind", "grade_class", "bag_count") | {
+        "bagged_lot_bag_count": lot["bag_count"],
+        "bagged_lot_cents": lot["milling_cents"],
+        "bagged_lot_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "stored_bag_count": stored["bag_count"],
+        "stuffed_grams": extra["stuffed_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
