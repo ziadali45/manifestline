@@ -3428,3 +3428,24 @@ manifestline --db demo.db report run rice-export-logistics-by-rice-kind
 manifestline --db demo.db report run rice-export-logistics-lot-costs
 manifestline --db demo.db analytics rice-export-logistics-health
 ```
+
+## 163. Barley malt logistics (barley_malt_logistics)
+
+Worked barley-malt-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create barley_malt_shipment --set reference=BML-758 --set malt_kind=pale_ale --set barley_class=two_row --set bag_count=8400 --set freight_cents=9365.00 --set ship_on=2029-01-25
+manifestline --db demo.db entity create barley_malting_lot --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMML-22 --set malthouse_name="East Anglia malthouse" --set bag_count=4200 --set lot_weight_grams=210000000 --set malting_cents=4150.00 --set malted_on=2029-01-18
+manifestline --db demo.db entity create barley_malt_analysis_certificate --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMAC-31 --set extract_bp=8150 --set moisture_bp=430 --set protein_bp=980 --set sample_count=15 --set analysis_cents=690.00 --set analysed_on=2029-01-19
+manifestline --db demo.db entity create barley_malt_silo_receipt --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMSR-40 --set silo_name="Malt terminal silo" --set bag_count=8400 --set stored_grams=420000000 --set storage_cents=1040.00 --set received_on=2029-01-21
+manifestline --db demo.db entity create barley_malt_food_safety_declaration --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMFD-49 --set hazard_kind=mycotoxin --set supplier_count=23 --set declaration_cents=420.00 --set declared_on=2029-01-17
+manifestline --db demo.db entity create barley_steeping_run --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMSU-58 --set vessel_name="Steep vessel four" --set batch_count=7 --set steeped_grams=175000000 --set steeping_cents=930.00 --set run_on=2029-01-16
+manifestline --db demo.db entity create barley_kilning_run --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMKR-67 --set kiln_name="Kiln house two" --set batch_count=7 --set kilned_grams=168000000 --set kilning_cents=1410.00 --set run_on=2029-01-20
+manifestline --db demo.db entity create barley_malt_bagging_order --set barley_malt_shipment=barley_malt_shipment-000001 --set code=BMBO-76 --set line_name="Malt bagging line one" --set bag_count=4200 --set bagged_grams=210000000 --set bagging_cents=1280.00 --set ordered_on=2029-01-22
+manifestline --db demo.db entity transition barley_malt_shipment barley_malt_shipment-000001 malted
+manifestline --db demo.db report run barley-malt-logistics-pipeline
+manifestline --db demo.db report run barley-malt-logistics-by-malt-kind
+manifestline --db demo.db report run barley-malt-logistics-lot-costs
+manifestline --db demo.db analytics barley-malt-logistics-health
+```
