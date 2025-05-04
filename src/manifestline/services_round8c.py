@@ -46,3 +46,22 @@ def coking_coal_shipment_position(engine: Engine, actor: str, parent_id: str) ->
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_assays": test.get("failed", 0),
     }
+
+
+def wood_pellet_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one wood pellet shipment."""
+    q = _bound(engine, actor, "wood_pellet_shipment", parent_id)
+    test = q.states("wood_pellet_quality_certificate")
+    lot = q.totals("wood_pellet_production_lot", ("bag_count", "production_cents"), ("bagged",))
+    stored = q.totals("wood_pellet_silo_receipt", ("bag_count",), ("stored", "released"))
+    extra = q.totals("wood_pellet_bagging_run", ("bagged_grams",), ("palletised",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "pellet_kind", "certification_class", "bag_count") | {
+        "bagged_lot_bag_count": lot["bag_count"],
+        "bagged_lot_cents": lot["production_cents"],
+        "bagged_lot_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "stored_bag_count": stored["bag_count"],
+        "bagged_grams": extra["bagged_grams"],
+        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_assays": test.get("failed", 0),
+    }
