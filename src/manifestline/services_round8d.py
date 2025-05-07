@@ -1,0 +1,30 @@
+"""Round-8d services: cross-record positions."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from manifestline.engine import Engine
+from manifestline.services_common import bound as _bound
+from manifestline.services_common import position_head
+from manifestline.validation import ratio_bp
+
+
+def cashew_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one cashew consignment."""
+    q = _bound(engine, actor, "cashew_consignment", parent_id)
+    test = q.states("cashew_kernel_grading")
+    lot = q.totals("cashew_raw_nut_lot", ("bag_count", "lot_cents"), ("peeled",))
+    warehouse = q.totals("cashew_warehouse_receipt", ("carton_count",), ("stored", "released"))
+    packed = q.totals("cashew_vacuum_packing_run", ("carton_count", "packed_grams"), ("cartoned",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "kernel_grade", "process_kind", "carton_count") | {
+        "peeled_bags": lot["bag_count"],
+        "peeled_lot_cents": lot["lot_cents"],
+        "cartoned_cartons": packed["carton_count"],
+        "cartoned_packed_grams": packed["packed_grams"],
+        "cartoned_cartons_bp": ratio_bp(packed["carton_count"], int(q.row["carton_count"] or 0)),
+        "stored_cartons": warehouse["carton_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
