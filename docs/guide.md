@@ -3386,3 +3386,24 @@ manifestline --db demo.db report run wood-pellet-logistics-by-pellet-kind
 manifestline --db demo.db report run wood-pellet-logistics-lot-costs
 manifestline --db demo.db analytics wood-pellet-logistics-health
 ```
+
+## 161. Wheat export logistics (wheat_export_logistics)
+
+Worked wheat-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create wheat_export_shipment --set reference=WHE-534 --set wheat_kind=hard_red_winter --set grade_class=grade_two --set wagon_count=480 --set freight_cents=14950.00 --set ship_on=2029-04-09
+manifestline --db demo.db entity create wheat_elevator_lot --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHEL-17 --set elevator_name="Gulf coast elevator" --set wagon_count=160 --set lot_weight_grams=14400000000 --set handling_cents=2980.00 --set received_on=2029-04-02
+manifestline --db demo.db entity create wheat_quality_certificate --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHQC-26 --set protein_bp=1180 --set moisture_bp=1240 --set dockage_bp=85 --set sample_count=28 --set test_cents=710.00 --set tested_on=2029-04-03
+manifestline --db demo.db entity create wheat_silo_receipt --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHSR-35 --set silo_name="Export terminal silo" --set wagon_count=480 --set stored_grams=43200000000 --set storage_cents=2310.00 --set received_on=2029-04-05
+manifestline --db demo.db entity create wheat_phytosanitary_certificate --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHPC-44 --set treatment_kind=fumigated --set hold_count=6 --set certificate_cents=440.00 --set issued_on=2029-04-04
+manifestline --db demo.db entity create wheat_fumigation_treatment --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHFT-53 --set fumigant_kind=phosphine --set silo_count=12 --set treatment_cents=980.00 --set treated_on=2029-04-06
+manifestline --db demo.db entity create wheat_barge_loading_order --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHBO-62 --set loader_name="River barge loader" --set hold_count=4 --set loaded_grams=7200000000 --set loading_cents=1640.00 --set ordered_on=2029-04-07
+manifestline --db demo.db entity create wheat_export_licence_declaration --set wheat_export_shipment=wheat_export_shipment-000001 --set code=WHLD-71 --set quota_kind=tariff_rate --set wagon_count=480 --set licence_cents=390.00 --set declared_on=2029-04-01
+manifestline --db demo.db entity transition wheat_export_shipment wheat_export_shipment-000001 received
+manifestline --db demo.db report run wheat-export-logistics-pipeline
+manifestline --db demo.db report run wheat-export-logistics-by-wheat-kind
+manifestline --db demo.db report run wheat-export-logistics-lot-costs
+manifestline --db demo.db analytics wheat-export-logistics-health
+```
