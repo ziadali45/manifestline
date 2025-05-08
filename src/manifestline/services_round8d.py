@@ -28,3 +28,25 @@ def cashew_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def pistachio_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one pistachio consignment."""
+    q = _bound(engine, actor, "pistachio_consignment", parent_id)
+    test = q.states("pistachio_aflatoxin_assay")
+    lot = q.totals("pistachio_harvest_lot", ("bin_count", "lot_cents"), ("sorted",))
+    warehouse = q.totals("pistachio_cold_store_receipt", ("pallet_count",), ("chilled", "released"))
+    packed = q.totals(
+        "pistachio_retail_packing_order", ("pack_count", "packed_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "variety_kind", "format_kind", "pack_count") | {
+        "sorted_bins": lot["bin_count"],
+        "sorted_lot_cents": lot["lot_cents"],
+        "despatched_packs": packed["pack_count"],
+        "despatched_packed_grams": packed["packed_grams"],
+        "despatched_packs_bp": ratio_bp(packed["pack_count"], int(q.row["pack_count"] or 0)),
+        "stored_pallets": warehouse["pallet_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
