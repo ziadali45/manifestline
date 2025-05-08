@@ -3470,3 +3470,24 @@ manifestline --db demo.db report run cashew-logistics-by-kernel-grade
 manifestline --db demo.db report run cashew-logistics-raw-nut-lot-costs
 manifestline --db demo.db analytics cashew-logistics-health
 ```
+
+## 165. Pistachio logistics (pistachio_logistics)
+
+Worked pistachio-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pistachio_consignment --set reference=PST-318 --set variety_kind=kerman --set format_kind=roasted_salted --set pack_count=9600 --set freight_cents=17300.00 --set ship_on=2029-02-11
+manifestline --db demo.db entity create pistachio_harvest_lot --set pistachio_consignment=pistachio_consignment-000001 --set code=PHL-18 --set orchard_name="Kerman pistachio orchard" --set bin_count=180 --set harvest_grams=144000000 --set lot_cents=4280.00 --set picked_on=2029-01-24
+manifestline --db demo.db entity create pistachio_aflatoxin_assay --set pistachio_consignment=pistachio_consignment-000001 --set code=PAA-27 --set moisture_bp=640 --set contamination_bp=35 --set sample_count=30 --set assay_cents=920.00 --set tested_on=2029-01-30
+manifestline --db demo.db entity create pistachio_roasting_batch --set pistachio_consignment=pistachio_consignment-000001 --set code=PRB-36 --set roast_kind=dry_roast --set salt_kind=salted --set batch_grams=48000000 --set roasting_cents=1640.00 --set roasted_on=2029-02-03
+manifestline --db demo.db entity create pistachio_kernel_sorting_run --set pistachio_consignment=pistachio_consignment-000001 --set code=PKS-45 --set sorter_name="Optical kernel sorter" --set kernel_grams=36000000 --set shell_grams=9000000 --set sorting_cents=1180.00 --set sorted_on=2029-02-01
+manifestline --db demo.db entity create pistachio_export_declaration --set pistachio_consignment=pistachio_consignment-000001 --set code=PED-54 --set declaration_kind=aflatoxin_screened --set orchard_count=22 --set declaration_cents=410.00 --set declared_on=2029-02-05
+manifestline --db demo.db entity create pistachio_cold_store_receipt --set pistachio_consignment=pistachio_consignment-000001 --set code=PCS-63 --set store_name="Pistachio cold store" --set pallet_count=48 --set stored_weight_grams=57600000 --set storage_cents=1030.00 --set received_on=2029-02-07
+manifestline --db demo.db entity create pistachio_retail_packing_order --set pistachio_consignment=pistachio_consignment-000001 --set code=PRP-72 --set pack_format=pouch --set pack_count=9600 --set packed_grams=48000000 --set packing_cents=1420.00 --set ordered_on=2029-02-09
+manifestline --db demo.db entity transition pistachio_consignment pistachio_consignment-000001 packed
+manifestline --db demo.db report run pistachio-logistics-pipeline
+manifestline --db demo.db report run pistachio-logistics-by-variety-kind
+manifestline --db demo.db report run pistachio-logistics-harvest-lot-costs
+manifestline --db demo.db analytics pistachio-logistics-health
+```
