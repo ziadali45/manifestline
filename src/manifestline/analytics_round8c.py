@@ -140,3 +140,30 @@ def rice_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "declarations_by_origin_kind": q.count("rice_origin_declaration", "origin_kind"),
     }
+
+
+def barley_malt_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Barley malt logistics shipments by malt kind, assays and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("barley_malt_shipment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("barley_malt_analysis_certificate")
+    done = q.totals("barley_malting_lot", ("lot_weight_grams",), ("bagged",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "shipments_by_state": q.count("barley_malt_shipment"),
+        "shipments_by_malt_kind": q.count("barley_malt_shipment", "malt_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "assays_by_state": checks,
+        "assay_pass_bp": ratio_bp(passed, passed + failed),
+        "bagged_lot_weight_grams": done["lot_weight_grams"],
+        "grouped_grams_by_line_name": q.group(
+            "barley_malt_bagging_order",
+            "line_name",
+            "bagged_grams",
+            ("sealed", "despatched"),
+        ),
+        "declarations_by_hazard_kind": q.count(
+            "barley_malt_food_safety_declaration", "hazard_kind"
+        ),
+    }
