@@ -61,3 +61,30 @@ def pistachio_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "pistachio_export_declaration", "declaration_kind"
         ),
     }
+
+
+def olive_oil_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Olive oil logistics consignments by oil grade, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("olive_oil_consignment", ("bottle_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("olive_oil_acidity_assay")
+    done = q.totals("olive_pressing_batch", ("oil_grams",), ("settled",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("olive_oil_consignment"),
+        "consignments_by_oil_grade": q.count("olive_oil_consignment", "oil_grade"),
+        "bottle_count": loads["bottle_count"],
+        "freight_cents": loads["freight_cents"],
+        "olive_oil_acidity_assay_by_state": checks,
+        "olive_oil_acidity_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "settled_oil_grams": done["oil_grams"],
+        "settled_oil_grams_by_mill_name": q.group(
+            "olive_pressing_batch",
+            "mill_name",
+            "oil_grams",
+            ("settled",),
+        ),
+        "olive_oil_origin_certificate_by_certification_kind": q.count(
+            "olive_oil_origin_certificate", "certification_kind"
+        ),
+    }
