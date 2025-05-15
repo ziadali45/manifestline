@@ -3491,3 +3491,24 @@ manifestline --db demo.db report run pistachio-logistics-by-variety-kind
 manifestline --db demo.db report run pistachio-logistics-harvest-lot-costs
 manifestline --db demo.db analytics pistachio-logistics-health
 ```
+
+## 166. Olive oil logistics (olive_oil_logistics)
+
+Worked olive-oil-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create olive_oil_consignment --set reference=OLV-426 --set oil_grade=extra_virgin --set harvest_kind=early --set bottle_count=12000 --set freight_cents=15600.00 --set ship_on=2028-12-14
+manifestline --db demo.db entity create olive_pressing_batch --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OPB-16 --set mill_name="Hillside olive mill" --set olive_grams=240000000 --set oil_grams=36000000 --set pressing_cents=2860.00 --set pressed_on=2028-11-20
+manifestline --db demo.db entity create olive_oil_acidity_assay --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OAA-25 --set free_acidity_bp=42 --set oxidation_bp=180 --set sample_count=18 --set assay_cents=640.00 --set tested_on=2028-11-27
+manifestline --db demo.db entity create olive_oil_tank_storage --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OTS-34 --set tank_name="Stainless tank hall" --set tank_count=6 --set stored_grams=36000000 --set storage_cents=970.00 --set filled_on=2028-11-29
+manifestline --db demo.db entity create olive_oil_bottling_run --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OBR-43 --set bottle_format=glass_bottle --set bottle_count=12000 --set filled_grams=9000000 --set bottling_cents=1750.00 --set bottled_on=2028-12-08
+manifestline --db demo.db entity create olive_oil_origin_certificate --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OOC-52 --set certification_kind=protected_origin --set appellation_name="Northern grove appellation" --set grove_count=31 --set certificate_cents=480.00 --set certified_on=2028-12-02
+manifestline --db demo.db entity create olive_oil_blending_order --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OBO-61 --set blend_kind=single_estate --set component_count=3 --set blended_grams=18000000 --set blending_cents=690.00 --set blended_on=2028-12-04
+manifestline --db demo.db entity create olive_oil_export_case_lot --set olive_oil_consignment=olive_oil_consignment-000001 --set code=OEC-70 --set case_format=cardboard_case --set case_count=1000 --set packed_grams=10800000 --set packing_cents=830.00 --set packed_on=2028-12-10
+manifestline --db demo.db entity transition olive_oil_consignment olive_oil_consignment-000001 bottled
+manifestline --db demo.db report run olive-oil-logistics-pipeline
+manifestline --db demo.db report run olive-oil-logistics-by-oil-grade
+manifestline --db demo.db report run olive-oil-logistics-pressing-batch-costs
+manifestline --db demo.db analytics olive-oil-logistics-health
+```
