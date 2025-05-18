@@ -22,6 +22,7 @@ from manifestline import (
     services_round8a,
     services_round8b,
     services_round8c,
+    services_round8d,
     services_specialist,
     services_specialist2,
     services_trade,
@@ -137,6 +138,7 @@ POSITION_SERVICES = {
     "wheat-export-shipment-position": services_round8c,
     "rice-export-shipment-position": services_round8c,
     "barley-malt-shipment-position": services_round8c,
+    "cashew-consignment-position": services_round8d,
 }
 
 
