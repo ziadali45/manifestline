@@ -70,3 +70,23 @@ def olive_oil_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def honey_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one honey consignment."""
+    q = _bound(engine, actor, "honey_consignment", parent_id)
+    test = q.states("honey_moisture_assay")
+    lot = q.totals("honey_harvest_lot", ("frame_count", "lot_cents"), ("settled",))
+    warehouse = q.totals("honey_warehouse_receipt", ("pallet_count",), ("stored", "released"))
+    packed = q.totals("honey_drum_filling_run", ("drum_count", "filled_grams"), ("labelled",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "honey_kind", "format_kind", "drum_count") | {
+        "settled_frames": lot["frame_count"],
+        "settled_lot_cents": lot["lot_cents"],
+        "labelled_drums": packed["drum_count"],
+        "labelled_filled_grams": packed["filled_grams"],
+        "labelled_drums_bp": ratio_bp(packed["drum_count"], int(q.row["drum_count"] or 0)),
+        "stored_pallets": warehouse["pallet_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
