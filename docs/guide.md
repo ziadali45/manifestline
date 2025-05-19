@@ -3449,3 +3449,24 @@ manifestline --db demo.db report run barley-malt-logistics-by-malt-kind
 manifestline --db demo.db report run barley-malt-logistics-lot-costs
 manifestline --db demo.db analytics barley-malt-logistics-health
 ```
+
+## 164. Cashew logistics (cashew_logistics)
+
+Worked cashew-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cashew_consignment --set reference=CSH-214 --set kernel_grade=w320 --set process_kind=roasted --set carton_count=640 --set freight_cents=14850.00 --set ship_on=2028-11-06
+manifestline --db demo.db entity create cashew_raw_nut_lot --set cashew_consignment=cashew_consignment-000001 --set code=CRN-21 --set supplier_name="Kollam raw cashew supplier" --set bag_count=320 --set raw_weight_grams=256000000 --set lot_cents=3120.00 --set received_on=2028-10-28
+manifestline --db demo.db entity create cashew_kernel_grading --set cashew_consignment=cashew_consignment-000001 --set code=CKG-30 --set grade_kind=w320 --set outturn_bp=4820 --set defect_bp=260 --set sample_count=24 --set grading_cents=580.00 --set graded_on=2028-11-01
+manifestline --db demo.db entity create cashew_fumigation_treatment --set cashew_consignment=cashew_consignment-000001 --set code=CFT-39 --set fumigant_kind=phosphine --set chamber_count=4 --set treated_grams=128000000 --set treatment_cents=760.00 --set treated_on=2028-11-03
+manifestline --db demo.db entity create cashew_vacuum_packing_run --set cashew_consignment=cashew_consignment-000001 --set code=CVP-48 --set pack_format=vacuum_bag --set carton_count=640 --set packed_grams=64000000 --set packing_cents=1930.00 --set packed_on=2028-11-05
+manifestline --db demo.db entity create cashew_phytosanitary_certificate --set cashew_consignment=cashew_consignment-000001 --set code=CPC-57 --set certificate_kind=phytosanitary --set authority_name="Plant quarantine station" --set lot_count=12 --set certificate_cents=340.00 --set issued_on=2028-11-02
+manifestline --db demo.db entity create cashew_warehouse_receipt --set cashew_consignment=cashew_consignment-000001 --set code=CWR-66 --set warehouse_name="Cashew export warehouse" --set carton_count=640 --set stored_weight_grams=70400000 --set storage_cents=880.00 --set received_on=2028-11-04
+manifestline --db demo.db entity create cashew_container_loading_order --set cashew_consignment=cashew_consignment-000001 --set code=CCL-75 --set container_count=4 --set loaded_grams=70400000 --set loading_cents=1210.00 --set ordered_on=2028-11-06
+manifestline --db demo.db entity transition cashew_consignment cashew_consignment-000001 packed
+manifestline --db demo.db report run cashew-logistics-pipeline
+manifestline --db demo.db report run cashew-logistics-by-kernel-grade
+manifestline --db demo.db report run cashew-logistics-raw-nut-lot-costs
+manifestline --db demo.db analytics cashew-logistics-health
+```
