@@ -3512,3 +3512,24 @@ manifestline --db demo.db report run olive-oil-logistics-by-oil-grade
 manifestline --db demo.db report run olive-oil-logistics-pressing-batch-costs
 manifestline --db demo.db analytics olive-oil-logistics-health
 ```
+
+## 167. Honey export logistics (honey_export_logistics)
+
+Worked honey-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create honey_consignment --set reference=HNY-512 --set honey_kind=acacia --set format_kind=bulk_drum --set drum_count=120 --set freight_cents=13400.00 --set ship_on=2029-05-17
+manifestline --db demo.db entity create honey_harvest_lot --set honey_consignment=honey_consignment-000001 --set code=HHL-19 --set apiary_name="River meadow apiary" --set frame_count=2400 --set harvest_grams=36000000 --set lot_cents=2640.00 --set collected_on=2029-04-22
+manifestline --db demo.db entity create honey_moisture_assay --set honey_consignment=honey_consignment-000001 --set code=HMA-28 --set moisture_bp=1720 --set heat_damage_bp=90 --set sample_count=20 --set assay_cents=550.00 --set tested_on=2029-04-29
+manifestline --db demo.db entity create honey_drum_filling_run --set honey_consignment=honey_consignment-000001 --set code=HDF-37 --set drum_kind=steel_drum --set drum_count=120 --set filled_grams=36000000 --set filling_cents=910.00 --set filled_on=2029-05-08
+manifestline --db demo.db entity create honey_authenticity_certificate --set honey_consignment=honey_consignment-000001 --set code=HAC-46 --set test_kind=pollen_analysis --set apiary_count=14 --set certificate_cents=720.00 --set certified_on=2029-05-02
+manifestline --db demo.db entity create honey_warehouse_receipt --set honey_consignment=honey_consignment-000001 --set code=HWR-55 --set warehouse_name="Honey export warehouse" --set pallet_count=30 --set stored_weight_grams=38400000 --set storage_cents=760.00 --set received_on=2029-05-10
+manifestline --db demo.db entity create honey_decanting_order --set honey_consignment=honey_consignment-000001 --set code=HDO-64 --set vessel_count=8 --set decanted_grams=24000000 --set decanting_cents=630.00 --set ordered_on=2029-05-12
+manifestline --db demo.db entity create honey_jar_packing_lot --set honey_consignment=honey_consignment-000001 --set code=HJP-73 --set jar_format=hex_jar --set jar_count=14400 --set packed_grams=5040000 --set packing_cents=1090.00 --set packed_on=2029-05-14
+manifestline --db demo.db entity transition honey_consignment honey_consignment-000001 packed
+manifestline --db demo.db report run honey-export-logistics-pipeline
+manifestline --db demo.db report run honey-export-logistics-by-honey-kind
+manifestline --db demo.db report run honey-export-logistics-harvest-lot-costs
+manifestline --db demo.db analytics honey-export-logistics-health
+```
