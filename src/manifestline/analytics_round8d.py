@@ -115,3 +115,30 @@ def honey_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "honey_authenticity_certificate", "test_kind"
         ),
     }
+
+
+def cork_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Cork logistics consignments by cork kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("cork_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("cork_tca_screening_certificate")
+    done = q.totals("cork_bark_harvest_lot", ("bark_grams",), ("graded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("cork_consignment"),
+        "consignments_by_cork_kind": q.count("cork_consignment", "cork_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "cork_tca_screening_certificate_by_state": checks,
+        "cork_tca_screening_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "graded_bark_grams": done["bark_grams"],
+        "graded_bark_grams_by_forest_name": q.group(
+            "cork_bark_harvest_lot",
+            "forest_name",
+            "bark_grams",
+            ("graded",),
+        ),
+        "cork_forest_certification_declaration_by_scheme_kind": q.count(
+            "cork_forest_certification_declaration", "scheme_kind"
+        ),
+    }
