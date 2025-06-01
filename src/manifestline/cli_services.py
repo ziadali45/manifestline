@@ -140,6 +140,7 @@ POSITION_SERVICES = {
     "barley-malt-shipment-position": services_round8c,
     "cashew-consignment-position": services_round8d,
     "pistachio-consignment-position": services_round8d,
+    "olive-oil-consignment-position": services_round8d,
 }
 
 
