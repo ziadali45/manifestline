@@ -143,6 +143,7 @@ POSITION_SERVICES = {
     "olive-oil-consignment-position": services_round8d,
     "honey-consignment-position": services_round8d,
     "cork-consignment-position": services_round8d,
+    "jute-consignment-position": services_round8d,
 }
 
 
