@@ -142,3 +142,30 @@ def cork_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "cork_forest_certification_declaration", "scheme_kind"
         ),
     }
+
+
+def jute_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Jute logistics consignments by fibre kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("jute_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("jute_moisture_assay")
+    done = q.totals("jute_fibre_lot", ("fibre_grams",), ("spun",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("jute_consignment"),
+        "consignments_by_fibre_kind": q.count("jute_consignment", "fibre_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "jute_moisture_assay_by_state": checks,
+        "jute_moisture_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "spun_fibre_grams": done["fibre_grams"],
+        "spun_fibre_grams_by_supplier_name": q.group(
+            "jute_fibre_lot",
+            "supplier_name",
+            "fibre_grams",
+            ("spun",),
+        ),
+        "jute_export_declaration_by_declaration_kind": q.count(
+            "jute_export_declaration", "declaration_kind"
+        ),
+    }
