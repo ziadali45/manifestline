@@ -88,3 +88,30 @@ def olive_oil_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "olive_oil_origin_certificate", "certification_kind"
         ),
     }
+
+
+def honey_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Honey export logistics consignments by honey kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("honey_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("honey_moisture_assay")
+    done = q.totals("honey_harvest_lot", ("harvest_grams",), ("settled",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("honey_consignment"),
+        "consignments_by_honey_kind": q.count("honey_consignment", "honey_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "honey_moisture_assay_by_state": checks,
+        "honey_moisture_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "settled_harvest_grams": done["harvest_grams"],
+        "settled_harvest_grams_by_apiary_name": q.group(
+            "honey_harvest_lot",
+            "apiary_name",
+            "harvest_grams",
+            ("settled",),
+        ),
+        "honey_authenticity_certificate_by_test_kind": q.count(
+            "honey_authenticity_certificate", "test_kind"
+        ),
+    }
