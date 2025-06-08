@@ -1,5 +1,7 @@
 """Outcome tests for the cashew_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cashew_logistics import (
@@ -8,109 +10,113 @@ from manifestline.reports_cashew_logistics import (
     cashew_logistics_raw_nut_lot_costs,
 )
 
-
-def test_cashew_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cashew_consignment",
         "delivered>packed",
-        reference="CSH-214",
-        kernel_grade="w320",
-        process_kind="roasted",
-        carton_count=640,
-        freight_cents=1485000,
-        ship_on="2028-11-06",
-    )
-
-
-def test_cashew_raw_nut_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CSH-214",
+            "kernel_grade": "w320",
+            "process_kind": "roasted",
+            "carton_count": 640,
+            "freight_cents": 1485000,
+            "ship_on": "2028-11-06",
+        },
+    ),
+    (
         "cashew_raw_nut_lot",
         "peeled>dried",
-        code="CRN-21",
-        supplier_name="Kollam raw cashew supplier",
-        bag_count=320,
-        raw_weight_grams=256000000,
-        lot_cents=312000,
-        received_on="2028-10-28",
-    )
-
-
-def test_cashew_kernel_grading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CRN-21",
+            "supplier_name": "Kollam raw cashew supplier",
+            "bag_count": 320,
+            "raw_weight_grams": 256000000,
+            "lot_cents": 312000,
+            "received_on": "2028-10-28",
+        },
+    ),
+    (
         "cashew_kernel_grading",
         "regraded>graded",
-        code="CKG-30",
-        grade_kind="w320",
-        outturn_bp=4820,
-        defect_bp=260,
-        sample_count=24,
-        grading_cents=58000,
-        graded_on="2028-11-01",
-    )
-
-
-def test_cashew_fumigation_treatment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CKG-30",
+            "grade_kind": "w320",
+            "outturn_bp": 4820,
+            "defect_bp": 260,
+            "sample_count": 24,
+            "grading_cents": 58000,
+            "graded_on": "2028-11-01",
+        },
+    ),
+    (
         "cashew_fumigation_treatment",
         "cleared>treated",
-        code="CFT-39",
-        fumigant_kind="phosphine",
-        chamber_count=4,
-        treated_grams=128000000,
-        treatment_cents=76000,
-        treated_on="2028-11-03",
-    )
-
-
-def test_cashew_vacuum_packing_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CFT-39",
+            "fumigant_kind": "phosphine",
+            "chamber_count": 4,
+            "treated_grams": 128000000,
+            "treatment_cents": 76000,
+            "treated_on": "2028-11-03",
+        },
+    ),
+    (
         "cashew_vacuum_packing_run",
         "cartoned>packing",
-        code="CVP-48",
-        pack_format="vacuum_bag",
-        carton_count=640,
-        packed_grams=64000000,
-        packing_cents=193000,
-        packed_on="2028-11-05",
-    )
-
-
-def test_cashew_phytosanitary_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CVP-48",
+            "pack_format": "vacuum_bag",
+            "carton_count": 640,
+            "packed_grams": 64000000,
+            "packing_cents": 193000,
+            "packed_on": "2028-11-05",
+        },
+    ),
+    (
         "cashew_phytosanitary_certificate",
         "issued>inspected",
-        code="CPC-57",
-        certificate_kind="phytosanitary",
-        authority_name="Plant quarantine station",
-        lot_count=12,
-        certificate_cents=34000,
-        issued_on="2028-11-02",
-    )
-
-
-def test_cashew_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CPC-57",
+            "certificate_kind": "phytosanitary",
+            "authority_name": "Plant quarantine station",
+            "lot_count": 12,
+            "certificate_cents": 34000,
+            "issued_on": "2028-11-02",
+        },
+    ),
+    (
         "cashew_warehouse_receipt",
         "released>received",
-        code="CWR-66",
-        warehouse_name="Cashew export warehouse",
-        carton_count=640,
-        stored_weight_grams=70400000,
-        storage_cents=88000,
-        received_on="2028-11-04",
-    )
-
-
-def test_cashew_container_loading_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CWR-66",
+            "warehouse_name": "Cashew export warehouse",
+            "carton_count": 640,
+            "stored_weight_grams": 70400000,
+            "storage_cents": 88000,
+            "received_on": "2028-11-04",
+        },
+    ),
+    (
         "cashew_container_loading_order",
         "despatched>stuffed",
-        code="CCL-75",
-        container_count=4,
-        loaded_grams=70400000,
-        loading_cents=121000,
-        ordered_on="2028-11-06",
-    )
+        {
+            "code": "CCL-75",
+            "container_count": 4,
+            "loaded_grams": 70400000,
+            "loading_cents": 121000,
+            "ordered_on": "2028-11-06",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_cashew_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_cashew_logistics_reports_exact(engine: Engine, seed) -> None:
