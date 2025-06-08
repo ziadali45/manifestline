@@ -1,5 +1,7 @@
 """Outcome tests for the olive_oil_logistics catalogue area."""
 
+import pytest
+
 from conftest import ACTOR, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_olive_oil_logistics import (
@@ -8,109 +10,113 @@ from manifestline.reports_olive_oil_logistics import (
     olive_oil_logistics_pressing_batch_costs,
 )
 
-
-def test_olive_oil_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "olive_oil_consignment",
         "delivered>bottled",
-        reference="OLV-426",
-        oil_grade="extra_virgin",
-        harvest_kind="early",
-        bottle_count=12000,
-        freight_cents=1560000,
-        ship_on="2028-12-14",
-    )
-
-
-def test_olive_pressing_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OLV-426",
+            "oil_grade": "extra_virgin",
+            "harvest_kind": "early",
+            "bottle_count": 12000,
+            "freight_cents": 1560000,
+            "ship_on": "2028-12-14",
+        },
+    ),
+    (
         "olive_pressing_batch",
         "settled>crushed",
-        code="OPB-16",
-        mill_name="Hillside olive mill",
-        olive_grams=240000000,
-        oil_grams=36000000,
-        pressing_cents=286000,
-        pressed_on="2028-11-20",
-    )
-
-
-def test_olive_oil_acidity_assay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OPB-16",
+            "mill_name": "Hillside olive mill",
+            "olive_grams": 240000000,
+            "oil_grams": 36000000,
+            "pressing_cents": 286000,
+            "pressed_on": "2028-11-20",
+        },
+    ),
+    (
         "olive_oil_acidity_assay",
         "retested>tested",
-        code="OAA-25",
-        free_acidity_bp=42,
-        oxidation_bp=180,
-        sample_count=18,
-        assay_cents=64000,
-        tested_on="2028-11-27",
-    )
-
-
-def test_olive_oil_tank_storage_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OAA-25",
+            "free_acidity_bp": 42,
+            "oxidation_bp": 180,
+            "sample_count": 18,
+            "assay_cents": 64000,
+            "tested_on": "2028-11-27",
+        },
+    ),
+    (
         "olive_oil_tank_storage",
         "drawn>filled",
-        code="OTS-34",
-        tank_name="Stainless tank hall",
-        tank_count=6,
-        stored_grams=36000000,
-        storage_cents=97000,
-        filled_on="2028-11-29",
-    )
-
-
-def test_olive_oil_bottling_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OTS-34",
+            "tank_name": "Stainless tank hall",
+            "tank_count": 6,
+            "stored_grams": 36000000,
+            "storage_cents": 97000,
+            "filled_on": "2028-11-29",
+        },
+    ),
+    (
         "olive_oil_bottling_run",
         "labelled>filling",
-        code="OBR-43",
-        bottle_format="glass_bottle",
-        bottle_count=12000,
-        filled_grams=9000000,
-        bottling_cents=175000,
-        bottled_on="2028-12-08",
-    )
-
-
-def test_olive_oil_origin_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OBR-43",
+            "bottle_format": "glass_bottle",
+            "bottle_count": 12000,
+            "filled_grams": 9000000,
+            "bottling_cents": 175000,
+            "bottled_on": "2028-12-08",
+        },
+    ),
+    (
         "olive_oil_origin_certificate",
         "verified>submitted",
-        code="OOC-52",
-        certification_kind="protected_origin",
-        appellation_name="Northern grove appellation",
-        grove_count=31,
-        certificate_cents=48000,
-        certified_on="2028-12-02",
-    )
-
-
-def test_olive_oil_blending_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OOC-52",
+            "certification_kind": "protected_origin",
+            "appellation_name": "Northern grove appellation",
+            "grove_count": 31,
+            "certificate_cents": 48000,
+            "certified_on": "2028-12-02",
+        },
+    ),
+    (
         "olive_oil_blending_order",
         "approved>blended",
-        code="OBO-61",
-        blend_kind="single_estate",
-        component_count=3,
-        blended_grams=18000000,
-        blending_cents=69000,
-        blended_on="2028-12-04",
-    )
-
-
-def test_olive_oil_export_case_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "OBO-61",
+            "blend_kind": "single_estate",
+            "component_count": 3,
+            "blended_grams": 18000000,
+            "blending_cents": 69000,
+            "blended_on": "2028-12-04",
+        },
+    ),
+    (
         "olive_oil_export_case_lot",
         "shipped>packed",
-        code="OEC-70",
-        case_format="cardboard_case",
-        case_count=1000,
-        packed_grams=10800000,
-        packing_cents=83000,
-        packed_on="2028-12-10",
-    )
+        {
+            "code": "OEC-70",
+            "case_format": "cardboard_case",
+            "case_count": 1000,
+            "packed_grams": 10800000,
+            "packing_cents": 83000,
+            "packed_on": "2028-12-10",
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("entity", "moves", "overrides"),
+    BEHAVIOUR_CASES,
+    ids=[case[0] for case in BEHAVIOUR_CASES],
+)
+def test_olive_oil_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_olive_oil_logistics_reports_exact(engine: Engine, seed) -> None:
