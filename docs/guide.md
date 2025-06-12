@@ -3533,3 +3533,24 @@ manifestline --db demo.db report run honey-export-logistics-by-honey-kind
 manifestline --db demo.db report run honey-export-logistics-harvest-lot-costs
 manifestline --db demo.db analytics honey-export-logistics-health
 ```
+
+## 168. Cork logistics (cork_logistics)
+
+Worked cork-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cork_consignment --set reference=CRK-608 --set cork_kind=natural_stopper --set grade_kind=premium --set bale_count=380 --set freight_cents=11900.00 --set ship_on=2028-08-23
+manifestline --db demo.db entity create cork_bark_harvest_lot --set cork_consignment=cork_consignment-000001 --set code=CBH-15 --set forest_name="Montado cork forest" --set plank_count=5200 --set bark_grams=156000000 --set lot_cents=3380.00 --set stripped_on=2028-07-18
+manifestline --db demo.db entity create cork_boiling_treatment --set cork_consignment=cork_consignment-000001 --set code=CBT-24 --set vat_name="Cork boiling vat hall" --set plank_count=5200 --set boiled_grams=148000000 --set treatment_cents=1270.00 --set treated_on=2028-07-25
+manifestline --db demo.db entity create cork_tca_screening_certificate --set cork_consignment=cork_consignment-000001 --set code=CTC-33 --set contamination_bp=18 --set moisture_bp=620 --set sample_count=40 --set screening_cents=810.00 --set tested_on=2028-08-01
+manifestline --db demo.db entity create cork_stopper_punching_run --set cork_consignment=cork_consignment-000001 --set code=CSP-42 --set stopper_format=natural --set stopper_count=250000 --set punched_grams=12500000 --set punching_cents=1980.00 --set punched_on=2028-08-08
+manifestline --db demo.db entity create cork_forest_certification_declaration --set cork_consignment=cork_consignment-000001 --set code=CFC-51 --set scheme_kind=fsc --set forest_count=9 --set declaration_cents=390.00 --set declared_on=2028-08-05
+manifestline --db demo.db entity create cork_warehouse_receipt --set cork_consignment=cork_consignment-000001 --set code=CRW-60 --set warehouse_name="Cork bale warehouse" --set bale_count=380 --set stored_weight_grams=68400000 --set storage_cents=840.00 --set received_on=2028-08-15
+manifestline --db demo.db entity create cork_bale_pressing_order --set cork_consignment=cork_consignment-000001 --set code=CBP-69 --set bale_count=380 --set pressed_grams=68400000 --set pressing_cents=960.00 --set ordered_on=2028-08-18
+manifestline --db demo.db entity transition cork_consignment cork_consignment-000001 baled
+manifestline --db demo.db report run cork-logistics-pipeline
+manifestline --db demo.db report run cork-logistics-by-cork-kind
+manifestline --db demo.db report run cork-logistics-bark-harvest-lot-costs
+manifestline --db demo.db analytics cork-logistics-health
+```
