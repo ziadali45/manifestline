@@ -1,8 +1,6 @@
 """Outcome tests for the seafood_cold_chain catalogue area."""
 
-import pytest
-
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_seafood_cold_chain import (
     seafood_cold_chain_by_species,
@@ -111,11 +109,7 @@ BEHAVIOUR_CASES = (
 )
 
 
-@pytest.mark.parametrize(
-    ("entity", "moves", "overrides"),
-    BEHAVIOUR_CASES,
-    ids=[case[0] for case in BEHAVIOUR_CASES],
-)
+@area_cases(BEHAVIOUR_CASES)
 def test_seafood_cold_chain_behaviour(behaviour, entity, moves, overrides) -> None:
     behaviour(entity, moves, **overrides)
 

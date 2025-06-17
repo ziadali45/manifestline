@@ -213,6 +213,15 @@ def seed(engine: Engine):
     return partial(make, engine)
 
 
+def area_cases(cases):
+    """Parametrize an area behaviour test over its BEHAVIOUR_CASES table."""
+    return pytest.mark.parametrize(
+        ("entity", "moves", "overrides"),
+        cases,
+        ids=[case[0] for case in cases],
+    )
+
+
 @pytest.fixture()
 def behaviour(engine: Engine):
     """assert_behaviour bound to the test engine."""

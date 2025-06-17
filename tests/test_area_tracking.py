@@ -1,6 +1,6 @@
 """Outcome tests for the tracking catalogue area."""
 
-import pytest
+from conftest import area_cases
 
 BEHAVIOUR_CASES = (
     (
@@ -55,10 +55,6 @@ BEHAVIOUR_CASES = (
 )
 
 
-@pytest.mark.parametrize(
-    ("entity", "moves", "overrides"),
-    BEHAVIOUR_CASES,
-    ids=[case[0] for case in BEHAVIOUR_CASES],
-)
+@area_cases(BEHAVIOUR_CASES)
 def test_tracking_behaviour(behaviour, entity, moves, overrides) -> None:
     behaviour(entity, moves, **overrides)
