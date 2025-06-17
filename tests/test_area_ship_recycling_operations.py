@@ -1,8 +1,6 @@
 """Outcome tests for the ship_recycling_operations catalogue area."""
 
-import pytest
-
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_ship_recycling_operations import (
     ship_recycling_operations_by_vessel_kind,
@@ -102,11 +100,7 @@ BEHAVIOUR_CASES = (
 )
 
 
-@pytest.mark.parametrize(
-    ("entity", "moves", "overrides"),
-    BEHAVIOUR_CASES,
-    ids=[case[0] for case in BEHAVIOUR_CASES],
-)
+@area_cases(BEHAVIOUR_CASES)
 def test_ship_recycling_operations_behaviour(behaviour, entity, moves, overrides) -> None:
     behaviour(entity, moves, **overrides)
 
