@@ -3554,3 +3554,24 @@ manifestline --db demo.db report run cork-logistics-by-cork-kind
 manifestline --db demo.db report run cork-logistics-bark-harvest-lot-costs
 manifestline --db demo.db analytics cork-logistics-health
 ```
+
+## 169. Jute logistics (jute_logistics)
+
+Worked jute-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create jute_consignment --set reference=JUT-704 --set fibre_kind=tossa --set product_kind=hessian --set bale_count=720 --set freight_cents=10250.00 --set ship_on=2029-09-19
+manifestline --db demo.db entity create jute_fibre_lot --set jute_consignment=jute_consignment-000001 --set code=JFL-17 --set supplier_name="Delta jute supplier" --set bale_count=720 --set fibre_grams=129600000 --set lot_cents=2190.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create jute_retting_batch --set jute_consignment=jute_consignment-000001 --set code=JRB-26 --set pond_name="Retting pond north" --set bundle_count=3600 --set retted_grams=144000000 --set retting_cents=880.00 --set retted_on=2029-08-14
+manifestline --db demo.db entity create jute_moisture_assay --set jute_consignment=jute_consignment-000001 --set code=JMA-35 --set moisture_bp=1180 --set trash_bp=240 --set sample_count=28 --set assay_cents=470.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create jute_weaving_run --set jute_consignment=jute_consignment-000001 --set code=JWR-44 --set weave_kind=plain --set loom_count=24 --set woven_grams=86400000 --set weaving_cents=1760.00 --set woven_on=2029-09-04
+manifestline --db demo.db entity create jute_export_declaration --set jute_consignment=jute_consignment-000001 --set code=JED-53 --set declaration_kind=fibre_content --set farm_count=64 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create jute_warehouse_receipt --set jute_consignment=jute_consignment-000001 --set code=JUW-62 --set warehouse_name="Jute bale warehouse" --set bale_count=720 --set stored_weight_grams=129600000 --set storage_cents=920.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create jute_baling_order --set jute_consignment=jute_consignment-000001 --set code=JBO-71 --set bale_count=720 --set baled_grams=129600000 --set baling_cents=1050.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition jute_consignment jute_consignment-000001 baled
+manifestline --db demo.db report run jute-logistics-pipeline
+manifestline --db demo.db report run jute-logistics-by-fibre-kind
+manifestline --db demo.db report run jute-logistics-fibre-lot-costs
+manifestline --db demo.db analytics jute-logistics-health
+```
