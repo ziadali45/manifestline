@@ -1,8 +1,6 @@
 """Outcome tests for the empty_repositioning catalogue area."""
 
-import pytest
-
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_empty_repositioning import (
     empty_repositioning_cost_by_origin,
@@ -97,11 +95,7 @@ BEHAVIOUR_CASES = (
 )
 
 
-@pytest.mark.parametrize(
-    ("entity", "moves", "overrides"),
-    BEHAVIOUR_CASES,
-    ids=[case[0] for case in BEHAVIOUR_CASES],
-)
+@area_cases(BEHAVIOUR_CASES)
 def test_empty_repositioning_behaviour(behaviour, entity, moves, overrides) -> None:
     behaviour(entity, moves, **overrides)
 

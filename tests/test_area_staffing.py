@@ -1,8 +1,6 @@
 """Outcome tests for the staffing catalogue area."""
 
-import pytest
-
-from conftest import ACTOR, refuses
+from conftest import ACTOR, area_cases, refuses
 
 
 def test_staff_member_behaviour(engine, seed) -> None:
@@ -72,10 +70,6 @@ BEHAVIOUR_CASES = (
 )
 
 
-@pytest.mark.parametrize(
-    ("entity", "moves", "overrides"),
-    BEHAVIOUR_CASES,
-    ids=[case[0] for case in BEHAVIOUR_CASES],
-)
+@area_cases(BEHAVIOUR_CASES)
 def test_staffing_behaviour(behaviour, entity, moves, overrides) -> None:
     behaviour(entity, moves, **overrides)
