@@ -80,3 +80,40 @@ def test_booking_lead_times(engine: Engine) -> None:
     result = analytics_operations.booking_lead_times(engine, ACTOR)
     assert result["shipments"] == 0
     assert result["mean_days"] is None
+
+
+def test_booking_lead_times_joined_stats(engine: Engine) -> None:
+    booking = make(engine, "booking", ready_on="2028-01-10")
+    make_shipment(engine, booking=booking["id"], etd="2028-01-25")
+    late = make(engine, "booking", ready_on="2028-02-10")
+    make_shipment(engine, booking=late["id"], etd="2028-02-05")
+    make_shipment(engine)  # no booking: excluded, never zero
+    result = analytics_operations.booking_lead_times(engine, ACTOR)
+    assert result == {
+        "shipments": 2,
+        "min_days": -5,
+        "max_days": 15,
+        "mean_days": 5,
+        "negative": 1,
+    }
+
+
+def test_duty_variance_unknown_declared_and_no_lines(engine: Engine) -> None:
+    make(engine, "customs_declaration", reference="DEC-UNKNOWN")
+    rows = analytics_operations.duty_variance(engine, ACTOR)
+    assert rows == [
+        {
+            "declaration": rows[0]["declaration"],
+            "reference": "DEC-UNKNOWN",
+            "declared_cents": None,
+            "line_total_cents": 0,
+            "variance_cents": None,
+        }
+    ]
+
+
+def test_payload_safety_skips_unknown_payload(engine: Engine) -> None:
+    shipment = make_shipment(engine, gross_grams=30_000_000)
+    make(engine, "container", shipment=shipment["id"], number="MSKU0000002")
+    result = analytics_operations.container_payload_safety(engine, ACTOR)
+    assert result == {"checked": 0, "overloaded": [], "overloaded_count": 0}

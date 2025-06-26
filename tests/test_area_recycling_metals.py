@@ -1,115 +1,115 @@
 """Outcome tests for the recycling_metals catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_recycling_metals import REGISTRY
 
-
-def test_recycled_metal_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "recycled_metal_shipment",
         "delivered>assayed",
-        reference="RM-100",
-        metal="copper",
-        grade_name="No 1 bright",
-        bale_count=42,
-        net_weight_grams=21000000,
-        freight_cents=530000,
-        dispatch_on="2027-04-06",
-    )
-
-
-def test_metal_assay_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RM-100",
+            "metal": "copper",
+            "grade_name": "No 1 bright",
+            "bale_count": 42,
+            "net_weight_grams": 21000000,
+            "freight_cents": 530000,
+            "dispatch_on": "2027-04-06",
+        },
+    ),
+    (
         "metal_assay_certificate",
         "certified>assaying",
-        code="MA-7",
-        lab_name="Alexandria assay lab",
-        purity_bp=9875,
-        sample_grams=250,
-        fee_cents=68000,
-        assayed_on="2027-04-02",
-    )
-
-
-def test_scrap_bale_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MA-7",
+            "lab_name": "Alexandria assay lab",
+            "purity_bp": 9875,
+            "sample_grams": 250,
+            "fee_cents": 68000,
+            "assayed_on": "2027-04-02",
+        },
+    ),
+    (
         "scrap_bale_inspection",
         "passed>inspecting",
-        code="BI-12",
-        inspector="T. Gerges",
-        bale_count=42,
-        contaminated_count=1,
-        fee_cents=92000,
-        inspected_on="2027-04-03",
-        radiation_checked=True,
-    )
-
-
-def test_metal_sorting_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BI-12",
+            "inspector": "T. Gerges",
+            "bale_count": 42,
+            "contaminated_count": 1,
+            "fee_cents": 92000,
+            "inspected_on": "2027-04-03",
+            "radiation_checked": True,
+        },
+    ),
+    (
         "metal_sorting_batch",
         "dispatched>sorting",
-        code="SB-4",
-        yard_name="Obour metals yard",
-        input_weight_grams=26000000,
-        recovered_bp=8120,
-        sorting_cents=175000,
-        sorted_on="2027-03-28",
-    )
-
-
-def test_metal_purchase_agreement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SB-4",
+            "yard_name": "Obour metals yard",
+            "input_weight_grams": 26000000,
+            "recovered_bp": 8120,
+            "sorting_cents": 175000,
+            "sorted_on": "2027-03-28",
+        },
+    ),
+    (
         "metal_purchase_agreement",
         "fulfilled>signed",
-        code="PA-9",
-        seller_name="Delta Scrap Trading",
-        metal="copper",
-        contracted_grams=63000000,
-        price_cents=42000000,
-        signed_on="2027-02-15",
-        delivery_by_on="2027-05-15",
-    )
-
-
-def test_metal_contamination_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PA-9",
+            "seller_name": "Delta Scrap Trading",
+            "metal": "copper",
+            "contracted_grams": 63000000,
+            "price_cents": 42000000,
+            "signed_on": "2027-02-15",
+            "delivery_by_on": "2027-05-15",
+        },
+    ),
+    (
         "metal_contamination_claim",
         "settled>investigating",
-        code="MC-3",
-        contaminant="plastic",
-        affected_bale_count=3,
-        claim_cents=190000,
-        raised_on="2027-04-16",
-    )
-
-
-def test_bale_weighbridge_ticket_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MC-3",
+            "contaminant": "plastic",
+            "affected_bale_count": 3,
+            "claim_cents": 190000,
+            "raised_on": "2027-04-16",
+        },
+    ),
+    (
         "bale_weighbridge_ticket",
         "verified>weighed",
-        code="WT-6",
-        weighbridge_name="Dekheila gate scale",
-        gross_weight_grams=36500000,
-        tare_weight_grams=15500000,
-        fee_cents=12000,
-        weighed_on="2027-04-05",
-    )
-
-
-def test_metal_export_licence_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "WT-6",
+            "weighbridge_name": "Dekheila gate scale",
+            "gross_weight_grams": 36500000,
+            "tare_weight_grams": 15500000,
+            "fee_cents": 12000,
+            "weighed_on": "2027-04-05",
+        },
+    ),
+    (
         "metal_export_licence_check",
         "cleared>checking",
-        code="EL-2",
-        authority="GOEIC",
-        licence_number="EXP-5517",
-        fee_cents=45000,
-        checked_on="2027-04-01",
-        valid_until="2027-10-01",
-        approved=True,
-    )
+        {
+            "code": "EL-2",
+            "authority": "GOEIC",
+            "licence_number": "EXP-5517",
+            "fee_cents": 45000,
+            "checked_on": "2027-04-01",
+            "valid_until": "2027-10-01",
+            "approved": True,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_recycling_metals_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_recycling_metals_reports_exact(engine: Engine, seed) -> None:

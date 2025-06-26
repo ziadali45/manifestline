@@ -1,6 +1,6 @@
 """Outcome tests for the cruise_ship_supply catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cruise_ship_supply import (
     cruise_ship_supply_by_supply_category,
@@ -8,109 +8,109 @@ from manifestline.reports_cruise_ship_supply import (
     cruise_ship_supply_pipeline,
 )
 
-
-def test_cruise_supply_order_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cruise_supply_order",
         "closed>confirmed",
-        reference="CRU-840",
-        supply_category="provisions",
-        service_window="turnaround",
-        pallet_count=36,
-        freight_cents=1675000,
-        deliver_on="2027-09-12",
-    )
-
-
-def test_cruise_supply_provision_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CRU-840",
+            "supply_category": "provisions",
+            "service_window": "turnaround",
+            "pallet_count": 36,
+            "freight_cents": 1675000,
+            "deliver_on": "2027-09-12",
+        },
+    ),
+    (
         "cruise_supply_provision_lot",
         "accepted>chilled",
-        code="CPL-29",
-        storage_zone="chilled",
-        case_count=640,
-        lot_weight_grams=14800000,
-        lot_cents=927000,
-        picked_on="2027-09-11",
-    )
-
-
-def test_cruise_supply_cold_chain_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CPL-29",
+            "storage_zone": "chilled",
+            "case_count": 640,
+            "lot_weight_grams": 14800000,
+            "lot_cents": 927000,
+            "picked_on": "2027-09-11",
+        },
+    ),
+    (
         "cruise_supply_cold_chain_check",
         "passed>checked",
-        code="CCC-44",
-        sensor_count=24,
-        excursion_bp=85,
-        check_cents=43000,
-        checked_on="2027-09-11",
-    )
-
-
-def test_cruise_supply_bonded_store_issue_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CCC-44",
+            "sensor_count": 24,
+            "excursion_bp": 85,
+            "check_cents": 43000,
+            "checked_on": "2027-09-11",
+        },
+    ),
+    (
         "cruise_supply_bonded_store_issue",
         "issued>approved",
-        code="CBS-57",
-        store_name="Bonded store deck four",
-        bottle_count=480,
-        issue_weight_grams=612000,
-        issue_cents=386000,
-        issued_on="2027-09-12",
-    )
-
-
-def test_cruise_supply_water_bunkering_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CBS-57",
+            "store_name": "Bonded store deck four",
+            "bottle_count": 480,
+            "issue_weight_grams": 612000,
+            "issue_cents": 386000,
+            "issued_on": "2027-09-12",
+        },
+    ),
+    (
         "cruise_supply_water_bunkering",
         "completed>hose_connected",
-        code="CWB-16",
-        berth_name="Berth twelve west",
-        hose_count=2,
-        delivered_grams=420000000,
-        bunkering_cents=118000,
-        bunkered_on="2027-09-12",
-    )
-
-
-def test_cruise_supply_waste_offload_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CWB-16",
+            "berth_name": "Berth twelve west",
+            "hose_count": 2,
+            "delivered_grams": 420000000,
+            "bunkering_cents": 118000,
+            "bunkered_on": "2027-09-12",
+        },
+    ),
+    (
         "cruise_supply_waste_offload",
         "offloaded>inspected",
-        code="CWO-68",
-        waste_kind="glass",
-        skip_count=7,
-        waste_grams=3800000,
-        offload_cents=96000,
-        offloaded_on="2027-09-12",
-    )
-
-
-def test_cruise_supply_crew_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CWO-68",
+            "waste_kind": "glass",
+            "skip_count": 7,
+            "waste_grams": 3800000,
+            "offload_cents": 96000,
+            "offloaded_on": "2027-09-12",
+        },
+    ),
+    (
         "cruise_supply_crew_transfer",
         "embarked>documented",
-        code="CCT-33",
-        transfer_kind="joining",
-        crew_count=28,
-        baggage_grams=560000,
-        escort_required=True,
-        transfer_cents=74000,
-        transfer_on="2027-09-12",
-    )
-
-
-def test_cruise_supply_spare_part_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CCT-33",
+            "transfer_kind": "joining",
+            "crew_count": 28,
+            "baggage_grams": 560000,
+            "escort_required": True,
+            "transfer_cents": 74000,
+            "transfer_on": "2027-09-12",
+        },
+    ),
+    (
         "cruise_supply_spare_part_delivery",
         "fitted>packed",
-        code="CSP-51",
-        part_name="Bow thruster seal kit",
-        part_count=4,
-        part_weight_grams=92000,
-        delivery_cents=129000,
-        delivered_on="2027-09-11",
-    )
+        {
+            "code": "CSP-51",
+            "part_name": "Bow thruster seal kit",
+            "part_count": 4,
+            "part_weight_grams": 92000,
+            "delivery_cents": 129000,
+            "delivered_on": "2027-09-11",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_cruise_ship_supply_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_cruise_ship_supply_reports_exact(engine: Engine, seed) -> None:

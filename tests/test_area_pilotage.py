@@ -1,6 +1,6 @@
 """Outcome tests for the pilotage catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_pilotage import (
     pilotage_costs,
@@ -8,103 +8,103 @@ from manifestline.reports_pilotage import (
     pilotage_pipeline,
 )
 
-
-def test_pilotage_assignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "pilotage_assignment",
         "disembarked>confirmed",
-        reference="PIL-701",
-        vessel_name="MV Damietta Queen",
-        pilot_name="Capt. S. Farouk",
-        port_name="Damietta",
-        draught_mm=14200,
-        pilotage_cents=5240000,
-        pilot_on="2027-06-15",
-    )
-
-
-def test_pilot_boarding_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PIL-701",
+            "vessel_name": "MV Damietta Queen",
+            "pilot_name": "Capt. S. Farouk",
+            "port_name": "Damietta",
+            "draught_mm": 14200,
+            "pilotage_cents": 5240000,
+            "pilot_on": "2027-06-15",
+        },
+    ),
+    (
         "pilot_boarding",
         "boarded>launched",
-        code="PB-33",
-        launch_name="Pilot Launch 4",
-        boarding_minutes=27,
-        boarding_on="2027-06-15",
-        launch_cents=420000,
-    )
-
-
-def test_pilot_exemption_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PB-33",
+            "launch_name": "Pilot Launch 4",
+            "boarding_minutes": 27,
+            "boarding_on": "2027-06-15",
+            "launch_cents": 420000,
+        },
+    ),
+    (
         "pilot_exemption_certificate",
         "expired>examined",
-        reference="PEC-9",
-        master_name="Capt. E. Novak",
-        exam_score_bp=8800,
-        granted_on="2027-06-20",
-        fee_cents=150000,
-    )
-
-
-def test_pilotage_delay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PEC-9",
+            "master_name": "Capt. E. Novak",
+            "exam_score_bp": 8800,
+            "granted_on": "2027-06-20",
+            "fee_cents": 150000,
+        },
+    ),
+    (
         "pilotage_delay",
         "accepted>investigating",
-        reference="PDL-6",
-        delay_minutes=53,
-        cause="fog",
-        reported_on="2027-06-15",
-        charge_cents=610000,
-    )
-
-
-def test_vessel_traffic_clearance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PDL-6",
+            "delay_minutes": 53,
+            "cause": "fog",
+            "reported_on": "2027-06-15",
+            "charge_cents": 610000,
+        },
+    ),
+    (
         "vessel_traffic_clearance",
         "expired>cleared",
-        code="VTC-52",
-        channel="Damietta approach channel",
-        clearance_minutes=18,
-        cleared_on="2027-06-15",
-        fee_cents=95000,
-    )
-
-
-def test_pilot_roster_shift_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "VTC-52",
+            "channel": "Damietta approach channel",
+            "clearance_minutes": 18,
+            "cleared_on": "2027-06-15",
+            "fee_cents": 95000,
+        },
+    ),
+    (
         "pilot_roster_shift",
         "rested>on_call",
-        code="PRS-14",
-        pilot_name="Capt. S. Farouk",
-        shift_hours=12,
-        shift_on="2027-06-15",
-        allowance_cents=380000,
-    )
-
-
-def test_pilotage_tariff_line_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PRS-14",
+            "pilot_name": "Capt. S. Farouk",
+            "shift_hours": 12,
+            "shift_on": "2027-06-15",
+            "allowance_cents": 380000,
+        },
+    ),
+    (
         "pilotage_tariff_line",
         "superseded>published",
-        reference="PTL-2027-A",
-        vessel_class="bulk carrier over 40000 gt",
-        rate_cents=5240000,
-        effective_on="2027-01-01",
-        gross_tonnage_count=42800,
-    )
-
-
-def test_pilot_incident_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PTL-2027-A",
+            "vessel_class": "bulk carrier over 40000 gt",
+            "rate_cents": 5240000,
+            "effective_on": "2027-01-01",
+            "gross_tonnage_count": 42800,
+        },
+    ),
+    (
         "pilot_incident_report",
         "closed>reviewing",
-        reference="PIR-3",
-        incident_kind="near_miss",
-        filed_on="2027-06-16",
-        damage_cents=0,
-        witness_count=4,
-    )
+        {
+            "reference": "PIR-3",
+            "incident_kind": "near_miss",
+            "filed_on": "2027-06-16",
+            "damage_cents": 0,
+            "witness_count": 4,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_pilotage_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_pilotage_reports_exact(engine: Engine, seed) -> None:

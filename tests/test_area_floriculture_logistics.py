@@ -1,6 +1,6 @@
 """Outcome tests for the floriculture_logistics catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_floriculture_logistics import (
     floriculture_logistics_by_flower_kind,
@@ -8,110 +8,110 @@ from manifestline.reports_floriculture_logistics import (
     floriculture_logistics_pipeline,
 )
 
-
-def test_floriculture_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "floriculture_consignment",
         "delivered>cooled",
-        reference="FLO-830",
-        flower_kind="rose",
-        channel="auction",
-        stem_count=48000,
-        freight_cents=1640000,
-        ship_on="2027-10-14",
-    )
-
-
-def test_floriculture_quality_grade_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FLO-830",
+            "flower_kind": "rose",
+            "channel": "auction",
+            "stem_count": 48000,
+            "freight_cents": 1640000,
+            "ship_on": "2027-10-14",
+        },
+    ),
+    (
         "floriculture_quality_grade",
         "passed>graded",
-        code="FQG-36",
-        grade="premium",
-        bunch_count=2400,
-        defect_bp=210,
-        grading_cents=58000,
-        graded_on="2027-10-12",
-    )
-
-
-def test_floriculture_cold_room_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FQG-36",
+            "grade": "premium",
+            "bunch_count": 2400,
+            "defect_bp": 210,
+            "grading_cents": 58000,
+            "graded_on": "2027-10-12",
+        },
+    ),
+    (
         "floriculture_cold_room",
         "dispatched>precooled",
-        code="FCR-19",
-        room_name="Aalsmeer cold room four",
-        crate_count=320,
-        humidity_bp=8500,
-        storage_cents=47000,
-        stored_on="2027-10-13",
-    )
-
-
-def test_floriculture_bunching_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FCR-19",
+            "room_name": "Aalsmeer cold room four",
+            "crate_count": 320,
+            "humidity_bp": 8500,
+            "storage_cents": 47000,
+            "stored_on": "2027-10-13",
+        },
+    ),
+    (
         "floriculture_bunching_run",
         "dispatched>bunched",
-        code="FBR-58",
-        stems_per_bunch=10,
-        run_bunch_count=4800,
-        sleeve_count=4650,
-        bunching_cents=112000,
-        bunched_on="2027-10-13",
-    )
-
-
-def test_floriculture_auction_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FBR-58",
+            "stems_per_bunch": 10,
+            "run_bunch_count": 4800,
+            "sleeve_count": 4650,
+            "bunching_cents": 112000,
+            "bunched_on": "2027-10-13",
+        },
+    ),
+    (
         "floriculture_auction_lot",
         "collected>bid",
-        code="FAL-74",
-        auction_name="Royal Flora auction clock",
-        lot_count=96,
-        reserve_cents=185000,
-        commission_bp=450,
-        auction_fee_cents=93000,
-        listed_on="2027-10-14",
-    )
-
-
-def test_floriculture_vase_life_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FAL-74",
+            "auction_name": "Royal Flora auction clock",
+            "lot_count": 96,
+            "reserve_cents": 185000,
+            "commission_bp": 450,
+            "auction_fee_cents": 93000,
+            "listed_on": "2027-10-14",
+        },
+    ),
+    (
         "floriculture_vase_life_test",
         "passed>conditioned",
-        code="FVT-25",
-        sample_count=60,
-        vase_days=9,
-        wilting_bp=1400,
-        test_cents=34000,
-        observed_on="2027-10-11",
-    )
-
-
-def test_floriculture_delivery_round_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FVT-25",
+            "sample_count": 60,
+            "vase_days": 9,
+            "wilting_bp": 1400,
+            "test_cents": 34000,
+            "observed_on": "2027-10-11",
+        },
+    ),
+    (
         "floriculture_delivery_round",
         "signed>routed",
-        code="FDR-66",
-        florist_name="Petal and Stem florists",
-        drop_count=14,
-        bucket_count=210,
-        delivery_cents=76000,
-        delivered_on="2027-10-15",
-    )
-
-
-def test_floriculture_phytosanitary_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FDR-66",
+            "florist_name": "Petal and Stem florists",
+            "drop_count": 14,
+            "bucket_count": 210,
+            "delivery_cents": 76000,
+            "delivered_on": "2027-10-15",
+        },
+    ),
+    (
         "floriculture_phytosanitary_certificate",
         "issued>inspected",
-        code="FPC-41",
-        pest_kind="none_found",
-        sample_count=80,
-        infestation_bp=0,
-        certificate_cents=26000,
-        applied_on="2027-10-12",
-    )
+        {
+            "code": "FPC-41",
+            "pest_kind": "none_found",
+            "sample_count": 80,
+            "infestation_bp": 0,
+            "certificate_cents": 26000,
+            "applied_on": "2027-10-12",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_floriculture_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_floriculture_logistics_reports_exact(engine: Engine, seed) -> None:

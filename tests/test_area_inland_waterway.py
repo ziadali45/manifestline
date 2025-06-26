@@ -1,6 +1,6 @@
 """Outcome tests for the inland_waterway catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_inland_waterway import (
     inland_waterway_freight_by_waterway,
@@ -8,109 +8,109 @@ from manifestline.reports_inland_waterway import (
     inland_waterway_transit_costs,
 )
 
-
-def test_barge_voyage_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "barge_voyage",
         "arrived>loading",
-        reference="BV-101",
-        waterway="Rhine",
-        origin_terminal="Duisburg",
-        destination_terminal="Basel",
-        cargo_tonnes=1850,
-        freight_cents=2840000,
-        departs_on="2027-04-06",
-    )
-
-
-def test_lock_transit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BV-101",
+            "waterway": "Rhine",
+            "origin_terminal": "Duisburg",
+            "destination_terminal": "Basel",
+            "cargo_tonnes": 1850,
+            "freight_cents": 2840000,
+            "departs_on": "2027-04-06",
+        },
+    ),
+    (
         "lock_transit",
         "cleared>queued",
-        code="LK-14",
-        lock_name="Iffezheim Lock",
-        scheduled_on="2027-04-08",
-        waiting_minutes=75,
-        chamber_length_mm=270000,
-        lock_fee_cents=46000,
-    )
-
-
-def test_towage_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "LK-14",
+            "lock_name": "Iffezheim Lock",
+            "scheduled_on": "2027-04-08",
+            "waiting_minutes": 75,
+            "chamber_length_mm": 270000,
+            "lock_fee_cents": 46000,
+        },
+    ),
+    (
         "towage_assignment",
         "released>coupled",
-        code="TW-22",
-        tug_name="MV Herkules",
-        tow_distance_km=142,
-        bollard_pull_tonnes=38,
-        hire_cents=315000,
-        starts_on="2027-04-06",
-    )
-
-
-def test_river_gauge_reading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TW-22",
+            "tug_name": "MV Herkules",
+            "tow_distance_km": 142,
+            "bollard_pull_tonnes": 38,
+            "hire_cents": 315000,
+            "starts_on": "2027-04-06",
+        },
+    ),
+    (
         "river_gauge_reading",
         "closed>reviewed",
-        code="RG-31",
-        gauge_station="Kaub gauge",
-        water_level_mm=1120,
-        draught_limit_mm=2100,
-        recorded_on="2027-04-07",
-        low_water_surcharge_cents=98000,
-    )
-
-
-def test_barge_hold_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RG-31",
+            "gauge_station": "Kaub gauge",
+            "water_level_mm": 1120,
+            "draught_limit_mm": 2100,
+            "recorded_on": "2027-04-07",
+            "low_water_surcharge_cents": 98000,
+        },
+    ),
+    (
         "barge_hold_survey",
         "rectified>passed",
-        code="BHS-9",
-        surveyor="J. Verhoeven",
-        hold_count=4,
-        defect_count=1,
-        surveyed_on="2027-04-05",
-        fee_cents=27500,
-    )
-
-
-def test_canal_toll_assessment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BHS-9",
+            "surveyor": "J. Verhoeven",
+            "hold_count": 4,
+            "defect_count": 1,
+            "surveyed_on": "2027-04-05",
+            "fee_cents": 27500,
+        },
+    ),
+    (
         "canal_toll_assessment",
         "paid>confirmed",
-        code="CTA-6",
-        canal_name="Kiel Canal",
-        passage_count=2,
-        toll_cents=124000,
-        assessed_on="2027-04-09",
-    )
-
-
-def test_barge_coupling_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CTA-6",
+            "canal_name": "Kiel Canal",
+            "passage_count": 2,
+            "toll_cents": 124000,
+            "assessed_on": "2027-04-09",
+        },
+    ),
+    (
         "barge_coupling_record",
         "decoupled>coupled",
-        code="BCR-18",
-        barge_name="Duwbak 47",
-        coupling_minutes=55,
-        crew_count=5,
-        coupled_on="2027-04-06",
-        service_cents=42000,
-    )
-
-
-def test_inland_port_call_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BCR-18",
+            "barge_name": "Duwbak 47",
+            "coupling_minutes": 55,
+            "crew_count": 5,
+            "coupled_on": "2027-04-06",
+            "service_cents": 42000,
+        },
+    ),
+    (
         "inland_port_call",
         "departed>berthed",
-        code="IPC-27",
-        port_name="Mannheim",
-        berth_code="M-12",
-        arrived_on="2027-04-10",
-        dwell_hours=31,
-        port_dues_cents=68500,
-    )
+        {
+            "code": "IPC-27",
+            "port_name": "Mannheim",
+            "berth_code": "M-12",
+            "arrived_on": "2027-04-10",
+            "dwell_hours": 31,
+            "port_dues_cents": 68500,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_inland_waterway_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_inland_waterway_reports_exact(engine: Engine, seed) -> None:

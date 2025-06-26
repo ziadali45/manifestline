@@ -1,6 +1,6 @@
 """Outcome tests for the rail_freight catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_rail_freight import (
     rail_delay_costs,
@@ -8,110 +8,110 @@ from manifestline.reports_rail_freight import (
     rail_pipeline,
 )
 
-
-def test_rail_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "rail_consignment",
         "delivered>in_transit",
-        reference="RC-700",
-        origin_station="Alexandria",
-        destination_station="Khartoum",
-        wagons=12,
-        gross_grams=480000000,
-        freight_cents=1800000,
-        departs_on="2027-03-04",
-    )
-
-
-def test_wagon_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RC-700",
+            "origin_station": "Alexandria",
+            "destination_station": "Khartoum",
+            "wagons": 12,
+            "gross_grams": 480000000,
+            "freight_cents": 1800000,
+            "departs_on": "2027-03-04",
+        },
+    ),
+    (
         "wagon_assignment",
         "released>coupled",
-        number="WGN-55021",
-        wagon_type="covered",
-        capacity_grams=60000000,
-        hire_cents=95000,
-        assigned_on="2027-03-03",
-    )
-
-
-def test_rail_schedule_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "WGN-55021",
+            "wagon_type": "covered",
+            "capacity_grams": 60000000,
+            "hire_cents": 95000,
+            "assigned_on": "2027-03-03",
+        },
+    ),
+    (
         "rail_schedule",
         "arrived>confirmed",
-        reference="RS-44",
-        train_number="T-901",
-        origin_station="Alexandria",
-        destination_station="Khartoum",
-        departs_on="2027-03-04",
-        arrives_on="2027-03-09",
-        slots=30,
-    )
-
-
-def test_border_transhipment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RS-44",
+            "train_number": "T-901",
+            "origin_station": "Alexandria",
+            "destination_station": "Khartoum",
+            "departs_on": "2027-03-04",
+            "arrives_on": "2027-03-09",
+            "slots": 30,
+        },
+    ),
+    (
         "border_transhipment",
         "released>inspecting",
-        reference="BT-19",
-        border_station="Wadi Halfa",
-        gauge_from_mm=1435,
-        gauge_to_mm=1067,
-        dwell_hours=36,
-        handling_cents=210000,
-        arrived_on="2027-03-07",
-    )
-
-
-def test_rail_tariff_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BT-19",
+            "border_station": "Wadi Halfa",
+            "gauge_from_mm": 1435,
+            "gauge_to_mm": 1067,
+            "dwell_hours": 36,
+            "handling_cents": 210000,
+            "arrived_on": "2027-03-07",
+        },
+    ),
+    (
         "rail_tariff",
         "withdrawn>published",
-        code="RT-ALX-KRT",
-        origin_station="Alexandria",
-        destination_station="Khartoum",
-        rate_cents=4200,
-        valid_from="2027-01-01",
-        valid_until="2027-12-31",
-        discount_bp=500,
-        min_grams=10000000,
-    )
-
-
-def test_train_slot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RT-ALX-KRT",
+            "origin_station": "Alexandria",
+            "destination_station": "Khartoum",
+            "rate_cents": 4200,
+            "valid_from": "2027-01-01",
+            "valid_until": "2027-12-31",
+            "discount_bp": 500,
+            "min_grams": 10000000,
+        },
+    ),
+    (
         "train_slot",
         "cancelled>reserved",
-        code="SLOT-901-A",
-        wagon_capacity=12,
-        price_cents=600000,
-        slot_on="2027-03-04",
-    )
-
-
-def test_rail_delay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SLOT-901-A",
+            "wagon_capacity": 12,
+            "price_cents": 600000,
+            "slot_on": "2027-03-04",
+        },
+    ),
+    (
         "rail_delay",
         "closed>investigating",
-        reference="RD-23",
-        cause="border",
-        delay_minutes=2160,
-        compensation_cents=75000,
-        reported_on="2027-03-08",
-    )
-
-
-def test_intermodal_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RD-23",
+            "cause": "border",
+            "delay_minutes": 2160,
+            "compensation_cents": 75000,
+            "reported_on": "2027-03-08",
+        },
+    ),
+    (
         "intermodal_transfer",
         "completed>lifted",
-        reference="IMT-31",
-        from_mode="rail",
-        to_mode="road",
-        lifts=12,
-        handling_cents=144000,
-        transfer_on="2027-03-10",
-    )
+        {
+            "reference": "IMT-31",
+            "from_mode": "rail",
+            "to_mode": "road",
+            "lifts": 12,
+            "handling_cents": 144000,
+            "transfer_on": "2027-03-10",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_rail_freight_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_rail_freight_reports_exact(engine: Engine, seed) -> None:

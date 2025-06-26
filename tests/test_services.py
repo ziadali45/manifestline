@@ -46,6 +46,8 @@ def test_assess_duty(engine: Engine) -> None:
     assessment = services.assess_duty(engine, ACTOR, declaration["id"])
     assert assessment["duty_cents"] == 50_000
     assert assessment["vat_cents"] == 210_000  # 20% of value+duty
+    with refuses("state_conflict"):
+        services.assess_duty(engine, ACTOR, declaration["id"])
 
 
 def test_issue_and_pay_invoice(engine: Engine) -> None:

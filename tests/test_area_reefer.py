@@ -1,6 +1,6 @@
 """Outcome tests for the reefer catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_reefer import (
     reefer_freight_by_commodity,
@@ -8,108 +8,108 @@ from manifestline.reports_reefer import (
     reefer_pipeline,
 )
 
-
-def test_reefer_booking_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "reefer_booking",
         "delivered>confirmed",
-        reference="RB-100",
-        commodity="frozen peas",
-        setpoint_celsius="-18.0",
-        ventilation_cbm_per_hour=0,
-        humidity_bp=8500,
-        freight_cents=420000,
-        load_on="2027-03-01",
-    )
-
-
-def test_temperature_log_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RB-100",
+            "commodity": "frozen peas",
+            "setpoint_celsius": "-18.0",
+            "ventilation_cbm_per_hour": 0,
+            "humidity_bp": 8500,
+            "freight_cents": 420000,
+            "load_on": "2027-03-01",
+        },
+    ),
+    (
         "temperature_log",
         "closed>reviewed",
-        recorded_on="2027-03-02",
-        supply_celsius="-18.4",
-        return_celsius="-17.9",
-        deviation_tenths=4,
-        probe_count=3,
-    )
-
-
-def test_precool_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "recorded_on": "2027-03-02",
+            "supply_celsius": "-18.4",
+            "return_celsius": "-17.9",
+            "deviation_tenths": 4,
+            "probe_count": 3,
+        },
+    ),
+    (
         "precool_record",
         "failed>cooling",
-        code="PC-7",
-        target_celsius="-20.0",
-        started_on="2027-02-28",
-        duration_minutes=180,
-        energy_kwh=96,
-        cost_cents=14500,
-    )
-
-
-def test_reefer_alarm_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PC-7",
+            "target_celsius": "-20.0",
+            "started_on": "2027-02-28",
+            "duration_minutes": 180,
+            "energy_kwh": 96,
+            "cost_cents": 14500,
+        },
+    ),
+    (
         "reefer_alarm",
         "cleared>acknowledged",
-        code="AL-31",
-        alarm_type="high_temp",
-        severity="major",
-        raised_on="2027-03-03",
-        response_minutes=42,
-        repair_cents=38000,
-    )
-
-
-def test_setpoint_change_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AL-31",
+            "alarm_type": "high_temp",
+            "severity": "major",
+            "raised_on": "2027-03-03",
+            "response_minutes": 42,
+            "repair_cents": 38000,
+        },
+    ),
+    (
         "setpoint_change",
         "applied>approved",
-        reference="SPC-9",
-        old_setpoint_celsius="-18.0",
-        new_setpoint_celsius="-16.0",
-        reason="customer instruction",
-        requested_on="2027-03-04",
-        handling_cents=2500,
-    )
-
-
-def test_cold_chain_breach_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SPC-9",
+            "old_setpoint_celsius": "-18.0",
+            "new_setpoint_celsius": "-16.0",
+            "reason": "customer instruction",
+            "requested_on": "2027-03-04",
+            "handling_cents": 2500,
+        },
+    ),
+    (
         "cold_chain_breach",
         "closed>investigating",
-        reference="CCB-4",
-        excursion_minutes=95,
-        max_deviation_tenths=38,
-        affected_pallets=6,
-        cargo_value_cents=1250000,
-        detected_on="2027-03-05",
-    )
-
-
-def test_reefer_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CCB-4",
+            "excursion_minutes": 95,
+            "max_deviation_tenths": 38,
+            "affected_pallets": 6,
+            "cargo_value_cents": 1250000,
+            "detected_on": "2027-03-05",
+        },
+    ),
+    (
         "reefer_inspection",
         "rectified>passed",
-        code="RI-12",
-        inspected_on="2027-02-25",
-        inspector="M. Haddad",
-        defect_count=0,
-        fee_cents=9000,
-        next_due_on="2027-08-25",
-    )
-
-
-def test_genset_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RI-12",
+            "inspected_on": "2027-02-25",
+            "inspector": "M. Haddad",
+            "defect_count": 0,
+            "fee_cents": 9000,
+            "next_due_on": "2027-08-25",
+        },
+    ),
+    (
         "genset_assignment",
         "returned>mounted",
-        code="GS-55",
-        genset_serial="GEN-8841",
-        fuel_litres=320,
-        hire_cents=65000,
-        mounted_on="2027-03-01",
-    )
+        {
+            "code": "GS-55",
+            "genset_serial": "GEN-8841",
+            "fuel_litres": 320,
+            "hire_cents": 65000,
+            "mounted_on": "2027-03-01",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_reefer_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_reefer_reports_exact(engine: Engine, seed) -> None:

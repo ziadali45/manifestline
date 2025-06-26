@@ -70,3 +70,17 @@ def test_unknown_check_refused(engine: Engine) -> None:
 def test_every_check_runs_on_empty_db(engine: Engine) -> None:
     for name in sorted(checks.REGISTRY):
         assert checks.run_check(engine, ACTOR, name, today=TODAY) == [], name
+
+
+def test_credit_notes_exceed_invoice_total(engine: Engine) -> None:
+    invoice = make_invoice(engine, total_cents=100_000)
+    services.issue_invoice(engine, ACTOR, invoice["id"])  # derives total_cents
+    note = make(engine, "credit_note", invoice=invoice["id"], amount_cents=60_000)
+    engine.transition(ACTOR, "credit_note", note["id"], "issued")
+    draft = make(engine, "credit_note", invoice=invoice["id"], amount_cents=90_000)
+    assert draft["state"] == "draft"  # drafts never count toward the total
+    assert checks.run_check(engine, ACTOR, "credit-notes-exceed-invoice", today=TODAY) == []
+    second = make(engine, "credit_note", invoice=invoice["id"], amount_cents=50_000)
+    engine.transition(ACTOR, "credit_note", second["id"], "issued")
+    findings = checks.run_check(engine, ACTOR, "credit-notes-exceed-invoice", today=TODAY)
+    assert [f["id"] for f in findings] == [invoice["id"]]

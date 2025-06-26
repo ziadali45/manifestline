@@ -1,111 +1,106 @@
 """Outcome tests for the cross_border_parcels catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_cross_border_parcels import REGISTRY
 
-
-def test_cross_border_parcel_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cross_border_parcel",
         "delivered>exported",
-        reference="CBP-100",
-        origin_country="EG",
-        destination_country="DE",
-        service="express",
-        weight_grams=2400,
-        postage_cents=6850,
-        posted_on="2027-04-01",
-    )
-
-
-def test_parcel_customs_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CBP-100",
+            "origin_country": "EG",
+            "destination_country": "DE",
+            "service": "express",
+            "weight_grams": 2400,
+            "postage_cents": 6850,
+            "posted_on": "2027-04-01",
+        },
+    ),
+    (
         "parcel_customs_declaration",
         "cleared>submitted",
-        code="PCD-7",
-        contents="cotton garments",
-        hs_code="6109.10",
-        declared_value_cents=42000,
-        duty_bp=1200,
-        declared_on="2027-04-03",
-    )
-
-
-def test_parcel_duty_payment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PCD-7",
+            "contents": "cotton garments",
+            "hs_code": "6109.10",
+            "declared_value_cents": 42000,
+            "duty_bp": 1200,
+            "declared_on": "2027-04-03",
+        },
+    ),
+    (
         "parcel_duty_payment",
         "paid>requested",
-        reference="PDP-3",
-        payer="recipient",
-        amount_cents=5040,
-        paid_on="2027-04-06",
-    )
-
-
-def test_parcel_hub_sort_behaviour(behaviour) -> None:
-    behaviour(
+        {"reference": "PDP-3", "payer": "recipient", "amount_cents": 5040, "paid_on": "2027-04-06"},
+    ),
+    (
         "parcel_hub_sort",
         "dispatched>sorted",
-        code="PHS-19",
-        hub_name="Cairo gateway hub",
-        sort_lane="DE-FRA-04",
-        handling_cents=340,
-        sorted_on="2027-04-02",
-        scanned=True,
-    )
-
-
-def test_parcel_last_mile_attempt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PHS-19",
+            "hub_name": "Cairo gateway hub",
+            "sort_lane": "DE-FRA-04",
+            "handling_cents": 340,
+            "sorted_on": "2027-04-02",
+            "scanned": True,
+        },
+    ),
+    (
         "parcel_last_mile_attempt",
         "delivered>out_for_delivery",
-        code="PLM-52",
-        attempt_count=1,
-        courier_name="D. Khalil",
-        outcome="pending",
-        fee_cents=890,
-        attempted_on="2027-04-08",
-    )
-
-
-def test_parcel_return_shipment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PLM-52",
+            "attempt_count": 1,
+            "courier_name": "D. Khalil",
+            "outcome": "pending",
+            "fee_cents": 890,
+            "attempted_on": "2027-04-08",
+        },
+    ),
+    (
         "parcel_return_shipment",
         "received>authorised",
-        reference="PRS-11",
-        reason="undeliverable",
-        weight_grams=2350,
-        return_freight_cents=5925,
-        returned_on="2027-04-20",
-    )
-
-
-def test_parcel_locker_drop_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PRS-11",
+            "reason": "undeliverable",
+            "weight_grams": 2350,
+            "return_freight_cents": 5925,
+            "returned_on": "2027-04-20",
+        },
+    ),
+    (
         "parcel_locker_drop",
         "collected>deposited",
-        code="PLD-28",
-        locker_bank="Nasr City locker bank 4",
-        compartment_size="medium",
-        fee_cents=450,
-        expires_on="2027-04-12",
-        pin_issued=True,
-    )
-
-
-def test_parcel_linehaul_manifest_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PLD-28",
+            "locker_bank": "Nasr City locker bank 4",
+            "compartment_size": "medium",
+            "fee_cents": 450,
+            "expires_on": "2027-04-12",
+            "pin_issued": True,
+        },
+    ),
+    (
         "parcel_linehaul_manifest",
         "departed>loaded",
-        code="PLH-5",
-        origin_hub="Cairo gateway",
-        destination_hub="Frankfurt gateway",
-        parcel_count=3840,
-        total_grams=9216000,
-        linehaul_cents=1840000,
-        departs_on="2027-04-02",
-    )
+        {
+            "code": "PLH-5",
+            "origin_hub": "Cairo gateway",
+            "destination_hub": "Frankfurt gateway",
+            "parcel_count": 3840,
+            "total_grams": 9216000,
+            "linehaul_cents": 1840000,
+            "departs_on": "2027-04-02",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_cross_border_parcels_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_cross_border_parcels_reports_exact(engine: Engine, seed) -> None:

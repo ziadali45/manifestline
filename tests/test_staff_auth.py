@@ -73,14 +73,14 @@ def test_read_seat_authorises_once_per_run(engine: Engine) -> None:
     _register(engine, ACTOR, "boss", "admin")
     _register(engine, "boss", "view1", "viewer")
     scans = 0
-    original = engine._staff
+    original = engine.store.first_where_any
 
-    def counting() -> list:
+    def counting(entity, filters):  # type: ignore[no-untyped-def]
         nonlocal scans
         scans += 1
-        return original()
+        return original(entity, filters)
 
-    engine._staff = counting  # type: ignore[method-assign]
+    engine.store.first_where_any = counting  # type: ignore[method-assign]
     result = reports.run_report(engine, "view1", "catalogue-summary")
     assert result["entities"] > 0
     assert scans == 1
@@ -132,3 +132,16 @@ def test_operator_cannot_escalate_own_role(engine: Engine) -> None:
         engine.write_derived("op1", "staff_member", member["id"], {"role": "admin"})
     assert engine.get("boss", "staff_member", member["id"])["role"] == "operator"
     engine.update("boss", "staff_member", member["id"], {"name": "Operator One"})
+
+
+def test_bootstrap_admin_needs_an_actor(engine: Engine) -> None:
+    with refuses("actor_required"):
+        engine.create("  ", "staff_member", {"code": "boss", "name": "Boss", "role": "admin"})
+
+
+def test_write_derived_staff_change_bumps_generation(engine: Engine) -> None:
+    _register(engine, ACTOR, "boss", "admin")
+    viewer = _register(engine, "boss", "view1", "viewer")
+    before = engine._staff_generation
+    engine.write_derived("boss", "staff_member", viewer["id"], {"role": "operator"})
+    assert engine._staff_generation == before + 1
