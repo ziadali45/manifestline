@@ -1,6 +1,6 @@
 """Outcome tests for the overseas_agents catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_overseas_agents import (
     agent_commission_position,
@@ -8,108 +8,108 @@ from manifestline.reports_overseas_agents import (
     agent_service_levels,
 )
 
-
-def test_agent_agreement_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "agent_agreement",
         "active>signed",
-        code="AGT-DE-01",
-        agent_name="Hanseatic Forwarding GmbH",
-        country="DE",
-        territory="Northern Germany",
-        commission_bp=250,
-        profit_share_bp=5000,
-        signed_on="2027-01-10",
-        expires_on="2028-01-09",
-    )
-
-
-def test_agent_commission_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AGT-DE-01",
+            "agent_name": "Hanseatic Forwarding GmbH",
+            "country": "DE",
+            "territory": "Northern Germany",
+            "commission_bp": 250,
+            "profit_share_bp": 5000,
+            "signed_on": "2027-01-10",
+            "expires_on": "2028-01-09",
+        },
+    ),
+    (
         "agent_commission",
         "payable>statemented",
-        reference="COM-4102",
-        basis_cents=240000,
-        rate_bp=250,
-        amount_cents=6000,
-        earned_on="2027-01-25",
-    )
-
-
-def test_profit_share_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "COM-4102",
+            "basis_cents": 240000,
+            "rate_bp": 250,
+            "amount_cents": 6000,
+            "earned_on": "2027-01-25",
+        },
+    ),
+    (
         "profit_share",
         "invoiced>agreed",
-        reference="PS-2027-01",
-        period="2027-01",
-        gross_profit_cents=980000,
-        share_bp=5000,
-        share_cents=490000,
-        shipments_count=41,
-    )
-
-
-def test_agent_statement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PS-2027-01",
+            "period": "2027-01",
+            "gross_profit_cents": 980000,
+            "share_bp": 5000,
+            "share_cents": 490000,
+            "shipments_count": 41,
+        },
+    ),
+    (
         "agent_statement",
         "acknowledged>issued",
-        number="AST-2027-01",
-        period="2027-01",
-        opening_cents=125000,
-        closing_cents=621000,
-        due_on="2027-02-28",
-        lines_count=43,
-    )
-
-
-def test_agent_visit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "AST-2027-01",
+            "period": "2027-01",
+            "opening_cents": 125000,
+            "closing_cents": 621000,
+            "due_on": "2027-02-28",
+            "lines_count": 43,
+        },
+    ),
+    (
         "agent_visit",
         "reported>completed",
-        reference="VIS-118",
-        visited_on="2027-03-08",
-        visitor="S. Nasser",
-        purpose="audit",
-        travel_cost_cents=84500,
-        findings_count=3,
-    )
-
-
-def test_service_level_review_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "VIS-118",
+            "visited_on": "2027-03-08",
+            "visitor": "S. Nasser",
+            "purpose": "audit",
+            "travel_cost_cents": 84500,
+            "findings_count": 3,
+        },
+    ),
+    (
         "service_level_review",
         "passed>in_review",
-        reference="SLR-2027-Q1",
-        period="2027-Q1",
-        on_time_bp=9400,
-        documentation_bp=9750,
-        response_hours=6,
-        score_bp=9575,
-    )
-
-
-def test_agent_dispute_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SLR-2027-Q1",
+            "period": "2027-Q1",
+            "on_time_bp": 9400,
+            "documentation_bp": 9750,
+            "response_hours": 6,
+            "score_bp": 9575,
+        },
+    ),
+    (
         "agent_dispute",
         "escalated>negotiating",
-        reference="DSP-064",
-        dispute_kind="profit_share",
-        amount_cents=73500,
-        raised_on="2027-02-14",
-    )
-
-
-def test_remittance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DSP-064",
+            "dispute_kind": "profit_share",
+            "amount_cents": 73500,
+            "raised_on": "2027-02-14",
+        },
+    ),
+    (
         "remittance",
         "received>sent",
-        reference="REM-9021",
-        amount_cents=621000,
-        currency="EUR",
-        fx_rate_bp=10825,
-        sent_on="2027-02-25",
-        bank_charges_cents=1800,
-    )
+        {
+            "reference": "REM-9021",
+            "amount_cents": 621000,
+            "currency": "EUR",
+            "fx_rate_bp": 10825,
+            "sent_on": "2027-02-25",
+            "bank_charges_cents": 1800,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_overseas_agents_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_agent_commission_position_report(engine: Engine, seed) -> None:

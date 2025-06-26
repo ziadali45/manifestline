@@ -1,6 +1,6 @@
 """Outcome tests for the sugar_bulk_trade catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_sugar_bulk_trade import (
     sugar_bulk_trade_by_grade,
@@ -8,110 +8,110 @@ from manifestline.reports_sugar_bulk_trade import (
     sugar_bulk_trade_warehouse_costs,
 )
 
-
-def test_sugar_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "sugar_consignment",
         "delivered>loaded",
-        reference="SG-492",
-        grade="raw",
-        packing="bulk",
-        load_grams=32000000000,
-        freight_cents=4280000,
-        sail_on="2027-11-03",
-    )
-
-
-def test_sugar_polarisation_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SG-492",
+            "grade": "raw",
+            "packing": "bulk",
+            "load_grams": 32000000000,
+            "freight_cents": 4280000,
+            "sail_on": "2027-11-03",
+        },
+    ),
+    (
         "sugar_polarisation_test",
         "certified>tested",
-        code="SPT-64",
-        method="polarimetry",
-        polarisation_bp=9850,
-        sample_count=18,
-        test_cents=112000,
-        tested_on="2027-10-30",
-    )
-
-
-def test_sugar_hold_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPT-64",
+            "method": "polarimetry",
+            "polarisation_bp": 9850,
+            "sample_count": 18,
+            "test_cents": 112000,
+            "tested_on": "2027-10-30",
+        },
+    ),
+    (
         "sugar_hold_inspection",
         "passed>inspected",
-        code="SHI-21",
-        hold_count=5,
-        residue_bp=35,
-        defect_count=2,
-        inspection_cents=164000,
-        inspected_on="2027-11-01",
-    )
-
-
-def test_sugar_moisture_assay_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SHI-21",
+            "hold_count": 5,
+            "residue_bp": 35,
+            "defect_count": 2,
+            "inspection_cents": 164000,
+            "inspected_on": "2027-11-01",
+        },
+    ),
+    (
         "sugar_moisture_assay",
         "certified>dried",
-        code="SMA-47",
-        method="oven",
-        moisture_bp=420,
-        sample_count=24,
-        assay_cents=68000,
-        assayed_on="2027-10-31",
-    )
-
-
-def test_sugar_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SMA-47",
+            "method": "oven",
+            "moisture_bp": 420,
+            "sample_count": 24,
+            "assay_cents": 68000,
+            "assayed_on": "2027-10-31",
+        },
+    ),
+    (
         "sugar_warehouse_receipt",
         "released>stored",
-        code="SWR-88",
-        warehouse_name="South dock warehouse 2",
-        stored_grams=18000000000,
-        stack_count=36,
-        bonded=True,
-        storage_cents=542000,
-        issued_on="2027-11-19",
-    )
-
-
-def test_sugar_refinery_intake_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SWR-88",
+            "warehouse_name": "South dock warehouse 2",
+            "stored_grams": 18000000000,
+            "stack_count": 36,
+            "bonded": True,
+            "storage_cents": 542000,
+            "issued_on": "2027-11-19",
+        },
+    ),
+    (
         "sugar_refinery_intake",
         "processed>received",
-        code="SRI-15",
-        refinery_name="Riverside refinery",
-        intake_grams=14000000000,
-        melt_loss_bp=180,
-        intake_cents=689000,
-        received_on="2027-11-22",
-    )
-
-
-def test_sugar_sampling_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SRI-15",
+            "refinery_name": "Riverside refinery",
+            "intake_grams": 14000000000,
+            "melt_loss_bp": 180,
+            "intake_cents": 689000,
+            "received_on": "2027-11-22",
+        },
+    ),
+    (
         "sugar_sampling_survey",
         "reported>sampled",
-        code="SSS-73",
-        surveyor_name="Harbour surveyors Ltd",
-        sample_count=60,
-        shortage_bp=25,
-        survey_cents=203000,
-        surveyed_on="2027-11-18",
-    )
-
-
-def test_sugar_bagging_contract_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSS-73",
+            "surveyor_name": "Harbour surveyors Ltd",
+            "sample_count": 60,
+            "shortage_bp": 25,
+            "survey_cents": 203000,
+            "surveyed_on": "2027-11-18",
+        },
+    ),
+    (
         "sugar_bagging_contract",
         "completed>signed",
-        code="SBC-29",
-        bag_count=640000,
-        bag_weight_grams=50000,
-        stitch_failure_bp=6,
-        contract_cents=778000,
-        signed_on="2027-11-20",
-    )
+        {
+            "code": "SBC-29",
+            "bag_count": 640000,
+            "bag_weight_grams": 50000,
+            "stitch_failure_bp": 6,
+            "contract_cents": 778000,
+            "signed_on": "2027-11-20",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_sugar_bulk_trade_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_sugar_bulk_trade_reports_exact(engine: Engine, seed) -> None:

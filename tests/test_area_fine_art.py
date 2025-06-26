@@ -1,110 +1,110 @@
 """Outcome tests for the fine_art catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_fine_art import REGISTRY
 
-
-def test_fine_art_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "fine_art_shipment",
         "delivered>condition_checked",
-        reference="FA-100",
-        lender="Cairo Museum",
-        borrower="Berlin Gallery",
-        piece_count=2,
-        freight_cents=890000,
-        dispatch_on="2027-05-03",
-    )
-
-
-def test_fine_art_piece_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FA-100",
+            "lender": "Cairo Museum",
+            "borrower": "Berlin Gallery",
+            "piece_count": 2,
+            "freight_cents": 890000,
+            "dispatch_on": "2027-05-03",
+        },
+    ),
+    (
         "fine_art_piece",
         "crated>condition_checked",
-        code="FP-21",
-        title="Nile at Dusk",
-        artist="A. Ragheb",
-        medium="oil",
-        insured_value_cents=50000000,
-        width_mm=1200,
-        height_mm=900,
-    )
-
-
-def test_fine_art_condition_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FP-21",
+            "title": "Nile at Dusk",
+            "artist": "A. Ragheb",
+            "medium": "oil",
+            "insured_value_cents": 50000000,
+            "width_mm": 1200,
+            "height_mm": 900,
+        },
+    ),
+    (
         "fine_art_condition_check",
         "reported>examining",
-        code="FC-8",
-        examiner="Dr. L. Weiss",
-        finding_count=2,
-        fee_cents=120000,
-        examined_on="2027-04-28",
-    )
-
-
-def test_fine_art_crate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FC-8",
+            "examiner": "Dr. L. Weiss",
+            "finding_count": 2,
+            "fee_cents": 120000,
+            "examined_on": "2027-04-28",
+        },
+    ),
+    (
         "fine_art_crate",
         "packed>built",
-        code="FK-6",
-        crate_material="timber",
-        internal_width_mm=1400,
-        internal_height_mm=1100,
-        build_cost_cents=180000,
-        built_on="2027-04-30",
-    )
-
-
-def test_fine_art_courier_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FK-6",
+            "crate_material": "timber",
+            "internal_width_mm": 1400,
+            "internal_height_mm": 1100,
+            "build_cost_cents": 180000,
+            "built_on": "2027-04-30",
+        },
+    ),
+    (
         "fine_art_courier_assignment",
         "travelling>briefed",
-        code="FU-2",
-        courier_name="K. Brandt",
-        travel_cost_cents=64000,
-        fee_cents=150000,
-        departs_on="2027-05-03",
-    )
-
-
-def test_fine_art_insurance_valuation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FU-2",
+            "courier_name": "K. Brandt",
+            "travel_cost_cents": 64000,
+            "fee_cents": 150000,
+            "departs_on": "2027-05-03",
+        },
+    ),
+    (
         "fine_art_insurance_valuation",
         "bound>valued",
-        code="FV-4",
-        total_value_cents=70000000,
-        premium_bp=180,
-        premium_cents=1260000,
-        valued_on="2027-04-25",
-        valid_until="2027-10-25",
-    )
-
-
-def test_fine_art_loan_agreement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FV-4",
+            "total_value_cents": 70000000,
+            "premium_bp": 180,
+            "premium_cents": 1260000,
+            "valued_on": "2027-04-25",
+            "valid_until": "2027-10-25",
+        },
+    ),
+    (
         "fine_art_loan_agreement",
         "active>signed",
-        code="FL-9",
-        lender="Cairo Museum",
-        borrower="Berlin Gallery",
-        loan_fee_cents=750000,
-        starts_on="2027-05-10",
-        ends_on="2027-09-10",
-    )
-
-
-def test_fine_art_installation_job_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FL-9",
+            "lender": "Cairo Museum",
+            "borrower": "Berlin Gallery",
+            "loan_fee_cents": 750000,
+            "starts_on": "2027-05-10",
+            "ends_on": "2027-09-10",
+        },
+    ),
+    (
         "fine_art_installation_job",
         "installed>rigging",
-        code="FI-3",
-        venue="Berlin Gallery hall 2",
-        crew_size=4,
-        install_fee_cents=230000,
-        installed_on="2027-05-12",
-    )
+        {
+            "code": "FI-3",
+            "venue": "Berlin Gallery hall 2",
+            "crew_size": 4,
+            "install_fee_cents": 230000,
+            "installed_on": "2027-05-12",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_fine_art_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_fine_art_reports_exact(engine: Engine, seed) -> None:

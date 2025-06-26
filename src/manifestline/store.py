@@ -8,6 +8,7 @@ sidecars are created mode 0600.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -100,20 +101,41 @@ class Store(AggregateQueries):
         else:
             self.conn.execute(f"RELEASE {name}")
 
+    @staticmethod
+    def _catalogue_digest(entities: Sequence[Entity]) -> str:
+        """Hash of every declaration that shapes DDL, for init skipping."""
+        digest = hashlib.sha256()
+        for entity in entities:
+            digest.update(entity.name.encode())
+            for item in entity.fields:
+                digest.update(f"|{item.name}:{item.kind}:{item.ref or ''}".encode())
+            digest.update(f"#{','.join(entity.unique)};".encode())
+        return digest.hexdigest()
+
     def initialise(self, entities: Sequence[Entity]) -> None:
-        """Create tables additively; refuse a newer stored schema."""
+        """Create tables additively; refuse a newer stored schema.
+
+        When the stored catalogue fingerprint matches, the DDL pass is
+        skipped: opening an existing database stays O(1) however many
+        record types are declared. Any declaration change re-runs the
+        additive pass and rewrites the fingerprint.
+        """
+        fingerprint = self._catalogue_digest(entities)
         with self.transaction():
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
             )
-            row = self.conn.execute(
-                "SELECT value FROM schema_meta WHERE key = ?", ("version",)
-            ).fetchone()
-            if row is not None and int(row[0]) > SCHEMA_VERSION:
+            meta = {
+                row[0]: row[1] for row in self.conn.execute("SELECT key, value FROM schema_meta")
+            }
+            version = meta.get("version")
+            if version is not None and int(version) > SCHEMA_VERSION:
                 raise refuse(
                     "schema_too_new",
-                    f"database schema {row[0]} is newer than supported {SCHEMA_VERSION}",
+                    f"database schema {version} is newer than supported {SCHEMA_VERSION}",
                 )
+            if meta.get("catalogue_fingerprint") == fingerprint:
+                return
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS audit_log ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL, "
@@ -126,9 +148,9 @@ class Store(AggregateQueries):
             )
             for entity in entities:
                 self._create_table(entity)
-            self.conn.execute(
+            self.conn.executemany(
                 "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-                ("version", str(SCHEMA_VERSION)),
+                [("version", str(SCHEMA_VERSION)), ("catalogue_fingerprint", fingerprint)],
             )
 
     def _create_table(self, entity: Entity) -> None:
@@ -138,18 +160,20 @@ class Store(AggregateQueries):
             "created_at TEXT NOT NULL",
             "updated_at TEXT NOT NULL",
         ]
+        definitions = {}
         for item in entity.fields:
             column = f"{item.name} {_column_type(item.kind)}"
             if item.kind == "ref" and item.ref:
                 column += f" REFERENCES {item.ref}(id)"
+            definitions[item.name] = column
             columns.append(column)
         self.conn.execute(f"CREATE TABLE IF NOT EXISTS {entity.name} ({', '.join(columns)})")
         existing = {row[1] for row in self.conn.execute(f"PRAGMA table_info({entity.name})")}
         for item in entity.fields:
             if item.name not in existing:
-                self.conn.execute(
-                    f"ALTER TABLE {entity.name} ADD COLUMN {item.name} {_column_type(item.kind)}"
-                )
+                # Same definition as CREATE, so a migrated reference column
+                # keeps its foreign key instead of becoming plain text.
+                self.conn.execute(f"ALTER TABLE {entity.name} ADD COLUMN {definitions[item.name]}")
         for name in entity.unique:
             self.conn.execute(
                 f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{entity.name}_{name} "
@@ -230,6 +254,23 @@ class Store(AggregateQueries):
             params = [*params, limit]
         rows = self.conn.execute(sql, params).fetchall()
         return [dict(row) for row in rows]
+
+    def first_where_any(self, entity: Entity, filters: Row) -> Row | None:
+        """First row matching any equality filter, one bound point query."""
+        clauses: list[str] = []
+        params: list[Any] = []
+        for name, value in filters.items():
+            if name not in {"id", "state"} and not entity.has_field(name):
+                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
+            clauses.append(f"{name} = ?")
+            params.append(value)
+        if not clauses:
+            raise refuse("bad_value", "first_where_any needs at least one filter")
+        row = self.conn.execute(
+            f"SELECT * FROM {entity.name} WHERE {' OR '.join(clauses)} ORDER BY id LIMIT 1",
+            params,
+        ).fetchone()
+        return dict(row) if row is not None else None
 
     def count_filtered(self, entity: Entity, filters: Row) -> int:
         where, params = self._filter_where(entity, filters)

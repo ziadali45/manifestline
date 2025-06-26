@@ -1,6 +1,6 @@
 """Outcome tests for the cotton_trade catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_cotton_trade import (
     cotton_trade_by_staple_class,
@@ -8,112 +8,112 @@ from manifestline.reports_cotton_trade import (
     cotton_trade_pipeline,
 )
 
-
-def test_cotton_contract_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cotton_contract",
         "delivered>allocated",
-        reference="COT-415",
-        staple_class="long",
-        origin_region="west_africa",
-        bale_count=480,
-        freight_cents=1325000,
-        ship_on="2027-09-06",
-    )
-
-
-def test_cotton_bale_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "COT-415",
+            "staple_class": "long",
+            "origin_region": "west_africa",
+            "bale_count": 480,
+            "freight_cents": 1325000,
+            "ship_on": "2027-09-06",
+        },
+    ),
+    (
         "cotton_bale_lot",
         "shipped>classed",
-        code="CBL-22",
-        grade="strict_middling",
-        gin_name="Riverbend gin",
-        bale_count=120,
-        lot_weight_grams=261000000,
-        moisture_bp=780,
-        lot_cents=358000,
-        baled_on="2027-09-02",
-    )
-
-
-def test_cotton_fibre_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CBL-22",
+            "grade": "strict_middling",
+            "gin_name": "Riverbend gin",
+            "bale_count": 120,
+            "lot_weight_grams": 261000000,
+            "moisture_bp": 780,
+            "lot_cents": 358000,
+            "baled_on": "2027-09-02",
+        },
+    ),
+    (
         "cotton_fibre_test",
         "certified>analysed",
-        code="CFT-47",
-        instrument="hvi",
-        strength_bp=3150,
-        sample_count=8,
-        test_cents=49000,
-        tested_on="2027-09-03",
-    )
-
-
-def test_cotton_gin_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CFT-47",
+            "instrument": "hvi",
+            "strength_bp": 3150,
+            "sample_count": 8,
+            "test_cents": 49000,
+            "tested_on": "2027-09-03",
+        },
+    ),
+    (
         "cotton_gin_run",
         "completed>ginning",
-        code="CGR-31",
-        gin_stand_count=6,
-        seed_cotton_grams=840000000,
-        lint_turnout_bp=3850,
-        ginning_cents=196000,
-        run_on="2027-09-01",
-    )
-
-
-def test_cotton_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CGR-31",
+            "gin_stand_count": 6,
+            "seed_cotton_grams": 840000000,
+            "lint_turnout_bp": 3850,
+            "ginning_cents": 196000,
+            "run_on": "2027-09-01",
+        },
+    ),
+    (
         "cotton_warehouse_receipt",
         "released>received",
-        code="CWR-56",
-        warehouse_name="Delta cotton warehouse",
-        bale_count=240,
-        receipt_weight_grams=522000000,
-        fire_watch=True,
-        storage_cents=112000,
-        received_on="2027-09-04",
-    )
-
-
-def test_cotton_export_licence_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CWR-56",
+            "warehouse_name": "Delta cotton warehouse",
+            "bale_count": 240,
+            "receipt_weight_grams": 522000000,
+            "fire_watch": True,
+            "storage_cents": 112000,
+            "received_on": "2027-09-04",
+        },
+    ),
+    (
         "cotton_export_licence",
         "issued>reviewed",
-        code="CEL-18",
-        destination_country="Vietnam",
-        quota_grams=1044000000,
-        duty_bp=250,
-        licence_cents=38000,
-        issued_on="2027-09-05",
-    )
-
-
-def test_cotton_phytosanitary_certificate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CEL-18",
+            "destination_country": "Vietnam",
+            "quota_grams": 1044000000,
+            "duty_bp": 250,
+            "licence_cents": 38000,
+            "issued_on": "2027-09-05",
+        },
+    ),
+    (
         "cotton_phytosanitary_certificate",
         "certified>treated",
-        code="CPC-64",
-        pest_risk="low",
-        bale_count=120,
-        fumigant_grams=9600,
-        certificate_cents=27000,
-        inspected_on="2027-09-03",
-    )
-
-
-def test_cotton_price_fixation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CPC-64",
+            "pest_risk": "low",
+            "bale_count": 120,
+            "fumigant_grams": 9600,
+            "certificate_cents": 27000,
+            "inspected_on": "2027-09-03",
+        },
+    ),
+    (
         "cotton_price_fixation",
         "settled>fixed",
-        code="CPF-39",
-        exchange="ice",
-        basis_cents=1450,
-        contract_count=12,
-        fixation_cents=61000,
-        fixed_on="2027-08-30",
-    )
+        {
+            "code": "CPF-39",
+            "exchange": "ice",
+            "basis_cents": 1450,
+            "contract_count": 12,
+            "fixation_cents": 61000,
+            "fixed_on": "2027-08-30",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_cotton_trade_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_cotton_trade_reports_exact(engine: Engine, seed) -> None:

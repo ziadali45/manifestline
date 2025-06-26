@@ -1,6 +1,6 @@
 """Outcome tests for the granite_marble_logistics catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_granite_marble_logistics import (
     granite_marble_logistics_by_stone_kind,
@@ -8,108 +8,108 @@ from manifestline.reports_granite_marble_logistics import (
     granite_marble_logistics_pipeline,
 )
 
-
-def test_stone_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "stone_consignment",
         "delivered>loaded",
-        reference="STN-418",
-        stone_kind="granite",
-        product_form="slab",
-        crate_count=46,
-        freight_cents=2130000,
-        ship_on="2028-05-08",
-    )
-
-
-def test_stone_slab_crate_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "STN-418",
+            "stone_kind": "granite",
+            "product_form": "slab",
+            "crate_count": 46,
+            "freight_cents": 2130000,
+            "ship_on": "2028-05-08",
+        },
+    ),
+    (
         "stone_slab_crate",
         "shipped>polished",
-        code="SSC-19",
-        finish="polished",
-        slab_count=12,
-        crate_weight_grams=864000000,
-        crating_cents=187000,
-        crated_on="2028-05-05",
-    )
-
-
-def test_stone_block_quarry_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSC-19",
+            "finish": "polished",
+            "slab_count": 12,
+            "crate_weight_grams": 864000000,
+            "crating_cents": 187000,
+            "crated_on": "2028-05-05",
+        },
+    ),
+    (
         "stone_block_quarry_lot",
         "shipped>squared",
-        code="SBQL-28",
-        quarry_name="Highland granite quarry",
-        block_count=18,
-        lot_weight_grams=4860000000,
-        lot_cents=412000,
-        extracted_on="2028-04-24",
-    )
-
-
-def test_stone_slab_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SBQL-28",
+            "quarry_name": "Highland granite quarry",
+            "block_count": 18,
+            "lot_weight_grams": 4860000000,
+            "lot_cents": 412000,
+            "extracted_on": "2028-04-24",
+        },
+    ),
+    (
         "stone_slab_inspection",
         "repaired>inspected",
-        code="SSI-37",
-        slab_length_mm=3200,
-        slab_width_mm=1900,
-        crack_count=1,
-        inspection_cents=54000,
-        inspected_on="2028-05-04",
-    )
-
-
-def test_stone_gang_saw_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSI-37",
+            "slab_length_mm": 3200,
+            "slab_width_mm": 1900,
+            "crack_count": 1,
+            "inspection_cents": 54000,
+            "inspected_on": "2028-05-04",
+        },
+    ),
+    (
         "stone_gang_saw_run",
         "failed>sawing",
-        code="SGSR-46",
-        saw_name="Gang saw line two",
-        slab_count=84,
-        blade_count=62,
-        sawing_cents=236000,
-        run_on="2028-04-29",
-    )
-
-
-def test_stone_resin_treatment_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SGSR-46",
+            "saw_name": "Gang saw line two",
+            "slab_count": 84,
+            "blade_count": 62,
+            "sawing_cents": 236000,
+            "run_on": "2028-04-29",
+        },
+    ),
+    (
         "stone_resin_treatment_batch",
         "failed>treated",
-        code="SRTB-55",
-        resin_kind="epoxy",
-        slab_count=36,
-        treatment_cents=92000,
-        treated_on="2028-05-02",
-    )
-
-
-def test_stone_aframe_transport_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SRTB-55",
+            "resin_kind": "epoxy",
+            "slab_count": 36,
+            "treatment_cents": 92000,
+            "treated_on": "2028-05-02",
+        },
+    ),
+    (
         "stone_aframe_transport_order",
         "delivered>loaded",
-        code="SATO-64",
-        carrier_name="Heavy stone haulage",
-        aframe_count=9,
-        load_weight_grams=2160000000,
-        transport_cents=318000,
-        loaded_on="2028-05-07",
-    )
-
-
-def test_stone_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SATO-64",
+            "carrier_name": "Heavy stone haulage",
+            "aframe_count": 9,
+            "load_weight_grams": 2160000000,
+            "transport_cents": 318000,
+            "loaded_on": "2028-05-07",
+        },
+    ),
+    (
         "stone_warehouse_receipt",
         "chipped>received",
-        code="SWR-73",
-        warehouse_name="Stone yard warehouse",
-        crate_count=46,
-        stored_weight_grams=3312000000,
-        storage_cents=126000,
-        received_on="2028-05-09",
-    )
+        {
+            "code": "SWR-73",
+            "warehouse_name": "Stone yard warehouse",
+            "crate_count": 46,
+            "stored_weight_grams": 3312000000,
+            "storage_cents": 126000,
+            "received_on": "2028-05-09",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_granite_marble_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_granite_marble_logistics_reports_exact(engine: Engine, seed) -> None:

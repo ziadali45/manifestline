@@ -1,104 +1,99 @@
 """Outcome tests for the bonded_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_bonded_operations import REGISTRY
 
-
-def test_bonded_warehouse_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "bonded_warehouse",
         "active>licensed",
-        code="BW-HAM1",
-        name="Harbour Bond Store 1",
-        location="DEHAM freeport",
-        capacity_pallets=4200,
-        licence_ref="LIC-2027-88",
-        customs_approved=True,
-        opened_on="2027-01-15",
-    )
-
-
-def test_bonded_stock_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BW-HAM1",
+            "name": "Harbour Bond Store 1",
+            "location": "DEHAM freeport",
+            "capacity_pallets": 4200,
+            "licence_ref": "LIC-2027-88",
+            "customs_approved": True,
+            "opened_on": "2027-01-15",
+        },
+    ),
+    (
         "bonded_stock_lot",
         "released>in_bond",
-        reference="BSL-100",
-        commodity="whisky casks",
-        quantity=480,
-        weight_grams=96000000,
-        duty_suspended_cents=340000,
-        received_on="2027-02-01",
-    )
-
-
-def test_bonded_release_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BSL-100",
+            "commodity": "whisky casks",
+            "quantity": 480,
+            "weight_grams": 96000000,
+            "duty_suspended_cents": 340000,
+            "received_on": "2027-02-01",
+        },
+    ),
+    (
         "bonded_release_order",
         "released>approved",
-        reference="BRO-31",
-        release_quantity=120,
-        duty_paid_cents=85000,
-        release_on="2027-02-10",
-    )
-
-
-def test_bond_guarantee_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BRO-31",
+            "release_quantity": 120,
+            "duty_paid_cents": 85000,
+            "release_on": "2027-02-10",
+        },
+    ),
+    (
         "bond_guarantee_record",
         "called>active",
-        reference="BGR-9",
-        guarantor="Harbour Bank",
-        guarantee_cents=2000000,
-        expiry_on="2028-01-31",
-    )
-
-
-def test_bonded_stock_count_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BGR-9",
+            "guarantor": "Harbour Bank",
+            "guarantee_cents": 2000000,
+            "expiry_on": "2028-01-31",
+        },
+    ),
+    (
         "bonded_stock_count",
         "reconciled>counting",
-        code="BSC-Q1",
-        counted_on="2027-03-31",
-        counter="J. Lindqvist",
-        counted_pallets=4188,
-        variance_pallets=12,
-        fee_cents=31000,
-    )
-
-
-def test_duty_suspension_entry_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BSC-Q1",
+            "counted_on": "2027-03-31",
+            "counter": "J. Lindqvist",
+            "counted_pallets": 4188,
+            "variance_pallets": 12,
+            "fee_cents": 31000,
+        },
+    ),
+    (
         "duty_suspension_entry",
         "acquitted>accepted",
-        reference="DSE-44",
-        entry_type="warehousing",
-        suspended_cents=340000,
-        declared_on="2027-02-01",
-    )
-
-
-def test_bonded_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DSE-44",
+            "entry_type": "warehousing",
+            "suspended_cents": 340000,
+            "declared_on": "2027-02-01",
+        },
+    ),
+    (
         "bonded_transfer",
         "in_transit>approved",
-        reference="BT-12",
-        quantity=200,
-        transfer_cents=47500,
-        moved_on="2027-02-15",
-    )
-
-
-def test_bonded_compliance_audit_behaviour(behaviour) -> None:
-    behaviour(
+        {"reference": "BT-12", "quantity": 200, "transfer_cents": 47500, "moved_on": "2027-02-15"},
+    ),
+    (
         "bonded_compliance_audit",
         "findings_raised>in_progress",
-        code="BCA-2027",
-        auditor="customs audit team 4",
-        finding_count=2,
-        penalty_cents=12500,
-        audited_on="2027-04-02",
-    )
+        {
+            "code": "BCA-2027",
+            "auditor": "customs audit team 4",
+            "finding_count": 2,
+            "penalty_cents": 12500,
+            "audited_on": "2027-04-02",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_bonded_operations_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_bonded_operations_reports_exact(engine: Engine, seed) -> None:

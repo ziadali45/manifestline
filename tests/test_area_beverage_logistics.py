@@ -1,6 +1,6 @@
 """Outcome tests for the beverage_logistics catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_beverage_logistics import (
     beverage_logistics_by_beverage_kind,
@@ -8,107 +8,107 @@ from manifestline.reports_beverage_logistics import (
     beverage_logistics_pipeline,
 )
 
-
-def test_beverage_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "beverage_consignment",
         "delivered>picked",
-        reference="BEV-710",
-        beverage_kind="beer",
-        channel="on_trade",
-        case_count=640,
-        freight_cents=2140000,
-        ship_on="2027-08-03",
-    )
-
-
-def test_beverage_temperature_log_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BEV-710",
+            "beverage_kind": "beer",
+            "channel": "on_trade",
+            "case_count": 640,
+            "freight_cents": 2140000,
+            "ship_on": "2027-08-03",
+        },
+    ),
+    (
         "beverage_temperature_log",
         "corrected>alerted",
-        code="BTL-41",
-        logger_kind="telemetry",
-        reading_count=288,
-        excursion_bp=120,
-        logging_cents=34000,
-        recorded_on="2027-08-04",
-    )
-
-
-def test_beverage_keg_pool_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BTL-41",
+            "logger_kind": "telemetry",
+            "reading_count": 288,
+            "excursion_bp": 120,
+            "logging_cents": 34000,
+            "recorded_on": "2027-08-04",
+        },
+    ),
+    (
         "beverage_keg_pool",
         "returned>washed",
-        code="BKP-72",
-        keg_kind="steel",
-        keg_count=120,
-        keg_diameter_mm=408,
-        deposit_cents=360000,
-        washed_on="2027-08-02",
-    )
-
-
-def test_beverage_bottle_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BKP-72",
+            "keg_kind": "steel",
+            "keg_count": 120,
+            "keg_diameter_mm": 408,
+            "deposit_cents": 360000,
+            "washed_on": "2027-08-02",
+        },
+    ),
+    (
         "beverage_bottle_inspection",
         "passed>inspected",
-        code="BBI-19",
-        line_name="Line 4 bottling hall",
-        bottle_count=9600,
-        chipped_count=23,
-        inspection_cents=118000,
-        inspected_on="2027-08-01",
-    )
-
-
-def test_beverage_route_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BBI-19",
+            "line_name": "Line 4 bottling hall",
+            "bottle_count": 9600,
+            "chipped_count": 23,
+            "inspection_cents": 118000,
+            "inspected_on": "2027-08-01",
+        },
+    ),
+    (
         "beverage_route_delivery",
         "invoiced>routed",
-        code="BRD-56",
-        outlet_name="Riverside tavern",
-        crate_count=84,
-        empties_count=61,
-        delivery_cents=97000,
-        delivered_on="2027-08-05",
-    )
-
-
-def test_beverage_excise_stamp_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BRD-56",
+            "outlet_name": "Riverside tavern",
+            "crate_count": 84,
+            "empties_count": 61,
+            "delivery_cents": 97000,
+            "delivered_on": "2027-08-05",
+        },
+    ),
+    (
         "beverage_excise_stamp_batch",
         "verified>printed",
-        code="BES-88",
-        stamp_kind="neck",
-        stamp_count=12000,
-        duty_cents=486000,
-        applied_on="2027-08-02",
-    )
-
-
-def test_beverage_cold_chain_audit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BES-88",
+            "stamp_kind": "neck",
+            "stamp_count": 12000,
+            "duty_cents": 486000,
+            "applied_on": "2027-08-02",
+        },
+    ),
+    (
         "beverage_cold_chain_audit",
         "closed>audited",
-        code="BCA-27",
-        auditor_name="Northgate assurance",
-        checkpoint_count=14,
-        compliance_bp=9650,
-        audit_cents=152000,
-        audited_on="2027-08-06",
-    )
-
-
-def test_beverage_breakage_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BCA-27",
+            "auditor_name": "Northgate assurance",
+            "checkpoint_count": 14,
+            "compliance_bp": 9650,
+            "audit_cents": 152000,
+            "audited_on": "2027-08-06",
+        },
+    ),
+    (
         "beverage_breakage_claim",
         "paid>assessed",
-        code="BBC-63",
-        cause="handling",
-        broken_count=37,
-        claim_cents=74500,
-        reported_on="2027-08-07",
-    )
+        {
+            "code": "BBC-63",
+            "cause": "handling",
+            "broken_count": 37,
+            "claim_cents": 74500,
+            "reported_on": "2027-08-07",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_beverage_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_beverage_logistics_reports_exact(engine: Engine, seed) -> None:

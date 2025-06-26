@@ -6,6 +6,7 @@ which these cases can move to ``calculators.run`` unchanged.
 """
 
 import pytest
+
 from manifestline.calculators_round7 import (
     REGISTRY,
     aluminium_bundle_freight_cents,
@@ -25,7 +26,6 @@ from manifestline.calculators_round7 import (
     waste_disposal_cents,
     wine_excise_stamp_cents,
 )
-
 from manifestline.errors import DomainError
 
 

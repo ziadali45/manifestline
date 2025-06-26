@@ -1,6 +1,6 @@
 """Outcome tests for the general_average_adjustment catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_general_average_adjustment import (
     general_average_adjustment_bond_costs,
@@ -8,102 +8,102 @@ from manifestline.reports_general_average_adjustment import (
     general_average_adjustment_pipeline,
 )
 
-
-def test_general_average_case_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "general_average_case",
         "settled>adjusting",
-        reference="GAA-104",
-        casualty_kind="fire",
-        vessel_name="MV Coral Trader",
-        bill_count=842,
-        freight_cents=4860000,
-        declared_on="2028-10-02",
-    )
-
-
-def test_general_average_bond_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "GAA-104",
+            "casualty_kind": "fire",
+            "vessel_name": "MV Coral Trader",
+            "bill_count": 842,
+            "freight_cents": 4860000,
+            "declared_on": "2028-10-02",
+        },
+    ),
+    (
         "general_average_bond",
         "released>received",
-        code="GAB-21",
-        bond_kind="insurer_guarantee",
-        contributory_value_cents=125000000,
-        bond_cents=94000,
-        received_on="2028-10-09",
-    )
-
-
-def test_general_average_expenditure_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GAB-21",
+            "bond_kind": "insurer_guarantee",
+            "contributory_value_cents": 125000000,
+            "bond_cents": 94000,
+            "received_on": "2028-10-09",
+        },
+    ),
+    (
         "general_average_expenditure",
         "allowed>examined",
-        code="GAE-30",
-        expense_kind="salvage",
-        claimed_cents=28400000,
-        allowed_cents=26100000,
-        claimed_on="2028-10-16",
-    )
-
-
-def test_general_average_contribution_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GAE-30",
+            "expense_kind": "salvage",
+            "claimed_cents": 28400000,
+            "allowed_cents": 26100000,
+            "claimed_on": "2028-10-16",
+        },
+    ),
+    (
         "general_average_contribution",
         "written_off>invoiced",
-        code="GAC-39",
-        contributor_kind="cargo",
-        contribution_bp=812,
-        contribution_cents=3840000,
-        assessed_on="2029-01-15",
-    )
-
-
-def test_general_average_salvage_award_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GAC-39",
+            "contributor_kind": "cargo",
+            "contribution_bp": 812,
+            "contribution_cents": 3840000,
+            "assessed_on": "2029-01-15",
+        },
+    ),
+    (
         "general_average_salvage_award",
         "paid>arbitrated",
-        code="GASA-48",
-        salvor_name="Ocean rescue consortium",
-        salved_value_cents=640000000,
-        award_cents=51200000,
-        awarded_on="2028-12-11",
-    )
-
-
-def test_general_average_cargo_valuation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GASA-48",
+            "salvor_name": "Ocean rescue consortium",
+            "salved_value_cents": 640000000,
+            "award_cents": 51200000,
+            "awarded_on": "2028-12-11",
+        },
+    ),
+    (
         "general_average_cargo_valuation",
         "revalued>valued",
-        code="GACV-57",
-        invoice_count=842,
-        valued_cents=1985000000,
-        valuation_cents=176000,
-        valued_on="2028-11-20",
-    )
-
-
-def test_general_average_adjustment_statement_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GACV-57",
+            "invoice_count": 842,
+            "valued_cents": 1985000000,
+            "valuation_cents": 176000,
+            "valued_on": "2028-11-20",
+        },
+    ),
+    (
         "general_average_adjustment_statement",
         "superseded>reviewed",
-        code="GAAS-66",
-        adjuster_name="Harbour average adjusters",
-        page_count=214,
-        statement_cents=428000,
-        issued_on="2029-01-10",
-    )
-
-
-def test_general_average_cash_deposit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GAAS-66",
+            "adjuster_name": "Harbour average adjusters",
+            "page_count": 214,
+            "statement_cents": 428000,
+            "issued_on": "2029-01-10",
+        },
+    ),
+    (
         "general_average_cash_deposit",
         "applied>received",
-        code="GACD-75",
-        deposit_cents=9600000,
-        interest_bp=240,
-        handling_cents=38000,
-        received_on="2028-10-12",
-    )
+        {
+            "code": "GACD-75",
+            "deposit_cents": 9600000,
+            "interest_bp": 240,
+            "handling_cents": 38000,
+            "received_on": "2028-10-12",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_general_average_adjustment_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_general_average_adjustment_reports_exact(engine: Engine, seed) -> None:

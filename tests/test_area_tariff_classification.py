@@ -1,115 +1,115 @@
 """Outcome tests for the tariff_classification catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_tariff_classification import REGISTRY
 
-
-def test_hs_classification_case_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "hs_classification_case",
         "classified>under_review",
-        reference="HSC-100",
-        product_description="roasted coffee beans",
-        proposed_hs_code="0901.21",
-        chapter=9,
-        duty_bp=500,
-        customs_value_cents=1000000,
-        requested_on="2027-03-01",
-    )
-
-
-def test_binding_tariff_ruling_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "HSC-100",
+            "product_description": "roasted coffee beans",
+            "proposed_hs_code": "0901.21",
+            "chapter": 9,
+            "duty_bp": 500,
+            "customs_value_cents": 1000000,
+            "requested_on": "2027-03-01",
+        },
+    ),
+    (
         "binding_tariff_ruling",
         "issued>pending_authority",
-        reference="BTR-21",
-        ruling_code="EG-BTI-2027-021",
-        authority="Customs Authority",
-        duty_bp=500,
-        covered_lines=4,
-        fee_cents=35000,
-        valid_from="2027-04-01",
-        valid_until="2030-03-31",
-    )
-
-
-def test_classification_opinion_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "BTR-21",
+            "ruling_code": "EG-BTI-2027-021",
+            "authority": "Customs Authority",
+            "duty_bp": 500,
+            "covered_lines": 4,
+            "fee_cents": 35000,
+            "valid_from": "2027-04-01",
+            "valid_until": "2030-03-31",
+        },
+    ),
+    (
         "classification_opinion",
         "issued>drafting",
-        reference="OPN-8",
-        adviser="Broker Co",
-        opinion_kind="broker",
-        confidence_bp=9000,
-        fee_cents=25000,
-        issued_on="2027-03-05",
-    )
-
-
-def test_tariff_line_assessment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "OPN-8",
+            "adviser": "Broker Co",
+            "opinion_kind": "broker",
+            "confidence_bp": 9000,
+            "fee_cents": 25000,
+            "issued_on": "2027-03-05",
+        },
+    ),
+    (
         "tariff_line_assessment",
         "finalised>assessed",
-        reference="TLA-31",
-        hs_code="0901.21",
-        description="roasted coffee, not decaffeinated",
-        quantity=500,
-        unit_value_cents=2000,
-        duty_bp=500,
-        assessed_duty_cents=50000,
-    )
-
-
-def test_duty_relief_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TLA-31",
+            "hs_code": "0901.21",
+            "description": "roasted coffee, not decaffeinated",
+            "quantity": 500,
+            "unit_value_cents": 2000,
+            "duty_bp": 500,
+            "assessed_duty_cents": 50000,
+        },
+    ),
+    (
         "duty_relief_claim",
         "approved>submitted",
-        reference="DRC-14",
-        relief_kind="preference",
-        claimed_cents=45000,
-        approved_cents=40000,
-        claimed_on="2027-03-08",
-    )
-
-
-def test_classification_appeal_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DRC-14",
+            "relief_kind": "preference",
+            "claimed_cents": 45000,
+            "approved_cents": 40000,
+            "claimed_on": "2027-03-08",
+        },
+    ),
+    (
         "classification_appeal",
         "hearing>filed",
-        reference="APP-6",
-        grounds="heading",
-        disputed_duty_cents=60000,
-        filed_on="2027-03-10",
-        hearing_on="2027-05-12",
-    )
-
-
-def test_commodity_code_mapping_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "APP-6",
+            "grounds": "heading",
+            "disputed_duty_cents": 60000,
+            "filed_on": "2027-03-10",
+            "hearing_on": "2027-05-12",
+        },
+    ),
+    (
         "commodity_code_mapping",
         "under_review>active",
-        code="MAP-COFFEE-01",
-        internal_sku="SKU-881",
-        hs_code="0901.21",
-        description="roasted coffee beans 1 kg",
-        duty_bp=500,
-        review_cents=12000,
-        effective_from="2027-01-01",
-    )
-
-
-def test_tariff_schedule_update_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "MAP-COFFEE-01",
+            "internal_sku": "SKU-881",
+            "hs_code": "0901.21",
+            "description": "roasted coffee beans 1 kg",
+            "duty_bp": 500,
+            "review_cents": 12000,
+            "effective_from": "2027-01-01",
+        },
+    ),
+    (
         "tariff_schedule_update",
         "adopted>reviewing",
-        reference="TSU-2027-01",
-        jurisdiction="EG",
-        schedule_kind="mfn",
-        lines_changed=120,
-        implementation_cents=80000,
-        effective_on="2027-07-01",
-    )
+        {
+            "reference": "TSU-2027-01",
+            "jurisdiction": "EG",
+            "schedule_kind": "mfn",
+            "lines_changed": 120,
+            "implementation_cents": 80000,
+            "effective_on": "2027-07-01",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_tariff_classification_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_tariff_classification_reports_exact(engine: Engine, seed) -> None:

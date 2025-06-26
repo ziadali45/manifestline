@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.8.0
+
+- Twenty-four further freight areas (lithium brine, rare earths,
+  graphite, phosphate, potash, ammonia, methanol, soda ash, salt,
+  gypsum, copper concentrate, manganese ore, iron ore, coking coal,
+  wood pellets, wheat, rice, barley malt, cashew, pistachio, olive
+  oil, honey, cork, jute): 1,408 record types across 176 areas,
+  685 reports, 150 checks and 182 calculators.
+- Operations analytics, credit-note reconciliation and authorisation
+  resolve through SQL joins and point queries instead of whole-table
+  scans; migrated reference columns keep their foreign keys; schema
+  setup is skipped when the catalogue fingerprint matches.
+- Area behaviour tests share one parametrize scaffold; position
+  services for the new areas assert exact cross-record outcomes.
+
 ## 0.7.1
 
 - Analytics dispatch passes the reference date to the invoice

@@ -1,6 +1,6 @@
 """Outcome tests for the shore_power_operations catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_shore_power_operations import (
     shore_power_operations_by_supply_kind,
@@ -8,108 +8,108 @@ from manifestline.reports_shore_power_operations import (
     shore_power_operations_pipeline,
 )
 
-
-def test_shore_power_connection_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "shore_power_connection",
         "supplying>cable_connected",
-        reference="SHO-260",
-        supply_kind="ac_60hz",
-        vessel_kind="cruise",
-        cable_count=4,
-        freight_cents=1680000,
-        connect_on="2027-08-07",
-    )
-
-
-def test_shore_power_meter_reading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SHO-260",
+            "supply_kind": "ac_60hz",
+            "vessel_kind": "cruise",
+            "cable_count": 4,
+            "freight_cents": 1680000,
+            "connect_on": "2027-08-07",
+        },
+    ),
+    (
         "shore_power_meter_reading",
         "invoiced>read",
-        code="SPM-41",
-        meter_name="Berth 7 main meter",
-        energy_units_count=48200,
-        load_factor_bp=7350,
-        reading_cents=291000,
-        read_on="2027-08-08",
-    )
-
-
-def test_shore_power_cable_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPM-41",
+            "meter_name": "Berth 7 main meter",
+            "energy_units_count": 48200,
+            "load_factor_bp": 7350,
+            "reading_cents": 291000,
+            "read_on": "2027-08-08",
+        },
+    ),
+    (
         "shore_power_cable_inspection",
         "passed>inspected",
-        code="SCI-15",
-        cable_kind="flexible",
-        insulation_mm=48,
-        defect_count=2,
-        inspection_cents=68000,
-        inspected_on="2027-08-06",
-    )
-
-
-def test_shore_power_substation_maintenance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SCI-15",
+            "cable_kind": "flexible",
+            "insulation_mm": 48,
+            "defect_count": 2,
+            "inspection_cents": 68000,
+            "inspected_on": "2027-08-06",
+        },
+    ),
+    (
         "shore_power_substation_maintenance",
         "returned>isolated",
-        code="SSM-22",
-        asset_name="Quay substation 2",
-        transformer_count=3,
-        load_bp=6100,
-        maintenance_cents=154000,
-        maintained_on="2027-08-11",
-    )
-
-
-def test_shore_power_tariff_contract_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SSM-22",
+            "asset_name": "Quay substation 2",
+            "transformer_count": 3,
+            "load_bp": 6100,
+            "maintenance_cents": 154000,
+            "maintained_on": "2027-08-11",
+        },
+    ),
+    (
         "shore_power_tariff_contract",
         "active>signed",
-        code="SPT-30",
-        tariff_kind="peak",
-        discount_bp=850,
-        berth_count=6,
-        contract_cents=720000,
-        signed_on="2027-08-01",
-    )
-
-
-def test_shore_power_fault_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPT-30",
+            "tariff_kind": "peak",
+            "discount_bp": 850,
+            "berth_count": 6,
+            "contract_cents": 720000,
+            "signed_on": "2027-08-01",
+        },
+    ),
+    (
         "shore_power_fault_report",
         "closed>diagnosed",
-        code="SPF-58",
-        fault_kind="connector_damage",
-        fault_count=3,
-        repair_cents=97000,
-        reported_on="2027-08-08",
-    )
-
-
-def test_shore_power_emissions_saving_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPF-58",
+            "fault_kind": "connector_damage",
+            "fault_count": 3,
+            "repair_cents": 97000,
+            "reported_on": "2027-08-08",
+        },
+    ),
+    (
         "shore_power_emissions_saving",
         "reported>verified",
-        code="SPE-66",
-        pollutant="co2",
-        avoided_grams=128000000,
-        saving_bp=9200,
-        verification_cents=45000,
-        calculated_on="2027-08-09",
-    )
-
-
-def test_shore_power_berth_upgrade_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "SPE-66",
+            "pollutant": "co2",
+            "avoided_grams": 128000000,
+            "saving_bp": 9200,
+            "verification_cents": 45000,
+            "calculated_on": "2027-08-09",
+        },
+    ),
+    (
         "shore_power_berth_upgrade",
         "commissioned>approved",
-        code="SPU-74",
-        upgrade_kind="capacity_increase",
-        contractor_name="VoltHarbour Contractors",
-        capacity_units_count=12,
-        upgrade_cents=2450000,
-        completed_on="2027-09-20",
-    )
+        {
+            "code": "SPU-74",
+            "upgrade_kind": "capacity_increase",
+            "contractor_name": "VoltHarbour Contractors",
+            "capacity_units_count": 12,
+            "upgrade_cents": 2450000,
+            "completed_on": "2027-09-20",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_shore_power_operations_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_shore_power_operations_reports_exact(engine: Engine, seed) -> None:

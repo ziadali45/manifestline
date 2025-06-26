@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any
 
 from manifestline.engine import Engine
@@ -32,20 +31,22 @@ def quote_funnel_by_mode(engine: Engine, actor: str) -> list[dict[str, Any]]:
 
 def container_payload_safety(engine: Engine, actor: str) -> dict[str, Any]:
     """Containers whose shipment gross weight exceeds max payload."""
-    gross_by_id = {
-        str(row["id"]): row["gross_grams"]
-        for row in engine.project(actor, "shipment", ("id", "gross_grams"))
-    }
+    rows = engine.joined_ref_rows(
+        actor,
+        "container",
+        "shipment",
+        "shipment",
+        ("id", "number", "max_payload_grams"),
+        ("gross_grams",),
+    )
     overloaded = []
     checked = 0
-    for container in engine.project(
-        actor, "container", ("id", "number", "shipment", "max_payload_grams")
-    ):
+    for container in rows:
         payload = container.get("max_payload_grams")
-        if str(container.get("shipment")) not in gross_by_id or payload is None:
+        if payload is None:
             continue
         checked += 1
-        gross = int(gross_by_id[str(container["shipment"])] or 0)
+        gross = int(container.get("ref_gross_grams") or 0)
         if gross > int(payload):
             overloaded.append(
                 {
@@ -61,48 +62,49 @@ def container_payload_safety(engine: Engine, actor: str) -> dict[str, Any]:
 
 def duty_variance(engine: Engine, actor: str) -> list[dict[str, Any]]:
     """Declared customs value versus summed declaration lines, per declaration."""
-    line_totals = engine.group_totals(
-        actor, "declaration_line", "customs_declaration", "value_cents"
+    rows = engine.parent_child_totals(
+        actor,
+        "customs_declaration",
+        "declaration_line",
+        "customs_declaration",
+        "value_cents",
+        ("id", "reference", "customs_value_cents"),
+        order_field="reference",
     )
-    rows: list[dict[str, Any]] = []
-    for declaration in engine.project(
-        actor, "customs_declaration", ("id", "reference", "customs_value_cents")
-    ):
-        declared = declaration.get("customs_value_cents")
-        lines_total = line_totals.get(str(declaration["id"]), 0)
-        rows.append(
-            {
-                "declaration": declaration["id"],
-                "reference": declaration["reference"],
-                "declared_cents": int(declared) if declared is not None else None,
-                "line_total_cents": lines_total,
-                "variance_cents": (lines_total - int(declared)) if declared is not None else None,
-            }
-        )
-    return sorted(rows, key=lambda item: str(item["reference"]))
+    return [
+        {
+            "declaration": row["id"],
+            "reference": row["reference"],
+            "declared_cents": (
+                int(row["customs_value_cents"])
+                if row.get("customs_value_cents") is not None
+                else None
+            ),
+            "line_total_cents": int(row["child_total"]),
+            "variance_cents": (
+                int(row["child_total"]) - int(row["customs_value_cents"])
+                if row.get("customs_value_cents") is not None
+                else None
+            ),
+        }
+        for row in rows
+    ]
 
 
 def booking_lead_times(engine: Engine, actor: str) -> dict[str, Any]:
     """Days between booking readiness and shipment ETD, where both known."""
-    shipments = engine.project(actor, "shipment", ("booking", "etd"))
-    bookings = {str(row["id"]): row for row in engine.project(actor, "booking", ("id", "ready_on"))}
-    leads: list[int] = []
-    for shipment in shipments:
-        booking = bookings.get(str(shipment.get("booking")))
-        if booking is None:
-            continue
-        ready = booking.get("ready_on")
-        etd = shipment.get("etd")
-        if ready and etd:
-            leads.append((date.fromisoformat(str(etd)) - date.fromisoformat(str(ready))).days)
-    if not leads:
+    stats = engine.joined_date_diff_stats(
+        actor, "shipment", "booking", "booking", "etd", "ready_on"
+    )
+    count = int(stats["count"] or 0)
+    if not count:
         return {"shipments": 0, "min_days": None, "max_days": None, "mean_days": None}
     return {
-        "shipments": len(leads),
-        "min_days": min(leads),
-        "max_days": max(leads),
-        "mean_days": sum(leads) // len(leads),
-        "negative": sum(1 for lead in leads if lead < 0),
+        "shipments": count,
+        "min_days": stats["min"],
+        "max_days": stats["max"],
+        "mean_days": int(stats["total"] or 0) // count,
+        "negative": stats["negative"],
     }
 
 

@@ -1,6 +1,6 @@
 """Outcome tests for the natural_rubber_logistics catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_natural_rubber_logistics import (
     natural_rubber_logistics_bale_lot_costs,
@@ -8,107 +8,107 @@ from manifestline.reports_natural_rubber_logistics import (
     natural_rubber_logistics_pipeline,
 )
 
-
-def test_natural_rubber_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "natural_rubber_consignment",
         "delivered>baled",
-        reference="NRB-208",
-        rubber_grade="tsr20",
-        pack_form="bale",
-        bale_count=1260,
-        freight_cents=1690000,
-        ship_on="2028-02-07",
-    )
-
-
-def test_natural_rubber_bale_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "NRB-208",
+            "rubber_grade": "tsr20",
+            "pack_form": "bale",
+            "bale_count": 1260,
+            "freight_cents": 1690000,
+            "ship_on": "2028-02-07",
+        },
+    ),
+    (
         "natural_rubber_bale_lot",
         "shipped>wrapped",
-        code="NRBL-14",
-        wrap_kind="polythene",
-        bale_count=315,
-        lot_weight_grams=1058400000,
-        lot_cents=342000,
-        packed_on="2028-02-04",
-    )
-
-
-def test_natural_rubber_dirt_content_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRBL-14",
+            "wrap_kind": "polythene",
+            "bale_count": 315,
+            "lot_weight_grams": 1058400000,
+            "lot_cents": 342000,
+            "packed_on": "2028-02-04",
+        },
+    ),
+    (
         "natural_rubber_dirt_content_test",
         "retested>tested",
-        code="NRDT-23",
-        dirt_content_bp=11,
-        volatile_matter_bp=62,
-        sample_count=9,
-        test_cents=51000,
-        tested_on="2028-02-03",
-    )
-
-
-def test_natural_rubber_latex_tank_loading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRDT-23",
+            "dirt_content_bp": 11,
+            "volatile_matter_bp": 62,
+            "sample_count": 9,
+            "test_cents": 51000,
+            "tested_on": "2028-02-03",
+        },
+    ),
+    (
         "natural_rubber_latex_tank_loading",
         "sealed>loading",
-        code="NRLT-32",
-        dry_rubber_content_bp=6020,
-        loaded_grams=480000000,
-        ammonia_preserved=True,
-        loading_cents=128000,
-        loaded_on="2028-02-06",
-    )
-
-
-def test_natural_rubber_smokehouse_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRLT-32",
+            "dry_rubber_content_bp": 6020,
+            "loaded_grams": 480000000,
+            "ammonia_preserved": True,
+            "loading_cents": 128000,
+            "loaded_on": "2028-02-06",
+        },
+    ),
+    (
         "natural_rubber_smokehouse_run",
         "failed>smoking",
-        code="NRSR-41",
-        smokehouse_name="Estate smokehouse four",
-        sheet_count=2400,
-        run_hours=96,
-        smoking_cents=196000,
-        run_on="2028-01-30",
-    )
-
-
-def test_natural_rubber_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRSR-41",
+            "smokehouse_name": "Estate smokehouse four",
+            "sheet_count": 2400,
+            "run_hours": 96,
+            "smoking_cents": 196000,
+            "run_on": "2028-01-30",
+        },
+    ),
+    (
         "natural_rubber_warehouse_receipt",
         "mould_damaged>received",
-        code="NRWR-50",
-        warehouse_name="Port rubber warehouse",
-        pallet_count=84,
-        stored_weight_grams=4233600000,
-        storage_cents=142000,
-        received_on="2028-02-08",
-    )
-
-
-def test_natural_rubber_deforestation_declaration_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRWR-50",
+            "warehouse_name": "Port rubber warehouse",
+            "pallet_count": 84,
+            "stored_weight_grams": 4233600000,
+            "storage_cents": 142000,
+            "received_on": "2028-02-08",
+        },
+    ),
+    (
         "natural_rubber_deforestation_declaration",
         "rejected>mapped",
-        code="NRDD-59",
-        plot_count=137,
-        geolocated_share_bp=9400,
-        declaration_cents=68000,
-        verified_on="2028-02-02",
-    )
-
-
-def test_natural_rubber_price_fixation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "NRDD-59",
+            "plot_count": 137,
+            "geolocated_share_bp": 9400,
+            "declaration_cents": 68000,
+            "verified_on": "2028-02-02",
+        },
+    ),
+    (
         "natural_rubber_price_fixation",
         "confirmed>fixed",
-        code="NRPF-67",
-        exchange="sicom",
-        contract_count=24,
-        fixation_cents=59000,
-        fixed_on="2028-02-01",
-    )
+        {
+            "code": "NRPF-67",
+            "exchange": "sicom",
+            "contract_count": 24,
+            "fixation_cents": 59000,
+            "fixed_on": "2028-02-01",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_natural_rubber_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_natural_rubber_logistics_reports_exact(engine: Engine, seed) -> None:

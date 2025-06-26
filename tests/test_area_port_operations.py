@@ -1,6 +1,6 @@
 """Outcome tests for the port_operations catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_port_operations import (
     port_moves,
@@ -8,108 +8,108 @@ from manifestline.reports_port_operations import (
     terminal_charges_by_type,
 )
 
-
-def test_terminal_call_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "terminal_call",
         "departed>berthed",
-        reference="TC-2027-118",
-        vessel_name="MV Nile Star",
-        terminal="Alexandria T1",
-        eta_on="2027-03-05",
-        etd_on="2027-03-07",
-        moves=640,
-        call_cents=950000,
-    )
-
-
-def test_berth_window_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TC-2027-118",
+            "vessel_name": "MV Nile Star",
+            "terminal": "Alexandria T1",
+            "eta_on": "2027-03-05",
+            "etd_on": "2027-03-07",
+            "moves": 640,
+            "call_cents": 950000,
+        },
+    ),
+    (
         "berth_window",
         "released>allocated",
-        code="BW-T1-04",
-        berth_name="Berth 4",
-        window_on="2027-03-05",
-        length_mm=320000,
-        fee_cents=280000,
-    )
-
-
-def test_stevedore_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "BW-T1-04",
+            "berth_name": "Berth 4",
+            "window_on": "2027-03-05",
+            "length_mm": 320000,
+            "fee_cents": 280000,
+        },
+    ),
+    (
         "stevedore_order",
         "completed>gang_assigned",
-        reference="STV-77",
-        gang_size=18,
-        shift="night",
-        moves=320,
-        labour_cents=410000,
-        ordered_on="2027-03-04",
-    )
-
-
-def test_terminal_charge_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "STV-77",
+            "gang_size": 18,
+            "shift": "night",
+            "moves": 320,
+            "labour_cents": 410000,
+            "ordered_on": "2027-03-04",
+        },
+    ),
+    (
         "terminal_charge",
         "disputed>invoiced",
-        reference="TCH-301",
-        charge_type="thc",
-        amount_cents=18500,
-        units=40,
-        charged_on="2027-03-06",
-    )
-
-
-def test_gate_pass_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TCH-301",
+            "charge_type": "thc",
+            "amount_cents": 18500,
+            "units": 40,
+            "charged_on": "2027-03-06",
+        },
+    ),
+    (
         "gate_pass",
         "issued>used",
-        reference="GP-9917",
-        terminal="Alexandria T1",
-        driver_name="K. Mansour",
-        valid_on="2027-03-06",
-        visits=1,
-        fee_cents=2500,
-    )
-
-
-def test_vessel_arrival_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "GP-9917",
+            "terminal": "Alexandria T1",
+            "driver_name": "K. Mansour",
+            "valid_on": "2027-03-06",
+            "visits": 1,
+            "fee_cents": 2500,
+        },
+    ),
+    (
         "vessel_arrival",
         "departed>arrived",
-        reference="VA-118",
-        vessel_name="MV Nile Star",
-        voyage_number="V118E",
-        terminal="Alexandria T1",
-        arrived_on="2027-03-05",
-        draft_mm=13500,
-        pilot_cents=120000,
-    )
-
-
-def test_discharge_list_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "VA-118",
+            "vessel_name": "MV Nile Star",
+            "voyage_number": "V118E",
+            "terminal": "Alexandria T1",
+            "arrived_on": "2027-03-05",
+            "draft_mm": 13500,
+            "pilot_cents": 120000,
+        },
+    ),
+    (
         "discharge_list",
         "short_landed>confirmed",
-        reference="DIS-118",
-        containers=320,
-        gross_grams=4800000000,
-        handling_cents=720000,
-        discharge_on="2027-03-05",
-    )
-
-
-def test_load_list_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DIS-118",
+            "containers": 320,
+            "gross_grams": 4800000000,
+            "handling_cents": 720000,
+            "discharge_on": "2027-03-05",
+        },
+    ),
+    (
         "load_list",
         "rolled>confirmed",
-        reference="LOD-118",
-        containers=300,
-        gross_grams=4500000000,
-        handling_cents=675000,
-        rolled_count=0,
-        load_on="2027-03-06",
-    )
+        {
+            "reference": "LOD-118",
+            "containers": 300,
+            "gross_grams": 4500000000,
+            "handling_cents": 675000,
+            "rolled_count": 0,
+            "load_on": "2027-03-06",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_port_operations_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_port_operations_reports_exact(engine: Engine, seed) -> None:

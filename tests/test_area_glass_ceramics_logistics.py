@@ -1,6 +1,6 @@
 """Outcome tests for the glass_ceramics_logistics catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_glass_ceramics_logistics import (
     glass_ceramics_logistics_by_product_family,
@@ -8,110 +8,110 @@ from manifestline.reports_glass_ceramics_logistics import (
     glass_ceramics_logistics_pipeline,
 )
 
-
-def test_glass_ceramic_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "glass_ceramic_consignment",
         "delivered>packed",
-        reference="GLC-530",
-        product_family="ceramic_tile",
-        fragility="fragile",
-        crate_count=42,
-        freight_cents=845000,
-        ship_on="2027-08-23",
-    )
-
-
-def test_glass_ceramic_crate_pack_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "GLC-530",
+            "product_family": "ceramic_tile",
+            "fragility": "fragile",
+            "crate_count": 42,
+            "freight_cents": 845000,
+            "ship_on": "2027-08-23",
+        },
+    ),
+    (
         "glass_ceramic_crate_pack",
         "shipped>packed",
-        code="GCP-26",
-        packing_kind="timber_crate",
-        crate_count=42,
-        pack_weight_grams=38600000,
-        packing_cents=214000,
-        packed_on="2027-08-21",
-    )
-
-
-def test_glass_ceramic_breakage_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GCP-26",
+            "packing_kind": "timber_crate",
+            "crate_count": 42,
+            "pack_weight_grams": 38600000,
+            "packing_cents": 214000,
+            "packed_on": "2027-08-21",
+        },
+    ),
+    (
         "glass_ceramic_breakage_inspection",
         "passed>inspected",
-        code="GBI-43",
-        pane_count=180,
-        broken_count=3,
-        breakage_bp=167,
-        inspection_cents=68000,
-        inspected_on="2027-08-20",
-    )
-
-
-def test_glass_ceramic_kiln_batch_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GBI-43",
+            "pane_count": 180,
+            "broken_count": 3,
+            "breakage_bp": 167,
+            "inspection_cents": 68000,
+            "inspected_on": "2027-08-20",
+        },
+    ),
+    (
         "glass_ceramic_kiln_batch",
         "graded>fired",
-        code="GKB-17",
-        kiln_name="Kiln four roller hearth",
-        tile_count=9600,
-        batch_weight_grams=72100000,
-        firing_cents=329000,
-        fired_on="2027-08-19",
-    )
-
-
-def test_glass_ceramic_glazing_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GKB-17",
+            "kiln_name": "Kiln four roller hearth",
+            "tile_count": 9600,
+            "batch_weight_grams": 72100000,
+            "firing_cents": 329000,
+            "fired_on": "2027-08-19",
+        },
+    ),
+    (
         "glass_ceramic_glazing_run",
         "passed>glazed",
-        code="GGR-52",
-        glaze_colour="Sage matte",
-        piece_count=2400,
-        glaze_grams=486000,
-        glazing_cents=156000,
-        glazed_on="2027-08-18",
-    )
-
-
-def test_glass_ceramic_pane_cutting_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GGR-52",
+            "glaze_colour": "Sage matte",
+            "piece_count": 2400,
+            "glaze_grams": 486000,
+            "glazing_cents": 156000,
+            "glazed_on": "2027-08-18",
+        },
+    ),
+    (
         "glass_ceramic_pane_cutting_order",
         "packed>cut",
-        code="GCO-35",
-        thickness_mm=8,
-        pane_width_mm=1500,
-        pane_count=64,
-        cutting_cents=92000,
-        cut_on="2027-08-22",
-    )
-
-
-def test_glass_ceramic_sanitaryware_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GCO-35",
+            "thickness_mm": 8,
+            "pane_width_mm": 1500,
+            "pane_count": 64,
+            "cutting_cents": 92000,
+            "cut_on": "2027-08-22",
+        },
+    ),
+    (
         "glass_ceramic_sanitaryware_test",
         "passed>tested",
-        code="GST-61",
-        test_kind="water_absorption",
-        sample_count=6,
-        absorption_bp=42,
-        test_cents=54000,
-        tested_on="2027-08-20",
-    )
-
-
-def test_glass_ceramic_showroom_delivery_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GST-61",
+            "test_kind": "water_absorption",
+            "sample_count": 6,
+            "absorption_bp": 42,
+            "test_cents": 54000,
+            "tested_on": "2027-08-20",
+        },
+    ),
+    (
         "glass_ceramic_showroom_delivery",
         "signed>routed",
-        code="GSD-48",
-        showroom_name="Harbour tiles showroom",
-        piece_count=320,
-        delivery_weight_grams=9200000,
-        white_glove=True,
-        delivery_cents=78000,
-        delivered_on="2027-08-24",
-    )
+        {
+            "code": "GSD-48",
+            "showroom_name": "Harbour tiles showroom",
+            "piece_count": 320,
+            "delivery_weight_grams": 9200000,
+            "white_glove": True,
+            "delivery_cents": 78000,
+            "delivered_on": "2027-08-24",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_glass_ceramics_logistics_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_glass_ceramics_logistics_reports_exact(engine: Engine, seed) -> None:
