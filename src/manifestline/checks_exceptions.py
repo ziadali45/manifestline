@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from manifestline.checks_common import check_registry
@@ -21,14 +21,12 @@ SPECS = (
 def invoices_final_notice(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Invoices more than 45 days overdue with money outstanding."""
     findings = []
-    for invoice in engine.project(
-        actor, "invoice", ("id", "state", "due_on", "total_cents", "paid_cents")
-    ):
+    cutoff = (today - timedelta(days=45)).isoformat()
+    for invoice in engine.rows_due(actor, "invoice", "due_on", cutoff, exclusive=True):
         if invoice["state"] not in {"issued", "part_paid", "overdue"}:
             continue
-        due = invoice.get("due_on")
         outstanding = int(invoice["total_cents"] or 0) - int(invoice["paid_cents"] or 0)
-        if due and outstanding > 0 and (today - date.fromisoformat(str(due))).days > 45:
+        if outstanding > 0:
             findings.append(
                 _finding(
                     "invoices-final-notice",
