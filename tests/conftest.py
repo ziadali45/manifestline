@@ -229,14 +229,14 @@ def behaviour(engine: Engine):
 
 
 def assert_behaviour(
-    engine: Engine, entity_name: str, moves: str, **overrides: Any
+    engine: Engine, entity_name: str, transitions: str, **overrides: Any
 ) -> dict[str, Any]:
     """Distinct-value behaviour: fields, refused moves, unique, valid move.
 
-    ``moves`` is ``invalid>valid``; the duplicate check runs when the
+    ``transitions`` is ``invalid>valid``; the duplicate check runs when the
     overrides carry a unique field (code/reference/number/email).
     """
-    invalid, _, valid = moves.partition(">")
+    invalid, _, valid = transitions.partition(">")
     duplicate = bool({"code", "reference", "number", "email"} & overrides.keys())
     import pytest
 
