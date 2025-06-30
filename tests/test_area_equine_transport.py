@@ -1,6 +1,6 @@
 """Outcome tests for the equine_transport catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_equine_transport import (
     equine_transport_by_horse_class,
@@ -8,111 +8,111 @@ from manifestline.reports_equine_transport import (
     equine_transport_vet_check_costs,
 )
 
-
-def test_equine_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "equine_consignment",
         "delivered>loaded",
-        reference="EQN-420",
-        horse_class="racehorse",
-        journey_kind="competition",
-        horse_count=6,
-        freight_cents=2380000,
-        ship_on="2027-09-10",
-    )
-
-
-def test_equine_vet_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "EQN-420",
+            "horse_class": "racehorse",
+            "journey_kind": "competition",
+            "horse_count": 6,
+            "freight_cents": 2380000,
+            "ship_on": "2027-09-10",
+        },
+    ),
+    (
         "equine_vet_check",
         "passed>examined",
-        code="EVC-28",
-        check_kind="export",
-        examined_count=6,
-        sample_count=12,
-        check_cents=72000,
-        examined_on="2027-09-08",
-    )
-
-
-def test_equine_stable_allocation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EVC-28",
+            "check_kind": "export",
+            "examined_count": 6,
+            "sample_count": 12,
+            "check_cents": 72000,
+            "examined_on": "2027-09-08",
+        },
+    ),
+    (
         "equine_stable_allocation",
         "occupied>reserved",
-        code="ESA-17",
-        stable_name="Meadowbrook transit stables",
-        stall_count=8,
-        bedding_grams=640000,
-        occupancy_bp=7500,
-        allocation_cents=54000,
-        allocated_on="2027-09-09",
-    )
-
-
-def test_equine_feed_supply_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ESA-17",
+            "stable_name": "Meadowbrook transit stables",
+            "stall_count": 8,
+            "bedding_grams": 640000,
+            "occupancy_bp": 7500,
+            "allocation_cents": 54000,
+            "allocated_on": "2027-09-09",
+        },
+    ),
+    (
         "equine_feed_supply",
         "reconciled>loaded",
-        code="EFS-44",
-        feed_kind="haylage",
-        bale_count=18,
-        feed_grams=540000,
-        wastage_bp=320,
-        supply_cents=38000,
-        loaded_on="2027-09-10",
-    )
-
-
-def test_equine_groom_roster_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EFS-44",
+            "feed_kind": "haylage",
+            "bale_count": 18,
+            "feed_grams": 540000,
+            "wastage_bp": 320,
+            "supply_cents": 38000,
+            "loaded_on": "2027-09-10",
+        },
+    ),
+    (
         "equine_groom_roster",
         "returned>assigned",
-        code="EGR-12",
-        groom_count=3,
-        shift_count=9,
-        night_watch=True,
-        roster_cents=96000,
-        starts_on="2027-09-10",
-    )
-
-
-def test_equine_ramp_loading_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EGR-12",
+            "groom_count": 3,
+            "shift_count": 9,
+            "night_watch": True,
+            "roster_cents": 96000,
+            "starts_on": "2027-09-10",
+        },
+    ),
+    (
         "equine_ramp_loading",
         "secured>positioned",
-        code="ERL-31",
-        ramp_kind="side",
-        loaded_count=6,
-        ramp_width_mm=2400,
-        loading_cents=29000,
-        loaded_on="2027-09-10",
-    )
-
-
-def test_equine_watering_stop_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ERL-31",
+            "ramp_kind": "side",
+            "loaded_count": 6,
+            "ramp_width_mm": 2400,
+            "loading_cents": 29000,
+            "loaded_on": "2027-09-10",
+        },
+    ),
+    (
         "equine_watering_stop",
         "departed>stopped",
-        code="EWS-22",
-        stop_name="Northbound services layby",
-        bucket_count=12,
-        water_grams=180000,
-        stop_cents=14000,
-        stopped_on="2027-09-11",
-    )
-
-
-def test_equine_passport_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "EWS-22",
+            "stop_name": "Northbound services layby",
+            "bucket_count": 12,
+            "water_grams": 180000,
+            "stop_cents": 14000,
+            "stopped_on": "2027-09-11",
+        },
+    ),
+    (
         "equine_passport_check",
         "endorsed>verified",
-        code="EPC-47",
-        document_kind="passport",
-        page_count=32,
-        discrepancy_count=1,
-        verification_cents=21000,
-        submitted_on="2027-09-07",
-    )
+        {
+            "code": "EPC-47",
+            "document_kind": "passport",
+            "page_count": 32,
+            "discrepancy_count": 1,
+            "verification_cents": 21000,
+            "submitted_on": "2027-09-07",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_equine_transport_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_equine_transport_reports_exact(engine: Engine, seed) -> None:

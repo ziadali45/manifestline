@@ -1,113 +1,113 @@
 """Outcome tests for the agri_bulk catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_agri_bulk import REGISTRY
 
-
-def test_agri_bulk_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "agri_bulk_shipment",
         "in_transit>loading",
-        reference="AB-100",
-        commodity="milling wheat",
-        cargo_type="grain",
-        quantity_grams=25000000000,
-        freight_cents=18500000,
-        load_on="2027-04-05",
-        discharge_on="2027-04-24",
-    )
-
-
-def test_grain_silo_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "AB-100",
+            "commodity": "milling wheat",
+            "cargo_type": "grain",
+            "quantity_grams": 25000000000,
+            "freight_cents": 18500000,
+            "load_on": "2027-04-05",
+            "discharge_on": "2027-04-24",
+        },
+    ),
+    (
         "grain_silo_lot",
         "blended>stored",
-        code="GSL-7",
-        silo_name="Alexandria silo 4",
-        quantity_grams=8000000000,
-        moisture_bp=1250,
-        storage_cents=640000,
-        received_on="2027-04-25",
-    )
-
-
-def test_agri_load_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GSL-7",
+            "silo_name": "Alexandria silo 4",
+            "quantity_grams": 8000000000,
+            "moisture_bp": 1250,
+            "storage_cents": 640000,
+            "received_on": "2027-04-25",
+        },
+    ),
+    (
         "agri_load_survey",
         "reported>surveying",
-        code="ALS-3",
-        surveyor="H. Nasser",
-        loaded_grams=24950000000,
-        draft_mm=11200,
-        fee_cents=220000,
-        surveyed_on="2027-04-06",
-    )
-
-
-def test_grain_moisture_test_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ALS-3",
+            "surveyor": "H. Nasser",
+            "loaded_grams": 24950000000,
+            "draft_mm": 11200,
+            "fee_cents": 220000,
+            "surveyed_on": "2027-04-06",
+        },
+    ),
+    (
         "grain_moisture_test",
         "passed>testing",
-        code="GMT-9",
-        lab_name="Delta Grain Lab",
-        moisture_bp=1250,
-        protein_bp=1180,
-        fee_cents=35000,
-        tested_on="2027-04-26",
-    )
-
-
-def test_agri_hold_inspection_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GMT-9",
+            "lab_name": "Delta Grain Lab",
+            "moisture_bp": 1250,
+            "protein_bp": 1180,
+            "fee_cents": 35000,
+            "tested_on": "2027-04-26",
+        },
+    ),
+    (
         "agri_hold_inspection",
         "passed>inspecting",
-        code="AHI-2",
-        vessel_name="MV Nile Harvest",
-        hold_count=5,
-        inspector="S. Farouk",
-        fee_cents=150000,
-        inspected_on="2027-04-04",
-    )
-
-
-def test_fertilizer_bulk_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AHI-2",
+            "vessel_name": "MV Nile Harvest",
+            "hold_count": 5,
+            "inspector": "S. Farouk",
+            "fee_cents": 150000,
+            "inspected_on": "2027-04-04",
+        },
+    ),
+    (
         "fertilizer_bulk_lot",
         "bagged>stored",
-        code="FBL-5",
-        product_name="urea 46%",
-        quantity_grams=5000000000,
-        bag_count=100000,
-        value_cents=175000000,
-        received_on="2027-04-25",
-    )
-
-
-def test_grain_fumigation_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FBL-5",
+            "product_name": "urea 46%",
+            "quantity_grams": 5000000000,
+            "bag_count": 100000,
+            "value_cents": 175000000,
+            "received_on": "2027-04-25",
+        },
+    ),
+    (
         "grain_fumigation_record",
         "aerating>treating",
-        code="GFR-4",
-        treatment_name="phosphine fumigation",
-        dose_grams=24000,
-        cost_cents=280000,
-        treated_on="2027-04-27",
-        clearance_on="2027-05-04",
-    )
-
-
-def test_bulk_discharge_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "GFR-4",
+            "treatment_name": "phosphine fumigation",
+            "dose_grams": 24000,
+            "cost_cents": 280000,
+            "treated_on": "2027-04-27",
+            "clearance_on": "2027-05-04",
+        },
+    ),
+    (
         "bulk_discharge_record",
         "completed>discharging",
-        code="BDR-6",
-        terminal_name="Alexandria bulk terminal",
-        discharged_grams=24800000000,
-        shortfall_bp=80,
-        discharge_cents=12400000,
-        discharged_on="2027-04-24",
-    )
+        {
+            "code": "BDR-6",
+            "terminal_name": "Alexandria bulk terminal",
+            "discharged_grams": 24800000000,
+            "shortfall_bp": 80,
+            "discharge_cents": 12400000,
+            "discharged_on": "2027-04-24",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_agri_bulk_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_agri_bulk_reports_exact(engine: Engine, seed) -> None:

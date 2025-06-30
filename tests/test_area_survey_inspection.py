@@ -1,105 +1,105 @@
 """Outcome tests for the survey_inspection catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_survey_inspection import survey_damage_mix, survey_fees, survey_pipeline
 
-
-def test_cargo_survey_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "cargo_survey",
         "attended>scheduled",
-        reference="SUR-1044",
-        survey_kind="loading",
-        location="Alexandria port, berth 42",
-        instructed_on="2027-02-18",
-        fee_cents=95000,
-    )
-
-
-def test_survey_instruction_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SUR-1044",
+            "survey_kind": "loading",
+            "location": "Alexandria port, berth 42",
+            "instructed_on": "2027-02-18",
+            "fee_cents": 95000,
+        },
+    ),
+    (
         "survey_instruction",
         "acknowledged>sent",
-        reference="INS-1044-A",
-        instructions="Tally all bags; photograph hold before loading",
-        sent_on="2027-02-18",
-        attend_by_on="2027-02-20",
-        contact="Duty surveyor",
-    )
-
-
-def test_cargo_survey_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "INS-1044-A",
+            "instructions": "Tally all bags; photograph hold before loading",
+            "sent_on": "2027-02-18",
+            "attend_by_on": "2027-02-20",
+            "contact": "Duty surveyor",
+        },
+    ),
+    (
         "cargo_survey_report",
         "issued>in_review",
-        number="SRPT-1044",
-        issued_on="2027-02-24",
-        findings_count=4,
-        recommendation="accept_with_remarks",
-    )
-
-
-def test_damage_photo_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "number": "SRPT-1044",
+            "issued_on": "2027-02-24",
+            "findings_count": 4,
+            "recommendation": "accept_with_remarks",
+        },
+    ),
+    (
         "damage_photo",
         "attached>reviewed",
-        reference="DPH-7712",
-        damage_kind="torn",
-        file_name="sur1044-torn-bags-02.jpg",
-        captured_on="2027-02-20",
-        severity_bp=1200,
-    )
-
-
-def test_quantity_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DPH-7712",
+            "damage_kind": "torn",
+            "file_name": "sur1044-torn-bags-02.jpg",
+            "captured_on": "2027-02-20",
+            "severity_bp": 1200,
+        },
+    ),
+    (
         "quantity_survey",
         "completed>counting",
-        reference="QTY-1044",
-        expected_count=1200,
-        counted_count=1194,
-        shortfall_count=6,
-        unit="bags",
-    )
-
-
-def test_draft_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "QTY-1044",
+            "expected_count": 1200,
+            "counted_count": 1194,
+            "shortfall_count": 6,
+            "unit": "bags",
+        },
+    ),
+    (
         "draft_survey",
         "final_reading>initial_reading",
-        reference="DRS-208",
-        vessel_name="MV Example Star",
-        initial_displacement_grams=12500000000,
-        final_displacement_grams=18340000000,
-        cargo_grams=5840000000,
-        surveyed_on="2027-02-21",
-        fee_cents=140000,
-    )
-
-
-def test_survey_fee_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DRS-208",
+            "vessel_name": "MV Example Star",
+            "initial_displacement_grams": 12500000000,
+            "final_displacement_grams": 18340000000,
+            "cargo_grams": 5840000000,
+            "surveyed_on": "2027-02-21",
+            "fee_cents": 140000,
+        },
+    ),
+    (
         "survey_fee",
         "invoiced>agreed",
-        reference="FEE-1044",
-        basis="fixed",
-        amount_cents=95000,
-        hours_count=11,
-        travel_cents=8000,
-    )
-
-
-def test_condition_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FEE-1044",
+            "basis": "fixed",
+            "amount_cents": 95000,
+            "hours_count": 11,
+            "travel_cents": 8000,
+        },
+    ),
+    (
         "condition_report",
         "acknowledged>issued",
-        reference="CR-5519",
-        condition="worn",
-        defects_count=2,
-        reported_on="2027-02-20",
-        repair_estimate_cents=22000,
-    )
+        {
+            "reference": "CR-5519",
+            "condition": "worn",
+            "defects_count": 2,
+            "reported_on": "2027-02-20",
+            "repair_estimate_cents": 22000,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_survey_inspection_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_survey_pipeline_report(engine: Engine, seed) -> None:

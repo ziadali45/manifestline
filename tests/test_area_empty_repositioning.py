@@ -1,6 +1,6 @@
 """Outcome tests for the empty_repositioning catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_empty_repositioning import (
     empty_repositioning_cost_by_origin,
@@ -8,101 +8,96 @@ from manifestline.reports_empty_repositioning import (
     empty_repositioning_pipeline,
 )
 
-
-def test_empty_repositioning_plan_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "empty_repositioning_plan",
         "completed>approved",
-        reference="ERP-901",
-        origin_depot="Alexandria empty park",
-        destination_depot="Sokhna depot",
-        container_count=240,
-        reposition_cents=86400000,
-        start_on="2027-07-01",
-    )
-
-
-def test_empty_container_move_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "ERP-901",
+            "origin_depot": "Alexandria empty park",
+            "destination_depot": "Sokhna depot",
+            "container_count": 240,
+            "reposition_cents": 86400000,
+            "start_on": "2027-07-01",
+        },
+    ),
+    (
         "empty_container_move",
         "arrived>dispatched",
-        code="ECM-118",
-        equipment_kind="dry",
-        move_on="2027-07-02",
-        haulage_cents=360000,
-        transit_days=2,
-    )
-
-
-def test_depot_surplus_snapshot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ECM-118",
+            "equipment_kind": "dry",
+            "move_on": "2027-07-02",
+            "haulage_cents": 360000,
+            "transit_days": 2,
+        },
+    ),
+    (
         "depot_surplus_snapshot",
         "archived>reviewed",
-        code="DSS-26",
-        depot_name="Alexandria empty park",
-        surplus_count=1180,
-        recorded_on="2027-06-28",
-        storage_cents=5900000,
-    )
-
-
-def test_repositioning_vessel_slot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DSS-26",
+            "depot_name": "Alexandria empty park",
+            "surplus_count": 1180,
+            "recorded_on": "2027-06-28",
+            "storage_cents": 5900000,
+        },
+    ),
+    (
         "repositioning_vessel_slot",
         "sailed>confirmed",
-        reference="RVS-41",
-        vessel_name="MV Levant Express",
-        slot_count=180,
-        sailing_on="2027-07-05",
-        slot_cents=27000000,
-    )
-
-
-def test_empty_lease_return_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RVS-41",
+            "vessel_name": "MV Levant Express",
+            "slot_count": 180,
+            "sailing_on": "2027-07-05",
+            "slot_cents": 27000000,
+        },
+    ),
+    (
         "empty_lease_return",
         "accepted>inspected",
-        code="ELR-63",
-        damage_count=3,
-        return_on="2027-07-03",
-        repair_cents=145000,
-    )
-
-
-def test_container_deficit_forecast_behaviour(behaviour) -> None:
-    behaviour(
+        {"code": "ELR-63", "damage_count": 3, "return_on": "2027-07-03", "repair_cents": 145000},
+    ),
+    (
         "container_deficit_forecast",
         "expired>published",
-        reference="CDF-2027-W28",
-        forecast_week="2027-W28",
-        deficit_count=310,
-        forecast_on="2027-06-29",
-        shortage_cents=12400000,
-    )
-
-
-def test_repositioning_rail_block_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "CDF-2027-W28",
+            "forecast_week": "2027-W28",
+            "deficit_count": 310,
+            "forecast_on": "2027-06-29",
+            "shortage_cents": 12400000,
+        },
+    ),
+    (
         "repositioning_rail_block",
         "arrived>loading",
-        code="RRB-15",
-        train_reference="ENR freight 4471",
-        wagon_count=32,
-        depart_on="2027-07-04",
-        rail_cents=19200000,
-    )
-
-
-def test_depot_gate_appointment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RRB-15",
+            "train_reference": "ENR freight 4471",
+            "wagon_count": 32,
+            "depart_on": "2027-07-04",
+            "rail_cents": 19200000,
+        },
+    ),
+    (
         "depot_gate_appointment",
         "completed>checked_in",
-        reference="DGA-204",
-        truck_plate="ALX-4821",
-        appointment_on="2027-07-02",
-        gate_minutes=22,
-        gate_cents=7500,
-    )
+        {
+            "reference": "DGA-204",
+            "truck_plate": "ALX-4821",
+            "appointment_on": "2027-07-02",
+            "gate_minutes": 22,
+            "gate_cents": 7500,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_empty_repositioning_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_empty_repositioning_reports_exact(engine: Engine, seed) -> None:

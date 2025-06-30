@@ -9,6 +9,7 @@ seat through the engine.
 from __future__ import annotations
 
 import json
+import sqlite3
 from typing import Any
 
 import jsonschema
@@ -88,6 +89,10 @@ def import_rows(
                     created = engine.create(actor, entity_name, row)
             except DomainError as exc:
                 quarantined.append({"index": index, "code": exc.code, "detail": exc.message})
+            except sqlite3.Error as exc:
+                # A raw database failure quarantines its row like any
+                # other refusal; it must not abort the whole import.
+                quarantined.append({"index": index, "code": "database_error", "detail": str(exc)})
             else:
                 landed.append(str(created["id"]))
     return {"entity": entity_name, "landed": landed, "quarantined": quarantined}

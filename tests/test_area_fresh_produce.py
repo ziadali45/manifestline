@@ -1,111 +1,111 @@
 """Outcome tests for the fresh_produce catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_fresh_produce import REGISTRY
 
-
-def test_produce_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "produce_shipment",
         "delivered>confirmed",
-        reference="PS-100",
-        commodity="mango",
-        variety="Keitt",
-        harvest_on="2027-03-01",
-        freight_cents=380000,
-        load_on="2027-03-03",
-    )
-
-
-def test_produce_harvest_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PS-100",
+            "commodity": "mango",
+            "variety": "Keitt",
+            "harvest_on": "2027-03-01",
+            "freight_cents": 380000,
+            "load_on": "2027-03-03",
+        },
+    ),
+    (
         "produce_harvest_lot",
         "shipped>graded",
-        code="PHL-7",
-        grower_name="Nile Valley Farms",
-        field_code="NV-14",
-        harvested_on="2027-03-01",
-        crate_count=1200,
-        net_grams=6000000,
-    )
-
-
-def test_packhouse_grading_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PHL-7",
+            "grower_name": "Nile Valley Farms",
+            "field_code": "NV-14",
+            "harvested_on": "2027-03-01",
+            "crate_count": 1200,
+            "net_grams": 6000000,
+        },
+    ),
+    (
         "packhouse_grading_record",
         "completed>grading",
-        code="PGR-4",
-        grader="S. Otieno",
-        grade="premium",
-        sampled_count=400,
-        rejected_count=18,
-        fee_cents=11000,
-        graded_on="2027-03-02",
-    )
-
-
-def test_produce_precooling_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PGR-4",
+            "grader": "S. Otieno",
+            "grade": "premium",
+            "sampled_count": 400,
+            "rejected_count": 18,
+            "fee_cents": 11000,
+            "graded_on": "2027-03-02",
+        },
+    ),
+    (
         "produce_precooling_record",
         "failed>cooling",
-        code="PPC-2",
-        target_celsius="12.0",
-        started_on="2027-03-02",
-        duration_minutes=240,
-        energy_kwh=130,
-        cost_cents=19500,
-    )
-
-
-def test_shelf_life_assessment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "PPC-2",
+            "target_celsius": "12.0",
+            "started_on": "2027-03-02",
+            "duration_minutes": 240,
+            "energy_kwh": 130,
+            "cost_cents": 19500,
+        },
+    ),
+    (
         "shelf_life_assessment",
         "closed>assessed",
-        reference="SLA-6",
-        assessor="R. Costa",
-        remaining_days=21,
-        ripeness_bp=4200,
-        assessed_on="2027-03-02",
-        assessment_cents=8500,
-    )
-
-
-def test_produce_quality_claim_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "SLA-6",
+            "assessor": "R. Costa",
+            "remaining_days": 21,
+            "ripeness_bp": 4200,
+            "assessed_on": "2027-03-02",
+            "assessment_cents": 8500,
+        },
+    ),
+    (
         "produce_quality_claim",
         "closed>investigating",
-        reference="PQC-3",
-        defect="bruising",
-        affected_crates=12,
-        claim_cents=75000,
-        detected_on="2027-03-10",
-    )
-
-
-def test_ethylene_control_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "PQC-3",
+            "defect": "bruising",
+            "affected_crates": 12,
+            "claim_cents": 75000,
+            "detected_on": "2027-03-10",
+        },
+    ),
+    (
         "ethylene_control_record",
         "removed>installed",
-        code="ECR-8",
-        method="scrubber",
-        ethylene_ppm_tenths=35,
-        replaced_on="2027-03-03",
-        cost_cents=6200,
-    )
-
-
-def test_produce_dispatch_note_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "ECR-8",
+            "method": "scrubber",
+            "ethylene_ppm_tenths": 35,
+            "replaced_on": "2027-03-03",
+            "cost_cents": 6200,
+        },
+    ),
+    (
         "produce_dispatch_note",
         "closed>dispatched",
-        reference="PDN-19",
-        vehicle_plate="TRK-4821",
-        dispatched_on="2027-03-03",
-        crate_count=1180,
-        seal_number="SEAL-9917",
-        dispatch_cents=46000,
-    )
+        {
+            "reference": "PDN-19",
+            "vehicle_plate": "TRK-4821",
+            "dispatched_on": "2027-03-03",
+            "crate_count": 1180,
+            "seal_number": "SEAL-9917",
+            "dispatch_cents": 46000,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_fresh_produce_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_fresh_produce_reports_exact(engine: Engine, seed) -> None:

@@ -1,6 +1,6 @@
 """Outcome tests for the aircraft_engines catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_aircraft_engines import (
     aircraft_engines_by_family,
@@ -8,110 +8,110 @@ from manifestline.reports_aircraft_engines import (
     aircraft_engines_stand_costs,
 )
 
-
-def test_aero_engine_consignment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "aero_engine_consignment",
         "delivered>prepared",
-        reference="AE-720",
-        engine_family="turbofan",
-        thrust_class="narrowbody",
-        module_count=5,
-        dry_weight_grams=2400000,
-        freight_cents=2750000,
-        ships_on="2027-11-08",
-    )
-
-
-def test_aero_engine_stand_allocation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "AE-720",
+            "engine_family": "turbofan",
+            "thrust_class": "narrowbody",
+            "module_count": 5,
+            "dry_weight_grams": 2400000,
+            "freight_cents": 2750000,
+            "ships_on": "2027-11-08",
+        },
+    ),
+    (
         "aero_engine_stand_allocation",
         "returned>allocated",
-        code="AES-14",
-        stand_type="transport_stand",
-        stand_weight_grams=1450000,
-        caster_count=4,
-        stand_cents=390000,
-        allocated_on="2027-11-03",
-    )
-
-
-def test_aero_engine_borescope_report_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AES-14",
+            "stand_type": "transport_stand",
+            "stand_weight_grams": 1450000,
+            "caster_count": 4,
+            "stand_cents": 390000,
+            "allocated_on": "2027-11-03",
+        },
+    ),
+    (
         "aero_engine_borescope_report",
         "accepted>scoped",
-        code="AEB-28",
-        inspection_stage="pre_dispatch",
-        blade_defect_count=2,
-        ports_inspected=18,
-        borescope_cents=265000,
-        scoped_on="2027-11-01",
-    )
-
-
-def test_aero_engine_preservation_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AEB-28",
+            "inspection_stage": "pre_dispatch",
+            "blade_defect_count": 2,
+            "ports_inspected": 18,
+            "borescope_cents": 265000,
+            "scoped_on": "2027-11-01",
+        },
+    ),
+    (
         "aero_engine_preservation_record",
         "expired>inhibited",
-        code="AEP-61",
-        method="oil_inhibition",
-        humidity_bp=3200,
-        desiccant_bags=40,
-        preservation_cents=118000,
-        preserved_on="2027-11-05",
-    )
-
-
-def test_aero_engine_export_clearance_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AEP-61",
+            "method": "oil_inhibition",
+            "humidity_bp": 3200,
+            "desiccant_bags": 40,
+            "preservation_cents": 118000,
+            "preserved_on": "2027-11-05",
+        },
+    ),
+    (
         "aero_engine_export_clearance",
         "expired>screened",
-        code="AEC-37",
-        control_regime="dual_use",
-        licence_valid_days=365,
-        screening_hits=0,
-        clearance_cents=94000,
-        licensed_on="2027-10-27",
-    )
-
-
-def test_aero_engine_shock_monitor_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AEC-37",
+            "control_regime": "dual_use",
+            "licence_valid_days": 365,
+            "screening_hits": 0,
+            "clearance_cents": 94000,
+            "licensed_on": "2027-10-27",
+        },
+    ),
+    (
         "aero_engine_shock_monitor",
         "downloaded>armed",
-        code="AEM-83",
-        device_type="shock_tilt",
-        tilt_threshold_bp=4500,
-        battery_bp=9600,
-        monitor_cents=47500,
-        fitted_on="2027-11-07",
-    )
-
-
-def test_aero_engine_test_cell_slot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AEM-83",
+            "device_type": "shock_tilt",
+            "tilt_threshold_bp": 4500,
+            "battery_bp": 9600,
+            "monitor_cents": 47500,
+            "fitted_on": "2027-11-07",
+        },
+    ),
+    (
         "aero_engine_test_cell_slot",
         "passed>booked",
-        code="AET-19",
-        test_type="acceptance",
-        run_minutes=95,
-        fuel_burn_grams=1850000,
-        test_cents=1240000,
-        tested_on="2027-11-15",
-    )
-
-
-def test_aero_engine_release_note_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "AET-19",
+            "test_type": "acceptance",
+            "run_minutes": 95,
+            "fuel_burn_grams": 1850000,
+            "test_cents": 1240000,
+            "tested_on": "2027-11-15",
+        },
+    ),
+    (
         "aero_engine_release_note",
         "superseded>signed",
-        code="AER-46",
-        release_form="dual_release",
-        certifying_staff="J. Okafor",
-        page_count=12,
-        release_cents=28500,
-        issued_on="2027-11-16",
-    )
+        {
+            "code": "AER-46",
+            "release_form": "dual_release",
+            "certifying_staff": "J. Okafor",
+            "page_count": 12,
+            "release_cents": 28500,
+            "issued_on": "2027-11-16",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_aircraft_engines_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_aircraft_engines_reports_exact(engine: Engine, seed) -> None:

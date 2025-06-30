@@ -1,6 +1,6 @@
 """Outcome tests for the free_trade_zone catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_free_trade_zone import (
     free_trade_zone_operation_costs,
@@ -8,103 +8,103 @@ from manifestline.reports_free_trade_zone import (
     free_trade_zone_value_by_zone,
 )
 
-
-def test_ftz_admission_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "ftz_admission",
         "withdrawn>admitted",
-        reference="FTZ-300",
-        zone_name="East Port Said FTZ",
-        goods_description="consumer electronics",
-        package_count=1240,
-        customs_value_cents=28500000,
-        storage_cents=96000,
-        admitted_on="2027-06-01",
-    )
-
-
-def test_ftz_manipulation_permit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FTZ-300",
+            "zone_name": "East Port Said FTZ",
+            "goods_description": "consumer electronics",
+            "package_count": 1240,
+            "customs_value_cents": 28500000,
+            "storage_cents": 96000,
+            "admitted_on": "2027-06-01",
+        },
+    ),
+    (
         "ftz_manipulation_permit",
         "completed>approved",
-        code="FMP-17",
-        operation="relabelling",
-        worker_count=9,
-        permit_cents=21000,
-        starts_on="2027-06-05",
-    )
-
-
-def test_ftz_inventory_count_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FMP-17",
+            "operation": "relabelling",
+            "worker_count": 9,
+            "permit_cents": 21000,
+            "starts_on": "2027-06-05",
+        },
+    ),
+    (
         "ftz_inventory_count",
         "reconciled>counting",
-        code="FIC-44",
-        counted_packages=1238,
-        variance_packages=2,
-        count_fee_cents=34000,
-        counted_on="2027-06-12",
-    )
-
-
-def test_ftz_withdrawal_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FIC-44",
+            "counted_packages": 1238,
+            "variance_packages": 2,
+            "count_fee_cents": 34000,
+            "counted_on": "2027-06-12",
+        },
+    ),
+    (
         "ftz_withdrawal_order",
         "exported>declared",
-        code="FWO-62",
-        destination="re_export",
-        package_count=410,
-        duty_cents=0,
-        withdrawal_on="2027-06-20",
-    )
-
-
-def test_ftz_zone_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FWO-62",
+            "destination": "re_export",
+            "package_count": 410,
+            "duty_cents": 0,
+            "withdrawal_on": "2027-06-20",
+        },
+    ),
+    (
         "ftz_zone_transfer",
         "received>approved",
-        code="FZT-28",
-        receiving_zone="Alexandria FTZ",
-        vehicle_count=3,
-        transfer_cents=132000,
-        transfer_on="2027-06-22",
-    )
-
-
-def test_ftz_operator_licence_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FZT-28",
+            "receiving_zone": "Alexandria FTZ",
+            "vehicle_count": 3,
+            "transfer_cents": 132000,
+            "transfer_on": "2027-06-22",
+        },
+    ),
+    (
         "ftz_operator_licence",
         "revoked>granted",
-        code="FOL-5",
-        operator_name="Delta Zone Logistics",
-        warehouse_sqm=4200,
-        licence_cents=450000,
-        granted_on="2027-01-15",
-        expires_on="2028-01-14",
-    )
-
-
-def test_ftz_destruction_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FOL-5",
+            "operator_name": "Delta Zone Logistics",
+            "warehouse_sqm": 4200,
+            "licence_cents": 450000,
+            "granted_on": "2027-01-15",
+            "expires_on": "2028-01-14",
+        },
+    ),
+    (
         "ftz_destruction_record",
         "certified>authorised",
-        code="FDR-13",
-        method="shredding",
-        package_count=86,
-        destruction_cents=57500,
-        destroyed_on="2027-06-25",
-    )
-
-
-def test_ftz_gate_pass_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FDR-13",
+            "method": "shredding",
+            "package_count": 86,
+            "destruction_cents": 57500,
+            "destroyed_on": "2027-06-25",
+        },
+    ),
+    (
         "ftz_gate_pass",
         "returned>used",
-        code="FGP-91",
-        vehicle_plate="PSD-4471",
-        gate_fee_cents=1800,
-        pass_on="2027-06-03",
-    )
+        {
+            "code": "FGP-91",
+            "vehicle_plate": "PSD-4471",
+            "gate_fee_cents": 1800,
+            "pass_on": "2027-06-03",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_free_trade_zone_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_free_trade_zone_reports_exact(engine: Engine, seed) -> None:

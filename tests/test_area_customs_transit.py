@@ -1,6 +1,6 @@
 """Outcome tests for the customs_transit catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_customs_transit import (
     customs_transit_duty_by_procedure,
@@ -8,105 +8,105 @@ from manifestline.reports_customs_transit import (
     customs_transit_pipeline,
 )
 
-
-def test_transit_declaration_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "transit_declaration",
         "discharged>accepted",
-        reference="TRN-200",
-        procedure="t1",
-        office_of_departure="EGALY customs",
-        office_of_destination="DEHAM customs",
-        duty_at_risk_cents=1920000,
-        time_limit_days=14,
-        lodged_on="2027-05-03",
-    )
-
-
-def test_transit_guarantee_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "TRN-200",
+            "procedure": "t1",
+            "office_of_departure": "EGALY customs",
+            "office_of_destination": "DEHAM customs",
+            "duty_at_risk_cents": 1920000,
+            "time_limit_days": 14,
+            "lodged_on": "2027-05-03",
+        },
+    ),
+    (
         "transit_guarantee",
         "released>issued",
-        code="TGR-14",
-        guarantor="Nile Surety",
-        guarantee_type="comprehensive",
-        ceiling_cents=9000000,
-        premium_cents=67500,
-        issued_on="2027-05-02",
-    )
-
-
-def test_transit_seal_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TGR-14",
+            "guarantor": "Nile Surety",
+            "guarantee_type": "comprehensive",
+            "ceiling_cents": 9000000,
+            "premium_cents": 67500,
+            "issued_on": "2027-05-02",
+        },
+    ),
+    (
         "transit_seal_check",
         "intact>verified",
-        code="TSC-31",
-        seal_number="SL-90210",
-        seal_count=2,
-        check_fee_cents=4500,
-        checked_on="2027-05-08",
-    )
-
-
-def test_transit_route_deviation_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TSC-31",
+            "seal_number": "SL-90210",
+            "seal_count": 2,
+            "check_fee_cents": 4500,
+            "checked_on": "2027-05-08",
+        },
+    ),
+    (
         "transit_route_deviation",
         "accepted>explained",
-        code="TRD-6",
-        deviation_type="route_change",
-        extra_kilometres=118,
-        fine_cents=25000,
-        reported_on="2027-05-10",
-    )
-
-
-def test_transit_office_passage_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TRD-6",
+            "deviation_type": "route_change",
+            "extra_kilometres": 118,
+            "fine_cents": 25000,
+            "reported_on": "2027-05-10",
+        },
+    ),
+    (
         "transit_office_passage",
         "departed>arrived",
-        code="TOP-47",
-        office="PLGDN transit office",
-        waiting_minutes=95,
-        endorsement_cents=3200,
-        passed_on="2027-05-11",
-    )
-
-
-def test_transit_discharge_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TOP-47",
+            "office": "PLGDN transit office",
+            "waiting_minutes": 95,
+            "endorsement_cents": 3200,
+            "passed_on": "2027-05-11",
+        },
+    ),
+    (
         "transit_discharge_record",
         "discharged>checked",
-        code="TDR-58",
-        discharge_office="DEHAM customs",
-        package_count=640,
-        shortage_count=0,
-        handling_cents=15800,
-        discharged_on="2027-05-17",
-    )
-
-
-def test_transit_debt_notice_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TDR-58",
+            "discharge_office": "DEHAM customs",
+            "package_count": 640,
+            "shortage_count": 0,
+            "handling_cents": 15800,
+            "discharged_on": "2027-05-17",
+        },
+    ),
+    (
         "transit_debt_notice",
         "paid>notified",
-        code="TDN-9",
-        debtor="principal trader",
-        duty_cents=312000,
-        interest_cents=9360,
-        notice_on="2027-05-24",
-    )
-
-
-def test_transit_escort_order_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "TDN-9",
+            "debtor": "principal trader",
+            "duty_cents": 312000,
+            "interest_cents": 9360,
+            "notice_on": "2027-05-24",
+        },
+    ),
+    (
         "transit_escort_order",
         "completed>assigned",
-        code="TEO-23",
-        escort_type="customs",
-        officer_count=2,
-        escort_cents=88000,
-        escort_on="2027-05-09",
-    )
+        {
+            "code": "TEO-23",
+            "escort_type": "customs",
+            "officer_count": 2,
+            "escort_cents": 88000,
+            "escort_on": "2027-05-09",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_customs_transit_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_customs_transit_reports_exact(engine: Engine, seed) -> None:

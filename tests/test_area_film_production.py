@@ -1,6 +1,6 @@
 """Outcome tests for the film_production catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_film_production import (
     film_production_by_department,
@@ -8,106 +8,106 @@ from manifestline.reports_film_production import (
     film_production_pipeline,
 )
 
-
-def test_film_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "film_shipment",
         "returned>packed",
-        reference="FLM-320",
-        department="camera",
-        case_count=34,
-        freight_cents=1185000,
-        call_on="2027-11-02",
-    )
-
-
-def test_film_camera_package_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "FLM-320",
+            "department": "camera",
+            "case_count": 34,
+            "freight_cents": 1185000,
+            "call_on": "2027-11-02",
+        },
+    ),
+    (
         "film_camera_package",
         "serviced>checked_out",
-        code="FCP-12",
-        camera_body="ARRI Alexa 35",
-        format="digital",
-        lens_count=9,
-        rental_cents=845000,
-        checkout_on="2027-11-02",
-    )
-
-
-def test_film_location_permit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FCP-12",
+            "camera_body": "ARRI Alexa 35",
+            "format": "digital",
+            "lens_count": 9,
+            "rental_cents": 845000,
+            "checkout_on": "2027-11-02",
+        },
+    ),
+    (
         "film_location_permit",
         "expired>reviewed",
-        code="FLP-48",
-        location_name="harbourfront square",
-        jurisdiction="city council",
-        crew_count=86,
-        permit_cents=265000,
-        valid_from="2027-11-04",
-    )
-
-
-def test_film_costume_rail_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FLP-48",
+            "location_name": "harbourfront square",
+            "jurisdiction": "city council",
+            "crew_count": 86,
+            "permit_cents": 265000,
+            "valid_from": "2027-11-04",
+        },
+    ),
+    (
         "film_costume_rail",
         "cleaned>fitted",
-        code="FCR-27",
-        period="period",
-        garment_count=142,
-        rail_length_mm=4200,
-        laundry_cents=73800,
-        fitted_on="2027-11-01",
-    )
-
-
-def test_film_generator_hire_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FCR-27",
+            "period": "period",
+            "garment_count": 142,
+            "rail_length_mm": 4200,
+            "laundry_cents": 73800,
+            "fitted_on": "2027-11-01",
+        },
+    ),
+    (
         "film_generator_hire",
         "collected>booked",
-        code="FGH-63",
-        output_kw=120,
-        cable_length_mm=85000,
-        hire_cents=392000,
-        delivered_on="2027-11-03",
-    )
-
-
-def test_film_stunt_rigging_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FGH-63",
+            "output_kw": 120,
+            "cable_length_mm": 85000,
+            "hire_cents": 392000,
+            "delivered_on": "2027-11-03",
+        },
+    ),
+    (
         "film_stunt_rigging",
         "struck>rigged",
-        code="FSR-19",
-        rig_type="wire",
-        performer_count=5,
-        rigging_cents=517500,
-        rehearsal_on="2027-11-05",
-    )
-
-
-def test_film_dailies_transfer_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FSR-19",
+            "rig_type": "wire",
+            "performer_count": 5,
+            "rigging_cents": 517500,
+            "rehearsal_on": "2027-11-05",
+        },
+    ),
+    (
         "film_dailies_transfer",
         "archived>ingested",
-        code="FDT-84",
-        codec="raw",
-        card_count=18,
-        transfer_minutes=240,
-        transfer_cents=45600,
-        recorded_on="2027-11-06",
-    )
-
-
-def test_film_set_catering_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "FDT-84",
+            "codec": "raw",
+            "card_count": 18,
+            "transfer_minutes": 240,
+            "transfer_cents": 45600,
+            "recorded_on": "2027-11-06",
+        },
+    ),
+    (
         "film_set_catering_run",
         "cleared>prepared",
-        code="FSC-36",
-        meal_type="lunch",
-        meal_count=118,
-        dietary_count=23,
-        catering_cents=294500,
-        service_on="2027-11-06",
-    )
+        {
+            "code": "FSC-36",
+            "meal_type": "lunch",
+            "meal_count": 118,
+            "dietary_count": 23,
+            "catering_cents": 294500,
+            "service_on": "2027-11-06",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_film_production_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_film_production_reports_exact(engine: Engine, seed) -> None:

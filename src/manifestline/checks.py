@@ -20,6 +20,7 @@ from manifestline import checks_quality as _quality
 from manifestline import checks_round6 as _round6
 from manifestline import checks_round7 as _round7
 from manifestline import checks_round7b as _round7b
+from manifestline import checks_round8 as _round8
 from manifestline import checks_specialist as _specialist
 from manifestline import checks_trade as _trade
 from manifestline.checks_common import finding as _finding
@@ -54,26 +55,24 @@ def invoice_overpaid(engine: Engine, actor: str, today: date) -> list[dict[str, 
 
 
 def credit_notes_exceed_invoice(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    totals = engine.group_totals(
+    rows = engine.parent_child_totals(
         actor,
+        "invoice",
         "credit_note",
         "invoice",
         "amount_cents",
-        include_states=("issued", "applied"),
+        ("id", "total_cents"),
+        include_child_states=("issued", "applied"),
     )
-    invoice_totals = {
-        str(row["id"]): int(row["total_cents"] or 0)
-        for row in engine.project(actor, "invoice", ("id", "total_cents"))
-    }
     return [
         _finding(
             "credit-notes-exceed-invoice",
             "invoice",
-            invoice_id,
+            row["id"],
             "credit notes exceed invoice total",
         )
-        for invoice_id, credited in totals.items()
-        if credited > invoice_totals.get(invoice_id, 0)
+        for row in rows
+        if int(row["child_total"]) > int(row.get("total_cents") or 0)
     ]
 
 
@@ -249,5 +248,6 @@ for _module in (
     _round6,
     _round7,
     _round7b,
+    _round8,
 ):
     REGISTRY.update(_module.REGISTRY)

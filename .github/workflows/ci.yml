@@ -14,7 +14,7 @@ jobs:
       - run: uv run ruff check src tests tools
       - run: uv run ruff format --check src tests tools
       - run: uv run mypy
-      - run: python3 tools/duplication.py --max-filtered 24.5 --max-blocks 24
+      - run: python3 tools/duplication.py --max-filtered 24.0 --max-blocks 20
       - run: uv run pip-audit
 
   test:

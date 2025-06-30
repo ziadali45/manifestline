@@ -1,109 +1,109 @@
 """Outcome tests for the humanitarian_relief catalogue area."""
 
-from conftest import ACTOR
+from conftest import ACTOR, area_cases
 from manifestline.engine import Engine
 from manifestline.reports_humanitarian_relief import REGISTRY
 
-
-def test_relief_shipment_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "relief_shipment",
         "delivered>confirmed",
-        reference="RS-100",
-        aid_programme="winter shelter kits",
-        destination_country="SD",
-        freight_cents=290000,
-        load_on="2027-05-01",
-    )
-
-
-def test_relief_supply_lot_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RS-100",
+            "aid_programme": "winter shelter kits",
+            "destination_country": "SD",
+            "freight_cents": 290000,
+            "load_on": "2027-05-01",
+        },
+    ),
+    (
         "relief_supply_lot",
         "allocated>received",
-        code="RSL-7",
-        commodity="shelter kits",
-        donor_name="Nordic Aid Fund",
-        unit_count=2000,
-        net_grams=18000000,
-        expiry_on="2028-05-01",
-        value_cents=960000,
-    )
-
-
-def test_relief_distribution_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RSL-7",
+            "commodity": "shelter kits",
+            "donor_name": "Nordic Aid Fund",
+            "unit_count": 2000,
+            "net_grams": 18000000,
+            "expiry_on": "2028-05-01",
+            "value_cents": 960000,
+        },
+    ),
+    (
         "relief_distribution_record",
         "completed>ongoing",
-        reference="RDR-4",
-        distribution_site="Port Sudan depot",
-        beneficiary_count=1500,
-        distributed_on="2027-05-20",
-        distribution_cents=68000,
-    )
-
-
-def test_donor_reporting_record_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RDR-4",
+            "distribution_site": "Port Sudan depot",
+            "beneficiary_count": 1500,
+            "distributed_on": "2027-05-20",
+            "distribution_cents": 68000,
+        },
+    ),
+    (
         "donor_reporting_record",
         "accepted>submitted",
-        reference="DRR-2",
-        donor_name="Nordic Aid Fund",
-        report_kind="interim",
-        due_on="2027-06-15",
-        submitted_on="2027-06-10",
-        preparation_cents=12000,
-    )
-
-
-def test_relief_warehouse_receipt_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DRR-2",
+            "donor_name": "Nordic Aid Fund",
+            "report_kind": "interim",
+            "due_on": "2027-06-15",
+            "submitted_on": "2027-06-10",
+            "preparation_cents": 12000,
+        },
+    ),
+    (
         "relief_warehouse_receipt",
         "released>received",
-        code="RWR-9",
-        warehouse_name="Port Sudan Central Warehouse",
-        received_units=1980,
-        received_on="2027-05-18",
-        storage_cents=24000,
-    )
-
-
-def test_cold_box_assignment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "RWR-9",
+            "warehouse_name": "Port Sudan Central Warehouse",
+            "received_units": 1980,
+            "received_on": "2027-05-18",
+            "storage_cents": 24000,
+        },
+    ),
+    (
         "cold_box_assignment",
         "returned>packed",
-        code="CBA-13",
-        box_serial="CB-4471",
-        coolant_packs=24,
-        assigned_on="2027-05-02",
-        hire_cents=31000,
-        return_due_on="2027-06-02",
-    )
-
-
-def test_relief_needs_assessment_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "CBA-13",
+            "box_serial": "CB-4471",
+            "coolant_packs": 24,
+            "assigned_on": "2027-05-02",
+            "hire_cents": 31000,
+            "return_due_on": "2027-06-02",
+        },
+    ),
+    (
         "relief_needs_assessment",
         "reported>fieldwork",
-        reference="RNA-5",
-        assessment_area="Red Sea State",
-        household_count=3200,
-        priority="critical",
-        assessed_on="2027-04-20",
-        assessment_cents=45000,
-    )
-
-
-def test_relief_convoy_escort_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "RNA-5",
+            "assessment_area": "Red Sea State",
+            "household_count": 3200,
+            "priority": "critical",
+            "assessed_on": "2027-04-20",
+            "assessment_cents": 45000,
+        },
+    ),
+    (
         "relief_convoy_escort",
         "completed>approved",
-        reference="RCE-6",
-        escort_provider="Safe Passage Logistics",
-        vehicle_count=4,
-        departure_on="2027-05-19",
-        escort_cents=92000,
-    )
+        {
+            "reference": "RCE-6",
+            "escort_provider": "Safe Passage Logistics",
+            "vehicle_count": 4,
+            "departure_on": "2027-05-19",
+            "escort_cents": 92000,
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_humanitarian_relief_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_humanitarian_relief_reports_exact(engine: Engine, seed) -> None:

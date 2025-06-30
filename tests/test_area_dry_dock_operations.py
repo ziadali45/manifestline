@@ -1,6 +1,6 @@
 """Outcome tests for the dry_dock_operations catalogue area."""
 
-from conftest import ACTOR, seed_pair
+from conftest import ACTOR, area_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_dry_dock_operations import (
     dry_dock_operations_by_vessel_kind,
@@ -8,109 +8,109 @@ from manifestline.reports_dry_dock_operations import (
     dry_dock_operations_pipeline,
 )
 
-
-def test_drydock_booking_behaviour(behaviour) -> None:
-    behaviour(
+BEHAVIOUR_CASES = (
+    (
         "drydock_booking",
         "departed>surveyed",
-        reference="DDO-150",
-        vessel_kind="bulk_carrier",
-        dock_kind="graving",
-        displacement_grams=42000000000,
-        freight_cents=8450000,
-        dock_on="2027-10-04",
-    )
-
-
-def test_drydock_blocking_plan_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "reference": "DDO-150",
+            "vessel_kind": "bulk_carrier",
+            "dock_kind": "graving",
+            "displacement_grams": 42000000000,
+            "freight_cents": 8450000,
+            "dock_on": "2027-10-04",
+        },
+    ),
+    (
         "drydock_blocking_plan",
         "removed>placed",
-        code="DDB-12",
-        block_count=84,
-        block_height_mm=1800,
-        timber_grams=9600000,
-        blocking_cents=412000,
-        placed_on="2027-10-05",
-    )
-
-
-def test_drydock_hull_survey_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDB-12",
+            "block_count": 84,
+            "block_height_mm": 1800,
+            "timber_grams": 9600000,
+            "blocking_cents": 412000,
+            "placed_on": "2027-10-05",
+        },
+    ),
+    (
         "drydock_hull_survey",
         "passed>surveyed",
-        code="DDH-47",
-        plate_count=132,
-        wastage_bp=640,
-        reading_count=480,
-        survey_cents=286000,
-        surveyed_on="2027-10-06",
-    )
-
-
-def test_drydock_coating_run_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDH-47",
+            "plate_count": 132,
+            "wastage_bp": 640,
+            "reading_count": 480,
+            "survey_cents": 286000,
+            "surveyed_on": "2027-10-06",
+        },
+    ),
+    (
         "drydock_coating_run",
         "cured>blasted",
-        code="DDC-29",
-        coating_kind="antifouling",
-        panel_count=58,
-        paint_grams=1240000,
-        coating_cents=693000,
-        coated_on="2027-10-07",
-    )
-
-
-def test_drydock_propeller_repair_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDC-29",
+            "coating_kind": "antifouling",
+            "panel_count": 58,
+            "paint_grams": 1240000,
+            "coating_cents": 693000,
+            "coated_on": "2027-10-07",
+        },
+    ),
+    (
         "drydock_propeller_repair",
         "refitted>inspected",
-        code="DDP-73",
-        blade_count=5,
-        pitch_mm=6200,
-        bronze_grams=380000,
-        repair_cents=518000,
-        removed_on="2027-10-08",
-    )
-
-
-def test_drydock_ballast_discharge_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDP-73",
+            "blade_count": 5,
+            "pitch_mm": 6200,
+            "bronze_grams": 380000,
+            "repair_cents": 518000,
+            "removed_on": "2027-10-08",
+        },
+    ),
+    (
         "drydock_ballast_discharge",
         "discharged>pumped",
-        code="DDA-36",
-        tank_count=11,
-        discharge_grams=890000000,
-        treatment_bp=9650,
-        discharge_cents=174000,
-        pumped_on="2027-10-09",
-    )
-
-
-def test_drydock_scaffold_permit_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDA-36",
+            "tank_count": 11,
+            "discharge_grams": 890000000,
+            "treatment_bp": 9650,
+            "discharge_cents": 174000,
+            "pumped_on": "2027-10-09",
+        },
+    ),
+    (
         "drydock_scaffold_permit",
         "closed>inspected",
-        code="DDS-64",
-        bay_count=26,
-        platform_height_mm=14500,
-        tie_count=140,
-        permit_cents=92000,
-        issued_on="2027-10-10",
-    )
-
-
-def test_drydock_refloat_check_behaviour(behaviour) -> None:
-    behaviour(
+        {
+            "code": "DDS-64",
+            "bay_count": 26,
+            "platform_height_mm": 14500,
+            "tie_count": 140,
+            "permit_cents": 92000,
+            "issued_on": "2027-10-10",
+        },
+    ),
+    (
         "drydock_refloat_check",
         "passed>flooded",
-        code="DDR-85",
-        gate_count=2,
-        leak_bp=45,
-        pump_count=6,
-        check_cents=137000,
-        checked_on="2027-10-11",
-    )
+        {
+            "code": "DDR-85",
+            "gate_count": 2,
+            "leak_bp": 45,
+            "pump_count": 6,
+            "check_cents": 137000,
+            "checked_on": "2027-10-11",
+        },
+    ),
+)
+
+
+@area_cases(BEHAVIOUR_CASES)
+def test_dry_dock_operations_behaviour(behaviour, entity, moves, overrides) -> None:
+    behaviour(entity, moves, **overrides)
 
 
 def test_dry_dock_operations_reports_exact(engine: Engine, seed) -> None:
