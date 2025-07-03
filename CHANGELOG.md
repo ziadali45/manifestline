@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.8.1
+
+- Area behaviour helper no longer shadows an entity field named
+  `moves`; port-operations behaviour cases pass again.
+
 ## 0.8.0
 
 - Twenty-four further freight areas (lithium brine, rare earths,
