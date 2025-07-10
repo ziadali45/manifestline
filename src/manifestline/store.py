@@ -135,7 +135,14 @@ class Store(AggregateQueries):
                     f"database schema {version} is newer than supported {SCHEMA_VERSION}",
                 )
             if meta.get("catalogue_fingerprint") == fingerprint:
-                return
+                present = {
+                    row[0]
+                    for row in self.conn.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table'"
+                    )
+                }
+                if {entity.name for entity in entities} <= present:
+                    return
             self.conn.execute(
                 "CREATE TABLE IF NOT EXISTS audit_log ("
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, actor TEXT NOT NULL, "
