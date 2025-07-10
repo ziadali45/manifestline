@@ -104,7 +104,7 @@ def fertilizer_consignment_position(engine: Engine, actor: str, parent_id: str) 
         "blending_cents": blend["blending_cents"],
         "completed_bags": bag["bag_count"],
         "delivered_grams": spread["delivered_grams"],
-        "delivery_bp": ratio_bp(spread["delivered_grams"], int(q.row["load_grams"] or 0)),
+        "delivery_bp": ratio_bp(spread["delivered_grams"], q.row["load_grams"]),
         "rejected_nutrient_assays": assay.get("rejected", 0),
     }
 
@@ -121,7 +121,7 @@ def livestock_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "loaded_bedding_grams": deck["bedding_grams"],
         "issued_feed_reserve_grams": feed["reserve_grams"],
         "landed_count": landed["landed_count"],
-        "landed_bp": ratio_bp(landed["landed_count"], int(q.row["head_count"] or 0)),
+        "landed_bp": ratio_bp(landed["landed_count"], q.row["head_count"]),
         "rejected_health_certificates": cert.get("rejected", 0),
     }
 
@@ -140,7 +140,7 @@ def resin_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
         "silo_storage_cents": silo["storage_cents"],
         "completed_bags": bag["bag_count"],
         "delivered_grams": delivery["delivered_grams"],
-        "delivery_bp": ratio_bp(delivery["delivered_grams"], int(q.row["load_grams"] or 0)),
+        "delivery_bp": ratio_bp(delivery["delivered_grams"], q.row["load_grams"]),
         "rejected_melt_flow_tests": melt.get("rejected", 0),
     }
 
@@ -159,7 +159,7 @@ def sugar_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
         "warehouse_storage_cents": warehouse["storage_cents"],
         "processed_intake_grams": intake["intake_grams"],
         "completed_bags": bag["bag_count"],
-        "intake_bp": ratio_bp(intake["intake_grams"], int(q.row["load_grams"] or 0)),
+        "intake_bp": ratio_bp(intake["intake_grams"], q.row["load_grams"]),
         "rejected_polarisation_tests": polar.get("rejected", 0),
     }
 
@@ -218,7 +218,7 @@ def seafood_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         "loaded_ice_grams": ice["ice_grams"],
         "packed_fish": grading["fish_count"],
         "delivered_crates": market["delivered_crates"],
-        "delivered_crate_bp": ratio_bp(market["delivered_crates"], int(q.row["crate_count"] or 0)),
+        "delivered_crate_bp": ratio_bp(market["delivered_crates"], q.row["crate_count"]),
         "failed_temperature_checks": temp.get("failed", 0),
     }
 
