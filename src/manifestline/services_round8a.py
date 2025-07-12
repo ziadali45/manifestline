@@ -23,7 +23,7 @@ def lithium_brine_consignment_position(
     return position_head(q, "brine_kind", "product_form", "tanker_count") | {
         "shipped_bag_count": lot["bag_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], int(q.row["tanker_count"] or 0)),
+        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], q.row["tanker_count"]),
         "stored_tank_count": warehouse["tank_count"],
         "bagged_output_grams": process["output_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -44,7 +44,7 @@ def rare_earth_consignment_position(engine: Engine, actor: str, parent_id: str) 
     return position_head(q, "oxide_kind", "separation_stage", "drum_count") | {
         "shipped_drum_count": lot["drum_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_drum_count_bp": ratio_bp(lot["drum_count"], int(q.row["drum_count"] or 0)),
+        "shipped_drum_count_bp": ratio_bp(lot["drum_count"], q.row["drum_count"]),
         "stored_drum_count": warehouse["drum_count"],
         "drummed_oxide_grams": process["oxide_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -63,7 +63,7 @@ def graphite_consignment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "graphite_kind", "mesh_class", "bag_count") | {
         "shipped_bag_count": lot["bag_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_pallet_count": warehouse["pallet_count"],
         "classified_spherical_grams": process["spherical_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -82,7 +82,7 @@ def phosphate_consignment_position(engine: Engine, actor: str, parent_id: str) -
     return position_head(q, "phosphate_kind", "grade_class", "parcel_count") | {
         "shipped_parcel_count": lot["parcel_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_parcel_count_bp": ratio_bp(lot["parcel_count"], int(q.row["parcel_count"] or 0)),
+        "shipped_parcel_count_bp": ratio_bp(lot["parcel_count"], q.row["parcel_count"]),
         "stored_cell_count": warehouse["cell_count"],
         "dried_concentrate_grams": process["concentrate_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -101,7 +101,7 @@ def potash_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
     return position_head(q, "potash_kind", "grade_class", "bag_count") | {
         "shipped_wagon_count": lot["wagon_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_wagon_count_bp": ratio_bp(lot["wagon_count"], int(q.row["bag_count"] or 0)),
+        "shipped_wagon_count_bp": ratio_bp(lot["wagon_count"], q.row["bag_count"]),
         "stored_bay_count": warehouse["bay_count"],
         "dried_concentrate_grams": process["concentrate_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -122,7 +122,7 @@ def ammonia_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
     return position_head(q, "ammonia_kind", "cargo_form", "tank_count") | {
         "shipped_tank_count": lot["tank_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_tank_count_bp": ratio_bp(lot["tank_count"], int(q.row["tank_count"] or 0)),
+        "shipped_tank_count_bp": ratio_bp(lot["tank_count"], q.row["tank_count"]),
         "stored_sphere_count": warehouse["sphere_count"],
         "stored_ammonia_grams": process["ammonia_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
