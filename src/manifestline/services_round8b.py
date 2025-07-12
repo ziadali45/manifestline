@@ -21,7 +21,7 @@ def methanol_consignment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "grade_kind", "carriage_kind", "tank_count") | {
         "loaded_tank_count": lot["tank_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_tank_count_bp": ratio_bp(lot["tank_count"], int(q.row["tank_count"] or 0)),
+        "loaded_tank_count_bp": ratio_bp(lot["tank_count"], q.row["tank_count"]),
         "stored_tank_count": warehouse["tank_count"],
         "recovered_vapour_grams": extra["recovered_grams"],
         "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -40,7 +40,7 @@ def soda_ash_consignment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "soda_kind", "pack_kind", "bag_count") | {
         "loaded_bag_count": lot["bag_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_bag_count_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "loaded_bag_count_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_bag_count": warehouse["bag_count"],
         "palletised_filled_grams": extra["filled_grams"],
         "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -59,7 +59,7 @@ def salt_bulk_consignment_position(engine: Engine, actor: str, parent_id: str) -
     return position_head(q, "salt_kind", "grade_kind", "hold_count") | {
         "loaded_pile_count": lot["pile_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], q.row["hold_count"]),
         "stored_cell_count": warehouse["cell_count"],
         "dried_washed_grams": extra["washed_grams"],
         "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -78,7 +78,7 @@ def gypsum_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
     return position_head(q, "gypsum_kind", "end_use_kind", "wagon_count") | {
         "loaded_wagon_count": lot["wagon_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_wagon_count_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "loaded_wagon_count_bp": ratio_bp(lot["wagon_count"], q.row["wagon_count"]),
         "stored_pile_count": warehouse["pile_count"],
         "milled_stucco_grams": extra["stucco_grams"],
         "purity_assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -101,7 +101,7 @@ def copper_concentrate_consignment_position(
     return position_head(q, "concentrate_kind", "destination_kind", "hold_count") | {
         "loaded_pile_count": lot["pile_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], q.row["hold_count"]),
         "stored_bay_count": warehouse["bay_count"],
         "loaded_blended_grams": extra["blended_grams"],
         "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -124,7 +124,7 @@ def manganese_ore_consignment_position(
     return position_head(q, "ore_kind", "grade_class", "hold_count") | {
         "loaded_pile_count": lot["pile_count"],
         "loaded_lot_cents": lot["lot_cents"],
-        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], int(q.row["hold_count"] or 0)),
+        "loaded_pile_count_bp": ratio_bp(lot["pile_count"], q.row["hold_count"]),
         "stored_pile_count": warehouse["pile_count"],
         "crushed_sinter_grams": extra["sinter_grams"],
         "assays_pass_bp": ratio_bp(test.get("passed", 0), decided),

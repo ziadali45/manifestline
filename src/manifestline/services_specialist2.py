@@ -36,7 +36,7 @@ def co2_capture_consignment_position(
         "rejected_assays": rejected,
         "sealed_injected_grams": sealed["injected_grams"],
         "injection_cents": sealed["injection_cents"],
-        "injection_bp": ratio_bp(sealed["injected_grams"], int(q.row["shipment_grams"] or 0)),
+        "injection_bp": ratio_bp(sealed["injected_grams"], q.row["shipment_grams"]),
         "issued_credits": credits["credit_count"],
         "vented_grams": leaks["vented_grams"],
     }
@@ -108,7 +108,7 @@ def seasonal_retail_consignment_position(
     packs = q.totals("seasonal_packaging_run", ("pack_count", "packaging_cents"), ("delivered",))
     return position_head(q, "season", "channel", "carton_count") | {
         "allocated_cartons": allocated["allocated_cartons"],
-        "allocation_bp": ratio_bp(allocated["allocated_cartons"], int(q.row["carton_count"] or 0)),
+        "allocation_bp": ratio_bp(allocated["allocated_cartons"], q.row["carton_count"]),
         "display_stores": displays["store_count"],
         "display_cents": displays["display_cents"],
         "live_markdowns": markdowns.get("live", 0),
