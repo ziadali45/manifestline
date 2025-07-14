@@ -102,6 +102,29 @@ docker run --rm -v manifestline-data:/data manifestline \
 a time; SQLite WAL plus `BEGIN IMMEDIATE` transactions serialise
 writers safely for a small operations team.
 
+## Data rules
+
+- Unknown stays unknown: an unrecorded quantity is reported as
+  `null` in JSON, never silently coerced to zero, and a ratio with
+  an unknown denominator is `null` rather than a fabricated share.
+- Every mutation is audited with the acting staff code, and
+  multi-row writes commit or roll back as one transaction.
+- Imports validate each row against a contract derived from the
+  declarations; bad rows are quarantined with a typed reason while
+  good rows land, and the command exits 1 for a partial answer.
+- Exit codes are stable: 0 answered, 1 negative or partial,
+  2 unusable input or environment. Errors carry stable codes.
+
+## Operations
+
+- The database file and its WAL sidecars are created mode `0600`;
+  back it up with the authorised `backup` command rather than
+  copying a live file, and restore verifies schema before replacing.
+- `health` answers liveness plus record counts; `metrics` emits
+  Prometheus text for scraping. Structured logs go to stderr.
+- Schema changes are additive only: opening an older database
+  migrates it in place, and a newer schema is refused, not guessed.
+
 ## Documentation
 
 - `docs/guide.md` — worked operations guide with executed examples.
