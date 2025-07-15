@@ -8,3 +8,23 @@ from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
 from manifestline.services_common import position_head
 from manifestline.validation import ratio_bp
+
+
+def quinoa_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one quinoa consignment."""
+    q = _bound(engine, actor, "quinoa_consignment", parent_id)
+    test = q.states("quinoa_moisture_assay")
+    lot = q.totals("quinoa_harvest_lot", ("bag_count", "lot_cents"), ("polished",))
+    warehouse = q.totals("quinoa_warehouse_receipt", ("bag_count",), ("stored", "released"))
+    packed = q.totals("quinoa_packing_order", ("bag_count", "packed_grams"), ("despatched",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "seed_kind", "pack_kind", "bag_count") | {
+        "polished_bags": lot["bag_count"],
+        "polished_lot_cents": lot["lot_cents"],
+        "despatched_bags": packed["bag_count"],
+        "despatched_packed_grams": packed["packed_grams"],
+        "despatched_bags_bp": ratio_bp(packed["bag_count"], q.row["bag_count"])),
+        "stored_bags": warehouse["bag_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
