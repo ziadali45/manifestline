@@ -3575,3 +3575,24 @@ manifestline --db demo.db report run jute-logistics-by-fibre-kind
 manifestline --db demo.db report run jute-logistics-fibre-lot-costs
 manifestline --db demo.db analytics jute-logistics-health
 ```
+
+## 184. Quinoa export logistics (quinoa_export_logistics)
+
+Worked quinoa-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create quinoa_consignment --set reference=QNO-731 --set seed_kind=tricolor --set pack_kind=retail_pouch --set bag_count=2400 --set freight_cents=18450.00 --set ship_on=2030-04-18
+manifestline --db demo.db entity create quinoa_harvest_lot --set quinoa_consignment=quinoa_consignment-000001 --set code=QHL-19 --set supplier_name="Altiplano quinoa cooperative" --set bag_count=2400 --set harvest_grams=60000000 --set lot_cents=6420.00 --set received_on=2030-03-02
+manifestline --db demo.db entity create quinoa_saponin_wash_batch --set quinoa_consignment=quinoa_consignment-000001 --set code=QSW-28 --set wash_station_name="Salar wash station" --set batch_count=16 --set washed_grams=57600000 --set washing_cents=1980.00 --set washed_on=2030-03-11
+manifestline --db demo.db entity create quinoa_moisture_assay --set quinoa_consignment=quinoa_consignment-000001 --set code=QMA-37 --set moisture_bp=1120 --set saponin_bp=85 --set sample_count=32 --set assay_cents=520.00 --set tested_on=2030-03-16
+manifestline --db demo.db entity create quinoa_milling_run --set quinoa_consignment=quinoa_consignment-000001 --set code=QMR-46 --set grind_kind=whole_seed --set line_count=4 --set milled_grams=55200000 --set milling_cents=2340.00 --set milled_on=2030-03-24
+manifestline --db demo.db entity create quinoa_export_declaration --set quinoa_consignment=quinoa_consignment-000001 --set code=QED-55 --set declaration_kind=organic --set farm_count=118 --set declaration_cents=410.00 --set declared_on=2030-04-01
+manifestline --db demo.db entity create quinoa_warehouse_receipt --set quinoa_consignment=quinoa_consignment-000001 --set code=QWR-64 --set warehouse_name="Callao quinoa warehouse" --set bag_count=2400 --set stored_weight_grams=60000000 --set storage_cents=1260.00 --set received_on=2030-04-07
+manifestline --db demo.db entity create quinoa_packing_order --set quinoa_consignment=quinoa_consignment-000001 --set code=QPO-73 --set bag_count=2400 --set packed_grams=60000000 --set packing_cents=1710.00 --set ordered_on=2030-04-12
+manifestline --db demo.db entity transition quinoa_consignment quinoa_consignment-000001 packed
+manifestline --db demo.db report run quinoa-export-logistics-pipeline
+manifestline --db demo.db report run quinoa-export-logistics-by-seed-kind
+manifestline --db demo.db report run quinoa-export-logistics-harvest-lot-costs
+manifestline --db demo.db analytics quinoa-export-logistics-health
+```
