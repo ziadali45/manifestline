@@ -23,7 +23,7 @@ def quinoa_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         "polished_lot_cents": lot["lot_cents"],
         "despatched_bags": packed["bag_count"],
         "despatched_packed_grams": packed["packed_grams"],
-        "despatched_bags_bp": ratio_bp(packed["bag_count"], q.row["bag_count"])),
+        "despatched_bags_bp": ratio_bp(packed["bag_count"], q.row["bag_count"]),
         "stored_bags": warehouse["bag_count"],
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
