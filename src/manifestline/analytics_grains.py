@@ -34,3 +34,30 @@ def quinoa_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
             "quinoa_export_declaration", "declaration_kind"
         ),
     }
+
+
+def lentil_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Lentil trade logistics consignments by lentil kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("lentil_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("lentil_moisture_assay")
+    done = q.totals("lentil_harvest_lot", ("harvest_grams",), ("polished",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("lentil_consignment"),
+        "consignments_by_lentil_kind": q.count("lentil_consignment", "lentil_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "lentil_moisture_assay_by_state": checks,
+        "lentil_moisture_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "polished_harvest_grams": done["harvest_grams"],
+        "polished_harvest_grams_by_supplier_name": q.group(
+            "lentil_harvest_lot",
+            "supplier_name",
+            "harvest_grams",
+            ("polished",),
+        ),
+        "lentil_trade_declaration_by_declaration_kind": q.count(
+            "lentil_trade_declaration", "declaration_kind"
+        ),
+    }
