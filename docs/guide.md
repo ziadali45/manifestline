@@ -3596,3 +3596,24 @@ manifestline --db demo.db report run quinoa-export-logistics-by-seed-kind
 manifestline --db demo.db report run quinoa-export-logistics-harvest-lot-costs
 manifestline --db demo.db analytics quinoa-export-logistics-health
 ```
+
+## 185. Lentil trade logistics (lentil_trade_logistics)
+
+Worked lentil-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lentil_consignment --set reference=LEN-742 --set lentil_kind=green --set pack_kind=bulk_bag --set bag_count=3600 --set freight_cents=14980.00 --set ship_on=2030-05-22
+manifestline --db demo.db entity create lentil_harvest_lot --set lentil_consignment=lentil_consignment-000001 --set code=LHL-21 --set supplier_name="Saskatchewan lentil growers" --set bag_count=3600 --set harvest_grams=90000000 --set lot_cents=7380.00 --set received_on=2030-04-03
+manifestline --db demo.db entity create lentil_splitting_batch --set lentil_consignment=lentil_consignment-000001 --set code=LSB-32 --set plant_name="Regina splitting plant" --set batch_count=20 --set split_grams=84600000 --set splitting_cents=2610.00 --set split_on=2030-04-14
+manifestline --db demo.db entity create lentil_moisture_assay --set lentil_consignment=lentil_consignment-000001 --set code=LMA-43 --set moisture_bp=1080 --set foreign_matter_bp=140 --set sample_count=36 --set assay_cents=460.00 --set tested_on=2030-04-19
+manifestline --db demo.db entity create lentil_colour_sorting_run --set lentil_consignment=lentil_consignment-000001 --set code=LCS-54 --set sort_kind=optical --set sorter_count=6 --set sorted_grams=86400000 --set sorting_cents=1890.00 --set sorted_on=2030-04-27
+manifestline --db demo.db entity create lentil_trade_declaration --set lentil_consignment=lentil_consignment-000001 --set code=LTD-65 --set declaration_kind=phytosanitary --set farm_count=86 --set declaration_cents=355.00 --set declared_on=2030-05-05
+manifestline --db demo.db entity create lentil_warehouse_receipt --set lentil_consignment=lentil_consignment-000001 --set code=LWR-76 --set warehouse_name="Vancouver pulse warehouse" --set bag_count=3600 --set stored_weight_grams=90000000 --set storage_cents=1540.00 --set received_on=2030-05-11
+manifestline --db demo.db entity create lentil_packing_order --set lentil_consignment=lentil_consignment-000001 --set code=LPO-87 --set bag_count=3600 --set packed_grams=90000000 --set packing_cents=2160.00 --set ordered_on=2030-05-16
+manifestline --db demo.db entity transition lentil_consignment lentil_consignment-000001 packed
+manifestline --db demo.db report run lentil-trade-logistics-pipeline
+manifestline --db demo.db report run lentil-trade-logistics-by-lentil-kind
+manifestline --db demo.db report run lentil-trade-logistics-harvest-lot-costs
+manifestline --db demo.db analytics lentil-trade-logistics-health
+```
