@@ -3617,3 +3617,24 @@ manifestline --db demo.db report run lentil-trade-logistics-by-lentil-kind
 manifestline --db demo.db report run lentil-trade-logistics-harvest-lot-costs
 manifestline --db demo.db analytics lentil-trade-logistics-health
 ```
+
+## 186. Chickpea trade logistics (chickpea_trade_logistics)
+
+Worked chickpea-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create chickpea_consignment --set reference=CHK-753 --set chickpea_kind=kabuli --set pack_kind=retail_pouch --set bag_count=2800 --set freight_cents=13260.00 --set ship_on=2030-06-14
+manifestline --db demo.db entity create chickpea_harvest_lot --set chickpea_consignment=chickpea_consignment-000001 --set code=CHL-23 --set supplier_name="Mersin chickpea cooperative" --set bag_count=2800 --set harvest_grams=70000000 --set lot_cents=5880.00 --set received_on=2030-04-28
+manifestline --db demo.db entity create chickpea_deskinning_batch --set chickpea_consignment=chickpea_consignment-000001 --set code=CDB-34 --set plant_name="Gaziantep deskinning plant" --set batch_count=14 --set deskinned_grams=64400000 --set deskinning_cents=2240.00 --set deskinned_on=2030-05-09
+manifestline --db demo.db entity create chickpea_moisture_assay --set chickpea_consignment=chickpea_consignment-000001 --set code=CMA-45 --set moisture_bp=1040 --set damaged_seed_bp=210 --set sample_count=30 --set assay_cents=440.00 --set tested_on=2030-05-15
+manifestline --db demo.db entity create chickpea_flour_milling_run --set chickpea_consignment=chickpea_consignment-000001 --set code=CFM-56 --set grind_kind=besan --set mill_count=3 --set milled_grams=61600000 --set milling_cents=1960.00 --set milled_on=2030-05-23
+manifestline --db demo.db entity create chickpea_trade_declaration --set chickpea_consignment=chickpea_consignment-000001 --set code=CTD-67 --set declaration_kind=origin --set farm_count=142 --set declaration_cents=320.00 --set declared_on=2030-05-30
+manifestline --db demo.db entity create chickpea_warehouse_receipt --set chickpea_consignment=chickpea_consignment-000001 --set code=CWR-78 --set warehouse_name="Izmir pulse warehouse" --set bag_count=2800 --set stored_weight_grams=70000000 --set storage_cents=1180.00 --set received_on=2030-06-04
+manifestline --db demo.db entity create chickpea_packing_order --set chickpea_consignment=chickpea_consignment-000001 --set code=CPO-89 --set bag_count=2800 --set packed_grams=70000000 --set packing_cents=1680.00 --set ordered_on=2030-06-09
+manifestline --db demo.db entity transition chickpea_consignment chickpea_consignment-000001 packed
+manifestline --db demo.db report run chickpea-trade-logistics-pipeline
+manifestline --db demo.db report run chickpea-trade-logistics-by-chickpea-kind
+manifestline --db demo.db report run chickpea-trade-logistics-harvest-lot-costs
+manifestline --db demo.db analytics chickpea-trade-logistics-health
+```
