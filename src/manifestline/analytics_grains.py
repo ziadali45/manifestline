@@ -88,3 +88,30 @@ def chickpea_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any
             "chickpea_trade_declaration", "declaration_kind"
         ),
     }
+
+
+def soybean_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Soybean trade logistics consignments by soybean kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("soybean_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("soybean_protein_assay")
+    done = q.totals("soybean_harvest_lot", ("harvest_grams",), ("graded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("soybean_consignment"),
+        "consignments_by_soybean_kind": q.count("soybean_consignment", "soybean_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "soybean_protein_assay_by_state": checks,
+        "soybean_protein_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "graded_harvest_grams": done["harvest_grams"],
+        "graded_harvest_grams_by_supplier_name": q.group(
+            "soybean_harvest_lot",
+            "supplier_name",
+            "harvest_grams",
+            ("graded",),
+        ),
+        "soybean_trade_declaration_by_declaration_kind": q.count(
+            "soybean_trade_declaration", "declaration_kind"
+        ),
+    }

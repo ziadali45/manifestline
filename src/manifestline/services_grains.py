@@ -68,3 +68,23 @@ def chickpea_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def soybean_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one soybean consignment."""
+    q = _bound(engine, actor, "soybean_consignment", parent_id)
+    test = q.states("soybean_protein_assay")
+    lot = q.totals("soybean_harvest_lot", ("bag_count", "lot_cents"), ("graded",))
+    warehouse = q.totals("soybean_warehouse_receipt", ("bag_count",), ("stored", "released"))
+    packed = q.totals("soybean_bagging_order", ("bag_count", "bagged_grams"), ("despatched",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "soybean_kind", "format_kind", "bag_count") | {
+        "graded_bags": lot["bag_count"],
+        "graded_lot_cents": lot["lot_cents"],
+        "despatched_bags": packed["bag_count"],
+        "despatched_bagged_grams": packed["bagged_grams"],
+        "despatched_bags_bp": ratio_bp(packed["bag_count"], q.row["bag_count"] or 0)),
+        "stored_bags": warehouse["bag_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
