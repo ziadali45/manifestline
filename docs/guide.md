@@ -3638,3 +3638,24 @@ manifestline --db demo.db report run chickpea-trade-logistics-by-chickpea-kind
 manifestline --db demo.db report run chickpea-trade-logistics-harvest-lot-costs
 manifestline --db demo.db analytics chickpea-trade-logistics-health
 ```
+
+## 187. Soybean trade logistics (soybean_trade_logistics)
+
+Worked soybean-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create soybean_consignment --set reference=SOY-764 --set soybean_kind=high_protein --set format_kind=container_bag --set bag_count=5200 --set freight_cents=21740.00 --set ship_on=2030-07-09
+manifestline --db demo.db entity create soybean_harvest_lot --set soybean_consignment=soybean_consignment-000001 --set code=SHL-25 --set supplier_name="Parana soybean elevator" --set bag_count=5200 --set harvest_grams=130000000 --set lot_cents=10400.00 --set received_on=2030-05-20
+manifestline --db demo.db entity create soybean_drying_batch --set soybean_consignment=soybean_consignment-000001 --set code=SDB-36 --set dryer_name="Cascavel grain dryer" --set batch_count=26 --set dried_grams=124800000 --set drying_cents=3380.00 --set dried_on=2030-06-01
+manifestline --db demo.db entity create soybean_protein_assay --set soybean_consignment=soybean_consignment-000001 --set code=SPA-47 --set protein_bp=3680 --set moisture_bp=1240 --set sample_count=44 --set assay_cents=610.00 --set tested_on=2030-06-08
+manifestline --db demo.db entity create soybean_crushing_run --set soybean_consignment=soybean_consignment-000001 --set code=SCR-58 --set crush_kind=meal --set press_count=5 --set crushed_grams=117000000 --set crushing_cents=4290.00 --set crushed_on=2030-06-17
+manifestline --db demo.db entity create soybean_trade_declaration --set soybean_consignment=soybean_consignment-000001 --set code=STD-69 --set declaration_kind=non_gmo --set farm_count=64 --set declaration_cents=480.00 --set declared_on=2030-06-24
+manifestline --db demo.db entity create soybean_warehouse_receipt --set soybean_consignment=soybean_consignment-000001 --set code=SWR-80 --set warehouse_name="Paranagua soybean warehouse" --set bag_count=5200 --set stored_weight_grams=130000000 --set storage_cents=2210.00 --set received_on=2030-06-30
+manifestline --db demo.db entity create soybean_bagging_order --set soybean_consignment=soybean_consignment-000001 --set code=SBO-91 --set bag_count=5200 --set bagged_grams=130000000 --set bagging_cents=2860.00 --set ordered_on=2030-07-04
+manifestline --db demo.db entity transition soybean_consignment soybean_consignment-000001 bagged
+manifestline --db demo.db report run soybean-trade-logistics-pipeline
+manifestline --db demo.db report run soybean-trade-logistics-by-soybean-kind
+manifestline --db demo.db report run soybean-trade-logistics-harvest-lot-costs
+manifestline --db demo.db analytics soybean-trade-logistics-health
+```
