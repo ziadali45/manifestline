@@ -115,3 +115,30 @@ def soybean_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
             "soybean_trade_declaration", "declaration_kind"
         ),
     }
+
+
+def maize_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Maize export logistics shipments by maize kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("maize_export_shipment", ("wagon_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("maize_quality_assay")
+    done = q.totals("maize_elevator_lot", ("elevator_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "shipments_by_state": q.count("maize_export_shipment"),
+        "shipments_by_maize_kind": q.count("maize_export_shipment", "maize_kind"),
+        "wagon_count": loads["wagon_count"],
+        "freight_cents": loads["freight_cents"],
+        "maize_quality_assay_by_state": checks,
+        "maize_quality_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_elevator_grams": done["elevator_grams"],
+        "loaded_elevator_grams_by_elevator_name": q.group(
+            "maize_elevator_lot",
+            "elevator_name",
+            "elevator_grams",
+            ("loaded",),
+        ),
+        "maize_export_declaration_by_declaration_kind": q.count(
+            "maize_export_declaration", "declaration_kind"
+        ),
+    }
