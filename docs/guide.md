@@ -3659,3 +3659,24 @@ manifestline --db demo.db report run soybean-trade-logistics-by-soybean-kind
 manifestline --db demo.db report run soybean-trade-logistics-harvest-lot-costs
 manifestline --db demo.db analytics soybean-trade-logistics-health
 ```
+
+## 188. Maize export logistics (maize_export_logistics)
+
+Worked maize-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create maize_export_shipment --set reference=MAI-775 --set maize_kind=yellow --set grade_class=grade_two --set wagon_count=420 --set freight_cents=28600.00 --set ship_on=2030-08-21
+manifestline --db demo.db entity create maize_elevator_lot --set maize_export_shipment=maize_export_shipment-000001 --set code=MEL-27 --set elevator_name="Dnipro maize elevator" --set wagon_count=420 --set elevator_grams=25200000000 --set lot_cents=12600.00 --set received_on=2030-07-02
+manifestline --db demo.db entity create maize_drying_batch --set maize_export_shipment=maize_export_shipment-000001 --set code=MDB-38 --set dryer_name="Poltava maize dryer" --set batch_count=34 --set dried_grams=24192000000 --set drying_cents=4760.00 --set dried_on=2030-07-13
+manifestline --db demo.db entity create maize_quality_assay --set maize_export_shipment=maize_export_shipment-000001 --set code=MQA-49 --set moisture_bp=1380 --set damaged_kernel_bp=320 --set sample_count=52 --set assay_cents=690.00 --set tested_on=2030-07-20
+manifestline --db demo.db entity create maize_milling_run --set maize_export_shipment=maize_export_shipment-000001 --set code=MMR-60 --set grind_kind=grits --set mill_count=4 --set milled_grams=22680000000 --set milling_cents=5880.00 --set milled_on=2030-07-29
+manifestline --db demo.db entity create maize_export_declaration --set maize_export_shipment=maize_export_shipment-000001 --set code=MED-71 --set declaration_kind=phytosanitary --set farm_count=96 --set declaration_cents=520.00 --set declared_on=2030-08-05
+manifestline --db demo.db entity create maize_silo_receipt --set maize_export_shipment=maize_export_shipment-000001 --set code=MSR-82 --set silo_name="Odesa maize silo" --set wagon_count=420 --set stored_weight_grams=25200000000 --set storage_cents=3360.00 --set received_on=2030-08-11
+manifestline --db demo.db entity create maize_loading_order --set maize_export_shipment=maize_export_shipment-000001 --set code=MLO-93 --set wagon_count=420 --set loaded_grams=25200000000 --set loading_cents=2940.00 --set ordered_on=2030-08-16
+manifestline --db demo.db entity transition maize_export_shipment maize_export_shipment-000001 loaded
+manifestline --db demo.db report run maize-export-logistics-pipeline
+manifestline --db demo.db report run maize-export-logistics-by-maize-kind
+manifestline --db demo.db report run maize-export-logistics-elevator-lot-costs
+manifestline --db demo.db analytics maize-export-logistics-health
+```
