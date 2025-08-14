@@ -3680,3 +3680,24 @@ manifestline --db demo.db report run maize-export-logistics-by-maize-kind
 manifestline --db demo.db report run maize-export-logistics-elevator-lot-costs
 manifestline --db demo.db analytics maize-export-logistics-health
 ```
+
+## 189. Sorghum trade logistics (sorghum_trade_logistics)
+
+Worked sorghum-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sorghum_consignment --set reference=SOR-786 --set sorghum_kind=white --set pack_kind=bulk_bag --set bag_count=3000 --set freight_cents=11420.00 --set ship_on=2030-09-17
+manifestline --db demo.db entity create sorghum_harvest_lot --set sorghum_consignment=sorghum_consignment-000001 --set code=SOH-29 --set supplier_name="Kansas sorghum growers" --set bag_count=3000 --set harvest_grams=75000000 --set lot_cents=4950.00 --set received_on=2030-07-30
+manifestline --db demo.db entity create sorghum_dehulling_batch --set sorghum_consignment=sorghum_consignment-000001 --set code=SOD-40 --set plant_name="Wichita dehulling plant" --set batch_count=15 --set dehulled_grams=69000000 --set dehulling_cents=1875.00 --set dehulled_on=2030-08-10
+manifestline --db demo.db entity create sorghum_tannin_assay --set sorghum_consignment=sorghum_consignment-000001 --set code=SOT-51 --set tannin_bp=42 --set moisture_bp=1190 --set sample_count=34 --set assay_cents=495.00 --set tested_on=2030-08-16
+manifestline --db demo.db entity create sorghum_milling_run --set sorghum_consignment=sorghum_consignment-000001 --set code=SOM-62 --set grind_kind=flour --set mill_count=3 --set milled_grams=66000000 --set milling_cents=1650.00 --set milled_on=2030-08-25
+manifestline --db demo.db entity create sorghum_trade_declaration --set sorghum_consignment=sorghum_consignment-000001 --set code=SOD-73 --set declaration_kind=tannin_content --set farm_count=74 --set declaration_cents=340.00 --set declared_on=2030-09-01
+manifestline --db demo.db entity create sorghum_warehouse_receipt --set sorghum_consignment=sorghum_consignment-000001 --set code=SOW-84 --set warehouse_name="Houston sorghum warehouse" --set bag_count=3000 --set stored_weight_grams=75000000 --set storage_cents=1275.00 --set received_on=2030-09-07
+manifestline --db demo.db entity create sorghum_packing_order --set sorghum_consignment=sorghum_consignment-000001 --set code=SOP-95 --set bag_count=3000 --set packed_grams=75000000 --set packing_cents=1800.00 --set ordered_on=2030-09-12
+manifestline --db demo.db entity transition sorghum_consignment sorghum_consignment-000001 packed
+manifestline --db demo.db report run sorghum-trade-logistics-pipeline
+manifestline --db demo.db report run sorghum-trade-logistics-by-sorghum-kind
+manifestline --db demo.db report run sorghum-trade-logistics-harvest-lot-costs
+manifestline --db demo.db analytics sorghum-trade-logistics-health
+```
