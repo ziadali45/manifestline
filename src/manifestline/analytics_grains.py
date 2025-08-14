@@ -142,3 +142,30 @@ def maize_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "maize_export_declaration", "declaration_kind"
         ),
     }
+
+
+def sorghum_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Sorghum trade logistics consignments by sorghum kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("sorghum_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("sorghum_tannin_assay")
+    done = q.totals("sorghum_harvest_lot", ("harvest_grams",), ("polished",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("sorghum_consignment"),
+        "consignments_by_sorghum_kind": q.count("sorghum_consignment", "sorghum_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "sorghum_tannin_assay_by_state": checks,
+        "sorghum_tannin_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "polished_harvest_grams": done["harvest_grams"],
+        "polished_harvest_grams_by_supplier_name": q.group(
+            "sorghum_harvest_lot",
+            "supplier_name",
+            "harvest_grams",
+            ("polished",),
+        ),
+        "sorghum_trade_declaration_by_declaration_kind": q.count(
+            "sorghum_trade_declaration", "declaration_kind"
+        ),
+    }
