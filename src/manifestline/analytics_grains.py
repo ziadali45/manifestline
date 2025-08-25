@@ -169,3 +169,30 @@ def sorghum_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
             "sorghum_trade_declaration", "declaration_kind"
         ),
     }
+
+
+def millet_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Millet trade logistics consignments by millet kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("millet_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("millet_moisture_assay")
+    done = q.totals("millet_harvest_lot", ("harvest_grams",), ("polished",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("millet_consignment"),
+        "consignments_by_millet_kind": q.count("millet_consignment", "millet_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "millet_moisture_assay_by_state": checks,
+        "millet_moisture_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "polished_harvest_grams": done["harvest_grams"],
+        "polished_harvest_grams_by_supplier_name": q.group(
+            "millet_harvest_lot",
+            "supplier_name",
+            "harvest_grams",
+            ("polished",),
+        ),
+        "millet_trade_declaration_by_declaration_kind": q.count(
+            "millet_trade_declaration", "declaration_kind"
+        ),
+    }
