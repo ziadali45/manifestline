@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from manifestline.engine import Engine
+from manifestline.validation import ratio_bp
 
 _Fields = tuple[str, ...]
 
@@ -52,3 +53,36 @@ def bound(engine: Engine, actor: str, field: str, pid: str) -> SimpleNamespace:
 def position_head(q: SimpleNamespace, *fields: str) -> dict[str, Any]:
     """Reference plus named parent fields heading a position result."""
     return {"reference": q.row["reference"], **{field: q.row[field] for field in fields}}
+
+
+def assayed_position(
+    q: SimpleNamespace,
+    head: tuple[str, ...],
+    test_entity: str,
+    lot: tuple[str, tuple[str, str], tuple[str, ...]],
+    warehouse: tuple[str, str, tuple[str, ...]],
+    packed: tuple[str, tuple[str, str], tuple[str, ...]],
+    keys: tuple[str, str, str, str, str, str],
+) -> dict[str, Any]:
+    """Standard assay/lot/warehouse/packed position over a bound parent.
+
+    ``keys`` names the six result fields: lot count, lot cents, packed
+    count, packed grams, packed share bp and stored count. The packed
+    share denominator is the parent count field named last in ``head``;
+    unknown stays unknown through ``ratio_bp``.
+    """
+    test = q.states(test_entity)
+    lot_totals = q.totals(lot[0], lot[1], lot[2])
+    stored = q.totals(warehouse[0], (warehouse[1],), warehouse[2])
+    packed_totals = q.totals(packed[0], packed[1], packed[2])
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, *head) | {
+        keys[0]: lot_totals[lot[1][0]],
+        keys[1]: lot_totals[lot[1][1]],
+        keys[2]: packed_totals[packed[1][0]],
+        keys[3]: packed_totals[packed[1][1]],
+        keys[4]: ratio_bp(packed_totals[packed[1][0]], q.row[head[-1]]),
+        keys[5]: stored[warehouse[1]],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
