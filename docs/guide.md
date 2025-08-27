@@ -3701,3 +3701,24 @@ manifestline --db demo.db report run sorghum-trade-logistics-by-sorghum-kind
 manifestline --db demo.db report run sorghum-trade-logistics-harvest-lot-costs
 manifestline --db demo.db analytics sorghum-trade-logistics-health
 ```
+
+## 190. Millet trade logistics (millet_trade_logistics)
+
+Worked millet-trade-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create millet_consignment --set reference=MIL-797 --set millet_kind=pearl --set pack_kind=flour_bag --set bag_count=2200 --set freight_cents=9860.00 --set ship_on=2030-10-15
+manifestline --db demo.db entity create millet_harvest_lot --set millet_consignment=millet_consignment-000001 --set code=MIH-31 --set supplier_name="Maradi millet cooperative" --set bag_count=2200 --set harvest_grams=55000000 --set lot_cents=4180.00 --set received_on=2030-08-27
+manifestline --db demo.db entity create millet_dehulling_batch --set millet_consignment=millet_consignment-000001 --set code=MID-42 --set plant_name="Niamey dehulling plant" --set batch_count=11 --set dehulled_grams=50600000 --set dehulling_cents=1540.00 --set dehulled_on=2030-09-07
+manifestline --db demo.db entity create millet_moisture_assay --set millet_consignment=millet_consignment-000001 --set code=MIM-53 --set moisture_bp=1010 --set foreign_matter_bp=180 --set sample_count=28 --set assay_cents=420.00 --set tested_on=2030-09-13
+manifestline --db demo.db entity create millet_milling_run --set millet_consignment=millet_consignment-000001 --set code=MIM-64 --set grind_kind=flour --set mill_count=2 --set milled_grams=48400000 --set milling_cents=1430.00 --set milled_on=2030-09-22
+manifestline --db demo.db entity create millet_trade_declaration --set millet_consignment=millet_consignment-000001 --set code=MIT-75 --set declaration_kind=gluten_free --set farm_count=156 --set declaration_cents=300.00 --set declared_on=2030-09-29
+manifestline --db demo.db entity create millet_warehouse_receipt --set millet_consignment=millet_consignment-000001 --set code=MIW-86 --set warehouse_name="Cotonou millet warehouse" --set bag_count=2200 --set stored_weight_grams=55000000 --set storage_cents=990.00 --set received_on=2030-10-05
+manifestline --db demo.db entity create millet_packing_order --set millet_consignment=millet_consignment-000001 --set code=MIP-97 --set bag_count=2200 --set packed_grams=55000000 --set packing_cents=1320.00 --set ordered_on=2030-10-10
+manifestline --db demo.db entity transition millet_consignment millet_consignment-000001 packed
+manifestline --db demo.db report run millet-trade-logistics-pipeline
+manifestline --db demo.db report run millet-trade-logistics-by-millet-kind
+manifestline --db demo.db report run millet-trade-logistics-harvest-lot-costs
+manifestline --db demo.db analytics millet-trade-logistics-health
+```
