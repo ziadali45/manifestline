@@ -3722,3 +3722,24 @@ manifestline --db demo.db report run millet-trade-logistics-by-millet-kind
 manifestline --db demo.db report run millet-trade-logistics-harvest-lot-costs
 manifestline --db demo.db analytics millet-trade-logistics-health
 ```
+
+## 177. Tea export logistics (tea_export_logistics)
+
+Worked tea-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tea_consignment --set reference=TEA-704 --set leaf_kind=assam --set pack_kind=chest --set chest_count=640 --set freight_cents=9180.00 --set ship_on=2029-04-18
+manifestline --db demo.db entity create tea_garden_lot --set tea_consignment=tea_consignment-000001 --set code=TGL-17 --set garden_name="Assam valley garden" --set chest_count=640 --set leaf_grams=30720000 --set leaf_cents=1960.00 --set received_on=2029-03-22
+manifestline --db demo.db entity create tea_withering_batch --set tea_consignment=tea_consignment-000001 --set code=TWB-26 --set trough_name="Withering trough hall two" --set trough_count=36 --set withered_grams=28800000 --set withering_cents=740.00 --set withered_on=2029-03-25
+manifestline --db demo.db entity create tea_tasting_assay --set tea_consignment=tea_consignment-000001 --set code=TTA-35 --set liquor_strength_bp=6840 --set astringency_bp=2150 --set sample_count=32 --set tasting_cents=410.00 --set tasted_on=2029-04-02
+manifestline --db demo.db entity create tea_blending_run --set tea_consignment=tea_consignment-000001 --set code=TBR-44 --set blend_kind=breakfast --set drum_count=48 --set blended_grams=29400000 --set blending_cents=1520.00 --set blended_on=2029-04-08
+manifestline --db demo.db entity create tea_export_certificate --set tea_consignment=tea_consignment-000001 --set code=TEC-53 --set certificate_kind=pesticide_residue --set estate_count=27 --set certificate_cents=285.00 --set declared_on=2029-04-11
+manifestline --db demo.db entity create tea_warehouse_receipt --set tea_consignment=tea_consignment-000001 --set code=TEW-62 --set warehouse_name="Tea chest warehouse" --set chest_count=640 --set stored_leaf_grams=30720000 --set storage_cents=815.00 --set received_on=2029-04-14
+manifestline --db demo.db entity create tea_chest_packing_order --set tea_consignment=tea_consignment-000001 --set code=TCP-71 --set chest_count=640 --set packed_leaf_grams=30720000 --set packing_cents=930.00 --set ordered_on=2029-04-16
+manifestline --db demo.db entity transition tea_consignment tea_consignment-000001 blended
+manifestline --db demo.db report run tea-export-logistics-pipeline
+manifestline --db demo.db report run tea-export-logistics-by-leaf-kind
+manifestline --db demo.db report run tea-export-logistics-garden-lot-costs
+manifestline --db demo.db analytics tea-export-logistics-health
+```
