@@ -34,3 +34,30 @@ def tea_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "tea_export_certificate", "certificate_kind"
         ),
     }
+
+
+def sesame_seed_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Sesame seed logistics consignments by seed kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("sesame_consignment", ("bag_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("sesame_purity_assay")
+    done = q.totals("sesame_harvest_lot", ("seed_grams",), ("accepted",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("sesame_consignment"),
+        "consignments_by_seed_kind": q.count("sesame_consignment", "seed_kind"),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "sesame_purity_assay_by_state": checks,
+        "sesame_purity_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "accepted_seed_grams": done["seed_grams"],
+        "accepted_seed_grams_by_farm_name": q.group(
+            "sesame_harvest_lot",
+            "farm_name",
+            "seed_grams",
+            ("accepted",),
+        ),
+        "sesame_export_declaration_by_filing_kind": q.count(
+            "sesame_export_declaration", "filing_kind"
+        ),
+    }
