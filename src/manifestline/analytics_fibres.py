@@ -61,3 +61,30 @@ def sesame_seed_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "sesame_export_declaration", "filing_kind"
         ),
     }
+
+
+def flax_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Flax fibre logistics consignments by retting kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("flax_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("flax_fineness_assay")
+    done = q.totals("flax_straw_lot", ("straw_grams",), ("scotched",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("flax_consignment"),
+        "consignments_by_retting_kind": q.count("flax_consignment", "retting_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "flax_fineness_assay_by_state": checks,
+        "flax_fineness_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "scotched_straw_grams": done["straw_grams"],
+        "scotched_straw_grams_by_grower_name": q.group(
+            "flax_straw_lot",
+            "grower_name",
+            "straw_grams",
+            ("scotched",),
+        ),
+        "flax_origin_declaration_by_provenance_kind": q.count(
+            "flax_origin_declaration", "provenance_kind"
+        ),
+    }
