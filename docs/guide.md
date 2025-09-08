@@ -3743,3 +3743,24 @@ manifestline --db demo.db report run tea-export-logistics-by-leaf-kind
 manifestline --db demo.db report run tea-export-logistics-garden-lot-costs
 manifestline --db demo.db analytics tea-export-logistics-health
 ```
+
+## 178. Sesame seed logistics (sesame_seed_logistics)
+
+Worked sesame-seed-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sesame_consignment --set reference=SES-714 --set seed_kind=hulled --set grade_kind=bakery_grade --set bag_count=880 --set freight_cents=7640.00 --set ship_on=2029-05-20
+manifestline --db demo.db entity create sesame_harvest_lot --set sesame_consignment=sesame_consignment-000001 --set code=SHL-17 --set farm_name="Gedaref sesame farm" --set bag_count=880 --set seed_grams=22000000 --set seed_cents=2410.00 --set received_on=2029-04-24
+manifestline --db demo.db entity create sesame_hulling_batch --set sesame_consignment=sesame_consignment-000001 --set code=SHB-26 --set line_name="Hulling line north" --set tank_count=14 --set hulled_grams=19800000 --set hulling_cents=690.00 --set hulled_on=2029-04-29
+manifestline --db demo.db entity create sesame_purity_assay --set sesame_consignment=sesame_consignment-000001 --set code=SPA-35 --set purity_bp=9975 --set foreign_matter_bp=18 --set sample_count=40 --set testing_cents=365.00 --set tested_on=2029-05-03
+manifestline --db demo.db entity create sesame_sorting_run --set sesame_consignment=sesame_consignment-000001 --set code=SSR-44 --set sort_kind=colour --set sorter_count=6 --set sorted_grams=20500000 --set sorting_cents=1180.00 --set sorted_on=2029-05-09
+manifestline --db demo.db entity create sesame_export_declaration --set sesame_consignment=sesame_consignment-000001 --set code=SED-53 --set filing_kind=aflatoxin_free --set grower_count=112 --set declaration_cents=240.00 --set declared_on=2029-05-13
+manifestline --db demo.db entity create sesame_warehouse_receipt --set sesame_consignment=sesame_consignment-000001 --set code=SEW-62 --set warehouse_name="Sesame bag warehouse" --set bag_count=880 --set stored_seed_grams=22000000 --set storage_cents=705.00 --set received_on=2029-05-16
+manifestline --db demo.db entity create sesame_bagging_order --set sesame_consignment=sesame_consignment-000001 --set code=SBO-71 --set bag_count=880 --set bagged_grams=22000000 --set bagging_cents=845.00 --set ordered_on=2029-05-18
+manifestline --db demo.db entity transition sesame_consignment sesame_consignment-000001 cleaned
+manifestline --db demo.db report run sesame-seed-logistics-pipeline
+manifestline --db demo.db report run sesame-seed-logistics-by-seed-kind
+manifestline --db demo.db report run sesame-seed-logistics-harvest-lot-costs
+manifestline --db demo.db analytics sesame-seed-logistics-health
+```
