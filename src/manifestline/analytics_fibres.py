@@ -88,3 +88,30 @@ def flax_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "flax_origin_declaration", "provenance_kind"
         ),
     }
+
+
+def hemp_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Hemp fibre logistics consignments by cultivar kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("hemp_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("hemp_thc_assay")
+    done = q.totals("hemp_stalk_lot", ("stalk_grams",), ("decorticated",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("hemp_consignment"),
+        "consignments_by_cultivar_kind": q.count("hemp_consignment", "cultivar_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "hemp_thc_assay_by_state": checks,
+        "hemp_thc_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "decorticated_stalk_grams": done["stalk_grams"],
+        "decorticated_stalk_grams_by_grower_name": q.group(
+            "hemp_stalk_lot",
+            "grower_name",
+            "stalk_grams",
+            ("decorticated",),
+        ),
+        "hemp_licence_declaration_by_licence_kind": q.count(
+            "hemp_licence_declaration", "licence_kind"
+        ),
+    }
