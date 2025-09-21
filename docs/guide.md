@@ -3764,3 +3764,24 @@ manifestline --db demo.db report run sesame-seed-logistics-by-seed-kind
 manifestline --db demo.db report run sesame-seed-logistics-harvest-lot-costs
 manifestline --db demo.db analytics sesame-seed-logistics-health
 ```
+
+## 179. Flax fibre logistics (flax_fibre_logistics)
+
+Worked flax-fibre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create flax_consignment --set reference=FLX-724 --set retting_kind=dew_retted --set output_kind=linen_yarn --set bale_count=520 --set freight_cents=8320.00 --set ship_on=2029-08-21
+manifestline --db demo.db entity create flax_straw_lot --set flax_consignment=flax_consignment-000001 --set code=FSL-17 --set grower_name="Normandy flax grower" --set bale_count=520 --set straw_grams=62400000 --set straw_cents=1730.00 --set received_on=2029-07-26
+manifestline --db demo.db entity create flax_retting_batch --set flax_consignment=flax_consignment-000001 --set code=FRB-26 --set field_name="Retting field west" --set windrow_count=180 --set dew_retted_grams=58900000 --set retting_cents=615.00 --set lifted_on=2029-08-02
+manifestline --db demo.db entity create flax_fineness_assay --set flax_consignment=flax_consignment-000001 --set code=FFA-35 --set fibre_fineness_bp=7250 --set shive_bp=420 --set sample_count=30 --set fineness_cents=395.00 --set measured_on=2029-08-07
+manifestline --db demo.db entity create flax_hackling_run --set flax_consignment=flax_consignment-000001 --set code=FHR-44 --set hackle_kind=dressed_line --set machine_count=9 --set hackled_grams=41700000 --set hackling_cents=1340.00 --set hackled_on=2029-08-12
+manifestline --db demo.db entity create flax_origin_declaration --set flax_consignment=flax_consignment-000001 --set code=FOD-53 --set provenance_kind=retting_method --set farm_count=46 --set provenance_cents=260.00 --set declared_on=2029-08-15
+manifestline --db demo.db entity create flax_warehouse_receipt --set flax_consignment=flax_consignment-000001 --set code=FLW-62 --set warehouse_name="Flax bale warehouse" --set bale_count=520 --set stored_flax_grams=62400000 --set storage_cents=780.00 --set received_on=2029-08-18
+manifestline --db demo.db entity create flax_bale_pressing_order --set flax_consignment=flax_consignment-000001 --set code=FBP-71 --set bale_count=520 --set pressed_flax_grams=62400000 --set pressing_cents=895.00 --set ordered_on=2029-08-20
+manifestline --db demo.db entity transition flax_consignment flax_consignment-000001 scotched
+manifestline --db demo.db report run flax-fibre-logistics-pipeline
+manifestline --db demo.db report run flax-fibre-logistics-by-retting-kind
+manifestline --db demo.db report run flax-fibre-logistics-straw-lot-costs
+manifestline --db demo.db analytics flax-fibre-logistics-health
+```
