@@ -115,3 +115,30 @@ def hemp_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "hemp_licence_declaration", "licence_kind"
         ),
     }
+
+
+def sisal_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Sisal fibre logistics consignments by grade kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("sisal_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("sisal_tensile_assay")
+    done = q.totals("sisal_leaf_lot", ("leaf_grams",), ("brushed",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("sisal_consignment"),
+        "consignments_by_grade_kind": q.count("sisal_consignment", "grade_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "sisal_tensile_assay_by_state": checks,
+        "sisal_tensile_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "brushed_leaf_grams": done["leaf_grams"],
+        "brushed_leaf_grams_by_estate_name": q.group(
+            "sisal_leaf_lot",
+            "estate_name",
+            "leaf_grams",
+            ("brushed",),
+        ),
+        "sisal_export_certificate_by_certificate_kind": q.count(
+            "sisal_export_certificate", "certificate_kind"
+        ),
+    }
