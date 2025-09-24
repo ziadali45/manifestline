@@ -72,3 +72,25 @@ def flax_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def hemp_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one hemp fibre consignment."""
+    q = _bound(engine, actor, "hemp_consignment", parent_id)
+    test = q.states("hemp_thc_assay")
+    lot = q.totals("hemp_stalk_lot", ("bale_count", "stalk_cents"), ("decorticated",))
+    warehouse = q.totals("hemp_warehouse_receipt", ("bale_count",), ("stored", "released"))
+    packed = q.totals(
+        "hemp_bale_wrapping_order", ("bale_count", "wrapped_hemp_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "cultivar_kind", "output_kind", "bale_count") | {
+        "decorticated_bales": lot["bale_count"],
+        "decorticated_lot_cents": lot["stalk_cents"],
+        "despatched_bales": packed["bale_count"],
+        "despatched_wrapped_hemp_grams": packed["wrapped_hemp_grams"],
+        "despatched_bales_bp": ratio_bp(packed["bale_count"], q.row["bale_count"]),
+        "stored_bales": warehouse["bale_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
