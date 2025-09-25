@@ -3785,3 +3785,24 @@ manifestline --db demo.db report run flax-fibre-logistics-by-retting-kind
 manifestline --db demo.db report run flax-fibre-logistics-straw-lot-costs
 manifestline --db demo.db analytics flax-fibre-logistics-health
 ```
+
+## 180. Hemp fibre logistics (hemp_fibre_logistics)
+
+Worked hemp-fibre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create hemp_consignment --set reference=HMP-734 --set cultivar_kind=futura_75 --set output_kind=insulation_batt --set bale_count=460 --set freight_cents=7960.00 --set ship_on=2029-09-24
+manifestline --db demo.db entity create hemp_stalk_lot --set hemp_consignment=hemp_consignment-000001 --set code=HSL-17 --set grower_name="Champagne hemp grower" --set bale_count=460 --set stalk_grams=55200000 --set stalk_cents=1585.00 --set received_on=2029-08-29
+manifestline --db demo.db entity create hemp_decortication_batch --set hemp_consignment=hemp_consignment-000001 --set code=HDB-26 --set decorticator_name="Decorticator hall one" --set shift_count=22 --set separated_grams=44100000 --set decortication_cents=920.00 --set separated_on=2029-09-04
+manifestline --db demo.db entity create hemp_thc_assay --set hemp_consignment=hemp_consignment-000001 --set code=HTA-35 --set thc_bp=12 --set cbd_bp=310 --set sample_count=36 --set lab_cents=520.00 --set tested_on=2029-09-09
+manifestline --db demo.db entity create hemp_carding_run --set hemp_consignment=hemp_consignment-000001 --set code=HCR-44 --set batt_kind=insulation --set carder_count=5 --set carded_grams=38600000 --set carding_cents=1275.00 --set carded_on=2029-09-14
+manifestline --db demo.db entity create hemp_licence_declaration --set hemp_consignment=hemp_consignment-000001 --set code=HLD-53 --set licence_kind=thc_compliance --set field_count=38 --set licence_cents=310.00 --set declared_on=2029-09-17
+manifestline --db demo.db entity create hemp_warehouse_receipt --set hemp_consignment=hemp_consignment-000001 --set code=HEW-62 --set warehouse_name="Hemp bale warehouse" --set bale_count=460 --set stored_hemp_grams=55200000 --set storage_cents=745.00 --set received_on=2029-09-20
+manifestline --db demo.db entity create hemp_bale_wrapping_order --set hemp_consignment=hemp_consignment-000001 --set code=HBW-71 --set bale_count=460 --set wrapped_hemp_grams=55200000 --set wrapping_cents=860.00 --set ordered_on=2029-09-22
+manifestline --db demo.db entity transition hemp_consignment hemp_consignment-000001 decorticated
+manifestline --db demo.db report run hemp-fibre-logistics-pipeline
+manifestline --db demo.db report run hemp-fibre-logistics-by-cultivar-kind
+manifestline --db demo.db report run hemp-fibre-logistics-stalk-lot-costs
+manifestline --db demo.db analytics hemp-fibre-logistics-health
+```
