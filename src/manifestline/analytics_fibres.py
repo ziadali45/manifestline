@@ -142,3 +142,28 @@ def sisal_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "sisal_export_certificate", "certificate_kind"
         ),
     }
+
+
+def coir_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Coir fibre logistics consignments by coir kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("coir_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("coir_salt_assay")
+    done = q.totals("coir_husk_lot", ("husk_grams",), ("defibred",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("coir_consignment"),
+        "consignments_by_coir_kind": q.count("coir_consignment", "coir_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "coir_salt_assay_by_state": checks,
+        "coir_salt_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "defibred_husk_grams": done["husk_grams"],
+        "defibred_husk_grams_by_grove_name": q.group(
+            "coir_husk_lot",
+            "grove_name",
+            "husk_grams",
+            ("defibred",),
+        ),
+        "coir_export_declaration_by_filing_kind": q.count("coir_export_declaration", "filing_kind"),
+    }
