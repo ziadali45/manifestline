@@ -3827,3 +3827,24 @@ manifestline --db demo.db report run sisal-fibre-logistics-by-grade-kind
 manifestline --db demo.db report run sisal-fibre-logistics-leaf-lot-costs
 manifestline --db demo.db analytics sisal-fibre-logistics-health
 ```
+
+## 182. Coir fibre logistics (coir_fibre_logistics)
+
+Worked coir-fibre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create coir_consignment --set reference=COI-754 --set coir_kind=brown --set output_kind=growing_medium --set bale_count=540 --set freight_cents=8120.00 --set ship_on=2029-11-27
+manifestline --db demo.db entity create coir_husk_lot --set coir_consignment=coir_consignment-000001 --set code=CHL-17 --set grove_name="Kerala coconut grove" --set bale_count=540 --set husk_grams=64800000 --set husk_cents=1640.00 --set received_on=2029-10-31
+manifestline --db demo.db entity create coir_curing_batch --set coir_consignment=coir_consignment-000001 --set code=CCB-26 --set pit_name="Backwater curing pit" --set pit_count=42 --set cured_grams=59300000 --set curing_cents=705.00 --set cured_on=2029-11-05
+manifestline --db demo.db entity create coir_salt_assay --set coir_consignment=coir_consignment-000001 --set code=CSA-35 --set salt_bp=640 --set ec_bp=1250 --set sample_count=34 --set salt_testing_cents=345.00 --set tested_on=2029-11-10
+manifestline --db demo.db entity create coir_spinning_run --set coir_consignment=coir_consignment-000001 --set code=CSR-44 --set yarn_kind=anjengo --set wheel_count=72 --set spun_coir_grams=52100000 --set spinning_cents=1195.00 --set spun_on=2029-11-15
+manifestline --db demo.db entity create coir_export_declaration --set coir_consignment=coir_consignment-000001 --set code=CED-53 --set filing_kind=salt_content --set grove_count=58 --set filing_cents=255.00 --set declared_on=2029-11-18
+manifestline --db demo.db entity create coir_warehouse_receipt --set coir_consignment=coir_consignment-000001 --set code=COW-62 --set warehouse_name="Coir bale warehouse" --set bale_count=540 --set stored_coir_grams=64800000 --set storage_cents=760.00 --set received_on=2029-11-21
+manifestline --db demo.db entity create coir_bale_strapping_order --set coir_consignment=coir_consignment-000001 --set code=CBS-71 --set bale_count=540 --set strapped_coir_grams=64800000 --set strapping_cents=875.00 --set ordered_on=2029-11-24
+manifestline --db demo.db entity transition coir_consignment coir_consignment-000001 cured
+manifestline --db demo.db report run coir-fibre-logistics-pipeline
+manifestline --db demo.db report run coir-fibre-logistics-by-coir-kind
+manifestline --db demo.db report run coir-fibre-logistics-husk-lot-costs
+manifestline --db demo.db analytics coir-fibre-logistics-health
+```
