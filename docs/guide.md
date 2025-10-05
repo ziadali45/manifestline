@@ -3806,3 +3806,24 @@ manifestline --db demo.db report run hemp-fibre-logistics-by-cultivar-kind
 manifestline --db demo.db report run hemp-fibre-logistics-stalk-lot-costs
 manifestline --db demo.db analytics hemp-fibre-logistics-health
 ```
+
+## 181. Sisal fibre logistics (sisal_fibre_logistics)
+
+Worked sisal-fibre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sisal_consignment --set reference=SIS-744 --set grade_kind=ug --set output_kind=baler_twine --set bale_count=610 --set freight_cents=8840.00 --set ship_on=2029-10-26
+manifestline --db demo.db entity create sisal_leaf_lot --set sisal_consignment=sisal_consignment-000001 --set code=SLL-17 --set estate_name="Tanga sisal estate" --set bale_count=610 --set leaf_grams=76250000 --set leaf_cents=1890.00 --set received_on=2029-09-30
+manifestline --db demo.db entity create sisal_decortication_batch --set sisal_consignment=sisal_consignment-000001 --set code=SDB-26 --set raspador_name="Raspador shed east" --set leaf_bundle_count=2400 --set washed_fibre_grams=70100000 --set raspador_cents=835.00 --set washed_on=2029-10-05
+manifestline --db demo.db entity create sisal_tensile_assay --set sisal_consignment=sisal_consignment-000001 --set code=STA-35 --set elongation_bp=480 --set moisture_bp=1150 --set sample_count=28 --set tensile_cents=380.00 --set tested_on=2029-10-10
+manifestline --db demo.db entity create sisal_twisting_run --set sisal_consignment=sisal_consignment-000001 --set code=STR-44 --set twist_kind=baler --set spindle_count=96 --set twisted_grams=66800000 --set twisting_cents=1410.00 --set twisted_on=2029-10-15
+manifestline --db demo.db entity create sisal_export_certificate --set sisal_consignment=sisal_consignment-000001 --set code=SEC-53 --set certificate_kind=grade --set estate_count=19 --set certificate_cents=275.00 --set declared_on=2029-10-18
+manifestline --db demo.db entity create sisal_warehouse_receipt --set sisal_consignment=sisal_consignment-000001 --set code=SIW-62 --set warehouse_name="Sisal bale warehouse" --set bale_count=610 --set stored_sisal_grams=76250000 --set storage_cents=820.00 --set received_on=2029-10-21
+manifestline --db demo.db entity create sisal_bale_pressing_order --set sisal_consignment=sisal_consignment-000001 --set code=SBP-71 --set bale_count=610 --set pressed_sisal_grams=76250000 --set pressing_cents=940.00 --set ordered_on=2029-10-23
+manifestline --db demo.db entity transition sisal_consignment sisal_consignment-000001 graded
+manifestline --db demo.db report run sisal-fibre-logistics-pipeline
+manifestline --db demo.db report run sisal-fibre-logistics-by-grade-kind
+manifestline --db demo.db report run sisal-fibre-logistics-leaf-lot-costs
+manifestline --db demo.db analytics sisal-fibre-logistics-health
+```
