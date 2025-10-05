@@ -202,6 +202,7 @@ _AREA_NAMES = (
     "flax_fibre_logistics",
     "hemp_fibre_logistics",
     "sisal_fibre_logistics",
+    "coir_fibre_logistics",
 )
 _MODULES: tuple[ModuleType, ...] = tuple(
     import_module(f"manifestline.catalog_{name}") for name in _AREA_NAMES
