@@ -3848,3 +3848,24 @@ manifestline --db demo.db report run coir-fibre-logistics-by-coir-kind
 manifestline --db demo.db report run coir-fibre-logistics-husk-lot-costs
 manifestline --db demo.db analytics coir-fibre-logistics-health
 ```
+
+## 183. Ramie fibre logistics (ramie_fibre_logistics)
+
+Worked ramie-fibre-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ramie_consignment --set reference=RAM-764 --set cultivar_kind=zhongzhu --set output_kind=spinning_fibre --set bale_count=380 --set freight_cents=6980.00 --set ship_on=2029-12-28
+manifestline --db demo.db entity create ramie_ribbon_lot --set ramie_consignment=ramie_consignment-000001 --set code=RRL-17 --set grower_name="Hunan ramie grower" --set bale_count=380 --set ribbon_grams=30400000 --set ribbon_cents=2010.00 --set received_on=2029-12-02
+manifestline --db demo.db entity create ramie_degumming_batch --set ramie_consignment=ramie_consignment-000001 --set code=RDB-26 --set vat_name="Degumming vat hall" --set vat_count=16 --set degummed_grams=24800000 --set degumming_cents=980.00 --set degummed_on=2029-12-07
+manifestline --db demo.db entity create ramie_gum_assay --set ramie_consignment=ramie_consignment-000001 --set code=RGA-35 --set residual_gum_bp=185 --set whiteness_bp=8420 --set sample_count=26 --set gum_testing_cents=430.00 --set tested_on=2029-12-11
+manifestline --db demo.db entity create ramie_drafting_run --set ramie_consignment=ramie_consignment-000001 --set code=RDR-44 --set sliver_kind=fine --set frame_count=12 --set drafted_grams=22100000 --set drafting_cents=1230.00 --set drafted_on=2029-12-16
+manifestline --db demo.db entity create ramie_origin_certificate --set ramie_consignment=ramie_consignment-000001 --set code=ROC-53 --set certificate_kind=degumming_method --set farm_count=33 --set certificate_cents=295.00 --set declared_on=2029-12-19
+manifestline --db demo.db entity create ramie_warehouse_receipt --set ramie_consignment=ramie_consignment-000001 --set code=RAW-62 --set warehouse_name="Ramie bale warehouse" --set bale_count=380 --set stored_ramie_grams=30400000 --set storage_cents=690.00 --set received_on=2029-12-22
+manifestline --db demo.db entity create ramie_bale_packing_order --set ramie_consignment=ramie_consignment-000001 --set code=RBP-71 --set bale_count=380 --set packed_ramie_grams=30400000 --set packing_cents=805.00 --set ordered_on=2029-12-24
+manifestline --db demo.db entity transition ramie_consignment ramie_consignment-000001 degummed
+manifestline --db demo.db report run ramie-fibre-logistics-pipeline
+manifestline --db demo.db report run ramie-fibre-logistics-by-cultivar-kind
+manifestline --db demo.db report run ramie-fibre-logistics-ribbon-lot-costs
+manifestline --db demo.db analytics ramie-fibre-logistics-health
+```
