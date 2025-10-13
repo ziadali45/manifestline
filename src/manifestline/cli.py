@@ -84,6 +84,7 @@ _ANALYTICS_MODULES = tuple(
         "analytics_round8d",
         "analytics_specialist",
         "analytics_specialist2",
+        "analytics_metals",
         "analytics_fibres",
         "analytics_grains",
     )

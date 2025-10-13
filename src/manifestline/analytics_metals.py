@@ -7,3 +7,34 @@ from typing import Any
 from manifestline.analytics_common import Scope as _Scope
 from manifestline.analytics_common import assayed_health
 from manifestline.engine import Engine
+
+
+def zinc_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Zinc concentrate logistics consignments by concentrate kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "zinc_concentrate_consignment", ("bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("zinc_concentrate_assay_certificate")
+    done = q.totals("zinc_concentrate_stockpile_lot", ("concentrate_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("zinc_concentrate_consignment"),
+        "consignments_by_concentrate_kind": q.count(
+            "zinc_concentrate_consignment", "concentrate_kind"
+        ),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "zinc_concentrate_assay_certificate_by_state": checks,
+        "zinc_concentrate_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_concentrate_grams": done["concentrate_grams"],
+        "loaded_concentrate_grams_by_terminal_name": q.group(
+            "zinc_concentrate_stockpile_lot",
+            "terminal_name",
+            "concentrate_grams",
+            ("loaded",),
+        ),
+        "zinc_concentrate_imsbc_declaration_by_cargo_group": q.count(
+            "zinc_concentrate_imsbc_declaration", "cargo_group"
+        ),
+    }
