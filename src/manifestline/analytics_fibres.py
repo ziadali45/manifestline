@@ -167,3 +167,30 @@ def coir_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ),
         "coir_export_declaration_by_filing_kind": q.count("coir_export_declaration", "filing_kind"),
     }
+
+
+def ramie_fibre_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Ramie fibre logistics consignments by cultivar kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("ramie_consignment", ("bale_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("ramie_gum_assay")
+    done = q.totals("ramie_ribbon_lot", ("ribbon_grams",), ("degummed",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("ramie_consignment"),
+        "consignments_by_cultivar_kind": q.count("ramie_consignment", "cultivar_kind"),
+        "bale_count": loads["bale_count"],
+        "freight_cents": loads["freight_cents"],
+        "ramie_gum_assay_by_state": checks,
+        "ramie_gum_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "degummed_ribbon_grams": done["ribbon_grams"],
+        "degummed_ribbon_grams_by_grower_name": q.group(
+            "ramie_ribbon_lot",
+            "grower_name",
+            "ribbon_grams",
+            ("degummed",),
+        ),
+        "ramie_origin_certificate_by_certificate_kind": q.count(
+            "ramie_origin_certificate", "certificate_kind"
+        ),
+    }
