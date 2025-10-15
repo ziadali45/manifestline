@@ -38,3 +38,34 @@ def zinc_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, A
             "zinc_concentrate_imsbc_declaration", "cargo_group"
         ),
     }
+
+
+def lead_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Lead concentrate logistics consignments by concentrate kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "lead_concentrate_consignment", ("bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("lead_concentrate_assay_certificate")
+    done = q.totals("lead_concentrate_stockpile_lot", ("concentrate_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("lead_concentrate_consignment"),
+        "consignments_by_concentrate_kind": q.count(
+            "lead_concentrate_consignment", "concentrate_kind"
+        ),
+        "bag_count": loads["bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "lead_concentrate_assay_certificate_by_state": checks,
+        "lead_concentrate_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_concentrate_grams": done["concentrate_grams"],
+        "loaded_concentrate_grams_by_terminal_name": q.group(
+            "lead_concentrate_stockpile_lot",
+            "terminal_name",
+            "concentrate_grams",
+            ("loaded",),
+        ),
+        "lead_concentrate_hazard_declaration_by_hazard_class": q.count(
+            "lead_concentrate_hazard_declaration", "hazard_class"
+        ),
+    }
