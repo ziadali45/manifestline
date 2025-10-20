@@ -3911,3 +3911,24 @@ manifestline --db demo.db report run lead-concentrate-logistics-by-concentrate-k
 manifestline --db demo.db report run lead-concentrate-logistics-stockpile-lot-costs
 manifestline --db demo.db analytics lead-concentrate-logistics-health
 ```
+
+## NNN. Tin concentrate logistics (tin_concentrate_logistics)
+
+Worked tin-concentrate-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tin_concentrate_consignment --set reference=SNC-704 --set concentrate_kind=cassiterite --set destination_kind=smelter --set drum_count=720 --set freight_cents=12460.00 --set ship_on=2029-08-21
+manifestline --db demo.db entity create tin_concentrate_drum_lot --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SDL-17 --set mine_name="Alluvial tin mine" --set drum_count=720 --set concentrate_grams=180000000 --set lot_cents=2870.00 --set received_on=2029-07-23
+manifestline --db demo.db entity create tin_concentrate_gravity_batch --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SGB-26 --set separation_kind=shaking_table --set table_count=18 --set recovered_grams=176400000 --set separation_cents=1040.00 --set run_on=2029-07-27
+manifestline --db demo.db entity create tin_concentrate_assay_certificate --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SAC-35 --set tin_grade_bp=6800 --set moisture_bp=290 --set sample_count=38 --set assay_cents=590.00 --set assayed_on=2029-07-31
+manifestline --db demo.db entity create tin_concentrate_smelter_charge --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SSC-44 --set furnace_kind=top_submerged_lance --set charge_grams=90000000 --set tapped_grams=59400000 --set smelting_cents=2210.00 --set charged_on=2029-08-04
+manifestline --db demo.db entity create tin_concentrate_origin_declaration --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SOD-53 --set declaration_kind=mine_origin --set mine_count=6 --set declaration_cents=240.00 --set declared_on=2029-08-08
+manifestline --db demo.db entity create tin_concentrate_warehouse_receipt --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SWR-62 --set warehouse_name="Tin drum warehouse" --set drum_count=720 --set stored_weight_grams=180000000 --set storage_cents=860.00 --set received_on=2029-08-12
+manifestline --db demo.db entity create tin_concentrate_drumming_order --set tin_concentrate_consignment=tin_concentrate_consignment-000001 --set code=SDO-71 --set drum_count=720 --set drummed_grams=180000000 --set drumming_cents=980.00 --set ordered_on=2029-08-16
+manifestline --db demo.db entity transition tin_concentrate_consignment tin_concentrate_consignment-000001 drummed
+manifestline --db demo.db report run tin-concentrate-logistics-pipeline
+manifestline --db demo.db report run tin-concentrate-logistics-by-concentrate-kind
+manifestline --db demo.db report run tin-concentrate-logistics-drum-lot-costs
+manifestline --db demo.db analytics tin-concentrate-logistics-health
+```
