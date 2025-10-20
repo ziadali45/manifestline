@@ -3869,3 +3869,24 @@ manifestline --db demo.db report run ramie-fibre-logistics-by-cultivar-kind
 manifestline --db demo.db report run ramie-fibre-logistics-ribbon-lot-costs
 manifestline --db demo.db analytics ramie-fibre-logistics-health
 ```
+
+## NNN. Zinc concentrate logistics (zinc_concentrate_logistics)
+
+Worked zinc-concentrate-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create zinc_concentrate_consignment --set reference=ZNC-704 --set concentrate_kind=sphalerite --set destination_kind=smelter --set bag_count=1440 --set freight_cents=18450.00 --set ship_on=2029-09-19
+manifestline --db demo.db entity create zinc_concentrate_stockpile_lot --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZSL-17 --set terminal_name="North concentrate terminal" --set bag_count=1440 --set concentrate_grams=1440000000 --set lot_cents=3920.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create zinc_concentrate_blending_run --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZBR-26 --set blend_kind=low_iron --set feed_grams=1520000000 --set blended_grams=1440000000 --set blending_cents=1180.00 --set run_on=2029-08-25
+manifestline --db demo.db entity create zinc_concentrate_assay_certificate --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZAC-35 --set zinc_grade_bp=5200 --set moisture_bp=820 --set sample_count=42 --set assay_cents=640.00 --set assayed_on=2029-08-28
+manifestline --db demo.db entity create zinc_concentrate_moisture_test --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZMT-44 --set moisture_bp=820 --set tml_bp=960 --set sample_count=36 --set test_cents=410.00 --set tested_on=2029-09-02
+manifestline --db demo.db entity create zinc_concentrate_imsbc_declaration --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZID-53 --set cargo_group=group_a_and_b --set document_count=9 --set declaration_cents=260.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create zinc_concentrate_warehouse_receipt --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZWR-62 --set warehouse_name="Concentrate bag warehouse" --set bag_count=1440 --set stored_weight_grams=1440000000 --set storage_cents=1470.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create zinc_concentrate_bagging_order --set zinc_concentrate_consignment=zinc_concentrate_consignment-000001 --set code=ZBO-71 --set bag_count=1440 --set bagged_grams=1440000000 --set bagging_cents=1690.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition zinc_concentrate_consignment zinc_concentrate_consignment-000001 stockpiled
+manifestline --db demo.db report run zinc-concentrate-logistics-pipeline
+manifestline --db demo.db report run zinc-concentrate-logistics-by-concentrate-kind
+manifestline --db demo.db report run zinc-concentrate-logistics-stockpile-lot-costs
+manifestline --db demo.db analytics zinc-concentrate-logistics-health
+```
