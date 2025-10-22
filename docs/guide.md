@@ -3890,3 +3890,24 @@ manifestline --db demo.db report run zinc-concentrate-logistics-by-concentrate-k
 manifestline --db demo.db report run zinc-concentrate-logistics-stockpile-lot-costs
 manifestline --db demo.db analytics zinc-concentrate-logistics-health
 ```
+
+## NNN. Lead concentrate logistics (lead_concentrate_logistics)
+
+Worked lead-concentrate-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create lead_concentrate_consignment --set reference=PBC-704 --set concentrate_kind=silver_bearing --set destination_kind=primary_smelter --set bag_count=1080 --set freight_cents=15980.00 --set ship_on=2029-10-17
+manifestline --db demo.db entity create lead_concentrate_stockpile_lot --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PSL-17 --set terminal_name="Sealed concentrate terminal" --set bag_count=1080 --set concentrate_grams=1188000000 --set lot_cents=3410.00 --set received_on=2029-09-18
+manifestline --db demo.db entity create lead_concentrate_dust_control_run --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PDC-26 --set suppression_kind=enclosed_transfer --set nozzle_count=28 --set suppressant_grams=840000 --set control_cents=920.00 --set run_on=2029-09-22
+manifestline --db demo.db entity create lead_concentrate_assay_certificate --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PAC-35 --set lead_grade_bp=6400 --set moisture_bp=610 --set sample_count=40 --set assay_cents=680.00 --set assayed_on=2029-09-26
+manifestline --db demo.db entity create lead_concentrate_hygiene_inspection --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PHI-44 --set inspection_kind=dust --set exposure_bp=38 --set sample_count=64 --set inspection_cents=540.00 --set inspected_on=2029-09-30
+manifestline --db demo.db entity create lead_concentrate_hazard_declaration --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PHD-53 --set hazard_class=environmental_hazard --set document_count=11 --set declaration_cents=290.00 --set declared_on=2029-10-04
+manifestline --db demo.db entity create lead_concentrate_bonded_receipt --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PBR-62 --set warehouse_name="Bonded lead concentrate store" --set bag_count=1080 --set stored_weight_grams=1188000000 --set storage_cents=1320.00 --set received_on=2029-10-08
+manifestline --db demo.db entity create lead_concentrate_sealed_bagging_order --set lead_concentrate_consignment=lead_concentrate_consignment-000001 --set code=PSB-71 --set bag_count=1080 --set sealed_grams=1188000000 --set bagging_cents=1540.00 --set ordered_on=2029-10-12
+manifestline --db demo.db entity transition lead_concentrate_consignment lead_concentrate_consignment-000001 sealed
+manifestline --db demo.db report run lead-concentrate-logistics-pipeline
+manifestline --db demo.db report run lead-concentrate-logistics-by-concentrate-kind
+manifestline --db demo.db report run lead-concentrate-logistics-stockpile-lot-costs
+manifestline --db demo.db analytics lead-concentrate-logistics-health
+```
