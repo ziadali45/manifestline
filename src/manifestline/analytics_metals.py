@@ -100,3 +100,30 @@ def tin_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, An
             "tin_concentrate_origin_declaration", "declaration_kind"
         ),
     }
+
+
+def cobalt_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Cobalt logistics consignments by product kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("cobalt_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("cobalt_assay_certificate")
+    done = q.totals("cobalt_feed_lot", ("feed_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("cobalt_consignment"),
+        "consignments_by_product_kind": q.count("cobalt_consignment", "product_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "cobalt_assay_certificate_by_state": checks,
+        "cobalt_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_feed_grams": done["feed_grams"],
+        "loaded_feed_grams_by_plant_name": q.group(
+            "cobalt_feed_lot",
+            "plant_name",
+            "feed_grams",
+            ("loaded",),
+        ),
+        "cobalt_due_diligence_declaration_by_audit_scheme": q.count(
+            "cobalt_due_diligence_declaration", "audit_scheme"
+        ),
+    }
