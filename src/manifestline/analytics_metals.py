@@ -127,3 +127,30 @@ def cobalt_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "cobalt_due_diligence_declaration", "audit_scheme"
         ),
     }
+
+
+def tungsten_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Tungsten logistics consignments by concentrate kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("tungsten_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("tungsten_assay_certificate")
+    done = q.totals("tungsten_concentrate_lot", ("concentrate_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("tungsten_consignment"),
+        "consignments_by_concentrate_kind": q.count("tungsten_consignment", "concentrate_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "tungsten_assay_certificate_by_state": checks,
+        "tungsten_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_concentrate_grams": done["concentrate_grams"],
+        "loaded_concentrate_grams_by_mine_name": q.group(
+            "tungsten_concentrate_lot",
+            "mine_name",
+            "concentrate_grams",
+            ("loaded",),
+        ),
+        "tungsten_conflict_minerals_declaration_by_declaration_kind": q.count(
+            "tungsten_conflict_minerals_declaration", "declaration_kind"
+        ),
+    }
