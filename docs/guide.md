@@ -3953,3 +3953,24 @@ manifestline --db demo.db report run cobalt-logistics-by-product-kind
 manifestline --db demo.db report run cobalt-logistics-feed-lot-costs
 manifestline --db demo.db analytics cobalt-logistics-health
 ```
+
+## NNN. Tungsten logistics (tungsten_logistics)
+
+Worked tungsten-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create tungsten_consignment --set reference=WOL-704 --set concentrate_kind=scheelite --set destination_kind=apt_plant --set drum_count=480 --set freight_cents=17280.00 --set ship_on=2029-09-24
+manifestline --db demo.db entity create tungsten_concentrate_lot --set tungsten_consignment=tungsten_consignment-000001 --set code=WCL-17 --set mine_name="Scheelite tungsten mine" --set drum_count=480 --set concentrate_grams=120000000 --set lot_cents=3640.00 --set received_on=2029-08-26
+manifestline --db demo.db entity create tungsten_gravity_separation_run --set tungsten_consignment=tungsten_consignment-000001 --set code=WGS-26 --set separation_kind=jig --set separator_count=14 --set recovered_grams=117600000 --set separation_cents=990.00 --set run_on=2029-08-30
+manifestline --db demo.db entity create tungsten_assay_certificate --set tungsten_consignment=tungsten_consignment-000001 --set code=WAC-35 --set wo3_grade_bp=6500 --set phosphorus_bp=42 --set sample_count=34 --set assay_cents=610.00 --set assayed_on=2029-09-03
+manifestline --db demo.db entity create tungsten_apt_conversion_batch --set tungsten_consignment=tungsten_consignment-000001 --set code=WAB-44 --set process_kind=autoclave --set reactor_count=6 --set apt_grams=79200000 --set conversion_cents=2380.00 --set run_on=2029-09-07
+manifestline --db demo.db entity create tungsten_conflict_minerals_declaration --set tungsten_consignment=tungsten_consignment-000001 --set code=WCD-53 --set declaration_kind=conflict_minerals --set mine_count=3 --set declaration_cents=330.00 --set declared_on=2029-09-11
+manifestline --db demo.db entity create tungsten_warehouse_receipt --set tungsten_consignment=tungsten_consignment-000001 --set code=WWR-62 --set warehouse_name="Tungsten drum warehouse" --set drum_count=480 --set stored_weight_grams=120000000 --set storage_cents=940.00 --set received_on=2029-09-15
+manifestline --db demo.db entity create tungsten_drumming_order --set tungsten_consignment=tungsten_consignment-000001 --set code=WDO-71 --set drum_count=480 --set drummed_grams=120000000 --set drumming_cents=890.00 --set ordered_on=2029-09-19
+manifestline --db demo.db entity transition tungsten_consignment tungsten_consignment-000001 drummed
+manifestline --db demo.db report run tungsten-logistics-pipeline
+manifestline --db demo.db report run tungsten-logistics-by-concentrate-kind
+manifestline --db demo.db report run tungsten-logistics-concentrate-lot-costs
+manifestline --db demo.db analytics tungsten-logistics-health
+```
