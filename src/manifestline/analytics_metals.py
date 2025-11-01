@@ -154,3 +154,30 @@ def tungsten_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "tungsten_conflict_minerals_declaration", "declaration_kind"
         ),
     }
+
+
+def molybdenum_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Molybdenum logistics consignments by product kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("molybdenum_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("molybdenum_assay_certificate")
+    done = q.totals("molybdenite_concentrate_lot", ("concentrate_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("molybdenum_consignment"),
+        "consignments_by_product_kind": q.count("molybdenum_consignment", "product_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "molybdenum_assay_certificate_by_state": checks,
+        "molybdenum_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_concentrate_grams": done["concentrate_grams"],
+        "loaded_concentrate_grams_by_mine_name": q.group(
+            "molybdenite_concentrate_lot",
+            "mine_name",
+            "concentrate_grams",
+            ("loaded",),
+        ),
+        "molybdenum_export_declaration_by_declaration_kind": q.count(
+            "molybdenum_export_declaration", "declaration_kind"
+        ),
+    }
