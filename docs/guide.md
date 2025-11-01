@@ -3932,3 +3932,24 @@ manifestline --db demo.db report run tin-concentrate-logistics-by-concentrate-ki
 manifestline --db demo.db report run tin-concentrate-logistics-drum-lot-costs
 manifestline --db demo.db analytics tin-concentrate-logistics-health
 ```
+
+## NNN. Cobalt logistics (cobalt_logistics)
+
+Worked cobalt-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create cobalt_consignment --set reference=COB-704 --set product_kind=cobalt_hydroxide --set destination_kind=battery_precursor_plant --set drum_count=640 --set freight_cents=21340.00 --set ship_on=2029-11-19
+manifestline --db demo.db entity create cobalt_feed_lot --set cobalt_consignment=cobalt_consignment-000001 --set code=CFL-17 --set plant_name="Copperbelt cobalt plant" --set drum_count=640 --set feed_grams=160000000 --set lot_cents=4180.00 --set received_on=2029-10-21
+manifestline --db demo.db entity create cobalt_precipitation_batch --set cobalt_consignment=cobalt_consignment-000001 --set code=CPB-26 --set reagent_kind=magnesia --set reactor_count=12 --set precipitated_grams=158400000 --set precipitation_cents=1760.00 --set run_on=2029-10-25
+manifestline --db demo.db entity create cobalt_assay_certificate --set cobalt_consignment=cobalt_consignment-000001 --set code=CAC-35 --set laboratory_name="Metals assay laboratory" --set cobalt_grade_bp=3800 --set moisture_bp=1240 --set sample_count=46 --set assay_cents=720.00 --set sampled_on=2029-10-29
+manifestline --db demo.db entity create cobalt_sulfate_crystallisation_run --set cobalt_consignment=cobalt_consignment-000001 --set code=CCR-44 --set crystal_kind=heptahydrate --set crystalliser_count=8 --set crystal_grams=96000000 --set crystallisation_cents=1430.00 --set run_on=2029-11-02
+manifestline --db demo.db entity create cobalt_due_diligence_declaration --set cobalt_consignment=cobalt_consignment-000001 --set code=CDD-53 --set audit_scheme=oecd --set mine_count=4 --set declaration_cents=380.00 --set declared_on=2029-11-06
+manifestline --db demo.db entity create cobalt_bonded_warehouse_receipt --set cobalt_consignment=cobalt_consignment-000001 --set code=CWR-62 --set warehouse_name="Bonded cobalt drum store" --set drum_count=640 --set stored_weight_grams=160000000 --set storage_cents=1190.00 --set received_on=2029-11-10
+manifestline --db demo.db entity create cobalt_drumming_order --set cobalt_consignment=cobalt_consignment-000001 --set code=CDO-71 --set drum_count=640 --set drummed_grams=160000000 --set drumming_cents=1070.00 --set ordered_on=2029-11-14
+manifestline --db demo.db entity transition cobalt_consignment cobalt_consignment-000001 drummed
+manifestline --db demo.db report run cobalt-logistics-pipeline
+manifestline --db demo.db report run cobalt-logistics-by-product-kind
+manifestline --db demo.db report run cobalt-logistics-feed-lot-costs
+manifestline --db demo.db analytics cobalt-logistics-health
+```
