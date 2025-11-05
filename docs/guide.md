@@ -3974,3 +3974,24 @@ manifestline --db demo.db report run tungsten-logistics-by-concentrate-kind
 manifestline --db demo.db report run tungsten-logistics-concentrate-lot-costs
 manifestline --db demo.db analytics tungsten-logistics-health
 ```
+
+## NNN. Molybdenum logistics (molybdenum_logistics)
+
+Worked molybdenum-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create molybdenum_consignment --set reference=MOL-704 --set product_kind=molybdenite_concentrate --set destination_kind=roaster --set drum_count=560 --set freight_cents=14920.00 --set ship_on=2029-10-22
+manifestline --db demo.db entity create molybdenite_concentrate_lot --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MCL-17 --set mine_name="Porphyry molybdenum mine" --set drum_count=560 --set concentrate_grams=140000000 --set lot_cents=3310.00 --set received_on=2029-09-23
+manifestline --db demo.db entity create molybdenum_roasting_run --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MRR-26 --set roaster_kind=multiple_hearth --set roaster_count=4 --set oxide_grams=126000000 --set roasting_cents=1940.00 --set run_on=2029-09-27
+manifestline --db demo.db entity create molybdenum_assay_certificate --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MAC-35 --set molybdenum_grade_bp=5400 --set rhenium_bp=18 --set sample_count=36 --set assay_cents=660.00 --set assayed_on=2029-10-01
+manifestline --db demo.db entity create molybdenum_ferroalloy_cast --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MFC-44 --set furnace_kind=aluminothermic --set ingot_count=220 --set cast_grams=66000000 --set casting_cents=1670.00 --set cast_on=2029-10-05
+manifestline --db demo.db entity create molybdenum_export_declaration --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MED-53 --set declaration_kind=export_permit --set mine_count=2 --set declaration_cents=270.00 --set declared_on=2029-10-09
+manifestline --db demo.db entity create molybdenum_warehouse_receipt --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MWR-62 --set warehouse_name="Molybdenum drum warehouse" --set drum_count=560 --set stored_weight_grams=140000000 --set storage_cents=1010.00 --set received_on=2029-10-13
+manifestline --db demo.db entity create molybdenum_drumming_order --set molybdenum_consignment=molybdenum_consignment-000001 --set code=MDO-71 --set drum_count=560 --set drummed_grams=140000000 --set drumming_cents=960.00 --set ordered_on=2029-10-17
+manifestline --db demo.db entity transition molybdenum_consignment molybdenum_consignment-000001 drummed
+manifestline --db demo.db report run molybdenum-logistics-pipeline
+manifestline --db demo.db report run molybdenum-logistics-by-product-kind
+manifestline --db demo.db report run molybdenum-logistics-concentrate-lot-costs
+manifestline --db demo.db analytics molybdenum-logistics-health
+```
