@@ -144,3 +144,25 @@ def molybdenum_consignment_position(engine: Engine, actor: str, parent_id: str) 
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def vanadium_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one vanadium consignment."""
+    q = _bound(engine, actor, "vanadium_consignment", parent_id)
+    test = q.states("vanadium_assay_certificate")
+    lot = q.totals("vanadium_slag_lot", ("drum_count", "lot_cents"), ("loaded",))
+    warehouse = q.totals(
+        "vanadium_bonded_warehouse_receipt", ("drum_count",), ("stored", "released")
+    )
+    packed = q.totals("vanadium_drumming_order", ("drum_count", "drummed_grams"), ("despatched",))
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "product_kind", "destination_kind", "drum_count") | {
+        "loaded_drums": lot["drum_count"],
+        "loaded_lot_cents": lot["lot_cents"],
+        "despatched_drums": packed["drum_count"],
+        "despatched_drummed_grams": packed["drummed_grams"],
+        "despatched_drums_bp": ratio_bp(packed["drum_count"], q.row["drum_count"]),
+        "stored_drums": warehouse["drum_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
