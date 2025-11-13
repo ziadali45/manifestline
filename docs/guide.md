@@ -3870,7 +3870,7 @@ manifestline --db demo.db report run ramie-fibre-logistics-ribbon-lot-costs
 manifestline --db demo.db analytics ramie-fibre-logistics-health
 ```
 
-## NNN. Zinc concentrate logistics (zinc_concentrate_logistics)
+## 184. Zinc concentrate logistics (zinc_concentrate_logistics)
 
 Worked zinc-concentrate-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3891,7 +3891,7 @@ manifestline --db demo.db report run zinc-concentrate-logistics-stockpile-lot-co
 manifestline --db demo.db analytics zinc-concentrate-logistics-health
 ```
 
-## NNN. Lead concentrate logistics (lead_concentrate_logistics)
+## 185. Lead concentrate logistics (lead_concentrate_logistics)
 
 Worked lead-concentrate-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3912,7 +3912,7 @@ manifestline --db demo.db report run lead-concentrate-logistics-stockpile-lot-co
 manifestline --db demo.db analytics lead-concentrate-logistics-health
 ```
 
-## NNN. Tin concentrate logistics (tin_concentrate_logistics)
+## 186. Tin concentrate logistics (tin_concentrate_logistics)
 
 Worked tin-concentrate-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3933,7 +3933,7 @@ manifestline --db demo.db report run tin-concentrate-logistics-drum-lot-costs
 manifestline --db demo.db analytics tin-concentrate-logistics-health
 ```
 
-## NNN. Cobalt logistics (cobalt_logistics)
+## 187. Cobalt logistics (cobalt_logistics)
 
 Worked cobalt-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3954,7 +3954,7 @@ manifestline --db demo.db report run cobalt-logistics-feed-lot-costs
 manifestline --db demo.db analytics cobalt-logistics-health
 ```
 
-## NNN. Tungsten logistics (tungsten_logistics)
+## 188. Tungsten logistics (tungsten_logistics)
 
 Worked tungsten-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3975,7 +3975,7 @@ manifestline --db demo.db report run tungsten-logistics-concentrate-lot-costs
 manifestline --db demo.db analytics tungsten-logistics-health
 ```
 
-## NNN. Molybdenum logistics (molybdenum_logistics)
+## 189. Molybdenum logistics (molybdenum_logistics)
 
 Worked molybdenum-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -3996,7 +3996,7 @@ manifestline --db demo.db report run molybdenum-logistics-concentrate-lot-costs
 manifestline --db demo.db analytics molybdenum-logistics-health
 ```
 
-## NNN. Vanadium logistics (vanadium_logistics)
+## 190. Vanadium logistics (vanadium_logistics)
 
 Worked vanadium-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
