@@ -2,7 +2,7 @@
 
 from conftest import ACTOR, child_walker
 from manifestline.engine import Engine
-from manifestline.service_tungsten_logistics import tungsten_consignment_position
+from manifestline.services_metals import tungsten_consignment_position
 
 
 def test_tungsten_consignment_position(engine: Engine, seed) -> None:

@@ -2,7 +2,7 @@
 
 from conftest import ACTOR, child_walker
 from manifestline.engine import Engine
-from manifestline.service_lead_concentrate_logistics import lead_concentrate_consignment_position
+from manifestline.services_metals import lead_concentrate_consignment_position
 
 
 def test_lead_concentrate_consignment_position(engine: Engine, seed) -> None:
