@@ -181,3 +181,30 @@ def molybdenum_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "molybdenum_export_declaration", "declaration_kind"
         ),
     }
+
+
+def vanadium_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Vanadium logistics consignments by product kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals("vanadium_consignment", ("drum_count", "freight_cents"), (), ("cancelled",))
+    checks = q.count("vanadium_assay_certificate")
+    done = q.totals("vanadium_slag_lot", ("slag_grams",), ("loaded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("vanadium_consignment"),
+        "consignments_by_product_kind": q.count("vanadium_consignment", "product_kind"),
+        "drum_count": loads["drum_count"],
+        "freight_cents": loads["freight_cents"],
+        "vanadium_assay_certificate_by_state": checks,
+        "vanadium_assay_certificate_pass_bp": ratio_bp(passed, passed + failed),
+        "loaded_slag_grams": done["slag_grams"],
+        "loaded_slag_grams_by_steelworks_name": q.group(
+            "vanadium_slag_lot",
+            "steelworks_name",
+            "slag_grams",
+            ("loaded",),
+        ),
+        "vanadium_hazard_declaration_by_hazard_class": q.count(
+            "vanadium_hazard_declaration", "hazard_class"
+        ),
+    }
