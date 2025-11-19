@@ -3995,3 +3995,24 @@ manifestline --db demo.db report run molybdenum-logistics-by-product-kind
 manifestline --db demo.db report run molybdenum-logistics-concentrate-lot-costs
 manifestline --db demo.db analytics molybdenum-logistics-health
 ```
+
+## NNN. Vanadium logistics (vanadium_logistics)
+
+Worked vanadium-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create vanadium_consignment --set reference=VAN-704 --set product_kind=ferrovanadium --set destination_kind=steel_mill --set drum_count=600 --set freight_cents=13640.00 --set ship_on=2029-11-24
+manifestline --db demo.db entity create vanadium_slag_lot --set vanadium_consignment=vanadium_consignment-000001 --set code=VSL-17 --set steelworks_name="Integrated steelworks" --set drum_count=600 --set slag_grams=150000000 --set lot_cents=2980.00 --set received_on=2029-10-26
+manifestline --db demo.db entity create vanadium_salt_roast_batch --set vanadium_consignment=vanadium_consignment-000001 --set code=VSB-26 --set roast_kind=salt_roast --set kiln_count=5 --set leached_grams=135000000 --set roasting_cents=1820.00 --set run_on=2029-10-30
+manifestline --db demo.db entity create vanadium_assay_certificate --set vanadium_consignment=vanadium_consignment-000001 --set code=VAC-35 --set v2o5_grade_bp=9800 --set phosphorus_bp=24 --set sample_count=32 --set assay_cents=630.00 --set assayed_on=2029-11-03
+manifestline --db demo.db entity create vanadium_ferroalloy_cast --set vanadium_consignment=vanadium_consignment-000001 --set code=VFC-44 --set grade_kind=fev80 --set ingot_count=260 --set cast_grams=78000000 --set casting_cents=1580.00 --set cast_on=2029-11-07
+manifestline --db demo.db entity create vanadium_hazard_declaration --set vanadium_consignment=vanadium_consignment-000001 --set code=VHD-53 --set hazard_class=toxic --set document_count=8 --set declaration_cents=300.00 --set declared_on=2029-11-11
+manifestline --db demo.db entity create vanadium_bonded_warehouse_receipt --set vanadium_consignment=vanadium_consignment-000001 --set code=VWR-62 --set warehouse_name="Bonded vanadium drum store" --set drum_count=600 --set stored_weight_grams=150000000 --set storage_cents=1080.00 --set received_on=2029-11-15
+manifestline --db demo.db entity create vanadium_drumming_order --set vanadium_consignment=vanadium_consignment-000001 --set code=VDO-71 --set drum_count=600 --set drummed_grams=150000000 --set drumming_cents=1020.00 --set ordered_on=2029-11-19
+manifestline --db demo.db entity transition vanadium_consignment vanadium_consignment-000001 drummed
+manifestline --db demo.db report run vanadium-logistics-pipeline
+manifestline --db demo.db report run vanadium-logistics-by-product-kind
+manifestline --db demo.db report run vanadium-logistics-slag-lot-costs
+manifestline --db demo.db analytics vanadium-logistics-health
+```
