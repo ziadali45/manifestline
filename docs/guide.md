@@ -4016,3 +4016,24 @@ manifestline --db demo.db report run vanadium-logistics-by-product-kind
 manifestline --db demo.db report run vanadium-logistics-slag-lot-costs
 manifestline --db demo.db analytics vanadium-logistics-health
 ```
+
+## 191. Slate logistics (slate_logistics)
+
+Worked slate-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create slate_consignment --set reference=SLT-704 --set slate_kind=roofing --set finish_kind=natural_cleft --set crate_count=640 --set freight_cents=98400.00 --set ship_on=2029-09-19
+manifestline --db demo.db entity create slate_block_lot --set slate_consignment=slate_consignment-000001 --set code=SLTL-17 --set quarry_name="Penrhyn slate quarry" --set crate_count=640 --set block_grams=118400000 --set lot_cents=4860.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create slate_splitting_batch --set slate_consignment=slate_consignment-000001 --set code=SLTP-26 --set bench_name="Splitting bench four" --set block_count=480 --set split_grams=96400000 --set splitting_cents=1420.00 --set split_on=2029-08-14
+manifestline --db demo.db entity create slate_flexural_assay --set slate_consignment=slate_consignment-000001 --set code=SLTA-35 --set water_absorption_bp=42 --set delamination_bp=18 --set sample_count=28 --set assay_cents=390.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create slate_trimming_run --set slate_consignment=slate_consignment-000001 --set code=SLTR-44 --set trim_kind=guillotine --set saw_count=12 --set trimmed_grams=88200000 --set trimming_cents=1180.00 --set trimmed_on=2029-09-04
+manifestline --db demo.db entity create slate_origin_declaration --set slate_consignment=slate_consignment-000001 --set code=SLTD-53 --set declaration_kind=quarry_source --set quarry_count=3 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create slate_warehouse_receipt --set slate_consignment=slate_consignment-000001 --set code=SLTW-62 --set warehouse_name="Slate crate warehouse" --set crate_count=640 --set stored_weight_grams=112000000 --set storage_cents=760.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create slate_crating_order --set slate_consignment=slate_consignment-000001 --set code=SLTO-71 --set crate_count=640 --set crated_grams=112000000 --set crating_cents=940.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition slate_consignment slate_consignment-000001 split
+manifestline --db demo.db report run slate-logistics-pipeline
+manifestline --db demo.db report run slate-logistics-by-slate-kind
+manifestline --db demo.db report run slate-logistics-block-lot-costs
+manifestline --db demo.db analytics slate-logistics-health
+```
