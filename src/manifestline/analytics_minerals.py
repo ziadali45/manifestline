@@ -65,3 +65,32 @@ def limestone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "limestone_export_declaration", "declaration_kind"
         ),
     }
+
+
+def silica_sand_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Silica sand logistics consignments by sand kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "silica_sand_consignment", ("bulk_bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("silica_sand_purity_assay")
+    done = q.totals("silica_sand_pit_lot", ("sand_grams",), ("dried",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("silica_sand_consignment"),
+        "consignments_by_sand_kind": q.count("silica_sand_consignment", "sand_kind"),
+        "bulk_bag_count": loads["bulk_bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "silica_sand_purity_assay_by_state": checks,
+        "silica_sand_purity_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "dried_sand_grams": done["sand_grams"],
+        "dried_sand_grams_by_pit_name": q.group(
+            "silica_sand_pit_lot",
+            "pit_name",
+            "sand_grams",
+            ("dried",),
+        ),
+        "silica_sand_export_declaration_by_declaration_kind": q.count(
+            "silica_sand_export_declaration", "declaration_kind"
+        ),
+    }
