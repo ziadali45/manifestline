@@ -4058,3 +4058,24 @@ manifestline --db demo.db report run limestone-logistics-by-limestone-kind
 manifestline --db demo.db report run limestone-logistics-quarry-lot-costs
 manifestline --db demo.db analytics limestone-logistics-health
 ```
+
+## 193. Silica sand logistics (silica_sand_logistics)
+
+Worked silica-sand-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create silica_sand_consignment --set reference=SIL-633 --set sand_kind=glass --set grade_kind=fine --set bulk_bag_count=880 --set freight_cents=86400.00 --set ship_on=2029-08-27
+manifestline --db demo.db entity create silica_sand_pit_lot --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILL-17 --set pit_name="Kings Lynn silica pit" --set bulk_bag_count=880 --set sand_grams=79200000 --set lot_cents=3520.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create silica_sand_washing_batch --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILP-26 --set plant_name="Attrition washing plant" --set batch_count=28 --set washed_grams=72400000 --set washing_cents=960.00 --set washed_on=2029-08-06
+manifestline --db demo.db entity create silica_sand_purity_assay --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILA-35 --set silica_bp=9940 --set iron_oxide_bp=38 --set sample_count=28 --set assay_cents=410.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create silica_sand_screening_run --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILR-44 --set screen_kind=vibrating --set screen_count=6 --set screened_grams=69800000 --set screening_cents=740.00 --set screened_on=2029-08-12
+manifestline --db demo.db entity create silica_sand_export_declaration --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILD-53 --set declaration_kind=silica_content --set pit_count=2 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create silica_sand_silo_receipt --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILW-62 --set silo_name="Silica sand silo terminal" --set bulk_bag_count=880 --set stored_weight_grams=74800000 --set storage_cents=640.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create silica_sand_bagging_order --set silica_sand_consignment=silica_sand_consignment-000001 --set code=SILO-71 --set bulk_bag_count=880 --set bagged_grams=74800000 --set bagging_cents=820.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition silica_sand_consignment silica_sand_consignment-000001 washed
+manifestline --db demo.db report run silica-sand-logistics-pipeline
+manifestline --db demo.db report run silica-sand-logistics-by-sand-kind
+manifestline --db demo.db report run silica-sand-logistics-pit-lot-costs
+manifestline --db demo.db analytics silica-sand-logistics-health
+```
