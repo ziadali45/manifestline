@@ -94,3 +94,32 @@ def silica_sand_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "silica_sand_export_declaration", "declaration_kind"
         ),
     }
+
+
+def feldspar_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Feldspar logistics consignments by feldspar kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "feldspar_consignment", ("bulk_bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("feldspar_alkali_assay")
+    done = q.totals("feldspar_ore_lot", ("ore_grams",), ("milled",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("feldspar_consignment"),
+        "consignments_by_feldspar_kind": q.count("feldspar_consignment", "feldspar_kind"),
+        "bulk_bag_count": loads["bulk_bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "feldspar_alkali_assay_by_state": checks,
+        "feldspar_alkali_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "milled_ore_grams": done["ore_grams"],
+        "milled_ore_grams_by_mine_name": q.group(
+            "feldspar_ore_lot",
+            "mine_name",
+            "ore_grams",
+            ("milled",),
+        ),
+        "feldspar_export_declaration_by_declaration_kind": q.count(
+            "feldspar_export_declaration", "declaration_kind"
+        ),
+    }
