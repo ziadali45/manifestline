@@ -4079,3 +4079,24 @@ manifestline --db demo.db report run silica-sand-logistics-by-sand-kind
 manifestline --db demo.db report run silica-sand-logistics-pit-lot-costs
 manifestline --db demo.db analytics silica-sand-logistics-health
 ```
+
+## 194. Feldspar logistics (feldspar_logistics)
+
+Worked feldspar-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create feldspar_consignment --set reference=FEL-518 --set feldspar_kind=potash --set product_kind=ceramic_glaze --set bulk_bag_count=560 --set freight_cents=79200.00 --set ship_on=2029-11-08
+manifestline --db demo.db entity create feldspar_ore_lot --set feldspar_consignment=feldspar_consignment-000001 --set code=FELL-17 --set mine_name="Milas feldspar mine" --set bulk_bag_count=560 --set ore_grams=50400000 --set lot_cents=4180.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create feldspar_flotation_batch --set feldspar_consignment=feldspar_consignment-000001 --set code=FELP-26 --set plant_name="Flotation plant north" --set cell_count=18 --set floated_grams=48600000 --set flotation_cents=1320.00 --set floated_on=2029-10-19
+manifestline --db demo.db entity create feldspar_alkali_assay --set feldspar_consignment=feldspar_consignment-000001 --set code=FELA-35 --set potash_bp=1080 --set soda_bp=320 --set sample_count=28 --set assay_cents=460.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create feldspar_milling_run --set feldspar_consignment=feldspar_consignment-000001 --set code=FELR-44 --set mill_kind=ball --set mill_count=3 --set milled_grams=46200000 --set milling_cents=1080.00 --set milled_on=2029-10-24
+manifestline --db demo.db entity create feldspar_export_declaration --set feldspar_consignment=feldspar_consignment-000001 --set code=FELD-53 --set declaration_kind=alkali_content --set mine_count=4 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create feldspar_warehouse_receipt --set feldspar_consignment=feldspar_consignment-000001 --set code=FELW-62 --set warehouse_name="Feldspar bulk bag warehouse" --set bulk_bag_count=560 --set stored_weight_grams=47600000 --set storage_cents=580.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create feldspar_bagging_order --set feldspar_consignment=feldspar_consignment-000001 --set code=FELO-71 --set bulk_bag_count=560 --set bagged_grams=47600000 --set bagging_cents=710.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition feldspar_consignment feldspar_consignment-000001 milled
+manifestline --db demo.db report run feldspar-logistics-pipeline
+manifestline --db demo.db report run feldspar-logistics-by-feldspar-kind
+manifestline --db demo.db report run feldspar-logistics-ore-lot-costs
+manifestline --db demo.db analytics feldspar-logistics-health
+```
