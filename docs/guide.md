@@ -4037,3 +4037,24 @@ manifestline --db demo.db report run slate-logistics-by-slate-kind
 manifestline --db demo.db report run slate-logistics-block-lot-costs
 manifestline --db demo.db analytics slate-logistics-health
 ```
+
+## 192. Limestone logistics (limestone_logistics)
+
+Worked limestone-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create limestone_consignment --set reference=LIM-812 --set limestone_kind=high_calcium --set product_kind=cement_feed --set wagon_count=240 --set freight_cents=127500.00 --set ship_on=2029-10-02
+manifestline --db demo.db entity create limestone_quarry_lot --set limestone_consignment=limestone_consignment-000001 --set code=LIML-17 --set quarry_name="Buxton limestone quarry" --set wagon_count=240 --set stone_grams=158400000 --set lot_cents=6120.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create limestone_calcining_batch --set limestone_consignment=limestone_consignment-000001 --set code=LIMP-26 --set kiln_name="Rotary kiln two" --set charge_count=36 --set calcined_grams=84200000 --set calcining_cents=2140.00 --set calcined_on=2029-09-16
+manifestline --db demo.db entity create limestone_purity_assay --set limestone_consignment=limestone_consignment-000001 --set code=LIMA-35 --set calcium_carbonate_bp=9640 --set silica_bp=210 --set sample_count=28 --set assay_cents=440.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create limestone_crushing_run --set limestone_consignment=limestone_consignment-000001 --set code=LIMR-44 --set crush_kind=cone --set crusher_count=4 --set crushed_grams=156000000 --set crushing_cents=1680.00 --set crushed_on=2029-09-21
+manifestline --db demo.db entity create limestone_export_declaration --set limestone_consignment=limestone_consignment-000001 --set code=LIMD-53 --set declaration_kind=carbonate_content --set quarry_count=2 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create limestone_silo_receipt --set limestone_consignment=limestone_consignment-000001 --set code=LIMW-62 --set silo_name="Limestone silo terminal" --set wagon_count=240 --set stored_weight_grams=151200000 --set storage_cents=880.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create limestone_loading_order --set limestone_consignment=limestone_consignment-000001 --set code=LIMO-71 --set wagon_count=240 --set loaded_grams=151200000 --set loading_cents=1210.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition limestone_consignment limestone_consignment-000001 crushed
+manifestline --db demo.db report run limestone-logistics-pipeline
+manifestline --db demo.db report run limestone-logistics-by-limestone-kind
+manifestline --db demo.db report run limestone-logistics-quarry-lot-costs
+manifestline --db demo.db analytics limestone-logistics-health
+```
