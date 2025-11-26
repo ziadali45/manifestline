@@ -123,3 +123,32 @@ def feldspar_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "feldspar_export_declaration", "declaration_kind"
         ),
     }
+
+
+def kaolin_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Kaolin logistics consignments by kaolin kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "kaolin_consignment", ("pallet_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("kaolin_brightness_assay")
+    done = q.totals("kaolin_pit_lot", ("clay_grams",), ("refined",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("kaolin_consignment"),
+        "consignments_by_kaolin_kind": q.count("kaolin_consignment", "kaolin_kind"),
+        "pallet_count": loads["pallet_count"],
+        "freight_cents": loads["freight_cents"],
+        "kaolin_brightness_assay_by_state": checks,
+        "kaolin_brightness_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "refined_clay_grams": done["clay_grams"],
+        "refined_clay_grams_by_pit_name": q.group(
+            "kaolin_pit_lot",
+            "pit_name",
+            "clay_grams",
+            ("refined",),
+        ),
+        "kaolin_export_declaration_by_declaration_kind": q.count(
+            "kaolin_export_declaration", "declaration_kind"
+        ),
+    }
