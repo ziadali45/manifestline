@@ -56,3 +56,27 @@ def limestone_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def silica_sand_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one silica sand consignment."""
+    q = _bound(engine, actor, "silica_sand_consignment", parent_id)
+    test = q.states("silica_sand_purity_assay")
+    lot = q.totals("silica_sand_pit_lot", ("bulk_bag_count", "lot_cents"), ("dried",))
+    warehouse = q.totals("silica_sand_silo_receipt", ("bulk_bag_count",), ("stored", "released"))
+    packed = q.totals(
+        "silica_sand_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "sand_kind", "grade_kind", "bulk_bag_count") | {
+        "dried_bulk_bags": lot["bulk_bag_count"],
+        "dried_lot_cents": lot["lot_cents"],
+        "despatched_bulk_bags": packed["bulk_bag_count"],
+        "despatched_bagged_grams": packed["bagged_grams"],
+        "despatched_bulk_bags_bp": ratio_bp(
+            packed["bulk_bag_count"], q.row["bulk_bag_count"]
+        ),
+        "stored_bulk_bags": warehouse["bulk_bag_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
