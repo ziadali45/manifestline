@@ -104,3 +104,27 @@ def feldspar_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def kaolin_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one kaolin consignment."""
+    q = _bound(engine, actor, "kaolin_consignment", parent_id)
+    test = q.states("kaolin_brightness_assay")
+    lot = q.totals("kaolin_pit_lot", ("pallet_count", "lot_cents"), ("refined",))
+    warehouse = q.totals("kaolin_warehouse_receipt", ("pallet_count",), ("stored", "released"))
+    packed = q.totals(
+        "kaolin_bagging_order", ("pallet_count", "bagged_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "kaolin_kind", "product_kind", "pallet_count") | {
+        "refined_pallets": lot["pallet_count"],
+        "refined_lot_cents": lot["lot_cents"],
+        "despatched_pallets": packed["pallet_count"],
+        "despatched_bagged_grams": packed["bagged_grams"],
+        "despatched_pallets_bp": ratio_bp(
+            packed["pallet_count"], q.row["pallet_count"]
+        ),
+        "stored_pallets": warehouse["pallet_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
