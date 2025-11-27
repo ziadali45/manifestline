@@ -4100,3 +4100,24 @@ manifestline --db demo.db report run feldspar-logistics-by-feldspar-kind
 manifestline --db demo.db report run feldspar-logistics-ore-lot-costs
 manifestline --db demo.db analytics feldspar-logistics-health
 ```
+
+## 195. Kaolin logistics (kaolin_logistics)
+
+Worked kaolin-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create kaolin_consignment --set reference=KAO-441 --set kaolin_kind=china_clay --set product_kind=paper_coating --set pallet_count=720 --set freight_cents=91800.00 --set ship_on=2029-07-23
+manifestline --db demo.db entity create kaolin_pit_lot --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOL-17 --set pit_name="St Austell kaolin pit" --set pallet_count=720 --set clay_grams=64800000 --set lot_cents=5340.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create kaolin_blunging_batch --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOP-26 --set plant_name="Blunging plant east" --set batch_count=24 --set blunged_grams=61800000 --set blunging_cents=1040.00 --set blunged_on=2029-07-02
+manifestline --db demo.db entity create kaolin_brightness_assay --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOA-35 --set brightness_bp=8620 --set grit_bp=46 --set sample_count=28 --set assay_cents=430.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create kaolin_drying_run --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOR-44 --set dryer_kind=spray --set dryer_count=2 --set dried_grams=59400000 --set drying_cents=1260.00 --set dried_on=2029-07-09
+manifestline --db demo.db entity create kaolin_export_declaration --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOD-53 --set declaration_kind=brightness --set pit_count=5 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create kaolin_warehouse_receipt --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOW-62 --set warehouse_name="Kaolin pallet warehouse" --set pallet_count=720 --set stored_weight_grams=61200000 --set storage_cents=690.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create kaolin_bagging_order --set kaolin_consignment=kaolin_consignment-000001 --set code=KAOO-71 --set pallet_count=720 --set bagged_grams=61200000 --set bagging_cents=880.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition kaolin_consignment kaolin_consignment-000001 refined
+manifestline --db demo.db report run kaolin-logistics-pipeline
+manifestline --db demo.db report run kaolin-logistics-by-kaolin-kind
+manifestline --db demo.db report run kaolin-logistics-pit-lot-costs
+manifestline --db demo.db analytics kaolin-logistics-health
+```
