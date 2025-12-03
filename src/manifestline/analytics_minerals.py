@@ -152,3 +152,32 @@ def kaolin_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "kaolin_export_declaration", "declaration_kind"
         ),
     }
+
+
+def bentonite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Bentonite logistics consignments by bentonite kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "bentonite_consignment", ("bulk_bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("bentonite_swelling_assay")
+    done = q.totals("bentonite_pit_lot", ("clay_grams",), ("activated",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("bentonite_consignment"),
+        "consignments_by_bentonite_kind": q.count("bentonite_consignment", "bentonite_kind"),
+        "bulk_bag_count": loads["bulk_bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "bentonite_swelling_assay_by_state": checks,
+        "bentonite_swelling_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "activated_clay_grams": done["clay_grams"],
+        "activated_clay_grams_by_pit_name": q.group(
+            "bentonite_pit_lot",
+            "pit_name",
+            "clay_grams",
+            ("activated",),
+        ),
+        "bentonite_export_declaration_by_declaration_kind": q.count(
+            "bentonite_export_declaration", "declaration_kind"
+        ),
+    }
