@@ -4121,3 +4121,24 @@ manifestline --db demo.db report run kaolin-logistics-by-kaolin-kind
 manifestline --db demo.db report run kaolin-logistics-pit-lot-costs
 manifestline --db demo.db analytics kaolin-logistics-health
 ```
+
+## 196. Bentonite logistics (bentonite_logistics)
+
+Worked bentonite-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bentonite_consignment --set reference=BEN-927 --set bentonite_kind=sodium --set product_kind=drilling_mud --set bulk_bag_count=960 --set freight_cents=103200.00 --set ship_on=2029-12-03
+manifestline --db demo.db entity create bentonite_pit_lot --set bentonite_consignment=bentonite_consignment-000001 --set code=BENL-17 --set pit_name="Milos bentonite pit" --set bulk_bag_count=960 --set clay_grams=86400000 --set lot_cents=3960.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create bentonite_activation_batch --set bentonite_consignment=bentonite_consignment-000001 --set code=BENP-26 --set plant_name="Soda activation plant" --set batch_count=32 --set activated_grams=88600000 --set activation_cents=1180.00 --set activated_on=2029-11-12
+manifestline --db demo.db entity create bentonite_swelling_assay --set bentonite_consignment=bentonite_consignment-000001 --set code=BENA-35 --set swelling_bp=2840 --set moisture_bp=1120 --set sample_count=28 --set assay_cents=380.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create bentonite_milling_run --set bentonite_consignment=bentonite_consignment-000001 --set code=BENR-44 --set mill_kind=roller --set mill_count=5 --set milled_grams=84200000 --set milling_cents=920.00 --set milled_on=2029-11-18
+manifestline --db demo.db entity create bentonite_export_declaration --set bentonite_consignment=bentonite_consignment-000001 --set code=BEND-53 --set declaration_kind=swelling_index --set pit_count=3 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create bentonite_warehouse_receipt --set bentonite_consignment=bentonite_consignment-000001 --set code=BENW-62 --set warehouse_name="Bentonite bulk bag warehouse" --set bulk_bag_count=960 --set stored_weight_grams=81600000 --set storage_cents=720.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create bentonite_bagging_order --set bentonite_consignment=bentonite_consignment-000001 --set code=BENO-71 --set bulk_bag_count=960 --set bagged_grams=81600000 --set bagging_cents=790.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition bentonite_consignment bentonite_consignment-000001 activated
+manifestline --db demo.db report run bentonite-logistics-pipeline
+manifestline --db demo.db report run bentonite-logistics-by-bentonite-kind
+manifestline --db demo.db report run bentonite-logistics-pit-lot-costs
+manifestline --db demo.db analytics bentonite-logistics-health
+```
