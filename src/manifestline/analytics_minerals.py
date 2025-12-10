@@ -181,3 +181,32 @@ def bentonite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             "bentonite_export_declaration", "declaration_kind"
         ),
     }
+
+
+def perlite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Perlite logistics consignments by perlite kind, tests and lots."""
+    q = _Scope(engine, actor)
+    loads = q.totals(
+        "perlite_consignment", ("bulk_bag_count", "freight_cents"), (), ("cancelled",)
+    )
+    checks = q.count("perlite_density_assay")
+    done = q.totals("perlite_ore_lot", ("ore_grams",), ("expanded",))
+    passed, failed = checks.get("passed", 0), checks.get("failed", 0)
+    return {
+        "consignments_by_state": q.count("perlite_consignment"),
+        "consignments_by_perlite_kind": q.count("perlite_consignment", "perlite_kind"),
+        "bulk_bag_count": loads["bulk_bag_count"],
+        "freight_cents": loads["freight_cents"],
+        "perlite_density_assay_by_state": checks,
+        "perlite_density_assay_pass_bp": ratio_bp(passed, passed + failed),
+        "expanded_ore_grams": done["ore_grams"],
+        "expanded_ore_grams_by_mine_name": q.group(
+            "perlite_ore_lot",
+            "mine_name",
+            "ore_grams",
+            ("expanded",),
+        ),
+        "perlite_export_declaration_by_declaration_kind": q.count(
+            "perlite_export_declaration", "declaration_kind"
+        ),
+    }
