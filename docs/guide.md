@@ -4142,3 +4142,24 @@ manifestline --db demo.db report run bentonite-logistics-by-bentonite-kind
 manifestline --db demo.db report run bentonite-logistics-pit-lot-costs
 manifestline --db demo.db analytics bentonite-logistics-health
 ```
+
+## 197. Perlite logistics (perlite_logistics)
+
+Worked perlite-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create perlite_consignment --set reference=PER-356 --set perlite_kind=expanded_coarse --set product_kind=growing_medium --set bulk_bag_count=480 --set freight_cents=68400.00 --set ship_on=2029-06-17
+manifestline --db demo.db entity create perlite_ore_lot --set perlite_consignment=perlite_consignment-000001 --set code=PERL-17 --set mine_name="Yali perlite mine" --set bulk_bag_count=480 --set ore_grams=19200000 --set lot_cents=2880.00 --set received_on=2029-08-21
+manifestline --db demo.db entity create perlite_expansion_batch --set perlite_consignment=perlite_consignment-000001 --set code=PERP-26 --set furnace_name="Expansion furnace one" --set batch_count=40 --set expanded_grams=18200000 --set expansion_cents=980.00 --set expanded_on=2029-05-28
+manifestline --db demo.db entity create perlite_density_assay --set perlite_consignment=perlite_consignment-000001 --set code=PERA-35 --set expansion_ratio_bp=1640 --set moisture_bp=86 --set sample_count=28 --set assay_cents=340.00 --set tested_on=2029-08-28
+manifestline --db demo.db entity create perlite_screening_run --set perlite_consignment=perlite_consignment-000001 --set code=PERR-44 --set screen_kind=air_classified --set screen_count=4 --set screened_grams=16900000 --set screening_cents=560.00 --set screened_on=2029-06-03
+manifestline --db demo.db entity create perlite_export_declaration --set perlite_consignment=perlite_consignment-000001 --set code=PERD-53 --set declaration_kind=bulk_density --set mine_count=2 --set declaration_cents=330.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create perlite_warehouse_receipt --set perlite_consignment=perlite_consignment-000001 --set code=PERW-62 --set warehouse_name="Perlite bulk bag warehouse" --set bulk_bag_count=480 --set stored_weight_grams=17400000 --set storage_cents=490.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create perlite_bagging_order --set perlite_consignment=perlite_consignment-000001 --set code=PERO-71 --set bulk_bag_count=480 --set bagged_grams=17400000 --set bagging_cents=630.00 --set ordered_on=2029-09-15
+manifestline --db demo.db entity transition perlite_consignment perlite_consignment-000001 expanded
+manifestline --db demo.db report run perlite-logistics-pipeline
+manifestline --db demo.db report run perlite-logistics-by-perlite-kind
+manifestline --db demo.db report run perlite-logistics-ore-lot-costs
+manifestline --db demo.db analytics perlite-logistics-health
+```
