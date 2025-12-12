@@ -152,3 +152,27 @@ def bentonite_consignment_position(engine: Engine, actor: str, parent_id: str) -
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def perlite_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one perlite consignment."""
+    q = _bound(engine, actor, "perlite_consignment", parent_id)
+    test = q.states("perlite_density_assay")
+    lot = q.totals("perlite_ore_lot", ("bulk_bag_count", "lot_cents"), ("expanded",))
+    warehouse = q.totals("perlite_warehouse_receipt", ("bulk_bag_count",), ("stored", "released"))
+    packed = q.totals(
+        "perlite_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "perlite_kind", "product_kind", "bulk_bag_count") | {
+        "expanded_bulk_bags": lot["bulk_bag_count"],
+        "expanded_lot_cents": lot["lot_cents"],
+        "despatched_bulk_bags": packed["bulk_bag_count"],
+        "despatched_bagged_grams": packed["bagged_grams"],
+        "despatched_bulk_bags_bp": ratio_bp(
+            packed["bulk_bag_count"], q.row["bulk_bag_count"]
+        ),
+        "stored_bulk_bags": warehouse["bulk_bag_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
