@@ -2,7 +2,7 @@
 
 from conftest import ACTOR, child_walker
 from manifestline.engine import Engine
-from manifestline.services_round9d import bentonite_consignment_position
+from manifestline.services_minerals import bentonite_consignment_position
 
 
 def test_bentonite_consignment_position(engine: Engine, seed) -> None:
