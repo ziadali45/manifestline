@@ -85,7 +85,7 @@ def test_quinoa_export_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert quinoa_export_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "quinoa_harvest_lot_by_supplier_name": {"Altiplano quinoa cooperative": 1},
         "quinoa_moisture_assay_by_state": {"sampled": 1},
     }
@@ -146,7 +146,7 @@ def test_lentil_trade_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert lentil_trade_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "lentil_harvest_lot_by_supplier_name": {"Saskatchewan lentil growers": 1},
         "lentil_moisture_assay_by_state": {"sampled": 1},
     }
@@ -207,7 +207,7 @@ def test_chickpea_trade_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert chickpea_trade_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "chickpea_harvest_lot_by_supplier_name": {"Mersin chickpea cooperative": 1},
         "chickpea_moisture_assay_by_state": {"sampled": 1},
     }
@@ -268,7 +268,7 @@ def test_soybean_trade_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert soybean_trade_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "soybean_harvest_lot_by_supplier_name": {"Parana soybean elevator": 1},
         "soybean_protein_assay_by_state": {"sampled": 1},
     }
@@ -329,7 +329,7 @@ def test_maize_export_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert maize_export_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "maize_elevator_lot_by_elevator_name": {"Dnipro maize elevator": 1},
         "maize_quality_assay_by_state": {"sampled": 1},
     }
@@ -390,7 +390,7 @@ def test_sorghum_trade_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert sorghum_trade_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "sorghum_harvest_lot_by_supplier_name": {"Kansas sorghum growers": 1},
         "sorghum_tannin_assay_by_state": {"sampled": 1},
     }
@@ -451,7 +451,7 @@ def test_millet_trade_logistics_reports_exact(engine: Engine, seed) -> None:
         },
     )
     assert millet_trade_logistics_pipeline(engine, ACTOR) == {
-        "consignments_by_state": {"contracted": 1, "cancelled": 1},
+        "shipments_by_state": {"contracted": 1, "cancelled": 1},
         "millet_harvest_lot_by_supplier_name": {"Maradi millet cooperative": 1},
         "millet_moisture_assay_by_state": {"sampled": 1},
     }
