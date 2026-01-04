@@ -1,6 +1,6 @@
 """Outcome tests for the potash_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_potash_logistics import (
     potash_logistics_by_potash_kind,
@@ -8,103 +8,7 @@ from manifestline.reports_potash_logistics import (
     potash_logistics_potash_granular_lot_costs,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "potash_consignment",
-        "delivered>bagged",
-        {
-            "reference": "POT-603",
-            "potash_kind": "mop",
-            "grade_class": "granular",
-            "bag_count": 2400,
-            "freight_cents": 1190000,
-            "ship_on": "2028-09-21",
-        },
-    ),
-    (
-        "potash_granular_lot",
-        "shipped>screened",
-        {
-            "code": "PGL-19",
-            "mine_name": "Esterhazy potash mine",
-            "wagon_count": 110,
-            "lot_weight_grams": 11000000000,
-            "lot_cents": 391000,
-            "loaded_on": "2028-09-17",
-        },
-    ),
-    (
-        "potash_k2o_assay",
-        "retested>assayed",
-        {
-            "code": "PKA-27",
-            "k2o_bp": 6050,
-            "chloride_bp": 4620,
-            "sample_count": 26,
-            "test_cents": 47000,
-            "tested_on": "2028-09-14",
-        },
-    ),
-    (
-        "potash_flotation_run",
-        "failed>conditioning",
-        {
-            "code": "PFR-35",
-            "plant_name": "Bethune flotation plant",
-            "feed_grams": 54000000000,
-            "concentrate_grams": 19000000000,
-            "flotation_cents": 318000,
-            "run_on": "2028-09-24",
-        },
-    ),
-    (
-        "potash_origin_declaration",
-        "rejected>declared",
-        {
-            "code": "POD-43",
-            "origin_kind": "solution_mined",
-            "lot_count": 9,
-            "declaration_cents": 24000,
-            "declared_on": "2028-09-15",
-        },
-    ),
-    (
-        "potash_warehouse_receipt",
-        "caked>received",
-        {
-            "code": "PWR-51",
-            "warehouse_name": "Vancouver potash warehouse",
-            "bay_count": 18,
-            "stored_weight_grams": 36000000000,
-            "storage_cents": 141000,
-            "received_on": "2028-09-19",
-        },
-    ),
-    (
-        "potash_fertilizer_blend_batch",
-        "bagged>blended",
-        {
-            "code": "PFBB-59",
-            "blend_kind": "npk",
-            "coating_kind": "anti_caking",
-            "batch_count": 15,
-            "blend_grams": 15000000000,
-            "blending_cents": 276000,
-            "blended_on": "2028-09-27",
-        },
-    ),
-    (
-        "potash_rail_wagon_order",
-        "despatched>spotted",
-        {
-            "code": "PRWO-67",
-            "wagon_count": 110,
-            "loaded_grams": 11000000000,
-            "wagon_cents": 132000,
-            "ordered_on": "2028-09-20",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("potash_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)

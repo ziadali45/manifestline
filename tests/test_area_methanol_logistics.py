@@ -1,6 +1,6 @@
 """Outcome tests for the methanol_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_methanol_logistics import (
     methanol_logistics_by_grade_kind,
@@ -8,104 +8,7 @@ from manifestline.reports_methanol_logistics import (
     methanol_logistics_shore_tank_lot_costs,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "methanol_consignment",
-        "discharged>loaded",
-        {
-            "reference": "MTH-481",
-            "grade_kind": "aa_grade",
-            "carriage_kind": "chemical_tanker",
-            "tank_count": 6,
-            "freight_cents": 4825000,
-            "load_on": "2028-11-14",
-        },
-    ),
-    (
-        "methanol_shore_tank_lot",
-        "loaded>received",
-        {
-            "code": "MSTL-31",
-            "terminal_name": "North jetty tank farm",
-            "tank_count": 4,
-            "lot_weight_grams": 18400000000,
-            "lot_cents": 612000,
-            "received_on": "2028-11-10",
-        },
-    ),
-    (
-        "methanol_purity_assay",
-        "passed>analysed",
-        {
-            "code": "MPA-42",
-            "purity_bp": 9985,
-            "water_content_bp": 42,
-            "sample_count": 12,
-            "assay_cents": 84500,
-            "sampled_on": "2028-11-09",
-        },
-    ),
-    (
-        "methanol_tank_cleaning_certificate",
-        "certified>cleaning",
-        {
-            "code": "MTCC-53",
-            "cleaning_kind": "methanol_rinse",
-            "previous_cargo": "Vegetable oil",
-            "tank_count": 6,
-            "cleaning_cents": 298000,
-            "cleaned_on": "2028-11-08",
-        },
-    ),
-    (
-        "methanol_vapour_recovery_record",
-        "completed>connected",
-        {
-            "code": "MVRR-64",
-            "recovery_method": "vapour_return_line",
-            "recovered_grams": 9200000,
-            "recovery_bp": 9640,
-            "recovery_cents": 176000,
-            "recovered_on": "2028-11-14",
-        },
-    ),
-    (
-        "methanol_dangerous_goods_declaration",
-        "rejected>declared",
-        {
-            "code": "MDGD-75",
-            "hazard_class": "flammable_toxic",
-            "un_code": "UN1230",
-            "package_count": 240,
-            "declaration_cents": 38500,
-            "declared_on": "2028-11-07",
-        },
-    ),
-    (
-        "methanol_tank_farm_receipt",
-        "contaminated>received",
-        {
-            "code": "MTFR-86",
-            "tank_farm_name": "Harbour chemical terminal",
-            "tank_count": 6,
-            "stored_weight_grams": 18400000000,
-            "storage_cents": 455000,
-            "received_on": "2028-11-11",
-        },
-    ),
-    (
-        "methanol_bunkering_delivery",
-        "completed>stemmed",
-        {
-            "code": "MBD-97",
-            "vessel_name": "MV Aurora Star",
-            "hose_count": 3,
-            "delivery_grams": 2400000000,
-            "bunkering_cents": 689000,
-            "delivered_on": "2028-11-16",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("methanol_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)
