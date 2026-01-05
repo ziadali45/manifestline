@@ -1,6 +1,6 @@
 """Outcome tests for the wheat_export_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_wheat_export_logistics import (
     wheat_export_logistics_by_wheat_kind,
@@ -8,102 +8,7 @@ from manifestline.reports_wheat_export_logistics import (
     wheat_export_logistics_pipeline,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "wheat_export_shipment",
-        "delivered>received",
-        {
-            "reference": "WHE-534",
-            "wheat_kind": "hard_red_winter",
-            "grade_class": "grade_two",
-            "wagon_count": 480,
-            "freight_cents": 1495000,
-            "ship_on": "2029-04-09",
-        },
-    ),
-    (
-        "wheat_elevator_lot",
-        "shipped>cleaned",
-        {
-            "code": "WHEL-17",
-            "elevator_name": "Gulf coast elevator",
-            "wagon_count": 160,
-            "lot_weight_grams": 14400000000,
-            "handling_cents": 298000,
-            "received_on": "2029-04-02",
-        },
-    ),
-    (
-        "wheat_quality_certificate",
-        "passed>tested",
-        {
-            "code": "WHQC-26",
-            "protein_bp": 1180,
-            "moisture_bp": 1240,
-            "dockage_bp": 85,
-            "sample_count": 28,
-            "test_cents": 71000,
-            "tested_on": "2029-04-03",
-        },
-    ),
-    (
-        "wheat_silo_receipt",
-        "released>received",
-        {
-            "code": "WHSR-35",
-            "silo_name": "Export terminal silo",
-            "wagon_count": 480,
-            "stored_grams": 43200000000,
-            "storage_cents": 231000,
-            "received_on": "2029-04-05",
-        },
-    ),
-    (
-        "wheat_phytosanitary_certificate",
-        "certified>inspected",
-        {
-            "code": "WHPC-44",
-            "treatment_kind": "fumigated",
-            "hold_count": 6,
-            "certificate_cents": 44000,
-            "issued_on": "2029-04-04",
-        },
-    ),
-    (
-        "wheat_fumigation_treatment",
-        "cleared>fumigating",
-        {
-            "code": "WHFT-53",
-            "fumigant_kind": "phosphine",
-            "silo_count": 12,
-            "treatment_cents": 98000,
-            "treated_on": "2029-04-06",
-        },
-    ),
-    (
-        "wheat_barge_loading_order",
-        "completed>loading",
-        {
-            "code": "WHBO-62",
-            "loader_name": "River barge loader",
-            "hold_count": 4,
-            "loaded_grams": 7200000000,
-            "loading_cents": 164000,
-            "ordered_on": "2029-04-07",
-        },
-    ),
-    (
-        "wheat_export_licence_declaration",
-        "approved>submitted",
-        {
-            "code": "WHLD-71",
-            "quota_kind": "tariff_rate",
-            "wagon_count": 480,
-            "licence_cents": 39000,
-            "declared_on": "2029-04-01",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("wheat_export_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)

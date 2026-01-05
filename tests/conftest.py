@@ -239,6 +239,8 @@ def guide_behaviour_cases(area: str) -> tuple[tuple[str, str, dict[str, Any]], .
                 continue
             if kind == "cents":
                 fields[name] = int(round(float(value) * 100))
+            elif kind == "bool":
+                fields[name] = value.lower() in ("true", "yes", "1")
             elif kind in ("count", "grams", "mm", "bp"):
                 fields[name] = int(value)
             else:
