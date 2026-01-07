@@ -1,6 +1,6 @@
 """Outcome tests for the flexitank_liquid_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_flexitank_liquid_logistics import (
     flexitank_liquid_logistics_by_liquid_kind,
@@ -8,95 +8,7 @@ from manifestline.reports_flexitank_liquid_logistics import (
     flexitank_liquid_logistics_pipeline,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "flexitank_shipment",
-        "discharged>fitted",
-        {
-            "reference": "FLX-267",
-            "liquid_kind": "base_oil",
-            "tank_count": 36,
-            "freight_cents": 1970000,
-            "load_on": "2028-08-07",
-        },
-    ),
-    (
-        "flexitank_installation",
-        "approved>fitted",
-        {
-            "code": "FTI-18",
-            "container_count": 36,
-            "bulkhead_fitted": True,
-            "installation_cents": 162000,
-            "fitted_on": "2028-08-05",
-        },
-    ),
-    (
-        "flexitank_loading_record",
-        "sealed>loading",
-        {
-            "code": "FTLR-27",
-            "loaded_grams": 864000000,
-            "fill_share_bp": 9650,
-            "loading_cents": 148000,
-            "loaded_on": "2028-08-07",
-        },
-    ),
-    (
-        "flexitank_container_suitability_check",
-        "repaired>checked",
-        {
-            "code": "FTCS-36",
-            "checked_count": 36,
-            "defect_count": 2,
-            "check_cents": 57000,
-            "checked_on": "2028-08-04",
-        },
-    ),
-    (
-        "flexitank_heating_pad_order",
-        "completed>fitted",
-        {
-            "code": "FTHP-45",
-            "pad_count": 36,
-            "target_temp_c": 55,
-            "heating_cents": 99000,
-            "ordered_on": "2028-08-06",
-        },
-    ),
-    (
-        "flexitank_discharge_record",
-        "heel_measured>discharging",
-        {
-            "code": "FTDR-54",
-            "discharged_grams": 851000000,
-            "heel_grams": 13000000,
-            "discharge_cents": 121000,
-            "discharged_on": "2028-09-02",
-        },
-    ),
-    (
-        "flexitank_disposal_certificate",
-        "rejected>recycled",
-        {
-            "code": "FTDC-63",
-            "disposal_kind": "recycled",
-            "tank_count": 36,
-            "disposal_cents": 76000,
-            "collected_on": "2028-09-03",
-        },
-    ),
-    (
-        "flexitank_leak_incident",
-        "escalated>contained",
-        {
-            "code": "FTLI-72",
-            "leaked_grams": 420000,
-            "cleanup_cents": 88000,
-            "reported_on": "2028-08-19",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("flexitank_liquid_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)
