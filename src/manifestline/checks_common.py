@@ -200,3 +200,30 @@ def counted(
     engine: Engine, actor: str, child: str, parent: str, states: tuple[str, ...]
 ) -> dict[str, int]:
     return engine.group_count(actor, child, parent, include_states=states)
+
+
+def packed_exceeds_check(
+    name: str,
+    parent: str,
+    parent_states: tuple[str, ...],
+    field: str,
+    child: str,
+    child_states: tuple[str, ...],
+    detail: str,
+) -> CheckFunc:
+    """Check: packed child count must not exceed the declared parent count."""
+
+    def run(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
+        return compare_declared(
+            engine,
+            actor,
+            name=name,
+            entity=parent,
+            states=parent_states,
+            field=field,
+            accounted=summed(engine, actor, child, parent, field, child_states),
+            exceeds=True,
+            detail=lambda total, declared: detail.format(total=total, declared=declared),
+        )
+
+    return run
