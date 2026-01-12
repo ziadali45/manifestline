@@ -1,6 +1,6 @@
 """Outcome tests for the ship_recycling_operations catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_ship_recycling_operations import (
     ship_recycling_operations_by_vessel_kind,
@@ -8,96 +8,7 @@ from manifestline.reports_ship_recycling_operations import (
     ship_recycling_operations_steel_lot_costs,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "ship_recycling_project",
-        "completed>beached",
-        {
-            "reference": "SRP-088",
-            "vessel_kind": "bulk_carrier",
-            "yard_name": "Green tide recycling yard",
-            "lightweight_grams": 18400000000,
-            "freight_cents": 1740000,
-            "contracted_on": "2029-01-08",
-        },
-    ),
-    (
-        "ship_recycling_inventory",
-        "approved>drafted",
-        {
-            "code": "SRI-17",
-            "hazard_count": 214,
-            "asbestos_grams": 3800000,
-            "inventory_cents": 196000,
-            "surveyed_on": "2029-01-15",
-        },
-    ),
-    (
-        "ship_recycling_steel_lot",
-        "shipped>sorted",
-        {
-            "code": "SRSL-26",
-            "steel_form": "rerollable",
-            "lot_weight_grams": 2400000000,
-            "lot_cents": 684000,
-            "cut_on": "2029-03-12",
-        },
-    ),
-    (
-        "ship_recycling_equipment_resale",
-        "scrapped>tested",
-        {
-            "code": "SRER-35",
-            "equipment_kind": "generator",
-            "unit_count": 3,
-            "resale_cents": 472000,
-            "removed_on": "2029-02-19",
-        },
-    ),
-    (
-        "ship_recycling_waste_disposal",
-        "rejected>manifested",
-        {
-            "code": "SRWD-44",
-            "waste_kind": "oily_sludge",
-            "waste_grams": 124000000,
-            "disposal_cents": 238000,
-            "collected_on": "2029-02-26",
-        },
-    ),
-    (
-        "ship_recycling_gas_free_certificate",
-        "issued>tested",
-        {
-            "code": "SRGF-53",
-            "tank_count": 18,
-            "oxygen_bp": 2090,
-            "certificate_cents": 71000,
-            "tested_on": "2029-01-22",
-        },
-    ),
-    (
-        "ship_recycling_delivery_voyage",
-        "beached>sailed",
-        {
-            "code": "SRDV-62",
-            "delivery_crew_count": 14,
-            "voyage_days": 23,
-            "delivery_cents": 524000,
-            "sailed_on": "2029-01-29",
-        },
-    ),
-    (
-        "ship_recycling_completion_statement",
-        "rejected>reviewed",
-        {
-            "code": "SRCS-71",
-            "recovery_bp": 9640,
-            "statement_cents": 39000,
-            "issued_on": "2029-06-18",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("ship_recycling_operations")
 
 
 @area_cases(BEHAVIOUR_CASES)
