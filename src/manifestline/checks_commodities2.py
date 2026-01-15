@@ -1,4 +1,4 @@
-"""Commodity reconciliation checks: zinc concentrate through perlite.
+"""Commodity reconciliation checks: zinc through perlite.
 
 Each check compares a parent consignment's declared packed quantity
 with the packed/despatch child orders that should account for it;
@@ -8,19 +8,17 @@ the engine primitives in checks_common.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
 from typing import Any
 
-from manifestline.checks_commodities import CheckFunc, _packed
+from manifestline.checks_common import packed_exceeds_check as _packed
 from manifestline.engine import Engine
 
+CheckFunc = Callable[[Engine, str, date], list[dict[str, Any]]]
 
-def zinc_bagged_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+REGISTRY: dict[str, CheckFunc] = {
+    "zinc-bagged-bags-exceed-consignment": _packed(
         "zinc-bagged-bags-exceed-consignment",
         "zinc_concentrate_consignment",
         ("stockpiled", "shipped", "delivered"),
@@ -28,15 +26,8 @@ def zinc_bagged_bags_exceed_consignment(
         "zinc_concentrate_bagging_order",
         ("filled", "sealed", "despatched"),
         "bagging orders sealed {total} zinc concentrate bags against {declared} consigned",
-    )
-
-
-def lead_sealed_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "lead-sealed-bags-exceed-consignment": _packed(
         "lead-sealed-bags-exceed-consignment",
         "lead_concentrate_consignment",
         ("sealed", "shipped", "delivered"),
@@ -44,15 +35,8 @@ def lead_sealed_bags_exceed_consignment(
         "lead_concentrate_sealed_bagging_order",
         ("filled", "sealed", "despatched"),
         "sealed bagging orders filled {total} lead concentrate bags against {declared} consigned",
-    )
-
-
-def tin_drummed_drums_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "tin-drummed-drums-exceed-consignment": _packed(
         "tin-drummed-drums-exceed-consignment",
         "tin_concentrate_consignment",
         ("drummed", "shipped", "delivered"),
@@ -60,15 +44,8 @@ def tin_drummed_drums_exceed_consignment(
         "tin_concentrate_drumming_order",
         ("filled", "sealed", "despatched"),
         "drumming orders sealed {total} tin concentrate drums against {declared} consigned",
-    )
-
-
-def cobalt_drummed_drums_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "cobalt-drummed-drums-exceed-consignment": _packed(
         "cobalt-drummed-drums-exceed-consignment",
         "cobalt_consignment",
         ("drummed", "shipped", "delivered"),
@@ -76,15 +53,8 @@ def cobalt_drummed_drums_exceed_consignment(
         "cobalt_drumming_order",
         ("filled", "sealed", "despatched"),
         "drumming orders sealed {total} cobalt drums against {declared} consigned",
-    )
-
-
-def tungsten_drummed_drums_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "tungsten-drummed-drums-exceed-consignment": _packed(
         "tungsten-drummed-drums-exceed-consignment",
         "tungsten_consignment",
         ("drummed", "shipped", "delivered"),
@@ -92,15 +62,8 @@ def tungsten_drummed_drums_exceed_consignment(
         "tungsten_drumming_order",
         ("filled", "sealed", "despatched"),
         "drumming orders sealed {total} tungsten drums against {declared} consigned",
-    )
-
-
-def molybdenum_drummed_drums_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "molybdenum-drummed-drums-exceed-consignment": _packed(
         "molybdenum-drummed-drums-exceed-consignment",
         "molybdenum_consignment",
         ("drummed", "shipped", "delivered"),
@@ -108,15 +71,8 @@ def molybdenum_drummed_drums_exceed_consignment(
         "molybdenum_drumming_order",
         ("filled", "sealed", "despatched"),
         "drumming orders sealed {total} molybdenum drums against {declared} consigned",
-    )
-
-
-def vanadium_drummed_drums_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "vanadium-drummed-drums-exceed-consignment": _packed(
         "vanadium-drummed-drums-exceed-consignment",
         "vanadium_consignment",
         ("drummed", "shipped", "delivered"),
@@ -124,15 +80,8 @@ def vanadium_drummed_drums_exceed_consignment(
         "vanadium_drumming_order",
         ("filled", "sealed", "despatched"),
         "drumming orders sealed {total} vanadium drums against {declared} consigned",
-    )
-
-
-def slate_crated_crates_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "slate-crated-crates-exceed-consignment": _packed(
         "slate-crated-crates-exceed-consignment",
         "slate_consignment",
         ("split", "shipped", "delivered"),
@@ -140,15 +89,8 @@ def slate_crated_crates_exceed_consignment(
         "slate_crating_order",
         ("packed", "strapped", "despatched"),
         "crating orders strapped {total} slate crates against {declared} consigned",
-    )
-
-
-def limestone_loaded_wagons_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "limestone-loaded-wagons-exceed-consignment": _packed(
         "limestone-loaded-wagons-exceed-consignment",
         "limestone_consignment",
         ("crushed", "shipped", "delivered"),
@@ -156,15 +98,8 @@ def limestone_loaded_wagons_exceed_consignment(
         "limestone_loading_order",
         ("loaded", "weighed", "despatched"),
         "loading orders weighed {total} limestone wagons against {declared} consigned",
-    )
-
-
-def silica_bagged_bulk_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "silica-bagged-bulk-bags-exceed-consignment": _packed(
         "silica-bagged-bulk-bags-exceed-consignment",
         "silica_sand_consignment",
         ("washed", "shipped", "delivered"),
@@ -172,15 +107,8 @@ def silica_bagged_bulk_bags_exceed_consignment(
         "silica_sand_bagging_order",
         ("bagged", "palletised", "despatched"),
         "bagging orders palletised {total} silica sand bulk bags against {declared} consigned",
-    )
-
-
-def feldspar_bagged_bulk_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "feldspar-bagged-bulk-bags-exceed-consignment": _packed(
         "feldspar-bagged-bulk-bags-exceed-consignment",
         "feldspar_consignment",
         ("milled", "shipped", "delivered"),
@@ -188,15 +116,8 @@ def feldspar_bagged_bulk_bags_exceed_consignment(
         "feldspar_bagging_order",
         ("bagged", "palletised", "despatched"),
         "bagging orders palletised {total} feldspar bulk bags against {declared} consigned",
-    )
-
-
-def kaolin_palletised_pallets_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "kaolin-palletised-pallets-exceed-consignment": _packed(
         "kaolin-palletised-pallets-exceed-consignment",
         "kaolin_consignment",
         ("refined", "shipped", "delivered"),
@@ -204,15 +125,8 @@ def kaolin_palletised_pallets_exceed_consignment(
         "kaolin_bagging_order",
         ("bagged", "palletised", "despatched"),
         "bagging orders palletised {total} kaolin pallets against {declared} consigned",
-    )
-
-
-def bentonite_bagged_bulk_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "bentonite-bagged-bulk-bags-exceed-consignment": _packed(
         "bentonite-bagged-bulk-bags-exceed-consignment",
         "bentonite_consignment",
         ("activated", "shipped", "delivered"),
@@ -220,15 +134,8 @@ def bentonite_bagged_bulk_bags_exceed_consignment(
         "bentonite_bagging_order",
         ("bagged", "palletised", "despatched"),
         "bagging orders palletised {total} bentonite bulk bags against {declared} consigned",
-    )
-
-
-def perlite_bagged_bulk_bags_exceed_consignment(
-    engine: Engine, actor: str, today: date
-) -> list[dict[str, Any]]:
-    return _packed(
-        engine,
-        actor,
+    ),
+    "perlite-bagged-bulk-bags-exceed-consignment": _packed(
         "perlite-bagged-bulk-bags-exceed-consignment",
         "perlite_consignment",
         ("expanded", "shipped", "delivered"),
@@ -236,22 +143,29 @@ def perlite_bagged_bulk_bags_exceed_consignment(
         "perlite_bagging_order",
         ("bagged", "palletised", "despatched"),
         "bagging orders palletised {total} perlite bulk bags against {declared} consigned",
-    )
-
-
-REGISTRY: dict[str, CheckFunc] = {
-    "zinc-bagged-bags-exceed-consignment": zinc_bagged_bags_exceed_consignment,
-    "lead-sealed-bags-exceed-consignment": lead_sealed_bags_exceed_consignment,
-    "tin-drummed-drums-exceed-consignment": tin_drummed_drums_exceed_consignment,
-    "cobalt-drummed-drums-exceed-consignment": cobalt_drummed_drums_exceed_consignment,
-    "tungsten-drummed-drums-exceed-consignment": tungsten_drummed_drums_exceed_consignment,
-    "molybdenum-drummed-drums-exceed-consignment": molybdenum_drummed_drums_exceed_consignment,
-    "vanadium-drummed-drums-exceed-consignment": vanadium_drummed_drums_exceed_consignment,
-    "slate-crated-crates-exceed-consignment": slate_crated_crates_exceed_consignment,
-    "limestone-loaded-wagons-exceed-consignment": limestone_loaded_wagons_exceed_consignment,
-    "silica-bagged-bulk-bags-exceed-consignment": silica_bagged_bulk_bags_exceed_consignment,
-    "feldspar-bagged-bulk-bags-exceed-consignment": feldspar_bagged_bulk_bags_exceed_consignment,
-    "kaolin-palletised-pallets-exceed-consignment": kaolin_palletised_pallets_exceed_consignment,
-    "bentonite-bagged-bulk-bags-exceed-consignment": bentonite_bagged_bulk_bags_exceed_consignment,
-    "perlite-bagged-bulk-bags-exceed-consignment": perlite_bagged_bulk_bags_exceed_consignment,
+    ),
 }
+zinc_bagged_bags_exceed_consignment = REGISTRY["zinc-bagged-bags-exceed-consignment"]
+lead_sealed_bags_exceed_consignment = REGISTRY["lead-sealed-bags-exceed-consignment"]
+tin_drummed_drums_exceed_consignment = REGISTRY["tin-drummed-drums-exceed-consignment"]
+cobalt_drummed_drums_exceed_consignment = REGISTRY["cobalt-drummed-drums-exceed-consignment"]
+tungsten_drummed_drums_exceed_consignment = REGISTRY["tungsten-drummed-drums-exceed-consignment"]
+molybdenum_drummed_drums_exceed_consignment = REGISTRY[
+    "molybdenum-drummed-drums-exceed-consignment"
+]
+vanadium_drummed_drums_exceed_consignment = REGISTRY["vanadium-drummed-drums-exceed-consignment"]
+slate_crated_crates_exceed_consignment = REGISTRY["slate-crated-crates-exceed-consignment"]
+limestone_loaded_wagons_exceed_consignment = REGISTRY["limestone-loaded-wagons-exceed-consignment"]
+silica_bagged_bulk_bags_exceed_consignment = REGISTRY["silica-bagged-bulk-bags-exceed-consignment"]
+feldspar_bagged_bulk_bags_exceed_consignment = REGISTRY[
+    "feldspar-bagged-bulk-bags-exceed-consignment"
+]
+kaolin_palletised_pallets_exceed_consignment = REGISTRY[
+    "kaolin-palletised-pallets-exceed-consignment"
+]
+bentonite_bagged_bulk_bags_exceed_consignment = REGISTRY[
+    "bentonite-bagged-bulk-bags-exceed-consignment"
+]
+perlite_bagged_bulk_bags_exceed_consignment = REGISTRY[
+    "perlite-bagged-bulk-bags-exceed-consignment"
+]
