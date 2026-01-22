@@ -7,6 +7,7 @@ from typing import Any
 from manifestline.analytics_common import Scope as _Scope
 from manifestline.analytics_common import assayed_health
 from manifestline.engine import Engine
+from manifestline.validation import ratio_bp
 
 
 def zinc_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
