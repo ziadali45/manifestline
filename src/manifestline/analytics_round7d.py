@@ -59,7 +59,7 @@ def tobacco_leaf_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("sold", "settled"),
             "sold_lot_grams_by_floor",
         ),
-        ("tobacco_leaf_consignment", "leaf_kind", "consignments_by_leaf_kind"),
+        ("tobacco_leaf_fumigation_treatment", "fumigant", "fumigation_treatments_by_fumigant"),
     )
 
 
@@ -81,5 +81,5 @@ def wool_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("sold", "settled"),
             "sold_lot_grams_by_sale_centre",
         ),
-        ("wool_consignment", "wool_kind", "consignments_by_wool_kind"),
+        ("wool_mulesing_declaration", "status_kind", "mulesing_declarations_by_status"),
     )
