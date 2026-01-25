@@ -23,7 +23,7 @@ def lithium_brine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
             ("bagged",),
             "bagged_output_grams_by_converter_name",
         ),
-        ("lithium_brine_consignment", "brine_kind", "consignments_by_brine_kind"),
+        ("lithium_export_permit_declaration", "permit_kind", "declarations_by_permit_kind"),
     )
 
 
@@ -41,7 +41,7 @@ def rare_earth_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("drummed",),
             "drummed_oxide_grams_by_plant_name",
         ),
-        ("rare_earth_consignment", "oxide_kind", "consignments_by_oxide_kind"),
+        ("rare_earth_export_quota_declaration", "quota_kind", "declarations_by_quota_kind"),
     )
 
 
@@ -59,7 +59,7 @@ def graphite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("classified",),
             "classified_spherical_grams_by_plant_name",
         ),
-        ("graphite_consignment", "graphite_kind", "consignments_by_graphite_kind"),
+        ("graphite_export_control_declaration", "control_kind", "declarations_by_control_kind"),
     )
 
 
@@ -77,7 +77,7 @@ def phosphate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("dried",),
             "dried_concentrate_grams_by_plant_name",
         ),
-        ("phosphate_consignment", "phosphate_kind", "consignments_by_phosphate_kind"),
+        ("phosphate_cadmium_declaration", "cadmium_class", "declarations_by_cadmium_class"),
     )
 
 
@@ -95,7 +95,7 @@ def potash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("dried",),
             "dried_concentrate_grams_by_plant_name",
         ),
-        ("potash_consignment", "potash_kind", "consignments_by_potash_kind"),
+        ("potash_origin_declaration", "origin_kind", "declarations_by_origin_kind"),
     )
 
 
@@ -113,5 +113,5 @@ def ammonia_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("stored",),
             "stored_ammonia_grams_by_plant_name",
         ),
-        ("ammonia_consignment", "ammonia_kind", "consignments_by_ammonia_kind"),
+        ("ammonia_hazard_declaration", "hazard_class", "declarations_by_hazard_class"),
     )

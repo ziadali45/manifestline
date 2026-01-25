@@ -27,7 +27,7 @@ def frozen_meat_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("stored", "released"),
             "stored_grams_by_cold_store",
         ),
-        ("frozen_meat_consignment", "meat_kind", "consignments_by_meat_kind"),
+        ("frozen_meat_quota_licence", "quota_kind", "quota_licences_by_kind"),
     )
 
 
@@ -72,7 +72,7 @@ def granite_marble_logistics_health(engine: Engine, actor: str) -> dict[str, Any
             ("shipped",),
             "shipped_lot_grams_by_quarry",
         ),
-        ("stone_consignment", "stone_kind", "consignments_by_stone_kind"),
+        ("general_average_bond", "bond_kind", "bonds_by_bond_kind"),
     )
 
 
@@ -94,5 +94,5 @@ def leather_hide_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("graded",),
             "graded_tanning_cents_by_tannery",
         ),
-        ("leather_hide_consignment", "hide_kind", "consignments_by_hide_kind"),
+        ("stone_resin_treatment_batch", "resin_kind", "resin_batches_by_resin_kind"),
     )

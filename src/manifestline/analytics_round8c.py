@@ -23,7 +23,7 @@ def iron_ore_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("loaded", "departed"),
             "grouped_grams_by_rail_operator",
         ),
-        ("iron_ore_shipment", "ore_kind", "shipments_by_ore_kind"),
+        ("iron_ore_moisture_declaration", "moisture_basis", "declarations_by_moisture_basis"),
     )
 
 
@@ -46,7 +46,7 @@ def coking_coal_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("loaded", "departed"),
             "grouped_grams_by_rail_operator",
         ),
-        ("coking_coal_shipment", "coal_kind", "shipments_by_coal_kind"),
+        ("coking_coal_dangerous_goods_declaration", "hazard_kind", "declarations_by_hazard_kind"),
     )
 
 
@@ -64,7 +64,7 @@ def wood_pellet_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("trimmed", "completed"),
             "grouped_grams_by_loader_name",
         ),
-        ("wood_pellet_shipment", "pellet_kind", "shipments_by_pellet_kind"),
+        ("wood_pellet_sustainability_declaration", "scheme_kind", "declarations_by_scheme_kind"),
     )
 
 
@@ -82,7 +82,7 @@ def wheat_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("trimmed", "completed"),
             "grouped_grams_by_loader_name",
         ),
-        ("wheat_export_shipment", "wheat_kind", "shipments_by_wheat_kind"),
+        ("wheat_phytosanitary_certificate", "treatment_kind", "declarations_by_treatment_kind"),
     )
 
 
@@ -100,7 +100,7 @@ def rice_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("sealed", "despatched"),
             "grouped_grams_by_depot_name",
         ),
-        ("rice_export_shipment", "rice_kind", "shipments_by_rice_kind"),
+        ("rice_origin_declaration", "origin_kind", "declarations_by_origin_kind"),
     )
 
 
@@ -118,5 +118,5 @@ def barley_malt_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("sealed", "despatched"),
             "grouped_grams_by_line_name",
         ),
-        ("barley_malt_shipment", "malt_kind", "shipments_by_malt_kind"),
+        ("barley_malt_food_safety_declaration", "hazard_kind", "declarations_by_hazard_kind"),
     )
