@@ -32,7 +32,7 @@ def agricultural_machinery_logistics_health(engine: Engine, actor: str) -> dict[
             ("delivered", "accepted"),
             "delivery_cents_by_dealer",
         ),
-        ("farm_machinery_consignment", "machine_kind", "consignments_by_machine_kind"),
+        ("farm_machinery_spare_parts_kit", "kit_kind", "spare_parts_kits_by_kind"),
     )
 
 
@@ -59,7 +59,7 @@ def clinical_trial_logistics_health(engine: Engine, actor: str) -> dict[str, Any
             ("delivered", "acknowledged"),
             "delivery_cents_by_site",
         ),
-        ("clinical_trial_shipment", "material_kind", "shipments_by_material_kind"),
+        ("clinical_trial_shipment", "temperature_band", "shipments_by_temperature_band"),
     )
 
 
@@ -81,7 +81,7 @@ def edible_oil_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("stored", "released"),
             "stored_grams_by_terminal",
         ),
-        ("edible_oil_shipment", "oil_kind", "shipments_by_oil_kind"),
+        ("edible_oil_heating_order", "heating_medium", "heating_orders_by_medium"),
     )
 
 
@@ -103,5 +103,5 @@ def flexitank_liquid_logistics_health(engine: Engine, actor: str) -> dict[str, A
             ("certified",),
             "certified_disposal_cents_by_kind",
         ),
-        ("flexitank_shipment", "liquid_kind", "shipments_by_liquid_kind"),
+        ("flexitank_disposal_certificate", "disposal_kind", "disposal_certificates_by_kind"),
     )

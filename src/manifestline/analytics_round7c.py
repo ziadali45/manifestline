@@ -27,7 +27,7 @@ def natural_rubber_logistics_health(engine: Engine, actor: str) -> dict[str, Any
             ("graded",),
             "graded_smoking_cents_by_smokehouse",
         ),
-        ("natural_rubber_consignment", "rubber_grade", "consignments_by_rubber_grade"),
+        ("natural_rubber_price_fixation", "exchange", "price_fixations_by_exchange"),
     )
 
 
@@ -50,7 +50,7 @@ def nickel_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("shipped",),
             "shipped_lot_grams_by_furnace",
         ),
-        ("nickel_consignment", "product_form", "consignments_by_product_form"),
+        ("nickel_drum_pack", "drum_kind", "drum_packs_by_drum_kind"),
     )
 
 

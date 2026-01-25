@@ -23,7 +23,7 @@ def solar_panel_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("despatched", "delivered"),
             "despatched_bundle_grams_by_structure",
         ),
-        ("solar_panel_consignment", "module_kind", "consignments_by_module_kind"),
+        ("solar_inverter_crate", "inverter_kind", "inverter_crates_by_kind"),
     )
 
 
@@ -41,7 +41,7 @@ def spice_trade_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("passed",),
             "passed_batch_grams_by_plant",
         ),
-        ("spice_consignment", "spice_kind", "consignments_by_spice_kind"),
+        ("spice_consignment", "pack_form", "consignments_by_pack_form"),
     )
 
 

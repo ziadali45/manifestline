@@ -23,7 +23,11 @@ def methanol_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("delivered", "completed"),
             "delivered_grams_by_vessel_name",
         ),
-        ("methanol_consignment", "grade_kind", "consignments_by_grade_kind"),
+        (
+            "methanol_dangerous_goods_declaration",
+            "hazard_class",
+            "dangerous_goods_declarations_by_hazard_class",
+        ),
     )
 
 
@@ -41,7 +45,7 @@ def soda_ash_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("sealed", "palletised"),
             "filled_grams_by_bag_kind",
         ),
-        ("soda_ash_consignment", "soda_kind", "consignments_by_soda_kind"),
+        ("soda_ash_export_declaration", "end_use_kind", "export_declarations_by_end_use"),
     )
 
 
@@ -59,7 +63,7 @@ def salt_bulk_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("despatched", "delivered"),
             "delivered_grams_by_depot_name",
         ),
-        ("salt_bulk_consignment", "salt_kind", "consignments_by_salt_kind"),
+        ("salt_food_safety_declaration", "standard_kind", "food_safety_declarations_by_standard"),
     )
 
 
@@ -77,7 +81,7 @@ def gypsum_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("despatched", "delivered"),
             "delivered_grams_by_plant_name",
         ),
-        ("gypsum_consignment", "gypsum_kind", "consignments_by_gypsum_kind"),
+        ("gypsum_radioactivity_declaration", "source_kind", "radioactivity_declarations_by_source"),
     )
 
 
@@ -100,7 +104,11 @@ def copper_concentrate_logistics_health(engine: Engine, actor: str) -> dict[str,
             ("despatched", "delivered"),
             "delivered_grams_by_smelter_name",
         ),
-        ("copper_concentrate_consignment", "concentrate_kind", "consignments_by_concentrate_kind"),
+        (
+            "copper_concentrate_imsbc_declaration",
+            "cargo_group",
+            "imsbc_declarations_by_cargo_group",
+        ),
     )
 
 
@@ -118,5 +126,5 @@ def manganese_ore_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
             ("despatched", "delivered"),
             "delivered_grams_by_plant_name",
         ),
-        ("manganese_ore_consignment", "ore_kind", "consignments_by_ore_kind"),
+        ("manganese_ore_export_declaration", "end_use_kind", "export_declarations_by_end_use"),
     )
