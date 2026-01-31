@@ -1,4 +1,4 @@
-"""Round-8a services: cross-record positions."""
+"""Services Round8A: cross-record positions."""
 
 from __future__ import annotations
 
@@ -6,125 +6,120 @@ from typing import Any
 
 from manifestline.engine import Engine
 from manifestline.services_common import bound as _bound
-from manifestline.services_common import position_head
-from manifestline.validation import ratio_bp
+from manifestline.services_common import processed_position
 
 
 def lithium_brine_consignment_position(
     engine: Engine, actor: str, parent_id: str
 ) -> dict[str, Any]:
     """Cross-record position for one lithium brine consignment."""
-    q = _bound(engine, actor, "lithium_brine_consignment", parent_id)
-    test = q.states("lithium_brine_assay_certificate")
-    lot = q.totals("lithium_carbonate_lot", ("bag_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals("lithium_brine_tank_receipt", ("tank_count",), ("stored", "released"))
-    process = q.totals("lithium_hydroxide_conversion_run", ("output_grams",), ("bagged",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "brine_kind", "product_form", "tanker_count") | {
-        "shipped_bag_count": lot["bag_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], q.row["tanker_count"]),
-        "stored_tank_count": warehouse["tank_count"],
-        "bagged_output_grams": process["output_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }
+    return processed_position(
+        _bound(engine, actor, "lithium_brine_consignment", parent_id),
+        ("brine_kind", "product_form", "tanker_count"),
+        "lithium_brine_assay_certificate",
+        ("lithium_carbonate_lot", ("bag_count", "lot_cents"), ("shipped",)),
+        ("lithium_brine_tank_receipt", "tank_count", ("stored", "released")),
+        ("lithium_hydroxide_conversion_run", "output_grams", ("bagged",)),
+        (
+            "shipped_bag_count",
+            "shipped_lot_cents",
+            "shipped_bag_count_bp",
+            "stored_tank_count",
+            "bagged_output_grams",
+        ),
+    )
 
 
 def rare_earth_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
     """Cross-record position for one rare earth consignment."""
-    q = _bound(engine, actor, "rare_earth_consignment", parent_id)
-    test = q.states("rare_earth_purity_assay")
-    lot = q.totals("rare_earth_oxide_lot", ("drum_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals(
-        "rare_earth_bonded_warehouse_receipt", ("drum_count",), ("stored", "released")
+    return processed_position(
+        _bound(engine, actor, "rare_earth_consignment", parent_id),
+        ("oxide_kind", "separation_stage", "drum_count"),
+        "rare_earth_purity_assay",
+        ("rare_earth_oxide_lot", ("drum_count", "lot_cents"), ("shipped",)),
+        ("rare_earth_bonded_warehouse_receipt", "drum_count", ("stored", "released")),
+        ("rare_earth_separation_run", "oxide_grams", ("drummed",)),
+        (
+            "shipped_drum_count",
+            "shipped_lot_cents",
+            "shipped_drum_count_bp",
+            "stored_drum_count",
+            "drummed_oxide_grams",
+        ),
     )
-    process = q.totals("rare_earth_separation_run", ("oxide_grams",), ("drummed",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "oxide_kind", "separation_stage", "drum_count") | {
-        "shipped_drum_count": lot["drum_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_drum_count_bp": ratio_bp(lot["drum_count"], q.row["drum_count"]),
-        "stored_drum_count": warehouse["drum_count"],
-        "drummed_oxide_grams": process["oxide_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }
 
 
 def graphite_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
     """Cross-record position for one graphite consignment."""
-    q = _bound(engine, actor, "graphite_consignment", parent_id)
-    test = q.states("graphite_carbon_assay")
-    lot = q.totals("graphite_flake_lot", ("bag_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals("graphite_warehouse_receipt", ("pallet_count",), ("stored", "released"))
-    process = q.totals("graphite_spheronisation_run", ("spherical_grams",), ("classified",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "graphite_kind", "mesh_class", "bag_count") | {
-        "shipped_bag_count": lot["bag_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bag_count_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
-        "stored_pallet_count": warehouse["pallet_count"],
-        "classified_spherical_grams": process["spherical_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }
+    return processed_position(
+        _bound(engine, actor, "graphite_consignment", parent_id),
+        ("graphite_kind", "mesh_class", "bag_count"),
+        "graphite_carbon_assay",
+        ("graphite_flake_lot", ("bag_count", "lot_cents"), ("shipped",)),
+        ("graphite_warehouse_receipt", "pallet_count", ("stored", "released")),
+        ("graphite_spheronisation_run", "spherical_grams", ("classified",)),
+        (
+            "shipped_bag_count",
+            "shipped_lot_cents",
+            "shipped_bag_count_bp",
+            "stored_pallet_count",
+            "classified_spherical_grams",
+        ),
+    )
 
 
 def phosphate_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
     """Cross-record position for one phosphate consignment."""
-    q = _bound(engine, actor, "phosphate_consignment", parent_id)
-    test = q.states("phosphate_p2o5_assay")
-    lot = q.totals("phosphate_rock_lot", ("parcel_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals("phosphate_silo_storage_receipt", ("cell_count",), ("stored", "released"))
-    process = q.totals("phosphate_beneficiation_run", ("concentrate_grams",), ("dried",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "phosphate_kind", "grade_class", "parcel_count") | {
-        "shipped_parcel_count": lot["parcel_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_parcel_count_bp": ratio_bp(lot["parcel_count"], q.row["parcel_count"]),
-        "stored_cell_count": warehouse["cell_count"],
-        "dried_concentrate_grams": process["concentrate_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }
+    return processed_position(
+        _bound(engine, actor, "phosphate_consignment", parent_id),
+        ("phosphate_kind", "grade_class", "parcel_count"),
+        "phosphate_p2o5_assay",
+        ("phosphate_rock_lot", ("parcel_count", "lot_cents"), ("shipped",)),
+        ("phosphate_silo_storage_receipt", "cell_count", ("stored", "released")),
+        ("phosphate_beneficiation_run", "concentrate_grams", ("dried",)),
+        (
+            "shipped_parcel_count",
+            "shipped_lot_cents",
+            "shipped_parcel_count_bp",
+            "stored_cell_count",
+            "dried_concentrate_grams",
+        ),
+    )
 
 
 def potash_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
     """Cross-record position for one potash consignment."""
-    q = _bound(engine, actor, "potash_consignment", parent_id)
-    test = q.states("potash_k2o_assay")
-    lot = q.totals("potash_granular_lot", ("wagon_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals("potash_warehouse_receipt", ("bay_count",), ("stored", "released"))
-    process = q.totals("potash_flotation_run", ("concentrate_grams",), ("dried",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "potash_kind", "grade_class", "bag_count") | {
-        "shipped_wagon_count": lot["wagon_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_wagon_count_bp": ratio_bp(lot["wagon_count"], q.row["bag_count"]),
-        "stored_bay_count": warehouse["bay_count"],
-        "dried_concentrate_grams": process["concentrate_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }
+    return processed_position(
+        _bound(engine, actor, "potash_consignment", parent_id),
+        ("potash_kind", "grade_class", "bag_count"),
+        "potash_k2o_assay",
+        ("potash_granular_lot", ("wagon_count", "lot_cents"), ("shipped",)),
+        ("potash_warehouse_receipt", "bay_count", ("stored", "released")),
+        ("potash_flotation_run", "concentrate_grams", ("dried",)),
+        (
+            "shipped_wagon_count",
+            "shipped_lot_cents",
+            "shipped_wagon_count_bp",
+            "stored_bay_count",
+            "dried_concentrate_grams",
+        ),
+    )
 
 
 def ammonia_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
     """Cross-record position for one ammonia consignment."""
-    q = _bound(engine, actor, "ammonia_consignment", parent_id)
-    test = q.states("ammonia_purity_assay")
-    lot = q.totals("ammonia_refrigerated_lot", ("tank_count", "lot_cents"), ("shipped",))
-    warehouse = q.totals(
-        "ammonia_sphere_storage_receipt", ("sphere_count",), ("stored", "released")
+    return processed_position(
+        _bound(engine, actor, "ammonia_consignment", parent_id),
+        ("ammonia_kind", "cargo_form", "tank_count"),
+        "ammonia_purity_assay",
+        ("ammonia_refrigerated_lot", ("tank_count", "lot_cents"), ("shipped",)),
+        ("ammonia_sphere_storage_receipt", "sphere_count", ("stored", "released")),
+        ("ammonia_synthesis_run", "ammonia_grams", ("stored",)),
+        (
+            "shipped_tank_count",
+            "shipped_lot_cents",
+            "shipped_tank_count_bp",
+            "stored_sphere_count",
+            "stored_ammonia_grams",
+        ),
     )
-    process = q.totals("ammonia_synthesis_run", ("ammonia_grams",), ("stored",))
-    decided = test.get("passed", 0) + test.get("failed", 0)
-    return position_head(q, "ammonia_kind", "cargo_form", "tank_count") | {
-        "shipped_tank_count": lot["tank_count"],
-        "shipped_lot_cents": lot["lot_cents"],
-        "shipped_tank_count_bp": ratio_bp(lot["tank_count"], q.row["tank_count"]),
-        "stored_sphere_count": warehouse["sphere_count"],
-        "stored_ammonia_grams": process["ammonia_grams"],
-        "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
-        "failed_assays": test.get("failed", 0),
-    }

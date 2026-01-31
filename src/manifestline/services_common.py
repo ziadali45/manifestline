@@ -86,3 +86,34 @@ def assayed_position(
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def processed_position(
+    q: SimpleNamespace,
+    head: tuple[str, ...],
+    test_entity: str,
+    lot: tuple[str, tuple[str, str], tuple[str, ...]],
+    warehouse: tuple[str, str, tuple[str, ...]],
+    process: tuple[str, str, tuple[str, ...]],
+    keys: tuple[str, ...],
+) -> dict[str, Any]:
+    """Assay/lot/warehouse/process position over a bound parent.
+
+    ``keys`` names lot count, lot cents, lot share bp, stored count
+    and processed grams; the share denominator is the parent count
+    field named last in ``head``.
+    """
+    test = q.states(test_entity)
+    lot_totals = q.totals(lot[0], lot[1], lot[2])
+    stored = q.totals(warehouse[0], (warehouse[1],), warehouse[2])
+    processed = q.totals(process[0], (process[1],), process[2])
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, *head) | {
+        keys[0]: lot_totals[lot[1][0]],
+        keys[1]: lot_totals[lot[1][1]],
+        keys[2]: ratio_bp(lot_totals[lot[1][0]], q.row[head[-1]]),
+        keys[3]: stored[warehouse[1]],
+        keys[4]: processed[process[1]],
+        (keys[5] if len(keys) > 5 else "assay_pass_bp"): ratio_bp(test.get("passed", 0), decided),
+        (keys[6] if len(keys) > 6 else "failed_assays"): test.get("failed", 0),
+    }
