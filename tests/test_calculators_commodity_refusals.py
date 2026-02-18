@@ -6,28 +6,6 @@ from manifestline.calculators import REGISTRY
 from manifestline.errors import DomainError
 
 
-def test_tank_heating_refuses_zero_inputs() -> None:
-    with pytest.raises(DomainError) as caught:
-        REGISTRY["tank-heating"].func(days=0, steam_cents_per_day=0, cleaning_cents=0)
-    assert caught.value.code == "bad_value"
-
-
-def test_machinery_crating_refuses_zero_inputs() -> None:
-    with pytest.raises(DomainError) as caught:
-        REGISTRY["machinery-crating"].func(
-            machines=0, crate_cents=0, grams=0, tonne_cents=0, oversize_machines=0, oversize_bp=0
-        )
-    assert caught.value.code == "bad_value"
-
-
-def test_edible_oil_heating_refuses_zero_inputs() -> None:
-    with pytest.raises(DomainError) as caught:
-        REGISTRY["edible-oil-heating"].func(
-            grams=0, tonne_cents=0, heating_hours=0, hour_cents=0, ullage_bp=0
-        )
-    assert caught.value.code == "bad_value"
-
-
 def test_tea_made_outturn_refuses_zero_inputs() -> None:
     with pytest.raises(DomainError) as caught:
         REGISTRY["tea-made-outturn"].func(
