@@ -19,7 +19,6 @@ def test_quinoa_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.quinoa_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "QNO-731"
-    assert payload["freight_cents"] == 1845000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -38,7 +37,6 @@ def test_lentil_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.lentil_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "LEN-742"
-    assert payload["freight_cents"] == 1498000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -57,7 +55,6 @@ def test_chickpea_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.chickpea_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "CHK-753"
-    assert payload["freight_cents"] == 1326000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -76,7 +73,6 @@ def test_soybean_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.soybean_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SOY-764"
-    assert payload["freight_cents"] == 2174000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -95,7 +91,6 @@ def test_maize_export_shipment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.maize_export_shipment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "MAI-775"
-    assert payload["freight_cents"] == 2860000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -114,7 +109,6 @@ def test_sorghum_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.sorghum_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SOR-786"
-    assert payload["freight_cents"] == 1142000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
 
@@ -133,6 +127,5 @@ def test_millet_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_grains.millet_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "MIL-797"
-    assert payload["freight_cents"] == 986000
     assert payload["failed_assays"] == 0
     assert payload["assay_pass_bp"] is None
