@@ -19,8 +19,8 @@ def test_tea_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.tea_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "TEA-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_sesame_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -37,8 +37,8 @@ def test_sesame_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.sesame_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SES-714"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_flax_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -55,8 +55,8 @@ def test_flax_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.flax_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "FLX-724"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_hemp_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -73,8 +73,8 @@ def test_hemp_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.hemp_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "HMP-734"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_sisal_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -91,8 +91,8 @@ def test_sisal_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.sisal_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SIS-744"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_coir_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -109,8 +109,8 @@ def test_coir_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.coir_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "COI-754"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_ramie_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -127,5 +127,5 @@ def test_ramie_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_fibres.ramie_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "RAM-764"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None

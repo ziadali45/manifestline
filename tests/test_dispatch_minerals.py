@@ -19,8 +19,8 @@ def test_slate_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.slate_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SLT-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_limestone_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -37,8 +37,8 @@ def test_limestone_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.limestone_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "LIM-812"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_silica_sand_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -55,8 +55,8 @@ def test_silica_sand_consignment_position_dispatch(engine: Engine, seed) -> None
     )
     payload = services_minerals.silica_sand_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SIL-633"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_feldspar_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -73,8 +73,8 @@ def test_feldspar_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.feldspar_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "FEL-518"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_kaolin_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -91,8 +91,8 @@ def test_kaolin_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.kaolin_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "KAO-441"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_bentonite_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -109,8 +109,8 @@ def test_bentonite_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.bentonite_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "BEN-927"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_perlite_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -127,5 +127,5 @@ def test_perlite_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_minerals.perlite_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "PER-356"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
