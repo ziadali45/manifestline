@@ -19,8 +19,8 @@ def test_zinc_concentrate_consignment_position_dispatch(engine: Engine, seed) ->
     )
     payload = services_metals.zinc_concentrate_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "ZNC-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_lead_concentrate_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -37,8 +37,8 @@ def test_lead_concentrate_consignment_position_dispatch(engine: Engine, seed) ->
     )
     payload = services_metals.lead_concentrate_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "PBC-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_tin_concentrate_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -55,8 +55,8 @@ def test_tin_concentrate_consignment_position_dispatch(engine: Engine, seed) -> 
     )
     payload = services_metals.tin_concentrate_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "SNC-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_cobalt_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -73,8 +73,8 @@ def test_cobalt_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_metals.cobalt_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "COB-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_tungsten_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -91,8 +91,8 @@ def test_tungsten_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_metals.tungsten_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "WOL-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_molybdenum_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -109,8 +109,8 @@ def test_molybdenum_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_metals.molybdenum_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "MOL-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
 
 
 def test_vanadium_consignment_position_dispatch(engine: Engine, seed) -> None:
@@ -127,5 +127,5 @@ def test_vanadium_consignment_position_dispatch(engine: Engine, seed) -> None:
     )
     payload = services_metals.vanadium_consignment_position(engine, ACTOR, row["id"])
     assert payload["reference"] == "VAN-704"
-    assert payload["failed_assays"] == 0
-    assert payload["assay_pass_bp"] is None
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
