@@ -2,13 +2,13 @@
 
 from conftest import ACTOR
 from manifestline.analytics_metals import (
-    zinc_concentrate_logistics_health,
-    lead_concentrate_logistics_health,
-    tin_concentrate_logistics_health,
     cobalt_logistics_health,
-    tungsten_logistics_health,
+    lead_concentrate_logistics_health,
     molybdenum_logistics_health,
+    tin_concentrate_logistics_health,
+    tungsten_logistics_health,
     vanadium_logistics_health,
+    zinc_concentrate_logistics_health,
 )
 from manifestline.engine import Engine
 

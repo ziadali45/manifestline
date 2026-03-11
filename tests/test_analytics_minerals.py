@@ -2,13 +2,13 @@
 
 from conftest import ACTOR
 from manifestline.analytics_minerals import (
-    slate_logistics_health,
-    limestone_logistics_health,
-    silica_sand_logistics_health,
+    bentonite_logistics_health,
     feldspar_logistics_health,
     kaolin_logistics_health,
-    bentonite_logistics_health,
+    limestone_logistics_health,
     perlite_logistics_health,
+    silica_sand_logistics_health,
+    slate_logistics_health,
 )
 from manifestline.engine import Engine
 
