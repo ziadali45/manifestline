@@ -146,3 +146,15 @@ def test_catalogue_change_reruns_additive_ddl(tmp_path: Path) -> None:
         )
     }
     assert "charge" in tables
+
+
+def test_initialise_recreates_dropped_table(tmp_path: Path) -> None:
+    path = tmp_path / "dropped.db"
+    engine = Engine(Store(path))
+    make_shipper(engine)
+    engine.store.conn.execute("DROP TABLE shipper")
+    engine.store.conn.commit()
+    engine.store.close()
+    reopened = Engine(Store(path))
+    assert reopened.list_rows(ACTOR, "shipper") == []
+    reopened.store.close()

@@ -84,6 +84,10 @@ _ANALYTICS_MODULES = tuple(
         "analytics_round8d",
         "analytics_specialist",
         "analytics_specialist2",
+        "analytics_minerals",
+        "analytics_metals",
+        "analytics_fibres",
+        "analytics_grains",
     )
 )
 
@@ -96,8 +100,13 @@ def _analytics_registry() -> dict[str, Any]:
             if name.startswith("_"):
                 continue
             func = getattr(module, name)
+            if not name.endswith("_health"):
+                continue
             if callable(func) and getattr(func, "__module__", None) == module.__name__:
-                registry[name.replace("_", "-")] = func
+                key = name.replace("_", "-")
+                if key in registry:
+                    raise refuse("state_conflict", f"duplicate analytics command: {key}")
+                registry[key] = func
     return registry
 
 

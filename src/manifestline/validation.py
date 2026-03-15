@@ -87,9 +87,9 @@ def apply_bp(amount_cents: int, bp: int) -> int:
     return -((-numerator + FULL_BP // 2) // FULL_BP)
 
 
-def ratio_bp(part: int, whole: int) -> int | None:
-    """Basis-point ratio, or None when the denominator is not positive."""
-    if whole <= 0:
+def ratio_bp(part: int | None, whole: int | None) -> int | None:
+    """Basis-point ratio; None when either side is unknown or whole <= 0."""
+    if part is None or whole is None or whole <= 0:
         return None
     return (part * FULL_BP + whole // 2) // whole
 

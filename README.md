@@ -17,7 +17,7 @@ not inventory or warehousing software, and not a marina system.
 
 ## Features
 
-- 1408 declared record types across 176 areas, each with a workflow
+- 1632 declared record types across 204 areas, each with a workflow
   (states and legal transitions), validated fields and audit trail.
 - Exact arithmetic: money in integer cents, rates in basis points,
   mass in grams, length in millimetres. Fractional cents are refused.
@@ -26,8 +26,8 @@ not inventory or warehousing software, and not a marina system.
   consolidation closing, milestone advance, credit position, reefer
   excursion position, audit recovery position, onboarding readiness
   and credit exposure position.
-- 685 reports (per-area books plus named freight reports), 150
-  reconciliation checks, a dated diary, 182 freight calculators,
+- 797 reports (per-area books plus named freight reports), 178
+  reconciliation checks, a dated diary, 210 freight calculators,
   import/export with
   jsonschema contracts and per-row quarantine, scoped portal exports,
   authorised backup/restore, Prometheus metrics and health checks.
@@ -101,6 +101,29 @@ docker run --rm -v manifestline-data:/data manifestline \
 `compose.yaml` wires the same volume for local use. Run one writer at
 a time; SQLite WAL plus `BEGIN IMMEDIATE` transactions serialise
 writers safely for a small operations team.
+
+## Data rules
+
+- Unknown stays unknown: an unrecorded quantity is reported as
+  `null` in JSON, never silently coerced to zero, and a ratio with
+  an unknown denominator is `null` rather than a fabricated share.
+- Every mutation is audited with the acting staff code, and
+  multi-row writes commit or roll back as one transaction.
+- Imports validate each row against a contract derived from the
+  declarations; bad rows are quarantined with a typed reason while
+  good rows land, and the command exits 1 for a partial answer.
+- Exit codes are stable: 0 answered, 1 negative or partial,
+  2 unusable input or environment. Errors carry stable codes.
+
+## Operations
+
+- The database file and its WAL sidecars are created mode `0600`;
+  back it up with the authorised `backup` command rather than
+  copying a live file, and restore verifies schema before replacing.
+- `health` answers liveness plus record counts; `metrics` emits
+  Prometheus text for scraping. Structured logs go to stderr.
+- Schema changes are additive only: opening an older database
+  migrates it in place, and a newer schema is refused, not guessed.
 
 ## Documentation
 
