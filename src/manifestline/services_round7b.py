@@ -22,7 +22,7 @@ def leather_hide_consignment_position(engine: Engine, actor: str, parent_id: str
         "shipped_hides": lot["hide_count"],
         "shipped_lot_cents": lot["lot_cents"],
         "stored_pallets": warehouse["pallet_count"],
-        "stored_pallet_bp": ratio_bp(warehouse["pallet_count"], int(q.row["pallet_count"] or 0)),
+        "stored_pallet_bp": ratio_bp(warehouse["pallet_count"], q.row["pallet_count"]),
         "graded_wet_blue_hides": drum["hide_count"],
         "grading_pass_bp": ratio_bp(grading.get("passed", 0), decided),
         "failed_grading_inspections": grading.get("failed", 0),
@@ -44,7 +44,7 @@ def natural_rubber_consignment_position(
     return position_head(q, "rubber_grade", "pack_form", "bale_count") | {
         "shipped_bales": lot["bale_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bale_bp": ratio_bp(lot["bale_count"], int(q.row["bale_count"] or 0)),
+        "shipped_bale_bp": ratio_bp(lot["bale_count"], q.row["bale_count"]),
         "stored_pallets": warehouse["pallet_count"],
         "sealed_latex_grams": latex["loaded_grams"],
         "dirt_test_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -66,7 +66,7 @@ def ship_recycling_project_position(engine: Engine, actor: str, parent_id: str) 
         "shipped_steel_grams": steel["lot_weight_grams"],
         "shipped_steel_cents": steel["lot_cents"],
         "recovered_steel_bp": ratio_bp(
-            steel["lot_weight_grams"], int(q.row["lightweight_grams"] or 0)
+            steel["lot_weight_grams"], q.row["lightweight_grams"]
         ),
         "certified_waste_grams": waste["waste_grams"],
         "waste_disposal_cents": waste["disposal_cents"],
@@ -109,7 +109,7 @@ def solar_panel_consignment_position(engine: Engine, actor: str, parent_id: str)
     return position_head(q, "module_kind", "pallet_count", "module_count") | {
         "shipped_modules": lot["module_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_module_bp": ratio_bp(lot["module_count"], int(q.row["module_count"] or 0)),
+        "shipped_module_bp": ratio_bp(lot["module_count"], q.row["module_count"]),
         "stored_pallets": warehouse["pallet_count"],
         "confirmed_warranty_serials": warranty["serial_count"],
         "microcrack_pass_bp": ratio_bp(inspection.get("passed", 0), decided),
@@ -128,7 +128,7 @@ def spice_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
     return position_head(q, "spice_kind", "pack_form", "bag_count") | {
         "shipped_bags": lot["bag_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bag_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "shipped_bag_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_pallets": warehouse["pallet_count"],
         "auction_hammer_cents": auction["hammer_cents"],
         "residue_test_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -149,7 +149,7 @@ def tobacco_leaf_consignment_position(engine: Engine, actor: str, parent_id: str
     return position_head(q, "leaf_kind", "pack_form", "case_count") | {
         "shipped_cases": pack["case_count"],
         "case_packing_cents": pack["packing_cents"],
-        "shipped_case_bp": ratio_bp(pack["case_count"], int(q.row["case_count"] or 0)),
+        "shipped_case_bp": ratio_bp(pack["case_count"], q.row["case_count"]),
         "bonded_stored_cases": warehouse["case_count"],
         "discharged_excise_cents": excise["movement_cents"],
         "moisture_test_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -168,7 +168,7 @@ def wool_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
     return position_head(q, "wool_kind", "micron_class", "bale_count") | {
         "shipped_bales": lot["bale_count"],
         "shipped_lot_cents": lot["lot_cents"],
-        "shipped_bale_bp": ratio_bp(lot["bale_count"], int(q.row["bale_count"] or 0)),
+        "shipped_bale_bp": ratio_bp(lot["bale_count"], q.row["bale_count"]),
         "stored_bales": warehouse["bale_count"],
         "scoured_clean_grams": scouring["clean_grams"],
         "core_test_pass_bp": ratio_bp(test.get("passed", 0), decided),

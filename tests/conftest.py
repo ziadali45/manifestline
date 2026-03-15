@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import re
 import shutil
 from collections import deque
 from collections.abc import Iterator
@@ -19,8 +20,8 @@ from manifestline.store import Store
 
 ACTOR = "operator"
 # Pinned catalogue size: bumped in the same commit as a new area.
-EXPECTED_ENTITIES = 1408
-EXPECTED_AREAS = 176
+EXPECTED_ENTITIES = 1632
+EXPECTED_AREAS = 204
 _counter = itertools.count(1)
 
 
@@ -211,6 +212,49 @@ CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country=
 def seed(engine: Engine):
     """make() bound to the test engine, for seeding report rows."""
     return partial(make, engine)
+
+
+def guide_behaviour_cases(area: str) -> tuple[tuple[str, str, dict[str, Any]], ...]:
+    """Behaviour cases derived from the area's executed guide section.
+
+    The guide creates every record with distinct values; reusing those
+    values here keeps one source of truth instead of a copied table
+    per area. The move pair is an illegal target then a legal one,
+    both read from the declared transition graph.
+    """
+    guide = (Path(__file__).parent.parent / "docs" / "guide.md").read_text()
+    section = re.search(rf"^## \d+\. .*\({area}\)\n(.*?)(?=^## \d+\.|\Z)", guide, re.M | re.S)
+    assert section is not None, area
+    cases = []
+    for line in section.group(1).splitlines():
+        match = re.match(r"manifestline --db demo\.db entity create (\w+) (.*)", line)
+        if not match:
+            continue
+        entity_name, rest = match.groups()
+        fields: dict[str, Any] = {}
+        for name, raw in re.findall(r'--set (\w+)=("[^"]+"|\S+)', rest):
+            value = raw.strip('"')
+            kind = catalog.entity(entity_name).field(name).kind
+            if kind == "ref":
+                continue
+            if kind == "cents":
+                fields[name] = round(float(value) * 100)
+            elif kind == "bool":
+                fields[name] = value.lower() in ("true", "yes", "1")
+            elif kind in ("count", "grams", "mm", "bp"):
+                fields[name] = int(value)
+            else:
+                fields[name] = value
+        entity = catalog.entity(entity_name)
+        direct = [b for a, b in entity.transitions if a == entity.states[0]]
+        invalid = next(
+            state
+            for state in reversed(entity.states)
+            if state not in direct and state != entity.states[0]
+        )
+        cases.append((entity_name, f"{invalid}>{direct[0]}", fields))
+    assert len(cases) == 8, area
+    return tuple(cases)
 
 
 def area_cases(cases):
