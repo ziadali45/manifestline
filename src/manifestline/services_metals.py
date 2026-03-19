@@ -20,14 +20,6 @@ def zinc_concentrate_consignment_position(
         ("zinc_concentrate_stockpile_lot", ("bag_count", "lot_cents"), ("loaded",)),
         ("zinc_concentrate_warehouse_receipt", "bag_count", ("stored", "released")),
         ("zinc_concentrate_bagging_order", ("bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "loaded_bags",
-            "loaded_lot_cents",
-            "despatched_bags",
-            "despatched_bagged_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -42,14 +34,6 @@ def lead_concentrate_consignment_position(
         ("lead_concentrate_stockpile_lot", ("bag_count", "lot_cents"), ("loaded",)),
         ("lead_concentrate_bonded_receipt", "bag_count", ("stored", "released")),
         ("lead_concentrate_sealed_bagging_order", ("bag_count", "sealed_grams"), ("despatched",)),
-        (
-            "loaded_bags",
-            "loaded_lot_cents",
-            "despatched_bags",
-            "despatched_sealed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -64,14 +48,6 @@ def tin_concentrate_consignment_position(
         ("tin_concentrate_drum_lot", ("drum_count", "lot_cents"), ("loaded",)),
         ("tin_concentrate_warehouse_receipt", "drum_count", ("stored", "released")),
         ("tin_concentrate_drumming_order", ("drum_count", "drummed_grams"), ("despatched",)),
-        (
-            "loaded_drums",
-            "loaded_lot_cents",
-            "despatched_drums",
-            "despatched_drummed_grams",
-            "despatched_drums_bp",
-            "stored_drums",
-        ),
     )
 
 
@@ -84,14 +60,6 @@ def cobalt_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("cobalt_feed_lot", ("drum_count", "lot_cents"), ("loaded",)),
         ("cobalt_bonded_warehouse_receipt", "drum_count", ("stored", "released")),
         ("cobalt_drumming_order", ("drum_count", "drummed_grams"), ("despatched",)),
-        (
-            "loaded_drums",
-            "loaded_lot_cents",
-            "despatched_drums",
-            "despatched_drummed_grams",
-            "despatched_drums_bp",
-            "stored_drums",
-        ),
     )
 
 
@@ -104,14 +72,6 @@ def tungsten_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         ("tungsten_concentrate_lot", ("drum_count", "lot_cents"), ("loaded",)),
         ("tungsten_warehouse_receipt", "drum_count", ("stored", "released")),
         ("tungsten_drumming_order", ("drum_count", "drummed_grams"), ("despatched",)),
-        (
-            "loaded_drums",
-            "loaded_lot_cents",
-            "despatched_drums",
-            "despatched_drummed_grams",
-            "despatched_drums_bp",
-            "stored_drums",
-        ),
     )
 
 
@@ -124,14 +84,6 @@ def molybdenum_consignment_position(engine: Engine, actor: str, parent_id: str) 
         ("molybdenite_concentrate_lot", ("drum_count", "lot_cents"), ("loaded",)),
         ("molybdenum_warehouse_receipt", "drum_count", ("stored", "released")),
         ("molybdenum_drumming_order", ("drum_count", "drummed_grams"), ("despatched",)),
-        (
-            "loaded_drums",
-            "loaded_lot_cents",
-            "despatched_drums",
-            "despatched_drummed_grams",
-            "despatched_drums_bp",
-            "stored_drums",
-        ),
     )
 
 
@@ -144,12 +96,4 @@ def vanadium_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         ("vanadium_slag_lot", ("drum_count", "lot_cents"), ("loaded",)),
         ("vanadium_bonded_warehouse_receipt", "drum_count", ("stored", "released")),
         ("vanadium_drumming_order", ("drum_count", "drummed_grams"), ("despatched",)),
-        (
-            "loaded_drums",
-            "loaded_lot_cents",
-            "despatched_drums",
-            "despatched_drummed_grams",
-            "despatched_drums_bp",
-            "stored_drums",
-        ),
     )
