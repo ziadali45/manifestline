@@ -2,13 +2,13 @@
 
 from conftest import ACTOR
 from manifestline.analytics_fibres import (
-    tea_export_logistics_health,
-    sesame_seed_logistics_health,
+    coir_fibre_logistics_health,
     flax_fibre_logistics_health,
     hemp_fibre_logistics_health,
-    sisal_fibre_logistics_health,
-    coir_fibre_logistics_health,
     ramie_fibre_logistics_health,
+    sesame_seed_logistics_health,
+    sisal_fibre_logistics_health,
+    tea_export_logistics_health,
 )
 from manifestline.engine import Engine
 

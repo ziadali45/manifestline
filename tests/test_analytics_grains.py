@@ -2,13 +2,13 @@
 
 from conftest import ACTOR
 from manifestline.analytics_grains import (
-    quinoa_export_logistics_health,
-    lentil_trade_logistics_health,
     chickpea_trade_logistics_health,
-    soybean_trade_logistics_health,
+    lentil_trade_logistics_health,
     maize_export_logistics_health,
-    sorghum_trade_logistics_health,
     millet_trade_logistics_health,
+    quinoa_export_logistics_health,
+    sorghum_trade_logistics_health,
+    soybean_trade_logistics_health,
 )
 from manifestline.engine import Engine
 

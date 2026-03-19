@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
+
 from conftest import ACTOR
 from manifestline import diary, search
 from manifestline.engine import Engine
