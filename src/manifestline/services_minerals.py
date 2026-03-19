@@ -18,14 +18,6 @@ def slate_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
         ("slate_block_lot", ("crate_count", "lot_cents"), ("trimmed",)),
         ("slate_warehouse_receipt", "crate_count", ("stored", "released")),
         ("slate_crating_order", ("crate_count", "crated_grams"), ("despatched",)),
-        (
-            "trimmed_crates",
-            "trimmed_lot_cents",
-            "despatched_crates",
-            "despatched_crated_grams",
-            "despatched_crates_bp",
-            "stored_crates",
-        ),
     )
 
 
@@ -38,14 +30,6 @@ def limestone_consignment_position(engine: Engine, actor: str, parent_id: str) -
         ("limestone_quarry_lot", ("wagon_count", "lot_cents"), ("screened",)),
         ("limestone_silo_receipt", "wagon_count", ("stored", "released")),
         ("limestone_loading_order", ("wagon_count", "loaded_grams"), ("despatched",)),
-        (
-            "screened_wagons",
-            "screened_lot_cents",
-            "despatched_wagons",
-            "despatched_loaded_grams",
-            "despatched_wagons_bp",
-            "stored_wagons",
-        ),
     )
 
 
@@ -58,14 +42,6 @@ def silica_sand_consignment_position(engine: Engine, actor: str, parent_id: str)
         ("silica_sand_pit_lot", ("bulk_bag_count", "lot_cents"), ("dried",)),
         ("silica_sand_silo_receipt", "bulk_bag_count", ("stored", "released")),
         ("silica_sand_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "dried_bulk_bags",
-            "dried_lot_cents",
-            "despatched_bulk_bags",
-            "despatched_bagged_grams",
-            "despatched_bulk_bags_bp",
-            "stored_bulk_bags",
-        ),
     )
 
 
@@ -78,14 +54,6 @@ def feldspar_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         ("feldspar_ore_lot", ("bulk_bag_count", "lot_cents"), ("milled",)),
         ("feldspar_warehouse_receipt", "bulk_bag_count", ("stored", "released")),
         ("feldspar_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "milled_bulk_bags",
-            "milled_lot_cents",
-            "despatched_bulk_bags",
-            "despatched_bagged_grams",
-            "despatched_bulk_bags_bp",
-            "stored_bulk_bags",
-        ),
     )
 
 
@@ -98,14 +66,6 @@ def kaolin_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("kaolin_pit_lot", ("pallet_count", "lot_cents"), ("refined",)),
         ("kaolin_warehouse_receipt", "pallet_count", ("stored", "released")),
         ("kaolin_bagging_order", ("pallet_count", "bagged_grams"), ("despatched",)),
-        (
-            "refined_pallets",
-            "refined_lot_cents",
-            "despatched_pallets",
-            "despatched_bagged_grams",
-            "despatched_pallets_bp",
-            "stored_pallets",
-        ),
     )
 
 
@@ -118,14 +78,6 @@ def bentonite_consignment_position(engine: Engine, actor: str, parent_id: str) -
         ("bentonite_pit_lot", ("bulk_bag_count", "lot_cents"), ("activated",)),
         ("bentonite_warehouse_receipt", "bulk_bag_count", ("stored", "released")),
         ("bentonite_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "activated_bulk_bags",
-            "activated_lot_cents",
-            "despatched_bulk_bags",
-            "despatched_bagged_grams",
-            "despatched_bulk_bags_bp",
-            "stored_bulk_bags",
-        ),
     )
 
 
@@ -138,12 +90,4 @@ def perlite_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("perlite_ore_lot", ("bulk_bag_count", "lot_cents"), ("expanded",)),
         ("perlite_warehouse_receipt", "bulk_bag_count", ("stored", "released")),
         ("perlite_bagging_order", ("bulk_bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "expanded_bulk_bags",
-            "expanded_lot_cents",
-            "despatched_bulk_bags",
-            "despatched_bagged_grams",
-            "despatched_bulk_bags_bp",
-            "stored_bulk_bags",
-        ),
     )

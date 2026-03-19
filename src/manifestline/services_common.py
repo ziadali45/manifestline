@@ -55,6 +55,11 @@ def position_head(q: SimpleNamespace, *fields: str) -> dict[str, Any]:
     return {"reference": q.row["reference"], **{field: q.row[field] for field in fields}}
 
 
+def _unit(count_field: str) -> str:
+    """Plural unit noun for a ``*_count`` field; other fields pass through."""
+    return count_field[:-6] + "s" if count_field.endswith("_count") else count_field
+
+
 def assayed_position(
     q: SimpleNamespace,
     head: tuple[str, ...],
@@ -62,27 +67,31 @@ def assayed_position(
     lot: tuple[str, tuple[str, str], tuple[str, ...]],
     warehouse: tuple[str, str, tuple[str, ...]],
     packed: tuple[str, tuple[str, str], tuple[str, ...]],
-    keys: tuple[str, str, str, str, str, str],
 ) -> dict[str, Any]:
     """Standard assay/lot/warehouse/packed position over a bound parent.
 
-    ``keys`` names the six result fields: lot count, lot cents, packed
-    count, packed grams, packed share bp and stored count. The packed
-    share denominator is the parent count field named last in ``head``;
-    unknown stays unknown through ``ratio_bp``.
+    Result keys derive from the lot/packed states and count-field units:
+    ``<lot_state>_<unit>``, ``<lot_state>_lot_cents``,
+    ``<packed_state>_<unit>``, ``<packed_state>_<grams field>``, its bp
+    share and ``stored_<warehouse unit>``. The packed share denominator
+    is the parent count field named last in ``head``; unknown stays
+    unknown through ``ratio_bp``.
     """
     test = q.states(test_entity)
     lot_totals = q.totals(lot[0], lot[1], lot[2])
     stored = q.totals(warehouse[0], (warehouse[1],), warehouse[2])
     packed_totals = q.totals(packed[0], packed[1], packed[2])
     decided = test.get("passed", 0) + test.get("failed", 0)
+    lot_state, packed_state = lot[2][0], packed[2][0]
     return position_head(q, *head) | {
-        keys[0]: lot_totals[lot[1][0]],
-        keys[1]: lot_totals[lot[1][1]],
-        keys[2]: packed_totals[packed[1][0]],
-        keys[3]: packed_totals[packed[1][1]],
-        keys[4]: ratio_bp(packed_totals[packed[1][0]], q.row[head[-1]]),
-        keys[5]: stored[warehouse[1]],
+        f"{lot_state}_{_unit(lot[1][0])}": lot_totals[lot[1][0]],
+        f"{lot_state}_lot_cents": lot_totals[lot[1][1]],
+        f"{packed_state}_{_unit(packed[1][0])}": packed_totals[packed[1][0]],
+        f"{packed_state}_{packed[1][1]}": packed_totals[packed[1][1]],
+        f"{packed_state}_{_unit(packed[1][0])}_bp": ratio_bp(
+            packed_totals[packed[1][0]], q.row[head[-1]]
+        ),
+        f"stored_{_unit(warehouse[1])}": stored[warehouse[1]],
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
