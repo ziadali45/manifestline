@@ -7,3 +7,17 @@ from typing import Any
 from manifestline.analytics_common import Scope as _Scope
 from manifestline.analytics_common import assayed_health
 from manifestline.engine import Engine
+
+
+def banana_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Banana Export Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "banana_consignment",
+        "cultivar_kind",
+        "carton_count",
+        "banana_ripeness_assay",
+        ('banana_plantation_lot', 'bunch_grams', 'accepted', 'plantation_name'),
+        ('banana_export_certificate', 'certificate_kind'),
+        "consignments",
+    )
