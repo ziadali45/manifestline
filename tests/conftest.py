@@ -8,13 +8,14 @@ import shutil
 from collections import deque
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from manifestline import catalog
+from manifestline import catalog, diary, porting, search
 from manifestline.engine import Engine
 from manifestline.store import Store
 
@@ -359,3 +360,47 @@ def pair(engine: Engine, seed: Any):
 def walker(engine: Engine, seed: Any):
     """child_walker bound to the test engine and seeder."""
     return partial(child_walker, engine, seed)
+
+
+def import_round_trip(engine: Engine, entity: str, row: dict[str, Any]) -> None:
+    """One good row lands, a malformed twin quarantines, re-import refuses."""
+    bad = {**row, "reference": f"{row['reference']}-BAD", "freight_cents": "not-a-number"}
+    result = porting.import_rows(engine, ACTOR, entity, [row, bad])
+    assert len(result["landed"]) == 1
+    assert len(result["quarantined"]) == 1
+    rows = engine.all_rows(ACTOR, entity)
+    assert rows[0]["reference"] == row["reference"]
+    assert rows[0]["freight_cents"] == row["freight_cents"]
+    again = porting.import_rows(engine, ACTOR, entity, [row])
+    assert again["landed"] == []
+    assert len(again["quarantined"]) == 1
+
+
+def position_dispatch(
+    engine: Engine, seed: Any, service: Any, entity: str, row: dict[str, Any]
+) -> None:
+    """A freshly seeded consignment dispatches to its position service."""
+    seeded = seed(entity, **row)
+    payload = service(engine, ACTOR, seeded["id"])
+    assert payload["reference"] == row["reference"]
+    assert payload["failed_tests"] == 0
+    assert payload["test_pass_bp"] is None
+
+
+def diary_search_export(engine: Engine, seed: Any, entity: str, row: dict[str, Any]) -> None:
+    """The seeded consignment is due in the diary, findable and exportable."""
+    seeded = seed(entity, **row)
+    entries = diary.diary(
+        engine,
+        ACTOR,
+        today=date.fromisoformat(str(row["ship_on"])) - timedelta(days=10),
+        horizon_days=30,
+    )
+    assert any(entry["entity"] == entity and entry["id"] == seeded["id"] for entry in entries)
+    found = search.search(engine, ACTOR, str(row["reference"]))
+    assert found["total"] == 1
+    assert found["results"][entity]["records"][0]["reference"] == row["reference"]
+    exported = porting.export_entity(engine, ACTOR, entity)
+    assert exported["entity"] == entity
+    assert exported["records"][0]["reference"] == row["reference"]
+    assert exported["records"][0]["freight_cents"] == row["freight_cents"]
