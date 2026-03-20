@@ -10,6 +10,8 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
+from manifestline import checks_commodities as _commodities
+from manifestline import checks_commodities2 as _commodities2
 from manifestline import checks_exceptions as _exceptions
 from manifestline import checks_lanes as _lanes
 from manifestline import checks_marine as _marine
@@ -249,5 +251,7 @@ for _module in (
     _round7,
     _round7b,
     _round8,
+    _commodities,
+    _commodities2,
 ):
     REGISTRY.update(_module.REGISTRY)

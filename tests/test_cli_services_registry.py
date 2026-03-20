@@ -21,7 +21,7 @@ def _service_commands() -> set[str]:
 
 def test_position_services_registered_in_parser() -> None:
     assert set(POSITION_SERVICES) <= _service_commands()
-    assert len(POSITION_SERVICES) == 83
+    assert len(POSITION_SERVICES) == 135
 
 
 def test_position_service_functions_exist() -> None:

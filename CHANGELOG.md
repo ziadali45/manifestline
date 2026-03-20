@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Twenty-eight commodity freight areas (tea, sesame, flax, hemp,
+  sisal, coir, ramie, quinoa, lentil, chickpea, soybean, maize,
+  sorghum, millet, zinc, lead, tin, cobalt, tungsten, molybdenum,
+  vanadium, slate, limestone, silica sand, feldspar, kaolin,
+  bentonite, perlite): 1,632 record types across 204 areas, 797
+  reports, 178 checks and 210 calculators. Commodity positions are
+  reachable through the service CLI.
+- Unknown quantities stay unknown through ratio calculations;
+  schema setup recreates a manually dropped entity table; health
+  analytics and processed positions resolve through shared spec
+  builders; behaviour cases derive from the executed guide.
+
 ## 0.8.1
 
 - Area behaviour helper no longer shadows an entity field named

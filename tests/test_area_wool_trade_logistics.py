@@ -1,6 +1,6 @@
 """Outcome tests for the wool_trade_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_wool_trade_logistics import (
     wool_trade_logistics_bale_lot_costs,
@@ -8,102 +8,7 @@ from manifestline.reports_wool_trade_logistics import (
     wool_trade_logistics_pipeline,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "wool_consignment",
-        "delivered>baled",
-        {
-            "reference": "WOL-173",
-            "wool_kind": "merino",
-            "micron_class": "superfine",
-            "bale_count": 420,
-            "freight_cents": 1320000,
-            "ship_on": "2028-09-04",
-        },
-    ),
-    (
-        "wool_bale_lot",
-        "shipped>pressed",
-        {
-            "code": "WBL-14",
-            "brand_name": "High country merino",
-            "bale_count": 105,
-            "lot_weight_grams": 189000000,
-            "lot_cents": 244000,
-            "packed_on": "2028-09-01",
-        },
-    ),
-    (
-        "wool_core_test_certificate",
-        "retested>tested",
-        {
-            "code": "WCTC-23",
-            "yield_bp": 6840,
-            "vegetable_matter_bp": 120,
-            "sample_count": 16,
-            "test_cents": 67000,
-            "tested_on": "2028-08-31",
-        },
-    ),
-    (
-        "wool_auction_lot",
-        "settled>bid",
-        {
-            "code": "WAL-32",
-            "sale_centre": "Southern wool exchange",
-            "bale_count": 84,
-            "lot_weight_grams": 151200000,
-            "hammer_cents": 398000,
-            "auctioned_on": "2028-08-29",
-        },
-    ),
-    (
-        "wool_scouring_run",
-        "failed>scouring",
-        {
-            "code": "WSR-41",
-            "scour_name": "Riverbend wool scour",
-            "greasy_grams": 756000000,
-            "clean_grams": 517000000,
-            "scouring_cents": 231000,
-            "run_on": "2028-09-06",
-        },
-    ),
-    (
-        "wool_mulesing_declaration",
-        "rejected>declared",
-        {
-            "code": "WMD-50",
-            "status_kind": "non_mulesed",
-            "farm_count": 38,
-            "declaration_cents": 29000,
-            "declared_on": "2028-08-30",
-        },
-    ),
-    (
-        "wool_warehouse_receipt",
-        "damaged>received",
-        {
-            "code": "WWR-59",
-            "warehouse_name": "Wool store warehouse",
-            "bale_count": 420,
-            "stored_weight_grams": 756000000,
-            "storage_cents": 94000,
-            "received_on": "2028-09-05",
-        },
-    ),
-    (
-        "wool_dumping_order",
-        "despatched>dumped",
-        {
-            "code": "WDO-68",
-            "bale_count": 420,
-            "dumped_weight_grams": 529200000,
-            "dumping_cents": 112000,
-            "ordered_on": "2028-09-03",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("wool_trade_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)

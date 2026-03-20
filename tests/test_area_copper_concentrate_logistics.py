@@ -1,6 +1,6 @@
 """Outcome tests for the copper_concentrate_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_copper_concentrate_logistics import (
     copper_concentrate_logistics_by_concentrate_kind,
@@ -8,102 +8,7 @@ from manifestline.reports_copper_concentrate_logistics import (
     copper_concentrate_logistics_stockpile_lot_costs,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "copper_concentrate_consignment",
-        "discharged>stockpiled",
-        {
-            "reference": "CUC-927",
-            "concentrate_kind": "chalcopyrite",
-            "destination_kind": "smelter",
-            "hold_count": 5,
-            "freight_cents": 5480000,
-            "ship_on": "2028-10-03",
-        },
-    ),
-    (
-        "copper_concentrate_stockpile_lot",
-        "loaded>blended",
-        {
-            "code": "CCSL-24",
-            "terminal_name": "Andean concentrate terminal",
-            "pile_count": 9,
-            "lot_weight_grams": 42000000000,
-            "lot_cents": 918000,
-            "received_on": "2028-09-26",
-        },
-    ),
-    (
-        "copper_concentrate_assay_certificate",
-        "passed>assayed",
-        {
-            "code": "CCAC-35",
-            "copper_grade_bp": 2840,
-            "moisture_bp": 780,
-            "sample_count": 36,
-            "assay_cents": 112400,
-            "assayed_on": "2028-09-27",
-        },
-    ),
-    (
-        "copper_concentrate_moisture_test",
-        "within_limit>tested",
-        {
-            "code": "CCMT-46",
-            "moisture_bp": 780,
-            "tml_bp": 920,
-            "sample_count": 18,
-            "test_cents": 63900,
-            "tested_on": "2028-09-28",
-        },
-    ),
-    (
-        "copper_concentrate_blending_run",
-        "loaded>blending",
-        {
-            "code": "CCBR-57",
-            "feed_grams": 21000000000,
-            "blended_grams": 20850000000,
-            "blending_cents": 486000,
-            "run_on": "2028-09-30",
-        },
-    ),
-    (
-        "copper_concentrate_imsbc_declaration",
-        "rejected>declared",
-        {
-            "code": "CCID-68",
-            "cargo_group": "group_a",
-            "document_count": 13,
-            "declaration_cents": 34800,
-            "declared_on": "2028-09-25",
-        },
-    ),
-    (
-        "copper_concentrate_warehouse_receipt",
-        "contaminated>received",
-        {
-            "code": "CCWR-79",
-            "warehouse_name": "Port concentrate warehouse",
-            "bay_count": 12,
-            "stored_weight_grams": 21000000000,
-            "storage_cents": 274000,
-            "received_on": "2028-10-01",
-        },
-    ),
-    (
-        "copper_concentrate_smelter_delivery",
-        "delivered>loaded",
-        {
-            "code": "CCSD-80",
-            "smelter_name": "Coastal copper smelter",
-            "wagon_count": 96,
-            "delivery_grams": 7680000000,
-            "delivery_cents": 402000,
-            "delivered_on": "2028-10-05",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("copper_concentrate_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)

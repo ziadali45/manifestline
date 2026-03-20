@@ -21,7 +21,7 @@ def iron_ore_shipment_position(engine: Engine, actor: str, parent_id: str) -> di
     return position_head(q, "ore_kind", "grade_class", "wagon_count") | {
         "loaded_lot_wagon_count": lot["wagon_count"],
         "loaded_lot_cents": lot["handling_cents"],
-        "loaded_lot_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "loaded_lot_bp": ratio_bp(lot["wagon_count"], q.row["wagon_count"]),
         "stored_wagon_count": stored["wagon_count"],
         "loaded_grams": extra["loaded_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -40,7 +40,7 @@ def coking_coal_shipment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "coal_kind", "rank_class", "wagon_count") | {
         "stockpiled_lot_wagon_count": lot["wagon_count"],
         "stockpiled_lot_cents": lot["washing_cents"],
-        "stockpiled_lot_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "stockpiled_lot_bp": ratio_bp(lot["wagon_count"], q.row["wagon_count"]),
         "stored_wagon_count": stored["wagon_count"],
         "loaded_grams": extra["loaded_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -59,7 +59,7 @@ def wood_pellet_shipment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "pellet_kind", "certification_class", "bag_count") | {
         "bagged_lot_bag_count": lot["bag_count"],
         "bagged_lot_cents": lot["production_cents"],
-        "bagged_lot_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "bagged_lot_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_bag_count": stored["bag_count"],
         "bagged_grams": extra["bagged_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -78,7 +78,7 @@ def wheat_export_shipment_position(engine: Engine, actor: str, parent_id: str) -
     return position_head(q, "wheat_kind", "grade_class", "wagon_count") | {
         "shipped_lot_wagon_count": lot["wagon_count"],
         "shipped_lot_cents": lot["handling_cents"],
-        "shipped_lot_bp": ratio_bp(lot["wagon_count"], int(q.row["wagon_count"] or 0)),
+        "shipped_lot_bp": ratio_bp(lot["wagon_count"], q.row["wagon_count"]),
         "stored_wagon_count": stored["wagon_count"],
         "loaded_grams": extra["loaded_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -97,7 +97,7 @@ def rice_export_shipment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "rice_kind", "grade_class", "bag_count") | {
         "bagged_lot_bag_count": lot["bag_count"],
         "bagged_lot_cents": lot["milling_cents"],
-        "bagged_lot_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "bagged_lot_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_bag_count": stored["bag_count"],
         "stuffed_grams": extra["stuffed_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),
@@ -116,7 +116,7 @@ def barley_malt_shipment_position(engine: Engine, actor: str, parent_id: str) ->
     return position_head(q, "malt_kind", "barley_class", "bag_count") | {
         "bagged_lot_bag_count": lot["bag_count"],
         "bagged_lot_cents": lot["malting_cents"],
-        "bagged_lot_bp": ratio_bp(lot["bag_count"], int(q.row["bag_count"] or 0)),
+        "bagged_lot_bp": ratio_bp(lot["bag_count"], q.row["bag_count"]),
         "stored_bag_count": stored["bag_count"],
         "kilned_grams": extra["kilned_grams"],
         "assay_pass_bp": ratio_bp(test.get("passed", 0), decided),

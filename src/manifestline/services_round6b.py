@@ -70,7 +70,7 @@ def footwear_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         "store_allocation_cents": alloc["allocation_cents"],
         "checked_pairs": pairing["checked_pair_count"],
         "resalable_returned_pairs": returns["returned_pair_count"],
-        "allocation_bp": ratio_bp(alloc["allocated_pair_count"], int(q.row["pair_count"] or 0)),
+        "allocation_bp": ratio_bp(alloc["allocated_pair_count"], q.row["pair_count"]),
         "failed_carton_qc": qc.get("failed", 0),
     }
 
@@ -184,7 +184,7 @@ def lng_cargo_position(engine: Engine, actor: str, parent_id: str) -> dict[str, 
         "tank_storage_cents": tank["storage_cents"],
         "sendout_grams": regas["sendout_grams"],
         "truck_loaded_grams": truck["loaded_grams"],
-        "sendout_bp": ratio_bp(regas["sendout_grams"], int(q.row["parcel_grams"] or 0)),
+        "sendout_bp": ratio_bp(regas["sendout_grams"], q.row["parcel_grams"]),
         "failed_loading_arm_inspections": arm.get("failed", 0),
     }
 
@@ -203,7 +203,7 @@ def oil_spill_incident_position(engine: Engine, actor: str, parent_id: str) -> d
         "boom_sections": boom["section_count"],
         "recovered_grams": skimmer["recovered_grams"],
         "disposed_waste_grams": waste["waste_grams"],
-        "recovery_bp": ratio_bp(skimmer["recovered_grams"], int(q.row["spill_grams"] or 0)),
+        "recovery_bp": ratio_bp(skimmer["recovered_grams"], q.row["spill_grams"]),
         "wildlife_deaths": wildlife.get("died", 0),
     }
 

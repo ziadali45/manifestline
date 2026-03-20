@@ -1,6 +1,6 @@
 """Outcome tests for the barley_malt_logistics catalogue area."""
 
-from conftest import ACTOR, area_cases, seed_pair
+from conftest import ACTOR, area_cases, guide_behaviour_cases, seed_pair
 from manifestline.engine import Engine
 from manifestline.reports_barley_malt_logistics import (
     barley_malt_logistics_by_malt_kind,
@@ -8,104 +8,7 @@ from manifestline.reports_barley_malt_logistics import (
     barley_malt_logistics_pipeline,
 )
 
-BEHAVIOUR_CASES = (
-    (
-        "barley_malt_shipment",
-        "delivered>malted",
-        {
-            "reference": "BML-758",
-            "malt_kind": "pale_ale",
-            "barley_class": "two_row",
-            "bag_count": 8400,
-            "freight_cents": 936500,
-            "ship_on": "2029-01-25",
-        },
-    ),
-    (
-        "barley_malting_lot",
-        "bagged>germinated",
-        {
-            "code": "BMML-22",
-            "malthouse_name": "East Anglia malthouse",
-            "bag_count": 4200,
-            "lot_weight_grams": 210000000,
-            "malting_cents": 415000,
-            "malted_on": "2029-01-18",
-        },
-    ),
-    (
-        "barley_malt_analysis_certificate",
-        "passed>analysed",
-        {
-            "code": "BMAC-31",
-            "extract_bp": 8150,
-            "moisture_bp": 430,
-            "protein_bp": 980,
-            "sample_count": 15,
-            "analysis_cents": 69000,
-            "analysed_on": "2029-01-19",
-        },
-    ),
-    (
-        "barley_malt_silo_receipt",
-        "released>received",
-        {
-            "code": "BMSR-40",
-            "silo_name": "Malt terminal silo",
-            "bag_count": 8400,
-            "stored_grams": 420000000,
-            "storage_cents": 104000,
-            "received_on": "2029-01-21",
-        },
-    ),
-    (
-        "barley_malt_food_safety_declaration",
-        "verified>declared",
-        {
-            "code": "BMFD-49",
-            "hazard_kind": "mycotoxin",
-            "supplier_count": 23,
-            "declaration_cents": 42000,
-            "declared_on": "2029-01-17",
-        },
-    ),
-    (
-        "barley_steeping_run",
-        "transferred>steeping",
-        {
-            "code": "BMSU-58",
-            "vessel_name": "Steep vessel four",
-            "batch_count": 7,
-            "steeped_grams": 175000000,
-            "steeping_cents": 93000,
-            "run_on": "2029-01-16",
-        },
-    ),
-    (
-        "barley_kilning_run",
-        "cooled>kilning",
-        {
-            "code": "BMKR-67",
-            "kiln_name": "Kiln house two",
-            "batch_count": 7,
-            "kilned_grams": 168000000,
-            "kilning_cents": 141000,
-            "run_on": "2029-01-20",
-        },
-    ),
-    (
-        "barley_malt_bagging_order",
-        "despatched>bagging",
-        {
-            "code": "BMBO-76",
-            "line_name": "Malt bagging line one",
-            "bag_count": 4200,
-            "bagged_grams": 210000000,
-            "bagging_cents": 128000,
-            "ordered_on": "2029-01-22",
-        },
-    ),
-)
+BEHAVIOUR_CASES = guide_behaviour_cases("barley_malt_logistics")
 
 
 @area_cases(BEHAVIOUR_CASES)

@@ -80,7 +80,7 @@ def short_sea_sailing_position(
     connections = states("short_sea_connection")
     missed = totals("short_sea_connection", ("penalty_cents",), ("missed",))
     calls = states("port_rotation_call")
-    capacity = int(sailing["teu_capacity"] or 0)
+    capacity = sailing["teu_capacity"]
     return {
         "short_sea_sailing": pid,
         "reference": sailing["reference"],
@@ -115,7 +115,7 @@ def ferry_sailing_position(engine: Engine, actor: str, ferry_sailing_id: str) ->
     settled = totals("ferry_delay_notice", ("compensation_cents",), ("settled", "closed"))
     dues = totals("ferry_port_dues", ("dues_cents", "rebate_cents"), ("paid",))
     trailers = states("unaccompanied_trailer")
-    capacity = int(sailing["lane_metres"] or 0)
+    capacity = sailing["lane_metres"]
     return {
         "ferry_sailing": pid,
         "reference": sailing["reference"],

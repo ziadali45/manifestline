@@ -40,7 +40,7 @@ def cotton_contract_position(engine: Engine, actor: str, parent_id: str) -> dict
         "shipped_lot_cents": lot["lot_cents"],
         "stored_bales": warehouse["bale_count"],
         "ginned_seed_cotton_grams": gin["seed_cotton_grams"],
-        "shipped_bale_bp": ratio_bp(lot["bale_count"], int(q.row["bale_count"] or 0)),
+        "shipped_bale_bp": ratio_bp(lot["bale_count"], q.row["bale_count"]),
         "failed_fibre_tests": test.get("failed", 0),
     }
 
@@ -101,7 +101,7 @@ def steel_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict[
         "loaded_coil_value_cents": coil["value_cents"],
         "loaded_bundle_pieces": bundle["piece_count"],
         "stored_bays": storage["bay_count"],
-        "loaded_weight_bp": ratio_bp(coil["weight_grams"], int(q.row["weight_grams"] or 0)),
+        "loaded_weight_bp": ratio_bp(coil["weight_grams"], q.row["weight_grams"]),
         "rejected_mill_certificates": cert.get("rejected", 0),
     }
 
@@ -124,7 +124,7 @@ def timber_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict
         "kiln_drying_hours": kiln["duration_hours"],
         "kiln_drying_cents": kiln["drying_cents"],
         "scaled_logs": scaling["log_count"],
-        "received_log_bp": ratio_bp(yard["received_log_count"], int(q.row["log_count"] or 0)),
+        "received_log_bp": ratio_bp(yard["received_log_count"], q.row["log_count"]),
         "grading_final_bp": ratio_bp(grading.get("final", 0), decided),
         "disputed_grading_reports": grading.get("disputed", 0),
     }
@@ -165,7 +165,7 @@ def wine_shipment_position(engine: Engine, actor: str, parent_id: str) -> dict[s
         "dispatched_bottles": lot["bottle_count"],
         "approved_excise_duty_cents": excise["duty_cents"],
         "delivered_distribution_cases": distribution["case_count"],
-        "dispatched_bottle_bp": ratio_bp(lot["bottle_count"], int(q.row["bottle_count"] or 0)),
+        "dispatched_bottle_bp": ratio_bp(lot["bottle_count"], q.row["bottle_count"]),
         "cellar_temperature_pass_bp": ratio_bp(temp.get("passed", 0), decided),
         "failed_temperature_checks": temp.get("failed", 0),
     }
