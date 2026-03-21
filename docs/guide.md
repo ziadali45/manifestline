@@ -4163,3 +4163,24 @@ manifestline --db demo.db report run perlite-logistics-by-perlite-kind
 manifestline --db demo.db report run perlite-logistics-ore-lot-costs
 manifestline --db demo.db analytics perlite-logistics-health
 ```
+
+## 198. Banana export logistics (banana_export_logistics)
+
+Worked banana-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create banana_consignment --set reference=BAN-704 --set cultivar_kind=cavendish --set pack_kind=carton --set carton_count=640 --set freight_cents=8640.00 --set ship_on=2029-04-18
+manifestline --db demo.db entity create banana_plantation_lot --set banana_consignment=banana_consignment-000001 --set code=BPL-17 --set plantation_name="Cavendish valley plantation" --set carton_count=640 --set bunch_grams=30720000 --set fruit_cents=1740.00 --set received_on=2029-03-22
+manifestline --db demo.db entity create banana_dehanding_batch --set banana_consignment=banana_consignment-000001 --set code=BDB-26 --set tank_name="Dehanding tank hall one" --set tank_count=24 --set cluster_grams=28800000 --set dehanding_cents=660.00 --set dehanded_on=2029-03-25
+manifestline --db demo.db entity create banana_ripeness_assay --set banana_consignment=banana_consignment-000001 --set code=BRA-35 --set starch_bp=6120 --set firmness_bp=4380 --set sample_count=40 --set testing_cents=380.00 --set tested_on=2029-04-02
+manifestline --db demo.db entity create banana_fungicide_treatment --set banana_consignment=banana_consignment-000001 --set code=BFT-44 --set treatment_kind=thiabendazole --set dip_count=36 --set treated_grams=29400000 --set treatment_cents=1180.00 --set treated_on=2029-04-08
+manifestline --db demo.db entity create banana_export_certificate --set banana_consignment=banana_consignment-000001 --set code=BEC-53 --set certificate_kind=phytosanitary --set plantation_count=19 --set certificate_cents=260.00 --set declared_on=2029-04-11
+manifestline --db demo.db entity create banana_cold_store_receipt --set banana_consignment=banana_consignment-000001 --set code=BCS-62 --set store_name="Banana cold store" --set carton_count=640 --set chilled_fruit_grams=30720000 --set chilling_cents=790.00 --set received_on=2029-04-14
+manifestline --db demo.db entity create banana_carton_packing_order --set banana_consignment=banana_consignment-000001 --set code=BCP-71 --set carton_count=640 --set packed_fruit_grams=30720000 --set packing_cents=850.00 --set ordered_on=2029-04-16
+manifestline --db demo.db entity transition banana_consignment banana_consignment-000001 packed
+manifestline --db demo.db report run banana-export-logistics-pipeline
+manifestline --db demo.db report run banana-export-logistics-by-cultivar-kind
+manifestline --db demo.db report run banana-export-logistics-plantation-lot-costs
+manifestline --db demo.db analytics banana-export-logistics-health
+```
