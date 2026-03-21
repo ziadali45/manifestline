@@ -13,9 +13,9 @@ def banana_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
     """Cross-record position for one banana export logistics consignment."""
     return assayed_position(
         _bound(engine, actor, "banana_consignment", parent_id),
-        ('cultivar_kind', 'pack_kind', 'carton_count'),
+        ("cultivar_kind", "pack_kind", "carton_count"),
         "banana_ripeness_assay",
-        ('banana_plantation_lot', ('carton_count', 'fruit_cents'), ('accepted',)),
-        ('banana_cold_store_receipt', 'carton_count', ('chilled', 'released')),
-        ('banana_carton_packing_order', ('carton_count', 'packed_fruit_grams'), ('despatched',)),
+        ("banana_plantation_lot", ("carton_count", "fruit_cents"), ("accepted",)),
+        ("banana_cold_store_receipt", "carton_count", ("chilled", "released")),
+        ("banana_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
     )
