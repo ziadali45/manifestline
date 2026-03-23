@@ -19,3 +19,15 @@ def banana_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("banana_cold_store_receipt", "carton_count", ("chilled", "released")),
         ("banana_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
     )
+
+
+def citrus_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one citrus export logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "citrus_consignment", parent_id),
+        ("variety_kind", "pack_kind", "carton_count"),
+        "citrus_brix_assay",
+        ("citrus_grove_lot", ("carton_count", "fruit_cents"), ("accepted",)),
+        ("citrus_cold_store_receipt", "carton_count", ("chilled", "released")),
+        ("citrus_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
+    )
