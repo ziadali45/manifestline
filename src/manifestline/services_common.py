@@ -73,7 +73,7 @@ def assayed_position(
     Result keys derive from the lot/packed states and count-field units:
     ``<lot_state>_<unit>``, ``<lot_state>_lot_cents``,
     ``<packed_state>_<unit>``, ``<packed_state>_<grams field>``, its bp
-    share and ``stored_<warehouse unit>``. The packed share denominator
+    share and ``<warehouse state>_<warehouse unit>``. The packed share denominator
     is the parent count field named last in ``head``; unknown stays
     unknown through ``ratio_bp``.
     """
@@ -91,7 +91,7 @@ def assayed_position(
         f"{packed_state}_{_unit(packed[1][0])}_bp": ratio_bp(
             packed_totals[packed[1][0]], q.row[head[-1]]
         ),
-        f"stored_{_unit(warehouse[1])}": stored[warehouse[1]],
+        f"{warehouse[2][0]}_{_unit(warehouse[1])}": stored[warehouse[1]],
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
