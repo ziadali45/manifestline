@@ -17,7 +17,7 @@ def banana_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         "cultivar_kind",
         "carton_count",
         "banana_ripeness_assay",
-        ('banana_plantation_lot', 'bunch_grams', 'accepted', 'plantation_name'),
-        ('banana_export_certificate', 'certificate_kind'),
+        ("banana_plantation_lot", "bunch_grams", "accepted", "plantation_name"),
+        ("banana_export_certificate", "certificate_kind"),
         "consignments",
     )
