@@ -31,3 +31,15 @@ def citrus_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("citrus_cold_store_receipt", "carton_count", ("chilled", "released")),
         ("citrus_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
     )
+
+
+def avocado_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one avocado export logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "avocado_consignment", parent_id),
+        ("variety_kind", "pack_kind", "tray_count"),
+        "avocado_dry_matter_assay",
+        ("avocado_orchard_lot", ("tray_count", "fruit_cents"), ("accepted",)),
+        ("avocado_cold_store_receipt", "tray_count", ("chilled", "released")),
+        ("avocado_tray_packing_order", ("tray_count", "packed_fruit_grams"), ("despatched",)),
+    )
