@@ -10,6 +10,7 @@ from typing import Any
 from manifestline import (
     services,
     services_fibres,
+    services_fruit,
     services_grains,
     services_lanes,
     services_marine,
@@ -30,7 +31,6 @@ from manifestline import (
     services_specialist,
     services_specialist2,
     services_trade,
-    services_fruit,
 )
 from manifestline.config import Config
 from manifestline.engine import Engine
@@ -178,6 +178,7 @@ POSITION_SERVICES = {
     "bentonite-consignment-position": services_minerals,
     "perlite-consignment-position": services_minerals,
     "banana-consignment-position": services_fruit,
+    "citrus-consignment-position": services_fruit,
 }
 
 

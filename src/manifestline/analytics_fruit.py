@@ -21,3 +21,17 @@ def banana_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         ("banana_export_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def citrus_export_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Citrus Export Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "citrus_consignment",
+        "variety_kind",
+        "carton_count",
+        "citrus_brix_assay",
+        ("citrus_grove_lot", "fruit_grams", "accepted", "grove_name"),
+        ("citrus_export_certificate", "certificate_kind"),
+        "consignments",
+    )
