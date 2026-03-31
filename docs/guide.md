@@ -4184,3 +4184,24 @@ manifestline --db demo.db report run banana-export-logistics-by-cultivar-kind
 manifestline --db demo.db report run banana-export-logistics-plantation-lot-costs
 manifestline --db demo.db analytics banana-export-logistics-health
 ```
+
+## 199. Citrus export logistics (citrus_export_logistics)
+
+Worked citrus-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create citrus_consignment --set reference=CIT-711 --set variety_kind=navel_orange --set pack_kind=carton --set carton_count=720 --set freight_cents=9270.00 --set ship_on=2029-05-28
+manifestline --db demo.db entity create citrus_grove_lot --set citrus_consignment=citrus_consignment-000001 --set code=CGL-18 --set grove_name="Sunrise citrus grove" --set carton_count=720 --set fruit_grams=28800000 --set fruit_cents=1920.00 --set received_on=2029-05-06
+manifestline --db demo.db entity create citrus_degreening_batch --set citrus_consignment=citrus_consignment-000001 --set code=CDB-27 --set line_name="Degreening line two" --set line_count=18 --set washed_grams=27000000 --set degreening_cents=720.00 --set degreened_on=2029-05-09
+manifestline --db demo.db entity create citrus_brix_assay --set citrus_consignment=citrus_consignment-000001 --set code=CBA-36 --set brix_bp=1240 --set acid_bp=860 --set sample_count=48 --set testing_cents=395.00 --set tested_on=2029-05-13
+manifestline --db demo.db entity create citrus_waxing_run --set citrus_consignment=citrus_consignment-000001 --set code=CWR-45 --set wax_kind=carnauba --set brush_count=42 --set waxed_grams=27600000 --set waxing_cents=1040.00 --set waxed_on=2029-05-17
+manifestline --db demo.db entity create citrus_export_certificate --set citrus_consignment=citrus_consignment-000001 --set code=CEC-54 --set certificate_kind=canker_free --set grove_count=23 --set certificate_cents=275.00 --set declared_on=2029-05-20
+manifestline --db demo.db entity create citrus_cold_store_receipt --set citrus_consignment=citrus_consignment-000001 --set code=CCS-63 --set store_name="Citrus cold store" --set carton_count=720 --set chilled_fruit_grams=28800000 --set chilling_cents=835.00 --set received_on=2029-05-23
+manifestline --db demo.db entity create citrus_carton_packing_order --set citrus_consignment=citrus_consignment-000001 --set code=CCP-72 --set carton_count=720 --set packed_fruit_grams=28800000 --set packing_cents=905.00 --set ordered_on=2029-05-26
+manifestline --db demo.db entity transition citrus_consignment citrus_consignment-000001 waxed
+manifestline --db demo.db report run citrus-export-logistics-pipeline
+manifestline --db demo.db report run citrus-export-logistics-by-variety-kind
+manifestline --db demo.db report run citrus-export-logistics-grove-lot-costs
+manifestline --db demo.db analytics citrus-export-logistics-health
+```
