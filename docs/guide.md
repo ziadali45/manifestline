@@ -4205,3 +4205,24 @@ manifestline --db demo.db report run citrus-export-logistics-by-variety-kind
 manifestline --db demo.db report run citrus-export-logistics-grove-lot-costs
 manifestline --db demo.db analytics citrus-export-logistics-health
 ```
+
+## 200. Avocado export logistics (avocado_export_logistics)
+
+Worked avocado-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create avocado_consignment --set reference=AVO-718 --set variety_kind=hass --set pack_kind=tray_pack --set tray_count=480 --set freight_cents=7980.00 --set ship_on=2029-06-25
+manifestline --db demo.db entity create avocado_orchard_lot --set avocado_consignment=avocado_consignment-000001 --set code=AOL-19 --set orchard_name="Hass hillside orchard" --set tray_count=480 --set fruit_grams=14400000 --set fruit_cents=2310.00 --set received_on=2029-06-03
+manifestline --db demo.db entity create avocado_brushing_batch --set avocado_consignment=avocado_consignment-000001 --set code=ABB-28 --set brush_name="Brushing line three" --set brush_count=30 --set sized_grams=13680000 --set brushing_cents=590.00 --set brushed_on=2029-06-06
+manifestline --db demo.db entity create avocado_dry_matter_assay --set avocado_consignment=avocado_consignment-000001 --set code=ADA-37 --set dry_matter_bp=2340 --set oil_bp=1520 --set sample_count=36 --set testing_cents=430.00 --set tested_on=2029-06-10
+manifestline --db demo.db entity create avocado_ripening_run --set avocado_consignment=avocado_consignment-000001 --set code=ARR-46 --set conditioning_kind=ethylene --set room_count=14 --set conditioned_grams=12960000 --set conditioning_cents=1260.00 --set conditioned_on=2029-06-14
+manifestline --db demo.db entity create avocado_export_certificate --set avocado_consignment=avocado_consignment-000001 --set code=AEC-55 --set certificate_kind=organic --set orchard_count=16 --set certificate_cents=295.00 --set declared_on=2029-06-17
+manifestline --db demo.db entity create avocado_cold_store_receipt --set avocado_consignment=avocado_consignment-000001 --set code=ACS-64 --set store_name="Avocado cold store" --set tray_count=480 --set chilled_fruit_grams=14400000 --set chilling_cents=760.00 --set received_on=2029-06-20
+manifestline --db demo.db entity create avocado_tray_packing_order --set avocado_consignment=avocado_consignment-000001 --set code=ATP-73 --set tray_count=480 --set packed_fruit_grams=14400000 --set packing_cents=820.00 --set ordered_on=2029-06-23
+manifestline --db demo.db entity transition avocado_consignment avocado_consignment-000001 graded
+manifestline --db demo.db report run avocado-export-logistics-pipeline
+manifestline --db demo.db report run avocado-export-logistics-by-variety-kind
+manifestline --db demo.db report run avocado-export-logistics-orchard-lot-costs
+manifestline --db demo.db analytics avocado-export-logistics-health
+```
