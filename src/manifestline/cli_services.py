@@ -179,6 +179,7 @@ POSITION_SERVICES = {
     "perlite-consignment-position": services_minerals,
     "banana-consignment-position": services_fruit,
     "citrus-consignment-position": services_fruit,
+    "avocado-consignment-position": services_fruit,
 }
 
 
