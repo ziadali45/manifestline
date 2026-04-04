@@ -4226,3 +4226,24 @@ manifestline --db demo.db report run avocado-export-logistics-by-variety-kind
 manifestline --db demo.db report run avocado-export-logistics-orchard-lot-costs
 manifestline --db demo.db analytics avocado-export-logistics-health
 ```
+
+## 201. Mango export logistics (mango_export_logistics)
+
+Worked mango-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create mango_consignment --set reference=MAN-725 --set variety_kind=kent --set pack_kind=carton --set carton_count=720 --set freight_cents=9540.00 --set ship_on=2029-07-23
+manifestline --db demo.db entity create mango_orchard_lot --set mango_consignment=mango_consignment-000001 --set code=MOL-20 --set orchard_name="Kent mango orchard" --set carton_count=720 --set fruit_grams=25920000 --set fruit_cents=2050.00 --set received_on=2029-07-01
+manifestline --db demo.db entity create mango_desapping_batch --set mango_consignment=mango_consignment-000001 --set code=MDB-29 --set rack_name="Desapping rack hall" --set rack_count=40 --set drained_grams=24480000 --set desapping_cents=640.00 --set desapped_on=2029-07-04
+manifestline --db demo.db entity create mango_brix_assay --set mango_consignment=mango_consignment-000001 --set code=MBA-38 --set brix_bp=1480 --set firmness_bp=3960 --set sample_count=44 --set testing_cents=405.00 --set tested_on=2029-07-08
+manifestline --db demo.db entity create mango_hot_water_treatment --set mango_consignment=mango_consignment-000001 --set code=MHT-47 --set treatment_kind=hot_water --set tank_count=22 --set treated_grams=23760000 --set treatment_cents=1320.00 --set treated_on=2029-07-12
+manifestline --db demo.db entity create mango_export_certificate --set mango_consignment=mango_consignment-000001 --set code=MEC-56 --set certificate_kind=fruit_fly_free --set orchard_count=21 --set certificate_cents=285.00 --set declared_on=2029-07-15
+manifestline --db demo.db entity create mango_cold_store_receipt --set mango_consignment=mango_consignment-000001 --set code=MCS-65 --set store_name="Mango cold store" --set carton_count=720 --set chilled_fruit_grams=25920000 --set chilling_cents=810.00 --set received_on=2029-07-18
+manifestline --db demo.db entity create mango_carton_packing_order --set mango_consignment=mango_consignment-000001 --set code=MCP-74 --set carton_count=720 --set packed_fruit_grams=25920000 --set packing_cents=880.00 --set ordered_on=2029-07-21
+manifestline --db demo.db entity transition mango_consignment mango_consignment-000001 treated
+manifestline --db demo.db report run mango-export-logistics-pipeline
+manifestline --db demo.db report run mango-export-logistics-by-variety-kind
+manifestline --db demo.db report run mango-export-logistics-orchard-lot-costs
+manifestline --db demo.db analytics mango-export-logistics-health
+```
