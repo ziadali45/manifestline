@@ -4247,3 +4247,24 @@ manifestline --db demo.db report run mango-export-logistics-by-variety-kind
 manifestline --db demo.db report run mango-export-logistics-orchard-lot-costs
 manifestline --db demo.db analytics mango-export-logistics-health
 ```
+
+## 202. Pineapple export logistics (pineapple_export_logistics)
+
+Worked pineapple-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create pineapple_consignment --set reference=PIN-732 --set variety_kind=md2 --set pack_kind=carton --set carton_count=560 --set freight_cents=8370.00 --set ship_on=2029-08-27
+manifestline --db demo.db entity create pineapple_field_lot --set pineapple_consignment=pineapple_consignment-000001 --set code=PFL-21 --set field_name="MD2 pineapple field" --set carton_count=560 --set fruit_grams=20160000 --set fruit_cents=1680.00 --set received_on=2029-08-05
+manifestline --db demo.db entity create pineapple_waxing_batch --set pineapple_consignment=pineapple_consignment-000001 --set code=PWB-30 --set line_name="Pineapple waxing line" --set line_count=16 --set polished_grams=19080000 --set waxing_cents=615.00 --set waxed_on=2029-08-08
+manifestline --db demo.db entity create pineapple_brix_assay --set pineapple_consignment=pineapple_consignment-000001 --set code=PBA-39 --set brix_bp=1350 --set translucency_bp=720 --set sample_count=38 --set testing_cents=390.00 --set tested_on=2029-08-12
+manifestline --db demo.db entity create pineapple_crown_trimming_run --set pineapple_consignment=pineapple_consignment-000001 --set code=PCT-48 --set trim_kind=crown_trimmed --set bench_count=28 --set trimmed_grams=18360000 --set trimming_cents=540.00 --set trimmed_on=2029-08-16
+manifestline --db demo.db entity create pineapple_export_certificate --set pineapple_consignment=pineapple_consignment-000001 --set code=PEC-57 --set certificate_kind=phytosanitary --set field_count=17 --set certificate_cents=265.00 --set declared_on=2029-08-19
+manifestline --db demo.db entity create pineapple_cold_store_receipt --set pineapple_consignment=pineapple_consignment-000001 --set code=PCS-66 --set store_name="Pineapple cold store" --set carton_count=560 --set chilled_fruit_grams=20160000 --set chilling_cents=745.00 --set received_on=2029-08-22
+manifestline --db demo.db entity create pineapple_carton_packing_order --set pineapple_consignment=pineapple_consignment-000001 --set code=PCP-75 --set carton_count=560 --set packed_fruit_grams=20160000 --set packing_cents=795.00 --set ordered_on=2029-08-25
+manifestline --db demo.db entity transition pineapple_consignment pineapple_consignment-000001 crowned
+manifestline --db demo.db report run pineapple-export-logistics-pipeline
+manifestline --db demo.db report run pineapple-export-logistics-by-variety-kind
+manifestline --db demo.db report run pineapple-export-logistics-field-lot-costs
+manifestline --db demo.db analytics pineapple-export-logistics-health
+```
