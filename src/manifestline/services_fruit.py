@@ -67,3 +67,15 @@ def pineapple_consignment_position(engine: Engine, actor: str, parent_id: str) -
         ("pineapple_cold_store_receipt", "carton_count", ("chilled", "released")),
         ("pineapple_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
     )
+
+
+def grape_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one grape export logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "grape_consignment", parent_id),
+        ("variety_kind", "pack_kind", "carton_count"),
+        "grape_brix_assay",
+        ("grape_vineyard_lot", ("carton_count", "fruit_cents"), ("accepted",)),
+        ("grape_cold_store_receipt", "carton_count", ("chilled", "released")),
+        ("grape_carton_packing_order", ("carton_count", "packed_fruit_grams"), ("despatched",)),
+    )
