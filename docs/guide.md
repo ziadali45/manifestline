@@ -4268,3 +4268,24 @@ manifestline --db demo.db report run pineapple-export-logistics-by-variety-kind
 manifestline --db demo.db report run pineapple-export-logistics-field-lot-costs
 manifestline --db demo.db analytics pineapple-export-logistics-health
 ```
+
+## 203. Grape export logistics (grape_export_logistics)
+
+Worked grape-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create grape_consignment --set reference=GRA-739 --set variety_kind=crimson --set pack_kind=carton --set carton_count=880 --set freight_cents=9810.00 --set ship_on=2029-09-24
+manifestline --db demo.db entity create grape_vineyard_lot --set grape_consignment=grape_consignment-000001 --set code=GVL-22 --set vineyard_name="Crimson grape vineyard" --set carton_count=880 --set bunch_grams=17600000 --set fruit_cents=2480.00 --set received_on=2029-09-02
+manifestline --db demo.db entity create grape_trimming_batch --set grape_consignment=grape_consignment-000001 --set code=GTB-31 --set bench_name="Grape trimming bench hall" --set bench_count=52 --set cluster_grams=16720000 --set trimming_cents=705.00 --set trimmed_on=2029-09-05
+manifestline --db demo.db entity create grape_brix_assay --set grape_consignment=grape_consignment-000001 --set code=GBA-40 --set brix_bp=1820 --set acid_bp=640 --set sample_count=56 --set testing_cents=420.00 --set tested_on=2029-09-09
+manifestline --db demo.db entity create grape_sulphur_fumigation_run --set grape_consignment=grape_consignment-000001 --set code=GSF-49 --set fumigation_kind=sulphur_dioxide --set chamber_count=12 --set fumigated_grams=15840000 --set fumigation_cents=1090.00 --set fumigated_on=2029-09-13
+manifestline --db demo.db entity create grape_export_certificate --set grape_consignment=grape_consignment-000001 --set code=GEC-58 --set certificate_kind=pesticide_residue --set vineyard_count=25 --set certificate_cents=290.00 --set declared_on=2029-09-16
+manifestline --db demo.db entity create grape_cold_store_receipt --set grape_consignment=grape_consignment-000001 --set code=GCS-67 --set store_name="Grape cold store" --set carton_count=880 --set chilled_fruit_grams=17600000 --set chilling_cents=860.00 --set received_on=2029-09-19
+manifestline --db demo.db entity create grape_carton_packing_order --set grape_consignment=grape_consignment-000001 --set code=GCP-76 --set carton_count=880 --set packed_fruit_grams=17600000 --set packing_cents=940.00 --set ordered_on=2029-09-22
+manifestline --db demo.db entity transition grape_consignment grape_consignment-000001 cooled
+manifestline --db demo.db report run grape-export-logistics-pipeline
+manifestline --db demo.db report run grape-export-logistics-by-variety-kind
+manifestline --db demo.db report run grape-export-logistics-vineyard-lot-costs
+manifestline --db demo.db analytics grape-export-logistics-health
+```
