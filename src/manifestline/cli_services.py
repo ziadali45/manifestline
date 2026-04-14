@@ -183,6 +183,7 @@ POSITION_SERVICES = {
     "mango-consignment-position": services_fruit,
     "pineapple-consignment-position": services_fruit,
     "grape-consignment-position": services_fruit,
+    "berry-consignment-position": services_fruit,
 }
 
 
