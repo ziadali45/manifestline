@@ -4289,3 +4289,24 @@ manifestline --db demo.db report run grape-export-logistics-by-variety-kind
 manifestline --db demo.db report run grape-export-logistics-vineyard-lot-costs
 manifestline --db demo.db analytics grape-export-logistics-health
 ```
+
+## 204. Berry export logistics (berry_export_logistics)
+
+Worked berry-export-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create berry_consignment --set reference=BER-746 --set berry_kind=blueberry --set pack_kind=punnet --set punnet_count=960 --set freight_cents=10350.00 --set ship_on=2029-10-29
+manifestline --db demo.db entity create berry_field_lot --set berry_consignment=berry_consignment-000001 --set code=BFL-23 --set field_name="Blueberry field block" --set punnet_count=960 --set berry_grams=12000000 --set fruit_cents=2640.00 --set received_on=2029-10-07
+manifestline --db demo.db entity create berry_sorting_batch --set berry_consignment=berry_consignment-000001 --set code=BSB-32 --set belt_name="Berry sorting belt one" --set belt_count=20 --set sorted_grams=11400000 --set sorting_cents=680.00 --set sorted_on=2029-10-10
+manifestline --db demo.db entity create berry_firmness_assay --set berry_consignment=berry_consignment-000001 --set code=BFA-41 --set firmness_bp=5240 --set mould_bp=310 --set sample_count=64 --set testing_cents=445.00 --set tested_on=2029-10-14
+manifestline --db demo.db entity create berry_precooling_run --set berry_consignment=berry_consignment-000001 --set code=BPR-50 --set cooling_kind=forced_air --set tunnel_count=10 --set precooled_grams=10800000 --set precooling_cents=1150.00 --set precooled_on=2029-10-18
+manifestline --db demo.db entity create berry_export_certificate --set berry_consignment=berry_consignment-000001 --set code=BEC-59 --set certificate_kind=organic --set field_count=29 --set certificate_cents=305.00 --set declared_on=2029-10-21
+manifestline --db demo.db entity create berry_cold_store_receipt --set berry_consignment=berry_consignment-000001 --set code=BCS-68 --set store_name="Berry cold store" --set punnet_count=960 --set chilled_berry_grams=12000000 --set chilling_cents=890.00 --set received_on=2029-10-24
+manifestline --db demo.db entity create berry_punnet_packing_order --set berry_consignment=berry_consignment-000001 --set code=BPP-77 --set punnet_count=960 --set packed_berry_grams=12000000 --set packing_cents=970.00 --set ordered_on=2029-10-27
+manifestline --db demo.db entity transition berry_consignment berry_consignment-000001 chilled
+manifestline --db demo.db report run berry-export-logistics-pipeline
+manifestline --db demo.db report run berry-export-logistics-by-berry-kind
+manifestline --db demo.db report run berry-export-logistics-field-lot-costs
+manifestline --db demo.db analytics berry-export-logistics-health
+```
