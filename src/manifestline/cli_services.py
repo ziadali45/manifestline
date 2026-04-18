@@ -12,6 +12,7 @@ from manifestline import (
     services_fibres,
     services_fruit,
     services_grains,
+    services_industrial,
     services_lanes,
     services_marine,
     services_marine2,
@@ -184,6 +185,7 @@ POSITION_SERVICES = {
     "pineapple-consignment-position": services_fruit,
     "grape-consignment-position": services_fruit,
     "berry-consignment-position": services_fruit,
+    "chip-consignment-position": services_industrial,
 }
 
 
