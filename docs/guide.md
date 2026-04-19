@@ -4310,3 +4310,24 @@ manifestline --db demo.db report run berry-export-logistics-by-berry-kind
 manifestline --db demo.db report run berry-export-logistics-field-lot-costs
 manifestline --db demo.db analytics berry-export-logistics-health
 ```
+
+## 205. Semiconductor logistics (semiconductor_logistics)
+
+Worked semiconductor-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create chip_consignment --set reference=CHIP-704 --set device_kind=logic --set pack_kind=cassette --set cassette_count=96 --set freight_cents=28450.00 --set ship_on=2029-05-14
+manifestline --db demo.db entity create chip_wafer_lot --set chip_consignment=chip_consignment-000001 --set code=CWL-17 --set fab_name="North fab cleanroom" --set cassette_count=96 --set wafer_grams=177600000 --set wafer_cents=403200.00 --set received_on=2029-04-22
+manifestline --db demo.db entity create chip_dicing_run --set chip_consignment=chip_consignment-000001 --set code=CDR-26 --set blade_kind=stealth --set wafer_count=2400 --set diced_grams=91200000 --set dicing_cents=6840.00 --set diced_on=2029-04-27
+manifestline --db demo.db entity create chip_probe_test --set chip_consignment=chip_consignment-000001 --set code=CPT-35 --set yield_bp=9410 --set defect_bp=320 --set sample_count=480 --set probing_cents=3920.00 --set tested_on=2029-05-02
+manifestline --db demo.db entity create chip_export_licence --set chip_consignment=chip_consignment-000001 --set code=CEL-44 --set licence_kind=dual_use --set fab_count=3 --set licence_cents=1475.00 --set declared_on=2029-05-05
+manifestline --db demo.db entity create chip_dry_store_receipt --set chip_consignment=chip_consignment-000001 --set code=CDS-53 --set store_name="Dry nitrogen store" --set cassette_count=96 --set stored_grams=177600000 --set storage_cents=2210.00 --set received_on=2029-05-08
+manifestline --db demo.db entity create chip_moisture_packing_order --set chip_consignment=chip_consignment-000001 --set code=CMP-62 --set cassette_count=96 --set packed_grams=177600000 --set packing_cents=3180.00 --set ordered_on=2029-05-10
+manifestline --db demo.db entity create chip_carrier_inspection --set chip_consignment=chip_consignment-000001 --set code=CCI-71 --set carrier_kind=foup --set carrier_count=96 --set humidity_bp=1840 --set inspection_cents=960.00 --set inspected_on=2029-05-11
+manifestline --db demo.db entity transition chip_consignment chip_consignment-000001 packed
+manifestline --db demo.db report run semiconductor-logistics-pipeline
+manifestline --db demo.db report run semiconductor-logistics-by-device-kind
+manifestline --db demo.db report run semiconductor-logistics-wafer-lot-costs
+manifestline --db demo.db analytics semiconductor-logistics-health
+```
