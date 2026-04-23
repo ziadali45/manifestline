@@ -13,3 +13,17 @@ def chip_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         ("chip_dry_store_receipt", "cassette_count", ("stored", "released")),
         ("chip_moisture_packing_order", ("cassette_count", "packed_grams"), ("despatched",)),
     )
+
+
+def turbine_component_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one wind turbine component logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "turbine_component_consignment", parent_id),
+        ("component_kind", "transport_kind", "piece_count"),
+        "turbine_component_load_test",
+        ("turbine_component_factory_lot", ("piece_count", "component_cents"), ("accepted",)),
+        ("turbine_component_port_receipt", "piece_count", ("stored", "released")),
+        ("turbine_component_securing_order", ("piece_count", "secured_grams"), ("despatched",)),
+    )

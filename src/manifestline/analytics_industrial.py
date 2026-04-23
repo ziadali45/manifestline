@@ -15,3 +15,17 @@ def semiconductor_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         ("chip_export_licence", "licence_kind"),
         "consignments",
     )
+
+
+def wind_turbine_component_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Wind Turbine Component Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "turbine_component_consignment",
+        "component_kind",
+        "piece_count",
+        "turbine_component_load_test",
+        ("turbine_component_factory_lot", "component_grams", "accepted", "plant_name"),
+        ("turbine_component_route_permit", "permit_kind"),
+        "consignments",
+    )
