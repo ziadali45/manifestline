@@ -4331,3 +4331,24 @@ manifestline --db demo.db report run semiconductor-logistics-by-device-kind
 manifestline --db demo.db report run semiconductor-logistics-wafer-lot-costs
 manifestline --db demo.db analytics semiconductor-logistics-health
 ```
+
+## 206. Wind turbine component logistics (wind_turbine_component_logistics)
+
+Worked wind-turbine-component-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create turbine_component_consignment --set reference=WTC-714 --set component_kind=blade --set transport_kind=blade_trailer --set piece_count=27 --set freight_cents=196800.00 --set ship_on=2029-06-18
+manifestline --db demo.db entity create turbine_component_factory_lot --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TFL-17 --set plant_name="Blade plant east" --set piece_count=27 --set component_grams=399600000000 --set component_cents=769500.00 --set received_on=2029-05-20
+manifestline --db demo.db entity create turbine_component_coating_run --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TCR-26 --set coating_kind=marine_epoxy --set panel_count=162 --set coated_grams=398100000000 --set coating_cents=28400.00 --set coated_on=2029-05-28
+manifestline --db demo.db entity create turbine_component_load_test --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TLT-35 --set strain_bp=6120 --set deflection_bp=1480 --set sample_count=27 --set testing_cents=19750.00 --set tested_on=2029-06-03
+manifestline --db demo.db entity create turbine_component_route_permit --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TRP-44 --set permit_kind=oversize --set crossing_count=14 --set permit_cents=8620.00 --set declared_on=2029-06-07
+manifestline --db demo.db entity create turbine_component_port_receipt --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TPR-53 --set port_name="Marshalling port quay" --set piece_count=27 --set stored_grams=399600000000 --set storage_cents=24100.00 --set received_on=2029-06-11
+manifestline --db demo.db entity create turbine_component_securing_order --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TSO-62 --set piece_count=27 --set secured_grams=399600000000 --set securing_cents=16900.00 --set ordered_on=2029-06-14
+manifestline --db demo.db entity create turbine_component_crane_booking --set turbine_component_consignment=turbine_component_consignment-000001 --set code=TCB-71 --set crane_kind=crawler --set lift_count=27 --set wind_limit_bp=4200 --set crane_cents=38600.00 --set booked_on=2029-06-15
+manifestline --db demo.db entity transition turbine_component_consignment turbine_component_consignment-000001 marshalled
+manifestline --db demo.db report run wind-turbine-component-logistics-pipeline
+manifestline --db demo.db report run wind-turbine-component-logistics-by-component-kind
+manifestline --db demo.db report run wind-turbine-component-logistics-factory-lot-costs
+manifestline --db demo.db analytics wind-turbine-component-logistics-health
+```
