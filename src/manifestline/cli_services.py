@@ -187,6 +187,7 @@ POSITION_SERVICES = {
     "berry-consignment-position": services_fruit,
     "chip-consignment-position": services_industrial,
     "turbine-component-consignment-position": services_industrial,
+    "rolling-stock-consignment-position": services_industrial,
 }
 
 
