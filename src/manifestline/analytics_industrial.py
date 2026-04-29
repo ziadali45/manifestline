@@ -29,3 +29,17 @@ def wind_turbine_component_logistics_health(engine: Engine, actor: str) -> dict[
         ("turbine_component_route_permit", "permit_kind"),
         "consignments",
     )
+
+
+def rail_rolling_stock_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Rail Rolling Stock Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "rolling_stock_consignment",
+        "vehicle_kind",
+        "vehicle_count",
+        "rolling_stock_brake_test",
+        ("rolling_stock_works_lot", "vehicle_grams", "accepted", "works_name"),
+        ("rolling_stock_gauge_clearance", "gauge_kind"),
+        "consignments",
+    )
