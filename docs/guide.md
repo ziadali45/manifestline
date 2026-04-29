@@ -4352,3 +4352,24 @@ manifestline --db demo.db report run wind-turbine-component-logistics-by-compone
 manifestline --db demo.db report run wind-turbine-component-logistics-factory-lot-costs
 manifestline --db demo.db analytics wind-turbine-component-logistics-health
 ```
+
+## 207. Rail rolling stock logistics (rail_rolling_stock_logistics)
+
+Worked rail-rolling-stock-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create rolling_stock_consignment --set reference=RRS-724 --set vehicle_kind=freight_wagon --set move_kind=own_wheels --set vehicle_count=40 --set freight_cents=88400.00 --set ship_on=2029-07-22
+manifestline --db demo.db entity create rolling_stock_works_lot --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RWL-17 --set works_name="Wagon works north" --set vehicle_count=40 --set vehicle_grams=1680000000000 --set vehicle_cents=656000.00 --set received_on=2029-06-24
+manifestline --db demo.db entity create rolling_stock_wheel_profile_run --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RWP-26 --set profile_kind=freight --set wheelset_count=160 --set turned_grams=288000000 --set turning_cents=12400.00 --set turned_on=2029-07-01
+manifestline --db demo.db entity create rolling_stock_brake_test --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RBT-35 --set brake_force_bp=8840 --set leakage_bp=260 --set sample_count=40 --set testing_cents=7380.00 --set tested_on=2029-07-06
+manifestline --db demo.db entity create rolling_stock_gauge_clearance --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RGC-44 --set gauge_kind=standard --set route_count=6 --set clearance_cents=4910.00 --set surveyed_on=2029-07-10
+manifestline --db demo.db entity create rolling_stock_depot_receipt --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RDR-53 --set depot_name="Formation depot" --set vehicle_count=40 --set stored_grams=1680000000000 --set storage_cents=9860.00 --set received_on=2029-07-15
+manifestline --db demo.db entity create rolling_stock_coupling_order --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RCO-62 --set vehicle_count=40 --set coupled_grams=1680000000000 --set coupling_cents=6420.00 --set ordered_on=2029-07-18
+manifestline --db demo.db entity create rolling_stock_paint_shop_order --set rolling_stock_consignment=rolling_stock_consignment-000001 --set code=RPS-71 --set livery_kind=operator --set panel_count=320 --set paint_grams=4860000 --set painting_cents=21900.00 --set painted_on=2029-07-19
+manifestline --db demo.db entity transition rolling_stock_consignment rolling_stock_consignment-000001 formed
+manifestline --db demo.db report run rail-rolling-stock-logistics-pipeline
+manifestline --db demo.db report run rail-rolling-stock-logistics-by-vehicle-kind
+manifestline --db demo.db report run rail-rolling-stock-logistics-works-lot-costs
+manifestline --db demo.db analytics rail-rolling-stock-logistics-health
+```
