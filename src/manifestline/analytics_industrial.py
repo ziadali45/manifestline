@@ -43,3 +43,17 @@ def rail_rolling_stock_logistics_health(engine: Engine, actor: str) -> dict[str,
         ("rolling_stock_gauge_clearance", "gauge_kind"),
         "consignments",
     )
+
+
+def ship_engine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Ship Engine Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "ship_engine_consignment",
+        "engine_kind",
+        "engine_count",
+        "ship_engine_test_bed_run",
+        ("ship_engine_works_lot", "engine_grams", "accepted", "works_name"),
+        ("ship_engine_class_certificate", "certificate_kind"),
+        "consignments",
+    )
