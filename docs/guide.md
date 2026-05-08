@@ -4373,3 +4373,24 @@ manifestline --db demo.db report run rail-rolling-stock-logistics-by-vehicle-kin
 manifestline --db demo.db report run rail-rolling-stock-logistics-works-lot-costs
 manifestline --db demo.db analytics rail-rolling-stock-logistics-health
 ```
+
+## 208. Ship engine logistics (ship_engine_logistics)
+
+Worked ship-engine-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ship_engine_consignment --set reference=SEN-734 --set engine_kind=dual_fuel --set pack_kind=crated --set engine_count=18 --set freight_cents=142600.00 --set ship_on=2029-08-26
+manifestline --db demo.db entity create ship_engine_works_lot --set ship_engine_consignment=ship_engine_consignment-000001 --set code=EWL-17 --set works_name="Engine works quay" --set engine_count=18 --set engine_grams=5148000000000 --set engine_cents=716400.00 --set received_on=2029-07-29
+manifestline --db demo.db entity create ship_engine_preservation_run --set ship_engine_consignment=ship_engine_consignment-000001 --set code=EPR-26 --set preservative_kind=vapour_inhibitor --set cylinder_count=144 --set preserved_grams=8640000 --set preservation_cents=11750.00 --set preserved_on=2029-08-05
+manifestline --db demo.db entity create ship_engine_test_bed_run --set ship_engine_consignment=ship_engine_consignment-000001 --set code=ETB-35 --set load_bp=9200 --set vibration_bp=1180 --set sample_count=18 --set testing_cents=26400.00 --set tested_on=2029-08-10
+manifestline --db demo.db entity create ship_engine_class_certificate --set ship_engine_consignment=ship_engine_consignment-000001 --set code=ECC-44 --set certificate_kind=nox --set survey_count=18 --set certificate_cents=8930.00 --set declared_on=2029-08-14
+manifestline --db demo.db entity create ship_engine_quay_receipt --set ship_engine_consignment=ship_engine_consignment-000001 --set code=EQR-53 --set quay_name="Heavy lift quay" --set engine_count=18 --set stored_grams=5148000000000 --set storage_cents=18300.00 --set received_on=2029-08-19
+manifestline --db demo.db entity create ship_engine_crating_order --set ship_engine_consignment=ship_engine_consignment-000001 --set code=ECO-62 --set engine_count=18 --set crated_grams=5148000000000 --set crating_cents=21700.00 --set ordered_on=2029-08-22
+manifestline --db demo.db entity create ship_engine_spare_kit --set ship_engine_consignment=ship_engine_consignment-000001 --set code=ESK-71 --set kit_kind=commissioning --set crate_count=36 --set kit_grams=129600000 --set kit_cents=34800.00 --set picked_on=2029-08-23
+manifestline --db demo.db entity transition ship_engine_consignment ship_engine_consignment-000001 crated
+manifestline --db demo.db report run ship-engine-logistics-pipeline
+manifestline --db demo.db report run ship-engine-logistics-by-engine-kind
+manifestline --db demo.db report run ship-engine-logistics-works-lot-costs
+manifestline --db demo.db analytics ship-engine-logistics-health
+```
