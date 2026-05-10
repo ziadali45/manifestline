@@ -189,6 +189,7 @@ POSITION_SERVICES = {
     "turbine-component-consignment-position": services_industrial,
     "rolling-stock-consignment-position": services_industrial,
     "ship-engine-consignment-position": services_industrial,
+    "power-transformer-consignment-position": services_industrial,
 }
 
 
