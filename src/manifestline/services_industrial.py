@@ -53,3 +53,17 @@ def ship_engine_consignment_position(engine: Engine, actor: str, parent_id: str)
         ("ship_engine_quay_receipt", "engine_count", ("stored", "released")),
         ("ship_engine_crating_order", ("engine_count", "crated_grams"), ("despatched",)),
     )
+
+
+def power_transformer_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one transformer logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "power_transformer_consignment", parent_id),
+        ("transformer_kind", "move_kind", "unit_count"),
+        "power_transformer_dielectric_test",
+        ("power_transformer_factory_lot", ("unit_count", "unit_cents"), ("accepted",)),
+        ("power_transformer_substation_receipt", "unit_count", ("stored", "released")),
+        ("power_transformer_bracing_order", ("unit_count", "braced_grams"), ("despatched",)),
+    )

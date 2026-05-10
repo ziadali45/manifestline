@@ -57,3 +57,17 @@ def ship_engine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("ship_engine_class_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def transformer_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Transformer Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "power_transformer_consignment",
+        "transformer_kind",
+        "unit_count",
+        "power_transformer_dielectric_test",
+        ("power_transformer_factory_lot", "unit_grams", "accepted", "factory_name"),
+        ("power_transformer_route_survey", "survey_kind"),
+        "consignments",
+    )
