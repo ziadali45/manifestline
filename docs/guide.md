@@ -4394,3 +4394,24 @@ manifestline --db demo.db report run ship-engine-logistics-by-engine-kind
 manifestline --db demo.db report run ship-engine-logistics-works-lot-costs
 manifestline --db demo.db analytics ship-engine-logistics-health
 ```
+
+## 209. Transformer logistics (transformer_logistics)
+
+Worked transformer-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create power_transformer_consignment --set reference=XFM-744 --set transformer_kind=step_down --set move_kind=spmt --set unit_count=30 --set freight_cents=118900.00 --set ship_on=2029-09-30
+manifestline --db demo.db entity create power_transformer_factory_lot --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XFL-17 --set factory_name="Transformer factory bay" --set unit_count=30 --set unit_grams=1920000000000 --set unit_cents=672000.00 --set received_on=2029-09-02
+manifestline --db demo.db entity create power_transformer_oil_fill_run --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XOF-26 --set oil_kind=natural_ester --set tank_count=30 --set oil_grams=684000000 --set filling_cents=29300.00 --set filled_on=2029-09-09
+manifestline --db demo.db entity create power_transformer_dielectric_test --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XDT-35 --set withstand_bp=9680 --set partial_discharge_bp=420 --set sample_count=30 --set testing_cents=15800.00 --set tested_on=2029-09-14
+manifestline --db demo.db entity create power_transformer_route_survey --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XRS-44 --set survey_kind=bridge --set crossing_count=11 --set survey_cents=6740.00 --set surveyed_on=2029-09-18
+manifestline --db demo.db entity create power_transformer_substation_receipt --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XSR-53 --set substation_name="Grid substation yard" --set unit_count=30 --set stored_grams=1920000000000 --set storage_cents=13900.00 --set received_on=2029-09-23
+manifestline --db demo.db entity create power_transformer_bracing_order --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XBO-62 --set unit_count=30 --set braced_grams=1920000000000 --set bracing_cents=10400.00 --set ordered_on=2029-09-26
+manifestline --db demo.db entity create power_transformer_bushing_kit --set power_transformer_consignment=power_transformer_consignment-000001 --set code=XBK-71 --set bushing_kind=composite --set crate_count=90 --set kit_grams=243000000 --set kit_cents=27600.00 --set picked_on=2029-09-27
+manifestline --db demo.db entity transition power_transformer_consignment power_transformer_consignment-000001 preserved
+manifestline --db demo.db report run transformer-logistics-pipeline
+manifestline --db demo.db report run transformer-logistics-by-transformer-kind
+manifestline --db demo.db report run transformer-logistics-factory-lot-costs
+manifestline --db demo.db analytics transformer-logistics-health
+```
