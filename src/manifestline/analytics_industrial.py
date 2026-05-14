@@ -71,3 +71,17 @@ def transformer_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("power_transformer_route_survey", "survey_kind"),
         "consignments",
     )
+
+
+def data_centre_equipment_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Data Centre Equipment Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "data_centre_consignment",
+        "equipment_kind",
+        "rack_count",
+        "data_centre_burn_in_test",
+        ("data_centre_factory_lot", "equipment_grams", "accepted", "factory_name"),
+        ("data_centre_site_access_permit", "permit_kind"),
+        "consignments",
+    )
