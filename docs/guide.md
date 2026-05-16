@@ -4415,3 +4415,24 @@ manifestline --db demo.db report run transformer-logistics-by-transformer-kind
 manifestline --db demo.db report run transformer-logistics-factory-lot-costs
 manifestline --db demo.db analytics transformer-logistics-health
 ```
+
+## 210. Data centre equipment logistics (data_centre_equipment_logistics)
+
+Worked data-centre-equipment-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create data_centre_consignment --set reference=DCE-754 --set equipment_kind=server_rack --set pack_kind=shock_mounted --set rack_count=72 --set freight_cents=96700.00 --set ship_on=2029-11-04
+manifestline --db demo.db entity create data_centre_factory_lot --set data_centre_consignment=data_centre_consignment-000001 --set code=DFL-17 --set factory_name="Integration factory hall" --set rack_count=72 --set equipment_grams=104400000000 --set equipment_cents=849600.00 --set received_on=2029-10-07
+manifestline --db demo.db entity create data_centre_rack_integration_run --set data_centre_consignment=data_centre_consignment-000001 --set code=DRI-26 --set integration_kind=compute --set node_count=2880 --set integrated_grams=103680000000 --set integration_cents=42100.00 --set integrated_on=2029-10-14
+manifestline --db demo.db entity create data_centre_burn_in_test --set data_centre_consignment=data_centre_consignment-000001 --set code=DBT-35 --set load_bp=8750 --set error_bp=180 --set sample_count=720 --set testing_cents=18900.00 --set tested_on=2029-10-19
+manifestline --db demo.db entity create data_centre_site_access_permit --set data_centre_consignment=data_centre_consignment-000001 --set code=DSA-44 --set permit_kind=security_clearance --set visit_count=24 --set permit_cents=3260.00 --set declared_on=2029-10-23
+manifestline --db demo.db entity create data_centre_white_space_receipt --set data_centre_consignment=data_centre_consignment-000001 --set code=DWS-53 --set hall_name="White space hall four" --set rack_count=72 --set stored_grams=104400000000 --set storage_cents=11200.00 --set received_on=2029-10-28
+manifestline --db demo.db entity create data_centre_shock_packing_order --set data_centre_consignment=data_centre_consignment-000001 --set code=DSP-62 --set rack_count=72 --set packed_grams=104400000000 --set packing_cents=15400.00 --set ordered_on=2029-10-31
+manifestline --db demo.db entity create data_centre_battery_string --set data_centre_consignment=data_centre_consignment-000001 --set code=DBS-71 --set battery_kind=lithium_ion --set module_count=576 --set battery_grams=34560000000 --set battery_cents=61800.00 --set charged_on=2029-11-01
+manifestline --db demo.db entity transition data_centre_consignment data_centre_consignment-000001 integrated
+manifestline --db demo.db report run data-centre-equipment-logistics-pipeline
+manifestline --db demo.db report run data-centre-equipment-logistics-by-equipment-kind
+manifestline --db demo.db report run data-centre-equipment-logistics-factory-lot-costs
+manifestline --db demo.db analytics data-centre-equipment-logistics-health
+```
