@@ -85,3 +85,17 @@ def data_centre_equipment_logistics_health(engine: Engine, actor: str) -> dict[s
         ("data_centre_site_access_permit", "permit_kind"),
         "consignments",
     )
+
+
+def medical_imaging_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Medical Imaging Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "medical_imaging_consignment",
+        "modality_kind",
+        "scanner_count",
+        "medical_imaging_phantom_test",
+        ("medical_imaging_factory_lot", "scanner_grams", "accepted", "factory_name"),
+        ("medical_imaging_radiation_licence", "licence_kind"),
+        "consignments",
+    )
