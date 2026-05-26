@@ -4436,3 +4436,24 @@ manifestline --db demo.db report run data-centre-equipment-logistics-by-equipmen
 manifestline --db demo.db report run data-centre-equipment-logistics-factory-lot-costs
 manifestline --db demo.db analytics data-centre-equipment-logistics-health
 ```
+
+## 211. Medical imaging logistics (medical_imaging_logistics)
+
+Worked medical-imaging-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create medical_imaging_consignment --set reference=MED-764 --set modality_kind=mri --set pack_kind=air_ride --set scanner_count=20 --set freight_cents=131400.00 --set ship_on=2029-12-09
+manifestline --db demo.db entity create medical_imaging_factory_lot --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MFL-17 --set factory_name="Imaging factory bay" --set scanner_count=20 --set scanner_grams=196000000000 --set scanner_cents=1024000.00 --set received_on=2029-11-11
+manifestline --db demo.db entity create medical_imaging_magnet_cooldown_run --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MMC-26 --set coolant_kind=helium --set magnet_count=20 --set coolant_grams=3600000 --set cooldown_cents=22800.00 --set cooled_on=2029-11-18
+manifestline --db demo.db entity create medical_imaging_phantom_test --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MPT-35 --set uniformity_bp=9540 --set artefact_bp=310 --set sample_count=60 --set testing_cents=17400.00 --set tested_on=2029-11-23
+manifestline --db demo.db entity create medical_imaging_radiation_licence --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MRL-44 --set licence_kind=installation --set site_count=20 --set licence_cents=9870.00 --set declared_on=2029-11-27
+manifestline --db demo.db entity create medical_imaging_hospital_receipt --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MHR-53 --set hospital_name="University hospital dock" --set scanner_count=20 --set stored_grams=196000000000 --set storage_cents=14600.00 --set received_on=2029-12-02
+manifestline --db demo.db entity create medical_imaging_crating_order --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MCO-62 --set scanner_count=20 --set crated_grams=196000000000 --set crating_cents=19300.00 --set ordered_on=2029-12-05
+manifestline --db demo.db entity create medical_imaging_shielding_kit --set medical_imaging_consignment=medical_imaging_consignment-000001 --set code=MSK-71 --set shielding_kind=rf_cage --set panel_count=240 --set kit_grams=864000000 --set kit_cents=41500.00 --set picked_on=2029-12-06
+manifestline --db demo.db entity transition medical_imaging_consignment medical_imaging_consignment-000001 shielded
+manifestline --db demo.db report run medical-imaging-logistics-pipeline
+manifestline --db demo.db report run medical-imaging-logistics-by-modality-kind
+manifestline --db demo.db report run medical-imaging-logistics-factory-lot-costs
+manifestline --db demo.db analytics medical-imaging-logistics-health
+```
