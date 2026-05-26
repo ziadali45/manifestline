@@ -79,3 +79,17 @@ def data_centre_consignment_position(engine: Engine, actor: str, parent_id: str)
         ("data_centre_white_space_receipt", "rack_count", ("stored", "released")),
         ("data_centre_shock_packing_order", ("rack_count", "packed_grams"), ("despatched",)),
     )
+
+
+def medical_imaging_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one medical imaging logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "medical_imaging_consignment", parent_id),
+        ("modality_kind", "pack_kind", "scanner_count"),
+        "medical_imaging_phantom_test",
+        ("medical_imaging_factory_lot", ("scanner_count", "scanner_cents"), ("accepted",)),
+        ("medical_imaging_hospital_receipt", "scanner_count", ("stored", "released")),
+        ("medical_imaging_crating_order", ("scanner_count", "crated_grams"), ("despatched",)),
+    )
