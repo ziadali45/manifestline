@@ -4457,3 +4457,24 @@ manifestline --db demo.db report run medical-imaging-logistics-by-modality-kind
 manifestline --db demo.db report run medical-imaging-logistics-factory-lot-costs
 manifestline --db demo.db analytics medical-imaging-logistics-health
 ```
+
+## 212. Iron ore logistics (iron_ore_logistics)
+
+Worked iron-ore-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create iron_ore_export_consignment --set reference=FEO-704 --set ore_kind=hematite --set load_kind=unit_train --set wagon_count=640 --set freight_cents=28480.00 --set ship_on=2029-05-18
+manifestline --db demo.db entity create iron_ore_export_mine_lot --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-L17 --set mine_name="Pilbara hematite mine" --set wagon_count=640 --set ore_grams=38400000000 --set ore_cents=19640.00 --set received_on=2029-04-22
+manifestline --db demo.db entity create iron_ore_export_screening_run --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-S26 --set screen_name="Screen house two" --set screen_count=12 --set screened_grams=37900000000 --set screening_cents=2140.00 --set screened_on=2029-04-25
+manifestline --db demo.db entity create iron_ore_export_grade_assay --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-A35 --set iron_content_bp=6200 --set silica_bp=410 --set sample_count=48 --set assay_cents=690.00 --set assayed_on=2029-05-02
+manifestline --db demo.db entity create iron_ore_export_blending_run --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-B44 --set blend_kind=sinter_blend --set stacker_count=6 --set blended_grams=38200000000 --set blending_cents=1730.00 --set blended_on=2029-05-08
+manifestline --db demo.db entity create iron_ore_export_moisture_certificate --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-C53 --set certificate_kind=transportable_limit --set hold_count=9 --set certificate_cents=420.00 --set declared_on=2029-05-11
+manifestline --db demo.db entity create iron_ore_export_stockyard_receipt --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-W62 --set stockyard_name="Port stockyard east" --set wagon_count=640 --set stored_ore_grams=38400000000 --set storage_cents=1985.00 --set received_on=2029-05-14
+manifestline --db demo.db entity create iron_ore_export_wagon_loading_order --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-P71 --set wagon_count=640 --set loaded_ore_grams=38400000000 --set loading_cents=2310.00 --set ordered_on=2029-05-16
+manifestline --db demo.db entity transition iron_ore_export_consignment iron_ore_export_consignment-000001 stockpiled
+manifestline --db demo.db report run iron-ore-logistics-pipeline
+manifestline --db demo.db report run iron-ore-logistics-by-ore-kind
+manifestline --db demo.db report run iron-ore-logistics-mine-lot-costs
+manifestline --db demo.db analytics iron-ore-logistics-health
+```
