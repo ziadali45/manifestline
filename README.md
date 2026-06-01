@@ -17,7 +17,7 @@ not inventory or warehousing software, and not a marina system.
 
 ## Features
 
-- 1744 declared record types across 218 areas, each with a workflow
+- 1752 declared record types across 219 areas, each with a workflow
   (states and legal transitions), validated fields and audit trail.
 - Exact arithmetic: money in integer cents, rates in basis points,
   mass in grams, length in millimetres. Fractional cents are refused.
@@ -26,7 +26,7 @@ not inventory or warehousing software, and not a marina system.
   consolidation closing, milestone advance, credit position, reefer
   excursion position, audit recovery position, onboarding readiness
   and credit exposure position.
-- 853 reports (per-area books plus named freight reports), 178
+- 857 reports (per-area books plus named freight reports), 178
   reconciliation checks, a dated diary, 210 freight calculators,
   import/export with
   jsonschema contracts and per-row quarantine, scoped portal exports,
