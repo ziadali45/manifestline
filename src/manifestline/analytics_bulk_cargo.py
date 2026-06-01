@@ -1,0 +1,23 @@
+"""Bulk Cargo analytics: area health analytics."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from manifestline.analytics_common import Scope as _Scope
+from manifestline.analytics_common import assayed_health
+from manifestline.engine import Engine
+
+
+def iron_ore_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Iron Ore Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "iron_ore_export_consignment",
+        "ore_kind",
+        "wagon_count",
+        "iron_ore_export_grade_assay",
+        ("iron_ore_export_mine_lot", "ore_grams", "accepted", "mine_name"),
+        ("iron_ore_export_moisture_certificate", "certificate_kind"),
+        "consignments",
+    )

@@ -9,6 +9,7 @@ from typing import Any
 
 from manifestline import (
     services,
+    services_bulk_cargo,
     services_fibres,
     services_fruit,
     services_grains,
@@ -192,6 +193,7 @@ POSITION_SERVICES = {
     "power-transformer-consignment-position": services_industrial,
     "data-centre-consignment-position": services_industrial,
     "medical-imaging-consignment-position": services_industrial,
+    "iron-ore-export-consignment-position": services_bulk_cargo,
 }
 
 
