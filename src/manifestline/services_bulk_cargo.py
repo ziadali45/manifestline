@@ -32,3 +32,25 @@ def iron_ore_export_consignment_position(
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def bauxite_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one consignment in this area."""
+    q = _bound(engine, actor, "bauxite_consignment", parent_id)
+    test = q.states("bauxite_alumina_assay")
+    lot = q.totals("bauxite_mine_lot", ("barge_count", "ore_cents"), ("accepted",))
+    warehouse = q.totals("bauxite_port_receipt", ("barge_count",), ("stored", "released"))
+    packed = q.totals(
+        "bauxite_barge_loading_order", ("barge_count", "loaded_ore_grams"), ("despatched",)
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "ore_kind", "load_kind", "barge_count") | {
+        "accepted_barges": lot["barge_count"],
+        "accepted_ore_cents": lot["ore_cents"],
+        "despatched_barges": packed["barge_count"],
+        "despatched_loaded_ore_grams": packed["loaded_ore_grams"],
+        "despatched_barges_bp": ratio_bp(packed["barge_count"], int(q.row["barge_count"] or 0)),
+        "stored_barges": warehouse["barge_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }
