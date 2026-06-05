@@ -4478,3 +4478,24 @@ manifestline --db demo.db report run iron-ore-logistics-by-ore-kind
 manifestline --db demo.db report run iron-ore-logistics-mine-lot-costs
 manifestline --db demo.db analytics iron-ore-logistics-health
 ```
+
+## 213. Bauxite logistics (bauxite_logistics)
+
+Worked bauxite-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bauxite_consignment --set reference=BAU-704 --set ore_kind=gibbsitic --set load_kind=barge --set barge_count=48 --set freight_cents=19680.00 --set ship_on=2029-06-18
+manifestline --db demo.db entity create bauxite_mine_lot --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-L17 --set pit_name="North laterite pit" --set barge_count=48 --set ore_grams=14400000000 --set ore_cents=12160.00 --set received_on=2029-05-22
+manifestline --db demo.db entity create bauxite_washing_run --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-S26 --set washer_name="Log washer hall one" --set washer_count=8 --set washed_grams=13900000000 --set washing_cents=1640.00 --set washed_on=2029-05-25
+manifestline --db demo.db entity create bauxite_alumina_assay --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-A35 --set available_alumina_bp=4600 --set reactive_silica_bp=380 --set sample_count=40 --set assay_cents=610.00 --set assayed_on=2029-06-02
+manifestline --db demo.db entity create bauxite_beneficiation_run --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-B44 --set process_kind=hydrocyclone --set cyclone_count=14 --set beneficiated_grams=14100000000 --set beneficiation_cents=1490.00 --set processed_on=2029-06-08
+manifestline --db demo.db entity create bauxite_export_certificate --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-C53 --set certificate_kind=quality --set hold_count=7 --set certificate_cents=385.00 --set declared_on=2029-06-11
+manifestline --db demo.db entity create bauxite_port_receipt --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-W62 --set terminal_name="River bulk terminal" --set barge_count=48 --set stored_ore_grams=14400000000 --set storage_cents=1720.00 --set received_on=2029-06-14
+manifestline --db demo.db entity create bauxite_barge_loading_order --set bauxite_consignment=bauxite_consignment-000001 --set code=BAU-P71 --set barge_count=48 --set loaded_ore_grams=14400000000 --set loading_cents=2050.00 --set ordered_on=2029-06-16
+manifestline --db demo.db entity transition bauxite_consignment bauxite_consignment-000001 washed
+manifestline --db demo.db report run bauxite-logistics-pipeline
+manifestline --db demo.db report run bauxite-logistics-by-ore-kind
+manifestline --db demo.db report run bauxite-logistics-mine-lot-costs
+manifestline --db demo.db analytics bauxite-logistics-health
+```
