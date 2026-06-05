@@ -17,8 +17,8 @@ def test_readme_record_types_and_areas() -> None:
     text = README.read_text(encoding="utf-8")
     match = re.search(r"(\d+) declared record types across (\d+) areas", text)
     assert match is not None
-    assert int(match.group(1)) == len(catalog.ENTITIES) == 1744
-    assert int(match.group(2)) == 218
+    assert int(match.group(1)) == len(catalog.ENTITIES) == 1752
+    assert int(match.group(2)) == 219
 
 
 def test_readme_reports_checks_calculators() -> None:
