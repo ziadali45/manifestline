@@ -4499,3 +4499,24 @@ manifestline --db demo.db report run bauxite-logistics-by-ore-kind
 manifestline --db demo.db report run bauxite-logistics-mine-lot-costs
 manifestline --db demo.db analytics bauxite-logistics-health
 ```
+
+## 214. Alumina logistics (alumina_logistics)
+
+Worked alumina-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create alumina_consignment --set reference=ALU-704 --set grade_kind=smelter_grade --set pack_kind=big_bag --set bag_count=960 --set freight_cents=14280.00 --set ship_on=2029-07-18
+manifestline --db demo.db entity create alumina_refinery_lot --set alumina_consignment=alumina_consignment-000001 --set code=ALU-L17 --set refinery_name="Coastal alumina refinery" --set bag_count=960 --set alumina_grams=1440000000 --set lot_cents=16840.00 --set received_on=2029-06-22
+manifestline --db demo.db entity create alumina_calcination_run --set alumina_consignment=alumina_consignment-000001 --set code=ALU-S26 --set kiln_name="Calciner line three" --set kiln_count=4 --set calcined_grams=1410000000 --set calcination_cents=2240.00 --set calcined_on=2029-06-25
+manifestline --db demo.db entity create alumina_purity_assay --set alumina_consignment=alumina_consignment-000001 --set code=ALU-A35 --set alumina_purity_bp=9850 --set soda_bp=42 --set sample_count=36 --set assay_cents=540.00 --set assayed_on=2029-07-02
+manifestline --db demo.db entity create alumina_milling_run --set alumina_consignment=alumina_consignment-000001 --set code=ALU-B44 --set mill_kind=ball_mill --set mill_count=6 --set milled_grams=1425000000 --set milling_cents=1180.00 --set milled_on=2029-07-08
+manifestline --db demo.db entity create alumina_quality_certificate --set alumina_consignment=alumina_consignment-000001 --set code=ALU-C53 --set certificate_kind=purity --set silo_count=5 --set certificate_cents=360.00 --set declared_on=2029-07-11
+manifestline --db demo.db entity create alumina_silo_receipt --set alumina_consignment=alumina_consignment-000001 --set code=ALU-W62 --set silo_name="Export silo bank" --set bag_count=960 --set stored_alumina_grams=1440000000 --set storage_cents=940.00 --set received_on=2029-07-14
+manifestline --db demo.db entity create alumina_bagging_order --set alumina_consignment=alumina_consignment-000001 --set code=ALU-P71 --set bag_count=960 --set packed_alumina_grams=1440000000 --set bagging_cents=1125.00 --set ordered_on=2029-07-16
+manifestline --db demo.db entity transition alumina_consignment alumina_consignment-000001 bagged
+manifestline --db demo.db report run alumina-logistics-pipeline
+manifestline --db demo.db report run alumina-logistics-by-grade-kind
+manifestline --db demo.db report run alumina-logistics-refinery-lot-costs
+manifestline --db demo.db analytics alumina-logistics-health
+```
