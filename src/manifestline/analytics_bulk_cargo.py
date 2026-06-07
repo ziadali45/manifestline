@@ -49,3 +49,17 @@ def alumina_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("alumina_quality_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def urea_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Urea Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "urea_consignment",
+        "grade_kind",
+        "pallet_count",
+        "urea_nitrogen_assay",
+        ("urea_plant_lot", "urea_grams", "accepted", "plant_name"),
+        ("urea_export_certificate", "certificate_kind"),
+        "consignments",
+    )

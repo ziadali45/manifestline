@@ -196,6 +196,7 @@ POSITION_SERVICES = {
     "iron-ore-export-consignment-position": services_bulk_cargo,
     "bauxite-consignment-position": services_bulk_cargo,
     "alumina-consignment-position": services_bulk_cargo,
+    "urea-consignment-position": services_bulk_cargo,
 }
 
 
