@@ -54,3 +54,15 @@ def bauxite_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
         "failed_tests": test.get("failed", 0),
     }
+
+
+def alumina_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one alumina logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "alumina_consignment", parent_id),
+        ("grade_kind", "pack_kind", "bag_count"),
+        "alumina_purity_assay",
+        ("alumina_refinery_lot", ("bag_count", "lot_cents"), ("accepted",)),
+        ("alumina_silo_receipt", "bag_count", ("stored", "released")),
+        ("alumina_bagging_order", ("bag_count", "packed_alumina_grams"), ("despatched",)),
+    )
