@@ -195,6 +195,7 @@ POSITION_SERVICES = {
     "medical-imaging-consignment-position": services_industrial,
     "iron-ore-export-consignment-position": services_bulk_cargo,
     "bauxite-consignment-position": services_bulk_cargo,
+    "alumina-consignment-position": services_bulk_cargo,
 }
 
 
