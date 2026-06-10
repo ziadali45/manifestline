@@ -4520,3 +4520,24 @@ manifestline --db demo.db report run alumina-logistics-by-grade-kind
 manifestline --db demo.db report run alumina-logistics-refinery-lot-costs
 manifestline --db demo.db analytics alumina-logistics-health
 ```
+
+## 215. Urea logistics (urea_logistics)
+
+Worked urea-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create urea_consignment --set reference=URE-704 --set grade_kind=granular --set pack_kind=palletised --set pallet_count=720 --set freight_cents=11840.00 --set ship_on=2029-08-18
+manifestline --db demo.db entity create urea_plant_lot --set urea_consignment=urea_consignment-000001 --set code=URE-L17 --set plant_name="Ammonia urea complex" --set pallet_count=720 --set urea_grams=720000000 --set lot_cents=9640.00 --set received_on=2029-07-22
+manifestline --db demo.db entity create urea_granulation_run --set urea_consignment=urea_consignment-000001 --set code=URE-S26 --set granulator_name="Granulation drum two" --set granulator_count=3 --set granulated_grams=714000000 --set granulation_cents=1320.00 --set granulated_on=2029-07-25
+manifestline --db demo.db entity create urea_nitrogen_assay --set urea_consignment=urea_consignment-000001 --set code=URE-A35 --set nitrogen_bp=4640 --set biuret_bp=90 --set sample_count=32 --set assay_cents=470.00 --set assayed_on=2029-08-02
+manifestline --db demo.db entity create urea_anticaking_run --set urea_consignment=urea_consignment-000001 --set code=URE-B44 --set coating_kind=amine --set coater_count=5 --set coated_grams=718000000 --set coating_cents=860.00 --set coated_on=2029-08-08
+manifestline --db demo.db entity create urea_export_certificate --set urea_consignment=urea_consignment-000001 --set code=URE-C53 --set certificate_kind=nitrogen_content --set warehouse_count=4 --set certificate_cents=330.00 --set declared_on=2029-08-11
+manifestline --db demo.db entity create urea_warehouse_receipt --set urea_consignment=urea_consignment-000001 --set code=URE-W62 --set warehouse_name="Fertiliser warehouse" --set pallet_count=720 --set stored_urea_grams=720000000 --set storage_cents=815.00 --set received_on=2029-08-14
+manifestline --db demo.db entity create urea_palletising_order --set urea_consignment=urea_consignment-000001 --set code=URE-P71 --set pallet_count=720 --set packed_urea_grams=720000000 --set palletising_cents=975.00 --set ordered_on=2029-08-16
+manifestline --db demo.db entity transition urea_consignment urea_consignment-000001 conditioned
+manifestline --db demo.db report run urea-logistics-pipeline
+manifestline --db demo.db report run urea-logistics-by-grade-kind
+manifestline --db demo.db report run urea-logistics-plant-lot-costs
+manifestline --db demo.db analytics urea-logistics-health
+```
