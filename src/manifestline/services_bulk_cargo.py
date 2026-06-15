@@ -78,3 +78,15 @@ def urea_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         ("urea_warehouse_receipt", "pallet_count", ("stored", "released")),
         ("urea_palletising_order", ("pallet_count", "packed_urea_grams"), ("despatched",)),
     )
+
+
+def sulphur_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one sulphur logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "sulphur_consignment", parent_id),
+        ("form_kind", "pack_kind", "hopper_count"),
+        "sulphur_purity_assay",
+        ("sulphur_recovery_lot", ("hopper_count", "lot_cents"), ("accepted",)),
+        ("sulphur_yard_receipt", "hopper_count", ("stored", "released")),
+        ("sulphur_hopper_loading_order", ("hopper_count", "loaded_sulphur_grams"), ("despatched",)),
+    )
