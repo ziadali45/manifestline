@@ -63,3 +63,17 @@ def urea_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("urea_export_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def sulphur_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Sulphur Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "sulphur_consignment",
+        "form_kind",
+        "hopper_count",
+        "sulphur_purity_assay",
+        ("sulphur_recovery_lot", "sulphur_grams", "accepted", "recovery_unit_name"),
+        ("sulphur_hazard_certificate", "certificate_kind"),
+        "consignments",
+    )
