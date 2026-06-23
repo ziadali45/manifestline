@@ -4541,3 +4541,24 @@ manifestline --db demo.db report run urea-logistics-by-grade-kind
 manifestline --db demo.db report run urea-logistics-plant-lot-costs
 manifestline --db demo.db analytics urea-logistics-health
 ```
+
+## 216. Sulphur logistics (sulphur_logistics)
+
+Worked sulphur-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create sulphur_consignment --set reference=SUL-704 --set form_kind=prilled --set pack_kind=hopper_wagon --set hopper_count=180 --set freight_cents=13260.00 --set ship_on=2029-09-18
+manifestline --db demo.db entity create sulphur_recovery_lot --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-L17 --set recovery_unit_name="Claus recovery unit" --set hopper_count=180 --set sulphur_grams=10800000000 --set lot_cents=7840.00 --set received_on=2029-08-22
+manifestline --db demo.db entity create sulphur_forming_run --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-S26 --set former_name="Prilling tower one" --set former_count=7 --set formed_grams=10720000000 --set forming_cents=1090.00 --set formed_on=2029-08-25
+manifestline --db demo.db entity create sulphur_purity_assay --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-A35 --set sulphur_purity_bp=9980 --set ash_bp=12 --set sample_count=28 --set assay_cents=430.00 --set assayed_on=2029-09-02
+manifestline --db demo.db entity create sulphur_degassing_run --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-B44 --set degassing_kind=air_sparge --set sparger_count=9 --set degassed_grams=10760000000 --set degassing_cents=745.00 --set degassed_on=2029-09-08
+manifestline --db demo.db entity create sulphur_hazard_certificate --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-C53 --set certificate_kind=hydrogen_sulphide --set pit_count=3 --set certificate_cents=395.00 --set declared_on=2029-09-11
+manifestline --db demo.db entity create sulphur_yard_receipt --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-W62 --set yard_name="Sulphur block yard" --set hopper_count=180 --set stored_sulphur_grams=10800000000 --set storage_cents=690.00 --set received_on=2029-09-14
+manifestline --db demo.db entity create sulphur_hopper_loading_order --set sulphur_consignment=sulphur_consignment-000001 --set code=SUL-P71 --set hopper_count=180 --set loaded_sulphur_grams=10800000000 --set loading_cents=1210.00 --set ordered_on=2029-09-16
+manifestline --db demo.db entity transition sulphur_consignment sulphur_consignment-000001 formed
+manifestline --db demo.db report run sulphur-logistics-pipeline
+manifestline --db demo.db report run sulphur-logistics-by-form-kind
+manifestline --db demo.db report run sulphur-logistics-recovery-lot-costs
+manifestline --db demo.db analytics sulphur-logistics-health
+```
