@@ -77,3 +77,17 @@ def sulphur_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("sulphur_hazard_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def bitumen_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Bitumen Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "bitumen_consignment",
+        "grade_kind",
+        "drum_count",
+        "bitumen_penetration_assay",
+        ("bitumen_refinery_lot", "bitumen_grams", "accepted", "refinery_name"),
+        ("bitumen_quality_certificate", "certificate_kind"),
+        "consignments",
+    )
