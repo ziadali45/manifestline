@@ -102,3 +102,15 @@ def bitumen_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("bitumen_tank_receipt", "drum_count", ("stored", "released")),
         ("bitumen_drum_filling_order", ("drum_count", "packed_bitumen_grams"), ("despatched",)),
     )
+
+
+def ethanol_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one ethanol logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "ethanol_consignment", parent_id),
+        ("grade_kind", "pack_kind", "tank_count"),
+        "ethanol_purity_assay",
+        ("ethanol_distillery_lot", ("tank_count", "lot_cents"), ("accepted",)),
+        ("ethanol_tank_farm_receipt", "tank_count", ("stored", "released")),
+        ("ethanol_tank_loading_order", ("tank_count", "loaded_ethanol_grams"), ("despatched",)),
+    )
