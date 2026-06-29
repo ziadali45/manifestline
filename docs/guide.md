@@ -4562,3 +4562,24 @@ manifestline --db demo.db report run sulphur-logistics-by-form-kind
 manifestline --db demo.db report run sulphur-logistics-recovery-lot-costs
 manifestline --db demo.db analytics sulphur-logistics-health
 ```
+
+## 217. Bitumen logistics (bitumen_logistics)
+
+Worked bitumen-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bitumen_consignment --set reference=BIT-704 --set grade_kind=penetration_60_70 --set pack_kind=drum --set drum_count=1440 --set freight_cents=16720.00 --set ship_on=2029-10-18
+manifestline --db demo.db entity create bitumen_refinery_lot --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-L17 --set refinery_name="Vacuum residue refinery" --set drum_count=1440 --set bitumen_grams=288000000 --set lot_cents=13440.00 --set received_on=2029-09-22
+manifestline --db demo.db entity create bitumen_heating_run --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-S26 --set heater_name="Hot oil heater two" --set heater_count=4 --set heated_grams=286000000 --set heating_cents=980.00 --set heated_on=2029-09-25
+manifestline --db demo.db entity create bitumen_penetration_assay --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-A35 --set penetration_index_bp=6500 --set polymer_content_bp=320 --set sample_count=30 --set assay_cents=520.00 --set assayed_on=2029-10-02
+manifestline --db demo.db entity create bitumen_modification_run --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-B44 --set modifier_kind=sbs --set mixer_count=5 --set modified_grams=287000000 --set modification_cents=1410.00 --set modified_on=2029-10-08
+manifestline --db demo.db entity create bitumen_quality_certificate --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-C53 --set certificate_kind=penetration --set tank_count=6 --set certificate_cents=350.00 --set declared_on=2029-10-11
+manifestline --db demo.db entity create bitumen_tank_receipt --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-W62 --set tank_farm_name="Heated bitumen tank farm" --set drum_count=1440 --set stored_bitumen_grams=288000000 --set storage_cents=1075.00 --set received_on=2029-10-14
+manifestline --db demo.db entity create bitumen_drum_filling_order --set bitumen_consignment=bitumen_consignment-000001 --set code=BIT-P71 --set drum_count=1440 --set packed_bitumen_grams=288000000 --set filling_cents=1290.00 --set ordered_on=2029-10-16
+manifestline --db demo.db entity transition bitumen_consignment bitumen_consignment-000001 heated
+manifestline --db demo.db report run bitumen-logistics-pipeline
+manifestline --db demo.db report run bitumen-logistics-by-grade-kind
+manifestline --db demo.db report run bitumen-logistics-refinery-lot-costs
+manifestline --db demo.db analytics bitumen-logistics-health
+```
