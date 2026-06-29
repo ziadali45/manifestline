@@ -199,6 +199,7 @@ POSITION_SERVICES = {
     "urea-consignment-position": services_bulk_cargo,
     "sulphur-consignment-position": services_bulk_cargo,
     "bitumen-consignment-position": services_bulk_cargo,
+    "ethanol-consignment-position": services_bulk_cargo,
 }
 
 
