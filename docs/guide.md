@@ -4583,3 +4583,24 @@ manifestline --db demo.db report run bitumen-logistics-by-grade-kind
 manifestline --db demo.db report run bitumen-logistics-refinery-lot-costs
 manifestline --db demo.db analytics bitumen-logistics-health
 ```
+
+## 218. Ethanol logistics (ethanol_logistics)
+
+Worked ethanol-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create ethanol_consignment --set reference=ETH-704 --set grade_kind=fuel_grade --set pack_kind=iso_tank --set tank_count=96 --set freight_cents=15440.00 --set ship_on=2029-11-18
+manifestline --db demo.db entity create ethanol_distillery_lot --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-L17 --set distillery_name="Cane ethanol distillery" --set tank_count=96 --set ethanol_grams=1920000000 --set lot_cents=11280.00 --set received_on=2029-10-22
+manifestline --db demo.db entity create ethanol_dehydration_run --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-S26 --set sieve_name="Molecular sieve unit" --set sieve_count=6 --set dehydrated_grams=1905000000 --set dehydration_cents=1240.00 --set dehydrated_on=2029-10-25
+manifestline --db demo.db entity create ethanol_purity_assay --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-A35 --set ethanol_purity_bp=9950 --set water_bp=38 --set sample_count=34 --set assay_cents=495.00 --set assayed_on=2029-11-02
+manifestline --db demo.db entity create ethanol_denaturing_run --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-B44 --set denaturant_kind=petrol --set blender_count=4 --set denatured_grams=1912000000 --set denaturing_cents=770.00 --set denatured_on=2029-11-08
+manifestline --db demo.db entity create ethanol_excise_certificate --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-C53 --set certificate_kind=excise --set bond_count=3 --set certificate_cents=410.00 --set declared_on=2029-11-11
+manifestline --db demo.db entity create ethanol_tank_farm_receipt --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-W62 --set tank_farm_name="Bonded ethanol tank farm" --set tank_count=96 --set stored_ethanol_grams=1920000000 --set storage_cents=965.00 --set received_on=2029-11-14
+manifestline --db demo.db entity create ethanol_tank_loading_order --set ethanol_consignment=ethanol_consignment-000001 --set code=ETH-P71 --set tank_count=96 --set loaded_ethanol_grams=1920000000 --set loading_cents=1380.00 --set ordered_on=2029-11-16
+manifestline --db demo.db entity transition ethanol_consignment ethanol_consignment-000001 denatured
+manifestline --db demo.db report run ethanol-logistics-pipeline
+manifestline --db demo.db report run ethanol-logistics-by-grade-kind
+manifestline --db demo.db report run ethanol-logistics-distillery-lot-costs
+manifestline --db demo.db analytics ethanol-logistics-health
+```
