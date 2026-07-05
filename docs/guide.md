@@ -4604,3 +4604,24 @@ manifestline --db demo.db report run ethanol-logistics-by-grade-kind
 manifestline --db demo.db report run ethanol-logistics-distillery-lot-costs
 manifestline --db demo.db analytics ethanol-logistics-health
 ```
+
+## 219. Vaccine logistics (vaccine_logistics)
+
+Worked vaccine-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create vaccine_consignment --set reference=VAC-704 --set vaccine_kind=mrna --set pack_kind=vial_tray --set shipper_count=640 --set freight_cents=9180.00 --set ship_on=2029-04-18
+manifestline --db demo.db entity create vaccine_batch_lot --set vaccine_consignment=vaccine_consignment-000001 --set code=VBL-17 --set facility_name="Northgate fill facility" --set shipper_count=640 --set vial_grams=30720000 --set batch_cents=1960.00 --set received_on=2029-03-22
+manifestline --db demo.db entity create vaccine_cold_chain_run --set vaccine_consignment=vaccine_consignment-000001 --set code=VCR-26 --set lane_name="Airport ultracold lane" --set logger_count=128 --set coolant_grams=18400000 --set excursion_bp=120 --set monitoring_cents=740.00 --set started_on=2029-03-25
+manifestline --db demo.db entity create vaccine_potency_assay --set vaccine_consignment=vaccine_consignment-000001 --set code=VPA-35 --set potency_bp=9640 --set purity_bp=9910 --set sample_count=32 --set assay_cents=410.00 --set assayed_on=2029-04-02
+manifestline --db demo.db entity create vaccine_fill_finish_run --set vaccine_consignment=vaccine_consignment-000001 --set code=VFF-44 --set fill_kind=vial --set line_count=12 --set filled_grams=29400000 --set filling_cents=1520.00 --set filled_on=2029-04-08
+manifestline --db demo.db entity create vaccine_export_certificate --set vaccine_consignment=vaccine_consignment-000001 --set code=VEC-53 --set certificate_kind=batch_release --set site_count=4 --set certificate_cents=285.00 --set declared_on=2029-04-11
+manifestline --db demo.db entity create vaccine_depot_receipt --set vaccine_consignment=vaccine_consignment-000001 --set code=VDR-62 --set depot_name="Regional vaccine depot" --set shipper_count=640 --set stored_grams=30720000 --set storage_cents=815.00 --set received_on=2029-04-14
+manifestline --db demo.db entity create vaccine_shipper_packing_order --set vaccine_consignment=vaccine_consignment-000001 --set code=VSP-71 --set shipper_count=640 --set packed_grams=30720000 --set packing_cents=930.00 --set ordered_on=2029-04-16
+manifestline --db demo.db entity transition vaccine_consignment vaccine_consignment-000001 packed
+manifestline --db demo.db report run vaccine-logistics-pipeline
+manifestline --db demo.db report run vaccine-logistics-by-vaccine-kind
+manifestline --db demo.db report run vaccine-logistics-batch-lot-costs
+manifestline --db demo.db analytics vaccine-logistics-health
+```
