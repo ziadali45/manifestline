@@ -15,3 +15,17 @@ def vaccine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("vaccine_export_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def blood_product_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Blood Product Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "blood_product_consignment",
+        "component_kind",
+        "cooler_count",
+        "blood_product_compatibility_assay",
+        ("blood_product_donation_lot", "unit_grams", "cleared", "centre_name"),
+        ("blood_product_transfusion_certificate", "certificate_kind"),
+        "consignments",
+    )

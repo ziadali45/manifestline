@@ -13,3 +13,17 @@ def vaccine_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("vaccine_depot_receipt", "shipper_count", ("stored", "released")),
         ("vaccine_shipper_packing_order", ("shipper_count", "packed_grams"), ("despatched",)),
     )
+
+
+def blood_product_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one blood product logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "blood_product_consignment", parent_id),
+        ("component_kind", "pack_kind", "cooler_count"),
+        "blood_product_compatibility_assay",
+        ("blood_product_donation_lot", ("cooler_count", "collection_cents"), ("cleared",)),
+        ("blood_product_blood_bank_receipt", "cooler_count", ("stored", "released")),
+        ("blood_product_cooler_packing_order", ("cooler_count", "packed_grams"), ("despatched",)),
+    )
