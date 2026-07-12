@@ -4625,3 +4625,24 @@ manifestline --db demo.db report run vaccine-logistics-by-vaccine-kind
 manifestline --db demo.db report run vaccine-logistics-batch-lot-costs
 manifestline --db demo.db analytics vaccine-logistics-health
 ```
+
+## 220. Blood product logistics (blood_product_logistics)
+
+Worked blood-product-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create blood_product_consignment --set reference=BLD-512 --set component_kind=red_cells --set pack_kind=validated_shipper --set cooler_count=480 --set freight_cents=6420.00 --set ship_on=2029-05-14
+manifestline --db demo.db entity create blood_product_donation_lot --set blood_product_consignment=blood_product_consignment-000001 --set code=BDL-17 --set centre_name="Riverside donation centre" --set cooler_count=480 --set unit_grams=9600000 --set collection_cents=1240.00 --set collected_on=2029-04-20
+manifestline --db demo.db entity create blood_product_screening_run --set blood_product_consignment=blood_product_consignment-000001 --set code=BSR-26 --set panel_kind=infectious_disease --set analyser_count=8 --set sample_grams=240000 --set screening_cents=860.00 --set screened_on=2029-04-24
+manifestline --db demo.db entity create blood_product_compatibility_assay --set blood_product_consignment=blood_product_consignment-000001 --set code=BCA-35 --set match_bp=9980 --set antibody_bp=140 --set sample_count=48 --set assay_cents=390.00 --set assayed_on=2029-04-28
+manifestline --db demo.db entity create blood_product_component_processing_run --set blood_product_consignment=blood_product_consignment-000001 --set code=BCP-44 --set process_kind=leucodepletion --set centrifuge_count=6 --set processed_grams=9200000 --set processing_cents=1180.00 --set processed_on=2029-05-02
+manifestline --db demo.db entity create blood_product_transfusion_certificate --set blood_product_consignment=blood_product_consignment-000001 --set code=BTC-53 --set certificate_kind=donor_screening --set centre_count=9 --set certificate_cents=260.00 --set declared_on=2029-05-06
+manifestline --db demo.db entity create blood_product_blood_bank_receipt --set blood_product_consignment=blood_product_consignment-000001 --set code=BBR-62 --set bank_name="Central blood bank" --set cooler_count=480 --set stored_grams=9600000 --set storage_cents=690.00 --set received_on=2029-05-09
+manifestline --db demo.db entity create blood_product_cooler_packing_order --set blood_product_consignment=blood_product_consignment-000001 --set code=BPO-71 --set cooler_count=480 --set packed_grams=9600000 --set packing_cents=540.00 --set ordered_on=2029-05-11
+manifestline --db demo.db entity transition blood_product_consignment blood_product_consignment-000001 packed
+manifestline --db demo.db report run blood-product-logistics-pipeline
+manifestline --db demo.db report run blood-product-logistics-by-component-kind
+manifestline --db demo.db report run blood-product-logistics-donation-lot-costs
+manifestline --db demo.db analytics blood-product-logistics-health
+```
