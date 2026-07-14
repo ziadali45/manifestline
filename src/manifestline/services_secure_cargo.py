@@ -27,3 +27,17 @@ def blood_product_consignment_position(
         ("blood_product_blood_bank_receipt", "cooler_count", ("stored", "released")),
         ("blood_product_cooler_packing_order", ("cooler_count", "packed_grams"), ("despatched",)),
     )
+
+
+def organ_transport_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one organ transport logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "organ_transport_consignment", parent_id),
+        ("organ_kind", "pack_kind", "case_count"),
+        "organ_transport_viability_assay",
+        ("organ_transport_donor_referral_lot", ("case_count", "referral_cents"), ("accepted",)),
+        ("organ_transport_theatre_receipt", "case_count", ("stored", "released")),
+        ("organ_transport_case_packing_order", ("case_count", "packed_grams"), ("despatched",)),
+    )

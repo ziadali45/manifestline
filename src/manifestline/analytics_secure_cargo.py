@@ -29,3 +29,17 @@ def blood_product_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         ("blood_product_transfusion_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def organ_transport_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Organ Transport Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "organ_transport_consignment",
+        "organ_kind",
+        "case_count",
+        "organ_transport_viability_assay",
+        ("organ_transport_donor_referral_lot", "organ_grams", "accepted", "hospital_name"),
+        ("organ_transport_transplant_certificate", "certificate_kind"),
+        "consignments",
+    )

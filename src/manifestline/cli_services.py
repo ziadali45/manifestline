@@ -203,6 +203,7 @@ POSITION_SERVICES = {
     "ethanol-consignment-position": services_bulk_cargo,
     "vaccine-consignment-position": services_secure_cargo,
     "blood-product-consignment-position": services_secure_cargo,
+    "organ-transport-consignment-position": services_secure_cargo,
 }
 
 
