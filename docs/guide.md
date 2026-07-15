@@ -4646,3 +4646,24 @@ manifestline --db demo.db report run blood-product-logistics-by-component-kind
 manifestline --db demo.db report run blood-product-logistics-donation-lot-costs
 manifestline --db demo.db analytics blood-product-logistics-health
 ```
+
+## 221. Organ transport logistics (organ_transport_logistics)
+
+Worked organ-transport-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create organ_transport_consignment --set reference=ORG-318 --set organ_kind=kidney --set pack_kind=perfusion_device --set case_count=24 --set freight_cents=12850.00 --set ship_on=2029-06-09
+manifestline --db demo.db entity create organ_transport_donor_referral_lot --set organ_transport_consignment=organ_transport_consignment-000001 --set code=ODL-17 --set hospital_name="University transplant hospital" --set case_count=24 --set organ_grams=360000 --set referral_cents=2100.00 --set referred_on=2029-05-18
+manifestline --db demo.db entity create organ_transport_perfusion_run --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OPR-26 --set device_name="Hypothermic perfusion unit" --set pump_count=4 --set perfusate_grams=48000 --set flow_bp=8750 --set perfusion_cents=3400.00 --set started_on=2029-05-21
+manifestline --db demo.db entity create organ_transport_viability_assay --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OVA-35 --set viability_bp=9230 --set lactate_bp=610 --set sample_count=18 --set assay_cents=920.00 --set assayed_on=2029-05-24
+manifestline --db demo.db entity create organ_transport_preservation_run --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OPV-44 --set preservation_kind=hypothermic_perfusion --set circuit_count=4 --set preserved_grams=355000 --set preservation_cents=2750.00 --set preserved_on=2029-05-27
+manifestline --db demo.db entity create organ_transport_transplant_certificate --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OTC-53 --set certificate_kind=allocation --set hospital_count=3 --set certificate_cents=480.00 --set declared_on=2029-05-30
+manifestline --db demo.db entity create organ_transport_theatre_receipt --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OTR-62 --set theatre_name="Transplant theatre suite" --set case_count=24 --set stored_grams=360000 --set storage_cents=610.00 --set received_on=2029-06-03
+manifestline --db demo.db entity create organ_transport_case_packing_order --set organ_transport_consignment=organ_transport_consignment-000001 --set code=OCP-71 --set case_count=24 --set packed_grams=360000 --set packing_cents=780.00 --set ordered_on=2029-06-06
+manifestline --db demo.db entity transition organ_transport_consignment organ_transport_consignment-000001 packed
+manifestline --db demo.db report run organ-transport-logistics-pipeline
+manifestline --db demo.db report run organ-transport-logistics-by-organ-kind
+manifestline --db demo.db report run organ-transport-logistics-donor-referral-lot-costs
+manifestline --db demo.db analytics organ-transport-logistics-health
+```
