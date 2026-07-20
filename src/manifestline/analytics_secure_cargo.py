@@ -43,3 +43,17 @@ def organ_transport_logistics_health(engine: Engine, actor: str) -> dict[str, An
         ("organ_transport_transplant_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def currency_shipment_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Currency Shipment Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "currency_shipment_consignment",
+        "currency_kind",
+        "cassette_count",
+        "currency_shipment_authenticity_assay",
+        ("currency_shipment_vault_lot", "note_grams", "verified", "vault_name"),
+        ("currency_shipment_central_bank_certificate", "certificate_kind"),
+        "consignments",
+    )
