@@ -41,3 +41,21 @@ def organ_transport_consignment_position(
         ("organ_transport_theatre_receipt", "case_count", ("stored", "released")),
         ("organ_transport_case_packing_order", ("case_count", "packed_grams"), ("despatched",)),
     )
+
+
+def currency_shipment_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one currency shipment logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "currency_shipment_consignment", parent_id),
+        ("currency_kind", "pack_kind", "cassette_count"),
+        "currency_shipment_authenticity_assay",
+        ("currency_shipment_vault_lot", ("cassette_count", "counting_cents"), ("verified",)),
+        ("currency_shipment_vault_receipt", "cassette_count", ("stored", "released")),
+        (
+            "currency_shipment_cassette_packing_order",
+            ("cassette_count", "packed_grams"),
+            ("despatched",),
+        ),
+    )
