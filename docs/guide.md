@@ -4667,3 +4667,24 @@ manifestline --db demo.db report run organ-transport-logistics-by-organ-kind
 manifestline --db demo.db report run organ-transport-logistics-donor-referral-lot-costs
 manifestline --db demo.db analytics organ-transport-logistics-health
 ```
+
+## 222. Currency shipment logistics (currency_shipment_logistics)
+
+Worked currency-shipment-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create currency_shipment_consignment --set reference=CUR-926 --set currency_kind=banknotes --set pack_kind=sealed_cassette --set cassette_count=360 --set freight_cents=7840.00 --set ship_on=2029-07-16
+manifestline --db demo.db entity create currency_shipment_vault_lot --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CVL-17 --set vault_name="Central vault hall" --set cassette_count=360 --set note_grams=8640000 --set counting_cents=1330.00 --set received_on=2029-06-22
+manifestline --db demo.db entity create currency_shipment_counting_run --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CCR-26 --set machine_name="High speed note sorter" --set sorter_count=10 --set counted_grams=8640000 --set reject_bp=85 --set counting_cents=980.00 --set counted_on=2029-06-25
+manifestline --db demo.db entity create currency_shipment_authenticity_assay --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CAA-35 --set authenticity_bp=9995 --set soiling_bp=320 --set sample_count=64 --set assay_cents=450.00 --set assayed_on=2029-06-29
+manifestline --db demo.db entity create currency_shipment_sealing_run --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CSR-44 --set seal_kind=numbered_seal --set station_count=14 --set sealed_grams=8640000 --set sealing_cents=620.00 --set sealed_on=2029-07-03
+manifestline --db demo.db entity create currency_shipment_central_bank_certificate --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CBC-53 --set certificate_kind=issuance --set branch_count=22 --set certificate_cents=310.00 --set declared_on=2029-07-07
+manifestline --db demo.db entity create currency_shipment_vault_receipt --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CVR-62 --set strongroom_name="Regional strongroom" --set cassette_count=360 --set stored_grams=8640000 --set storage_cents=720.00 --set received_on=2029-07-10
+manifestline --db demo.db entity create currency_shipment_cassette_packing_order --set currency_shipment_consignment=currency_shipment_consignment-000001 --set code=CPO-71 --set cassette_count=360 --set packed_grams=8640000 --set packing_cents=590.00 --set ordered_on=2029-07-13
+manifestline --db demo.db entity transition currency_shipment_consignment currency_shipment_consignment-000001 counted
+manifestline --db demo.db report run currency-shipment-logistics-pipeline
+manifestline --db demo.db report run currency-shipment-logistics-by-currency-kind
+manifestline --db demo.db report run currency-shipment-logistics-vault-lot-costs
+manifestline --db demo.db analytics currency-shipment-logistics-health
+```
