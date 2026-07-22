@@ -59,3 +59,15 @@ def currency_shipment_consignment_position(
             ("despatched",),
         ),
     )
+
+
+def bullion_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one bullion logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "bullion_consignment", parent_id),
+        ("metal_kind", "pack_kind", "crate_count"),
+        "bullion_fineness_assay",
+        ("bullion_refinery_lot", ("crate_count", "refining_cents"), ("accepted",)),
+        ("bullion_vault_receipt", "crate_count", ("stored", "released")),
+        ("bullion_crate_packing_order", ("crate_count", "packed_grams"), ("despatched",)),
+    )
