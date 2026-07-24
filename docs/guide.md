@@ -4688,3 +4688,24 @@ manifestline --db demo.db report run currency-shipment-logistics-by-currency-kin
 manifestline --db demo.db report run currency-shipment-logistics-vault-lot-costs
 manifestline --db demo.db analytics currency-shipment-logistics-health
 ```
+
+## 223. Bullion logistics (bullion_logistics)
+
+Worked bullion-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create bullion_consignment --set reference=BUL-441 --set metal_kind=gold --set pack_kind=sealed_crate --set crate_count=240 --set freight_cents=11260.00 --set ship_on=2029-08-20
+manifestline --db demo.db entity create bullion_refinery_lot --set bullion_consignment=bullion_consignment-000001 --set code=BRL-17 --set refinery_name="Meridian refinery" --set crate_count=240 --set bar_grams=9600000 --set refining_cents=2480.00 --set received_on=2029-07-26
+manifestline --db demo.db entity create bullion_melting_run --set bullion_consignment=bullion_consignment-000001 --set code=BMR-26 --set furnace_name="Induction furnace two" --set crucible_count=16 --set cast_grams=9580000 --set loss_bp=45 --set melting_cents=1890.00 --set cast_on=2029-07-29
+manifestline --db demo.db entity create bullion_fineness_assay --set bullion_consignment=bullion_consignment-000001 --set code=BFA-35 --set fineness_bp=9990 --set impurity_bp=80 --set sample_count=40 --set assay_cents=670.00 --set assayed_on=2029-08-02
+manifestline --db demo.db entity create bullion_bar_stamping_run --set bullion_consignment=bullion_consignment-000001 --set code=BSM-44 --set stamp_kind=serial_number --set press_count=5 --set stamped_grams=9600000 --set stamping_cents=840.00 --set stamped_on=2029-08-06
+manifestline --db demo.db entity create bullion_vault_certificate --set bullion_consignment=bullion_consignment-000001 --set code=BVC-53 --set certificate_kind=assay --set vault_count=2 --set certificate_cents=390.00 --set declared_on=2029-08-10
+manifestline --db demo.db entity create bullion_vault_receipt --set bullion_consignment=bullion_consignment-000001 --set code=BVR-62 --set vault_name="Bullion vault annex" --set crate_count=240 --set stored_grams=9600000 --set storage_cents=910.00 --set received_on=2029-08-13
+manifestline --db demo.db entity create bullion_crate_packing_order --set bullion_consignment=bullion_consignment-000001 --set code=BCT-71 --set crate_count=240 --set packed_grams=9600000 --set packing_cents=660.00 --set ordered_on=2029-08-16
+manifestline --db demo.db entity transition bullion_consignment bullion_consignment-000001 assayed
+manifestline --db demo.db report run bullion-logistics-pipeline
+manifestline --db demo.db report run bullion-logistics-by-metal-kind
+manifestline --db demo.db report run bullion-logistics-refinery-lot-costs
+manifestline --db demo.db analytics bullion-logistics-health
+```
