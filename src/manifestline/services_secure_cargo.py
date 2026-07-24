@@ -71,3 +71,15 @@ def bullion_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("bullion_vault_receipt", "crate_count", ("stored", "released")),
         ("bullion_crate_packing_order", ("crate_count", "packed_grams"), ("despatched",)),
     )
+
+
+def gemstone_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict[str, Any]:
+    """Cross-record position for one gemstone logistics consignment."""
+    return assayed_position(
+        _bound(engine, actor, "gemstone_consignment", parent_id),
+        ("stone_kind", "pack_kind", "parcel_count"),
+        "gemstone_grading_assay",
+        ("gemstone_mine_lot", ("parcel_count", "sorting_cents"), ("accepted",)),
+        ("gemstone_gem_vault_receipt", "parcel_count", ("stored", "released")),
+        ("gemstone_parcel_packing_order", ("parcel_count", "packed_grams"), ("despatched",)),
+    )
