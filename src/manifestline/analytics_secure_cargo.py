@@ -57,3 +57,17 @@ def currency_shipment_logistics_health(engine: Engine, actor: str) -> dict[str, 
         ("currency_shipment_central_bank_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def bullion_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Bullion Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "bullion_consignment",
+        "metal_kind",
+        "crate_count",
+        "bullion_fineness_assay",
+        ("bullion_refinery_lot", "bar_grams", "accepted", "refinery_name"),
+        ("bullion_vault_certificate", "certificate_kind"),
+        "consignments",
+    )
