@@ -4709,3 +4709,24 @@ manifestline --db demo.db report run bullion-logistics-by-metal-kind
 manifestline --db demo.db report run bullion-logistics-refinery-lot-costs
 manifestline --db demo.db analytics bullion-logistics-health
 ```
+
+## 224. Gemstone logistics (gemstone_logistics)
+
+Worked gemstone-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create gemstone_consignment --set reference=GEM-607 --set stone_kind=diamond --set pack_kind=sealed_parcel --set parcel_count=720 --set freight_cents=8940.00 --set ship_on=2029-09-17
+manifestline --db demo.db entity create gemstone_mine_lot --set gemstone_consignment=gemstone_consignment-000001 --set code=GML-17 --set mine_name="Kalahari rough mine" --set parcel_count=720 --set rough_grams=288000 --set sorting_cents=1710.00 --set received_on=2029-08-24
+manifestline --db demo.db entity create gemstone_cutting_run --set gemstone_consignment=gemstone_consignment-000001 --set code=GCR-26 --set workshop_name="Facet cutting workshop" --set wheel_count=28 --set polished_grams=144000 --set yield_bp=5120 --set cutting_cents=2260.00 --set cut_on=2029-08-28
+manifestline --db demo.db entity create gemstone_grading_assay --set gemstone_consignment=gemstone_consignment-000001 --set code=GGA-35 --set clarity_bp=9410 --set colour_bp=9780 --set sample_count=56 --set assay_cents=780.00 --set assayed_on=2029-09-01
+manifestline --db demo.db entity create gemstone_parcel_sorting_run --set gemstone_consignment=gemstone_consignment-000001 --set code=GPS-44 --set sort_kind=carat_band --set tray_count=36 --set sorted_grams=144000 --set sorting_cents=540.00 --set sorted_on=2029-09-05
+manifestline --db demo.db entity create gemstone_export_certificate --set gemstone_consignment=gemstone_consignment-000001 --set code=GEC-53 --set certificate_kind=kimberley --set mine_count=6 --set certificate_cents=420.00 --set declared_on=2029-09-08
+manifestline --db demo.db entity create gemstone_gem_vault_receipt --set gemstone_consignment=gemstone_consignment-000001 --set code=GVR-62 --set vault_name="Gemstone vault room" --set parcel_count=720 --set stored_grams=144000 --set storage_cents=610.00 --set received_on=2029-09-11
+manifestline --db demo.db entity create gemstone_parcel_packing_order --set gemstone_consignment=gemstone_consignment-000001 --set code=GPP-71 --set parcel_count=720 --set packed_grams=144000 --set packing_cents=480.00 --set ordered_on=2029-09-14
+manifestline --db demo.db entity transition gemstone_consignment gemstone_consignment-000001 sorted
+manifestline --db demo.db report run gemstone-logistics-pipeline
+manifestline --db demo.db report run gemstone-logistics-by-stone-kind
+manifestline --db demo.db report run gemstone-logistics-mine-lot-costs
+manifestline --db demo.db analytics gemstone-logistics-health
+```
