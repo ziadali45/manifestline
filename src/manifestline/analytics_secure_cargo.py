@@ -71,3 +71,17 @@ def bullion_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("bullion_vault_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def gemstone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Gemstone Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "gemstone_consignment",
+        "stone_kind",
+        "parcel_count",
+        "gemstone_grading_assay",
+        ("gemstone_mine_lot", "rough_grams", "accepted", "mine_name"),
+        ("gemstone_export_certificate", "certificate_kind"),
+        "consignments",
+    )
