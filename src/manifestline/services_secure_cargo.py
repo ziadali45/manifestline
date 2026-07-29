@@ -83,3 +83,29 @@ def gemstone_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         ("gemstone_gem_vault_receipt", "parcel_count", ("stored", "released")),
         ("gemstone_parcel_packing_order", ("parcel_count", "packed_grams"), ("despatched",)),
     )
+
+
+def watch_jewellery_consignment_position(
+    engine: Engine, actor: str, parent_id: str
+) -> dict[str, Any]:
+    """Cross-record position for one watch and jewellery logistics consignment."""
+    q = _bound(engine, actor, "watch_jewellery_consignment", parent_id)
+    test = q.states("watch_jewellery_authenticity_assay")
+    lot = q.totals("watch_jewellery_atelier_lot", ("box_count", "inspection_cents"), ("accepted",))
+    warehouse = q.totals("watch_jewellery_boutique_receipt", ("box_count",), ("stored", "released"))
+    packed = q.totals(
+        "watch_jewellery_box_packing_order",
+        ("box_count", "packed_grams"),
+        ("despatched",),
+    )
+    decided = test.get("passed", 0) + test.get("failed", 0)
+    return position_head(q, "piece_kind", "pack_kind", "box_count") | {
+        "accepted_boxes": lot["box_count"],
+        "accepted_lot_cents": lot["inspection_cents"],
+        "despatched_boxes": packed["box_count"],
+        "despatched_packed_grams": packed["packed_grams"],
+        "despatched_boxes_bp": ratio_bp(packed["box_count"], int(q.row["box_count"] or 0)),
+        "stored_boxes": warehouse["box_count"],
+        "test_pass_bp": ratio_bp(test.get("passed", 0), decided),
+        "failed_tests": test.get("failed", 0),
+    }

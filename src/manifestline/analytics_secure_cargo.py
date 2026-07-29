@@ -85,3 +85,17 @@ def gemstone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("gemstone_export_certificate", "certificate_kind"),
         "consignments",
     )
+
+
+def watch_jewellery_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
+    """Watch Jewellery Logistics consignments by kind, tests and lots."""
+    return assayed_health(
+        _Scope(engine, actor),
+        "watch_jewellery_consignment",
+        "piece_kind",
+        "box_count",
+        "watch_jewellery_authenticity_assay",
+        ("watch_jewellery_atelier_lot", "piece_grams", "accepted", "atelier_name"),
+        ("watch_jewellery_valuation_certificate", "certificate_kind"),
+        "consignments",
+    )
