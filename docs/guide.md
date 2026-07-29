@@ -4730,3 +4730,24 @@ manifestline --db demo.db report run gemstone-logistics-by-stone-kind
 manifestline --db demo.db report run gemstone-logistics-mine-lot-costs
 manifestline --db demo.db analytics gemstone-logistics-health
 ```
+
+## 225. Watch and jewellery logistics (watch_jewellery_logistics)
+
+Worked watch-jewellery-logistics records, created in dependency order so every
+reference below points at a record created earlier in this section.
+
+```bash
+manifestline --db demo.db entity create watch_jewellery_consignment --set reference=WJ-283 --set piece_kind=wristwatch --set pack_kind=presentation_box --set box_count=480 --set freight_cents=7310.00 --set ship_on=2029-10-15
+manifestline --db demo.db entity create watch_jewellery_atelier_lot --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WAL-17 --set atelier_name="Geneva watch atelier" --set box_count=480 --set piece_grams=192000 --set inspection_cents=1540.00 --set received_on=2029-09-21
+manifestline --db demo.db entity create watch_jewellery_movement_service_run --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WMS-26 --set bench_name="Movement service bench" --set watchmaker_count=11 --set movement_grams=96000 --set accuracy_bp=9960 --set servicing_cents=1980.00 --set serviced_on=2029-09-25
+manifestline --db demo.db entity create watch_jewellery_authenticity_assay --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WAA-35 --set authenticity_bp=9940 --set hallmark_bp=9880 --set sample_count=44 --set assay_cents=860.00 --set assayed_on=2029-09-29
+manifestline --db demo.db entity create watch_jewellery_setting_run --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WSR-44 --set setting_kind=bezel --set bench_count=18 --set set_grams=188000 --set setting_cents=1420.00 --set set_on=2029-10-03
+manifestline --db demo.db entity create watch_jewellery_valuation_certificate --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WVC-53 --set certificate_kind=valuation --set atelier_count=7 --set certificate_cents=510.00 --set declared_on=2029-10-06
+manifestline --db demo.db entity create watch_jewellery_boutique_receipt --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WBR-62 --set boutique_name="Flagship boutique vault" --set box_count=480 --set stored_grams=192000 --set storage_cents=730.00 --set received_on=2029-10-09
+manifestline --db demo.db entity create watch_jewellery_box_packing_order --set watch_jewellery_consignment=watch_jewellery_consignment-000001 --set code=WBP-71 --set box_count=480 --set packed_grams=192000 --set packing_cents=560.00 --set ordered_on=2029-10-12
+manifestline --db demo.db entity transition watch_jewellery_consignment watch_jewellery_consignment-000001 inspected
+manifestline --db demo.db report run watch-jewellery-logistics-pipeline
+manifestline --db demo.db report run watch-jewellery-logistics-by-piece-kind
+manifestline --db demo.db report run watch-jewellery-logistics-atelier-lot-costs
+manifestline --db demo.db analytics watch-jewellery-logistics-health
+```
