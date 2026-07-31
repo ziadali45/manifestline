@@ -11,6 +11,7 @@ from manifestline import calculators_allied as _allied
 from manifestline import calculators_commodities as _commodities
 from manifestline import calculators_commodities2 as _commodities2
 from manifestline import calculators_freight as _freight
+from manifestline import calculators_fruit as _fruit
 from manifestline import calculators_marine as _marine
 from manifestline import calculators_practice as _practice
 from manifestline import calculators_round6 as _round6
@@ -222,3 +223,4 @@ REGISTRY.update(_round7b.REGISTRY)
 REGISTRY.update(_round8.REGISTRY)
 REGISTRY.update(_commodities.REGISTRY)
 REGISTRY.update(_commodities2.REGISTRY)
+REGISTRY.update(_fruit.REGISTRY)
