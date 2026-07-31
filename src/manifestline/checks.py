@@ -13,6 +13,7 @@ from typing import Any
 from manifestline import checks_commodities as _commodities
 from manifestline import checks_commodities2 as _commodities2
 from manifestline import checks_exceptions as _exceptions
+from manifestline import checks_fruit as _fruit
 from manifestline import checks_lanes as _lanes
 from manifestline import checks_marine as _marine
 from manifestline import checks_marine2 as _marine2
@@ -253,5 +254,6 @@ for _module in (
     _round8,
     _commodities,
     _commodities2,
+    _fruit,
 ):
     REGISTRY.update(_module.REGISTRY)
