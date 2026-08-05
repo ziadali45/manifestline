@@ -21,6 +21,7 @@ from manifestline import calculators_round6b as _round6b
 from manifestline import calculators_round7 as _round7
 from manifestline import calculators_round7b as _round7b
 from manifestline import calculators_round8 as _round8
+from manifestline import calculators_secure_cargo as _secure_cargo
 from manifestline import calculators_services as _services
 from manifestline import calculators_specialist as _specialist
 from manifestline import calculators_trade as _trade
@@ -228,3 +229,4 @@ REGISTRY.update(_commodities2.REGISTRY)
 REGISTRY.update(_fruit.REGISTRY)
 REGISTRY.update(_industrial.REGISTRY)
 REGISTRY.update(_bulk_cargo.REGISTRY)
+REGISTRY.update(_secure_cargo.REGISTRY)
