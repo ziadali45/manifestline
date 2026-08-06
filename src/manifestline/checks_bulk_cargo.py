@@ -18,15 +18,6 @@ from manifestline.engine import Engine
 CheckFunc = Callable[[Engine, str, date], list[dict[str, Any]]]
 
 REGISTRY: dict[str, CheckFunc] = {
-    "iron-ore-export-loaded-wagons-exceed-consignment": _packed(
-        "iron-ore-export-loaded-wagons-exceed-consignment",
-        "iron_ore_export_consignment",
-        ("stockpiled", "loaded", "delivered"),
-        "wagon_count",
-        "iron_ore_export_wagon_loading_order",
-        ("filled", "trimmed", "despatched"),
-        "wagon loading orders trimmed {total} wagons against {declared} consigned",
-    ),
     "bauxite-loaded-barges-exceed-consignment": _packed(
         "bauxite-loaded-barges-exceed-consignment",
         "bauxite_consignment",
@@ -82,9 +73,6 @@ REGISTRY: dict[str, CheckFunc] = {
         "tank loading orders sealed {total} ethanol tanks against {declared} consigned",
     ),
 }
-iron_ore_export_loaded_wagons_exceed_consignment = REGISTRY[
-    "iron-ore-export-loaded-wagons-exceed-consignment"
-]
 bauxite_loaded_barges_exceed_consignment = REGISTRY["bauxite-loaded-barges-exceed-consignment"]
 alumina_bagged_bags_exceed_consignment = REGISTRY["alumina-bagged-bags-exceed-consignment"]
 urea_palletised_pallets_exceed_consignment = REGISTRY["urea-palletised-pallets-exceed-consignment"]
