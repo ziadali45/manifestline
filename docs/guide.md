@@ -4458,28 +4458,7 @@ manifestline --db demo.db report run medical-imaging-logistics-factory-lot-costs
 manifestline --db demo.db analytics medical-imaging-logistics-health
 ```
 
-## 212. Iron ore logistics (iron_ore_logistics)
-
-Worked iron-ore-logistics records, created in dependency order so every
-reference below points at a record created earlier in this section.
-
-```bash
-manifestline --db demo.db entity create iron_ore_export_consignment --set reference=FEO-704 --set ore_kind=hematite --set load_kind=unit_train --set wagon_count=640 --set freight_cents=28480.00 --set ship_on=2029-05-18
-manifestline --db demo.db entity create iron_ore_export_mine_lot --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-L17 --set mine_name="Pilbara hematite mine" --set wagon_count=640 --set ore_grams=38400000000 --set ore_cents=19640.00 --set received_on=2029-04-22
-manifestline --db demo.db entity create iron_ore_export_screening_run --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-S26 --set screen_name="Screen house two" --set screen_count=12 --set screened_grams=37900000000 --set screening_cents=2140.00 --set screened_on=2029-04-25
-manifestline --db demo.db entity create iron_ore_export_grade_assay --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-A35 --set iron_content_bp=6200 --set silica_bp=410 --set sample_count=48 --set assay_cents=690.00 --set assayed_on=2029-05-02
-manifestline --db demo.db entity create iron_ore_export_blending_run --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-B44 --set blend_kind=sinter_blend --set stacker_count=6 --set blended_grams=38200000000 --set blending_cents=1730.00 --set blended_on=2029-05-08
-manifestline --db demo.db entity create iron_ore_export_moisture_certificate --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-C53 --set certificate_kind=transportable_limit --set hold_count=9 --set certificate_cents=420.00 --set declared_on=2029-05-11
-manifestline --db demo.db entity create iron_ore_export_stockyard_receipt --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-W62 --set stockyard_name="Port stockyard east" --set wagon_count=640 --set stored_ore_grams=38400000000 --set storage_cents=1985.00 --set received_on=2029-05-14
-manifestline --db demo.db entity create iron_ore_export_wagon_loading_order --set iron_ore_export_consignment=iron_ore_export_consignment-000001 --set code=FEO-P71 --set wagon_count=640 --set loaded_ore_grams=38400000000 --set loading_cents=2310.00 --set ordered_on=2029-05-16
-manifestline --db demo.db entity transition iron_ore_export_consignment iron_ore_export_consignment-000001 stockpiled
-manifestline --db demo.db report run iron-ore-logistics-pipeline
-manifestline --db demo.db report run iron-ore-logistics-by-ore-kind
-manifestline --db demo.db report run iron-ore-logistics-mine-lot-costs
-manifestline --db demo.db analytics iron-ore-logistics-health
-```
-
-## 213. Bauxite logistics (bauxite_logistics)
+## 212. Bauxite logistics (bauxite_logistics)
 
 Worked bauxite-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4500,7 +4479,7 @@ manifestline --db demo.db report run bauxite-logistics-mine-lot-costs
 manifestline --db demo.db analytics bauxite-logistics-health
 ```
 
-## 214. Alumina logistics (alumina_logistics)
+## 213. Alumina logistics (alumina_logistics)
 
 Worked alumina-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4521,7 +4500,7 @@ manifestline --db demo.db report run alumina-logistics-refinery-lot-costs
 manifestline --db demo.db analytics alumina-logistics-health
 ```
 
-## 215. Urea logistics (urea_logistics)
+## 214. Urea logistics (urea_logistics)
 
 Worked urea-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4542,7 +4521,7 @@ manifestline --db demo.db report run urea-logistics-plant-lot-costs
 manifestline --db demo.db analytics urea-logistics-health
 ```
 
-## 216. Sulphur logistics (sulphur_logistics)
+## 215. Sulphur logistics (sulphur_logistics)
 
 Worked sulphur-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4563,7 +4542,7 @@ manifestline --db demo.db report run sulphur-logistics-recovery-lot-costs
 manifestline --db demo.db analytics sulphur-logistics-health
 ```
 
-## 217. Bitumen logistics (bitumen_logistics)
+## 216. Bitumen logistics (bitumen_logistics)
 
 Worked bitumen-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4584,7 +4563,7 @@ manifestline --db demo.db report run bitumen-logistics-refinery-lot-costs
 manifestline --db demo.db analytics bitumen-logistics-health
 ```
 
-## 218. Ethanol logistics (ethanol_logistics)
+## 217. Ethanol logistics (ethanol_logistics)
 
 Worked ethanol-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4605,7 +4584,7 @@ manifestline --db demo.db report run ethanol-logistics-distillery-lot-costs
 manifestline --db demo.db analytics ethanol-logistics-health
 ```
 
-## 219. Vaccine logistics (vaccine_logistics)
+## 218. Vaccine logistics (vaccine_logistics)
 
 Worked vaccine-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4626,7 +4605,7 @@ manifestline --db demo.db report run vaccine-logistics-batch-lot-costs
 manifestline --db demo.db analytics vaccine-logistics-health
 ```
 
-## 220. Blood product logistics (blood_product_logistics)
+## 219. Blood product logistics (blood_product_logistics)
 
 Worked blood-product-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4647,7 +4626,7 @@ manifestline --db demo.db report run blood-product-logistics-donation-lot-costs
 manifestline --db demo.db analytics blood-product-logistics-health
 ```
 
-## 221. Organ transport logistics (organ_transport_logistics)
+## 220. Organ transport logistics (organ_transport_logistics)
 
 Worked organ-transport-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4668,7 +4647,7 @@ manifestline --db demo.db report run organ-transport-logistics-donor-referral-lo
 manifestline --db demo.db analytics organ-transport-logistics-health
 ```
 
-## 222. Currency shipment logistics (currency_shipment_logistics)
+## 221. Currency shipment logistics (currency_shipment_logistics)
 
 Worked currency-shipment-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4689,7 +4668,7 @@ manifestline --db demo.db report run currency-shipment-logistics-vault-lot-costs
 manifestline --db demo.db analytics currency-shipment-logistics-health
 ```
 
-## 223. Bullion logistics (bullion_logistics)
+## 222. Bullion logistics (bullion_logistics)
 
 Worked bullion-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4710,7 +4689,7 @@ manifestline --db demo.db report run bullion-logistics-refinery-lot-costs
 manifestline --db demo.db analytics bullion-logistics-health
 ```
 
-## 224. Gemstone logistics (gemstone_logistics)
+## 223. Gemstone logistics (gemstone_logistics)
 
 Worked gemstone-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
@@ -4731,7 +4710,7 @@ manifestline --db demo.db report run gemstone-logistics-mine-lot-costs
 manifestline --db demo.db analytics gemstone-logistics-health
 ```
 
-## 225. Watch and jewellery logistics (watch_jewellery_logistics)
+## 224. Watch and jewellery logistics (watch_jewellery_logistics)
 
 Worked watch-jewellery-logistics records, created in dependency order so every
 reference below points at a record created earlier in this section.
