@@ -209,6 +209,20 @@ SHIPPER_ARGS = cli_create_args("shipper", code="ACME", name="Acme", country="EG"
 CONSIGNEE_ARGS = cli_create_args("consignee", code="BUY", name="Buyer", country="DE")
 
 
+def shipment_args(**extra: str) -> tuple[str, ...]:
+    """Argv for the shared Alexandria-to-Hamburg sea shipment seed."""
+    fields = {
+        "reference": "S-1",
+        "shipper": "shipper-000001",
+        "consignee": "consignee-000001",
+        "mode": "sea",
+        "origin": "EGALY",
+        "destination": "DEHAM",
+    }
+    fields.update(extra)
+    return cli_create_args("shipment", **fields)
+
+
 @pytest.fixture()
 def seed(engine: Engine):
     """make() bound to the test engine, for seeding report rows."""
