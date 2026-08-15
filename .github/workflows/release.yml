@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11
       - name: Verify tag matches package version
         run: |
-          version=$(uv run python -c "import manifestline; print(manifestline.__version__)")
+          version=$(python -c "import manifestline; print(manifestline.__version__)")
           test "v$version" = "$GITHUB_REF_NAME"
       - run: pip install -e . --all-groups --locked
       - run: pytest -q

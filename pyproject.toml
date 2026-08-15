@@ -42,7 +42,6 @@ line-length = 100
 target-version = "py311"
 src = ["src", "tests", "tools"]
 
-[tool.ruff]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ruff.per-file-ignores]
