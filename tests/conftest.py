@@ -364,6 +364,32 @@ def seed_pair(
     return str(parent["id"])
 
 
+def packed_check_finding(engine: Engine, seed: Any, registry: Any, case: Any) -> None:
+    """Seed an over-packed consignment and assert the exact finding."""
+    name, parent_entity, parent_state, field, child_entity, detail = case
+    parent = seed_walk(
+        engine, seed, parent_entity, (parent_state,), reference="COM-1", **{field: 10}
+    )
+    walk = child_walker(engine, seed, parent_entity, parent["id"])
+    walk(child_entity, "despatched", **{field: 11})
+    walk(child_entity, "requested", **{field: 99})
+    assert registry[name](engine, ACTOR, date(2027, 6, 1)) == [
+        {"check": name, "entity": parent_entity, "id": parent["id"], "detail": detail}
+    ]
+
+
+def packed_check_clean(engine: Engine, seed: Any, registry: Any, case: Any) -> None:
+    """Seed an exactly-packed consignment and assert no finding."""
+    name, parent_entity, parent_state, field, child_entity, _detail = case
+    parent = seed_walk(
+        engine, seed, parent_entity, (parent_state,), reference="COM-2", **{field: 10}
+    )
+    child_walker(engine, seed, parent_entity, parent["id"])(
+        child_entity, "despatched", **{field: 10}
+    )
+    assert registry[name](engine, ACTOR, date(2027, 6, 1)) == []
+
+
 @pytest.fixture()
 def pair(engine: Engine, seed: Any):
     """seed_pair bound to the test engine and seeder."""
