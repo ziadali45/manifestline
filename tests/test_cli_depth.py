@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args
+from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args, shipment_args
 from manifestline.cli import main
 
 
@@ -114,15 +114,7 @@ def test_depth_services_cli(db: str, capsys: pytest.CaptureFixture[str]) -> None
     )
     run(
         db,
-        *cli_create_args(
-            "shipment",
-            reference="S-1",
-            shipper="shipper-000001",
-            consignee="consignee-000001",
-            mode="sea",
-            origin="EGALY",
-            destination="DEHAM",
-        ),
+        *shipment_args(),
     )
     capsys.readouterr()
     assert (
