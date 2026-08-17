@@ -390,6 +390,49 @@ def packed_check_clean(engine: Engine, seed: Any, registry: Any, case: Any) -> N
     assert registry[name](engine, ACTOR, date(2027, 6, 1)) == []
 
 
+def assayed_health_case(
+    engine: Engine, seed: Any, pair: Any, walker: Any, rows: Any, case: Any
+) -> None:
+    """Seed one consignment pair with assays, a done lot and a declaration.
+
+    The expected health dict is built from the shared row and the case
+    table, so each area keeps its exact values in one tuple instead of
+    a copied seeding script.
+    """
+    health, parent, kind2, assay, lot, declaration = case
+    row = rows[parent]
+    kind_field = next(name for name in row if name.endswith("_kind"))
+    count_field = next(name for name in row if name.endswith("_count"))
+    live = {name: value for name, value in row.items() if name != "ship_on"}
+    cancelled = dict(
+        live,
+        reference=row["reference"] + "-H2",
+        freight_cents=row["freight_cents"] // 2,
+        **{kind_field: kind2},
+    )
+    pid = pair(parent, live, cancelled)
+    walk = walker(parent, pid)
+    for state in ("passed", "passed", "passed", "failed"):
+        walk(assay, state)
+    lot_entity, lot_state, measure, measure_value, group_field, group_value = lot
+    walk(lot_entity, lot_state, **{measure: measure_value, group_field: group_value})
+    decl_entity, decl_code, decl_field, decl_value = declaration
+    seed(decl_entity, **{parent: pid, "code": decl_code, decl_field: decl_value})
+    initial = catalog.entity(parent).states[0]
+    done_key = f"{lot_state}_{measure}"
+    assert health(engine, ACTOR) == {
+        "consignments_by_state": {initial: 1, "cancelled": 1},
+        f"consignments_by_{kind_field}": {row[kind_field]: 1, kind2: 1},
+        count_field: row[count_field],
+        "freight_cents": row["freight_cents"],
+        f"{assay}_by_state": {"passed": 3, "failed": 1},
+        f"{assay}_pass_bp": 7500,
+        done_key: measure_value,
+        f"{done_key}_by_{group_field}": {group_value: measure_value},
+        f"{decl_entity}_by_{decl_field}": {decl_value: 1},
+    }
+
+
 @pytest.fixture()
 def pair(engine: Engine, seed: Any):
     """seed_pair bound to the test engine and seeder."""
