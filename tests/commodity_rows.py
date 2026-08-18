@@ -244,3 +244,63 @@ MINERALS_ROWS: dict[str, dict[str, Any]] = {
         "ship_on": "2029-06-17",
     },
 }
+
+
+FRUIT_ROWS: dict[str, dict[str, Any]] = {
+    "banana_consignment": {
+        "reference": "BAN-814",
+        "cultivar_kind": "cavendish",
+        "pack_kind": "carton",
+        "carton_count": 2640,
+        "freight_cents": 1386000,
+        "ship_on": "2030-03-14",
+    },
+    "citrus_consignment": {
+        "reference": "CIT-825",
+        "variety_kind": "navel_orange",
+        "pack_kind": "carton",
+        "carton_count": 1980,
+        "freight_cents": 1122000,
+        "ship_on": "2030-04-16",
+    },
+    "avocado_consignment": {
+        "reference": "AVO-836",
+        "variety_kind": "hass",
+        "pack_kind": "tray_pack",
+        "tray_count": 1760,
+        "freight_cents": 1584000,
+        "ship_on": "2030-05-18",
+    },
+    "mango_consignment": {
+        "reference": "MGO-847",
+        "variety_kind": "alphonso",
+        "pack_kind": "carton",
+        "carton_count": 1540,
+        "freight_cents": 1298000,
+        "ship_on": "2030-06-20",
+    },
+    "pineapple_consignment": {
+        "reference": "PIN-858",
+        "variety_kind": "md2",
+        "pack_kind": "carton",
+        "carton_count": 2200,
+        "freight_cents": 1034000,
+        "ship_on": "2030-07-22",
+    },
+    "grape_consignment": {
+        "reference": "GRP-869",
+        "variety_kind": "thompson",
+        "pack_kind": "carton",
+        "carton_count": 1870,
+        "freight_cents": 1474000,
+        "ship_on": "2030-08-24",
+    },
+    "berry_consignment": {
+        "reference": "BER-870",
+        "berry_kind": "strawberry",
+        "pack_kind": "clamshell",
+        "punnet_count": 3520,
+        "freight_cents": 968000,
+        "ship_on": "2030-09-26",
+    },
+}
