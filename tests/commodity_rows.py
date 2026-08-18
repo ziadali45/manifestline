@@ -364,3 +364,55 @@ INDUSTRIAL_ROWS: dict[str, dict[str, Any]] = {
         "ship_on": "2030-09-23",
     },
 }
+
+
+BULK_CARGO_ROWS: dict[str, dict[str, Any]] = {
+    "bauxite_consignment": {
+        "reference": "BAU-704",
+        "ore_kind": "gibbsitic",
+        "load_kind": "barge",
+        "barge_count": 80,
+        "freight_cents": 2184000,
+        "ship_on": "2029-08-14",
+    },
+    "alumina_consignment": {
+        "reference": "ALU-704",
+        "grade_kind": "smelter_grade",
+        "pack_kind": "big_bag",
+        "bag_count": 1600,
+        "freight_cents": 1968000,
+        "ship_on": "2029-09-16",
+    },
+    "urea_consignment": {
+        "reference": "URE-704",
+        "grade_kind": "granular",
+        "pack_kind": "palletised",
+        "pallet_count": 1000,
+        "freight_cents": 1544000,
+        "ship_on": "2029-10-18",
+    },
+    "sulphur_consignment": {
+        "reference": "SUL-704",
+        "form_kind": "prilled",
+        "pack_kind": "hopper_wagon",
+        "hopper_count": 240,
+        "freight_cents": 1726000,
+        "ship_on": "2029-11-20",
+    },
+    "bitumen_consignment": {
+        "reference": "BIT-704",
+        "grade_kind": "penetration_60_70",
+        "pack_kind": "drum",
+        "drum_count": 2000,
+        "freight_cents": 2438000,
+        "ship_on": "2029-12-22",
+    },
+    "ethanol_consignment": {
+        "reference": "ETH-704",
+        "grade_kind": "fuel_grade",
+        "pack_kind": "iso_tank",
+        "tank_count": 120,
+        "freight_cents": 1892000,
+        "ship_on": "2030-01-24",
+    },
+}
