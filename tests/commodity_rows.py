@@ -304,3 +304,63 @@ FRUIT_ROWS: dict[str, dict[str, Any]] = {
         "ship_on": "2030-09-26",
     },
 }
+
+
+INDUSTRIAL_ROWS: dict[str, dict[str, Any]] = {
+    "chip_consignment": {
+        "reference": "CHP-814",
+        "device_kind": "logic",
+        "pack_kind": "cassette",
+        "cassette_count": 840,
+        "freight_cents": 2184000,
+        "ship_on": "2030-03-14",
+    },
+    "turbine_component_consignment": {
+        "reference": "WTB-814",
+        "component_kind": "blade",
+        "transport_kind": "blade_trailer",
+        "piece_count": 36,
+        "freight_cents": 4860000,
+        "ship_on": "2030-04-09",
+    },
+    "rolling_stock_consignment": {
+        "reference": "RRS-814",
+        "vehicle_kind": "passenger_coach",
+        "move_kind": "own_wheels",
+        "vehicle_count": 48,
+        "freight_cents": 3924000,
+        "ship_on": "2030-05-16",
+    },
+    "ship_engine_consignment": {
+        "reference": "SEN-814",
+        "engine_kind": "dual_fuel",
+        "pack_kind": "skid_mounted",
+        "engine_count": 12,
+        "freight_cents": 5640000,
+        "ship_on": "2030-06-11",
+    },
+    "power_transformer_consignment": {
+        "reference": "PTR-814",
+        "transformer_kind": "step_up",
+        "move_kind": "spmt",
+        "unit_count": 18,
+        "freight_cents": 4284000,
+        "ship_on": "2030-07-08",
+    },
+    "data_centre_consignment": {
+        "reference": "DCE-814",
+        "equipment_kind": "server_rack",
+        "pack_kind": "shock_mounted",
+        "rack_count": 260,
+        "freight_cents": 2912000,
+        "ship_on": "2030-08-19",
+    },
+    "medical_imaging_consignment": {
+        "reference": "MED-814",
+        "modality_kind": "mri",
+        "pack_kind": "air_ride",
+        "scanner_count": 14,
+        "freight_cents": 3388000,
+        "ship_on": "2030-09-23",
+    },
+}

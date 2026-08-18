@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from manifestline.analytics_common import Scope as _Scope
+from manifestline.analytics_common import assayed_health
+from manifestline.engine import Engine
+
 
 def semiconductor_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
     """Semiconductor Logistics consignments by kind, tests and lots."""
