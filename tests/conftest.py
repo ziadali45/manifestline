@@ -433,6 +433,59 @@ def assayed_health_case(
     }
 
 
+def commodity_reports_case(engine: Engine, seed: Any, rows: Any, case: Any) -> None:
+    """Seed a consignment pair, lot and assay; assert the three reports.
+
+    Expected pipeline, by-kind and lot-cost dicts are built from the
+    shared row and case table, keeping each area's exact values in
+    one tuple.
+    """
+    (pipeline, by_kind, costs), parent, kind2, lot, assay, assay_cents_key = case
+    row = rows[parent]
+    kind_field = next(name for name in row if name.endswith("_kind"))
+    live = {name: row[name] for name in ("reference", kind_field, "freight_cents")}
+    pack_field = next((name for name in row if name.endswith("_kind") and name != kind_field), None)
+    if pack_field is not None:
+        live[pack_field] = row[pack_field]
+    cancelled = dict(
+        live,
+        reference=row["reference"] + "-R2",
+        freight_cents=row["freight_cents"] // 2,
+        **{kind_field: kind2},
+    )
+    live["reference"] = row["reference"] + "-R1"
+    pid = seed_pair(engine, seed, parent, live, cancelled)
+    lot_entity, lot_fields, lot_transitions = lot
+    child = seed(lot_entity, **{parent: pid}, **lot_fields)
+    for state in lot_transitions:
+        engine.transition(ACTOR, lot_entity, child["id"], state)
+    assay_entity, assay_fields = assay
+    seed(assay_entity, **{parent: pid}, **assay_fields)
+    group_field = next(name for name in lot_fields if name.endswith("_name"))
+    initial = catalog.entity(parent).states[0]
+    assay_initial = catalog.entity(assay_entity).states[0]
+    assert pipeline(engine, ACTOR) == {
+        "consignments_by_state": {initial: 1, "cancelled": 1},
+        f"{lot_entity}_by_{group_field}": {lot_fields[group_field]: 1},
+        f"{assay_entity}_by_state": {assay_initial: 1},
+    }
+    assert by_kind(engine, ACTOR) == {
+        f"freight_cents_by_{kind_field}": {row[kind_field]: row["freight_cents"]},
+        "freight_total_cents": row["freight_cents"] + row["freight_cents"] // 2,
+        "freight_known": 2,
+    }
+    cents_field = next(name for name in lot_fields if name.endswith("_cents"))
+    count_field = next(name for name in lot_fields if name.endswith("_count"))
+    assay_cents = next(value for name, value in assay_fields.items() if name.endswith("_cents"))
+    assert costs(engine, ACTOR) == {
+        f"{lot_transitions[-1]}_{lot_entity}_totals": {
+            cents_field: lot_fields[cents_field],
+            count_field: lot_fields[count_field],
+        },
+        assay_cents_key: {assay_initial: assay_cents},
+    }
+
+
 @pytest.fixture()
 def pair(engine: Engine, seed: Any):
     """seed_pair bound to the test engine and seeder."""
