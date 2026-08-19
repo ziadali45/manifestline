@@ -416,3 +416,63 @@ BULK_CARGO_ROWS: dict[str, dict[str, Any]] = {
         "ship_on": "2030-01-24",
     },
 }
+
+
+SECURE_CARGO_ROWS: dict[str, dict[str, Any]] = {
+    "vaccine_consignment": {
+        "reference": "VAC-704",
+        "vaccine_kind": "mrna",
+        "pack_kind": "ultracold_box",
+        "shipper_count": 480,
+        "freight_cents": 2184000,
+        "ship_on": "2029-09-19",
+    },
+    "blood_product_consignment": {
+        "reference": "BLD-714",
+        "component_kind": "red_cells",
+        "pack_kind": "validated_shipper",
+        "cooler_count": 360,
+        "freight_cents": 1476000,
+        "ship_on": "2029-10-21",
+    },
+    "organ_transport_consignment": {
+        "reference": "ORG-724",
+        "organ_kind": "kidney",
+        "pack_kind": "perfusion_device",
+        "case_count": 24,
+        "freight_cents": 986000,
+        "ship_on": "2029-11-18",
+    },
+    "currency_shipment_consignment": {
+        "reference": "CUR-734",
+        "currency_kind": "banknotes",
+        "pack_kind": "sealed_cassette",
+        "cassette_count": 180,
+        "freight_cents": 1692000,
+        "ship_on": "2029-12-16",
+    },
+    "bullion_consignment": {
+        "reference": "BUL-744",
+        "metal_kind": "gold",
+        "pack_kind": "sealed_crate",
+        "crate_count": 96,
+        "freight_cents": 2856000,
+        "ship_on": "2030-01-20",
+    },
+    "gemstone_consignment": {
+        "reference": "GEM-754",
+        "stone_kind": "diamond",
+        "pack_kind": "sealed_parcel",
+        "parcel_count": 140,
+        "freight_cents": 1938000,
+        "ship_on": "2030-02-17",
+    },
+    "watch_jewellery_consignment": {
+        "reference": "WAT-764",
+        "piece_kind": "wristwatch",
+        "pack_kind": "presentation_box",
+        "box_count": 220,
+        "freight_cents": 1254000,
+        "ship_on": "2030-03-16",
+    },
+}
