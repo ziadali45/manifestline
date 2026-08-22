@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from conftest import ACTOR, child_walker, seed_walk
+from conftest import ACTOR, packed_check_clean, packed_check_finding
 from manifestline import checks_industrial
 from manifestline.engine import Engine
 
@@ -86,28 +86,12 @@ def test_registry_names() -> None:
 
 @pytest.mark.parametrize("case", CASES, ids=[case[0] for case in CASES])
 def test_packed_child_exceeds_declared(engine: Engine, seed, case) -> None:
-    name, parent_entity, parent_state, field, child_entity, detail = case
-    parent = seed_walk(
-        engine, seed, parent_entity, (parent_state,), reference="IND-1", **{field: 10}
-    )
-    walk = child_walker(engine, seed, parent_entity, parent["id"])
-    walk(child_entity, "despatched", **{field: 11})
-    walk(child_entity, "requested", **{field: 99})
-    assert _findings(engine, name) == [
-        {"check": name, "entity": parent_entity, "id": parent["id"], "detail": detail}
-    ]
+    packed_check_finding(engine, seed, checks_industrial.REGISTRY, case)
 
 
 @pytest.mark.parametrize("case", CASES[:3], ids=[case[0] for case in CASES[:3]])
 def test_packed_child_within_declared_is_clean(engine: Engine, seed, case) -> None:
-    name, parent_entity, parent_state, field, child_entity, _detail = case
-    parent = seed_walk(
-        engine, seed, parent_entity, (parent_state,), reference="IND-2", **{field: 10}
-    )
-    child_walker(engine, seed, parent_entity, parent["id"])(
-        child_entity, "despatched", **{field: 10}
-    )
-    assert _findings(engine, name) == []
+    packed_check_clean(engine, seed, checks_industrial.REGISTRY, case)
 
 
 def test_checks_empty_when_clean(engine: Engine, seed) -> None:
