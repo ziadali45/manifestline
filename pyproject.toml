@@ -24,7 +24,7 @@ dependencies = [
 [project.scripts]
 manifestline = "manifestline.cli:main"
 
-[dependency-groups]
+[project.optional-dependencies]
 dev = [
     "mypy>=0.930",
     "pip-audit>=1.0",
