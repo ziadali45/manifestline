@@ -57,3 +57,4 @@ warn_unused_configs = true
 testpaths = ["tests"]
 addopts = "-q -p no:cacheprovider"
 markers = ["slow: long-running checks"]
+tmp_path_retention_policy = "failed"
