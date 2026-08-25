@@ -29,5 +29,10 @@ def test_all_checks_clean_on_empty_database(engine: Engine) -> None:
 def test_all_health_analytics_answer_on_empty_database(engine: Engine) -> None:
     assert len(ANALYTICS) == 176
     for name in sorted(ANALYTICS):
-        payload = ANALYTICS[name](engine, ACTOR)
+        import inspect
+        sig = inspect.signature(ANALYTICS[name])
+        if "today" in sig.parameters:
+            payload = ANALYTICS[name](engine, ACTOR, today=TODAY)
+        else:
+            payload = ANALYTICS[name](engine, ACTOR)
         assert isinstance(payload, (dict, list)), name
