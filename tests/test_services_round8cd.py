@@ -288,7 +288,7 @@ def test_pistachio_consignment_position(engine: Engine, seed) -> None:
         "despatched_packs": 7500,
         "despatched_packed_grams": 3750000,
         "despatched_packs_bp": 7500,
-        "stored_pallets": 120,
+        "chilled_pallets": 120,
         "test_pass_bp": 6667,
         "failed_tests": 1,
     }
