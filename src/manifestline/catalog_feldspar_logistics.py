@@ -8,9 +8,7 @@ FELDSPAR_CONSIGNMENT = declare(
     "reference:text:r feldspar_kind:enum:potash|soda|mixed_alkali|plagioclase:r "
     "product_kind:enum:ceramic_glaze|glass_flux|filler|abrasive:r bulk_bag_count:count "
     "freight_cents:cents ship_on:date",
-    transitions=(
-        "contracted>milled contracted>cancelled milled>shipped shipped>delivered"
-    ),
+    transitions=("contracted>milled contracted>cancelled milled>shipped shipped>delivered"),
 )
 FELDSPAR_ORE_LOT = declare(
     "feldspar_ore_lot",
@@ -36,8 +34,7 @@ FELDSPAR_ALKALI_ASSAY = declare(
     "feldspar_consignment:ref:feldspar_consignment:r code:text:r potash_bp:bp soda_bp:bp "
     "sample_count:count assay_cents:cents tested_on:date",
     transitions=(
-        "sampled>tested tested>passed tested>failed failed>retested retested>passed "
-        "retested>failed"
+        "sampled>tested tested>passed tested>failed failed>retested retested>passed retested>failed"
     ),
 )
 FELDSPAR_MILLING_RUN = declare(
@@ -55,9 +52,7 @@ FELDSPAR_EXPORT_DECLARATION = declare(
     "feldspar_consignment:ref:feldspar_consignment:r code:text:r "
     "declaration_kind:enum:origin|alkali_content|iron_content:r mine_count:count "
     "declaration_cents:cents declared_on:date",
-    transitions=(
-        "drafted>declared declared>verified declared>rejected"
-    ),
+    transitions=("drafted>declared declared>verified declared>rejected"),
 )
 FELDSPAR_WAREHOUSE_RECEIPT = declare(
     "feldspar_warehouse_receipt",
@@ -73,7 +68,5 @@ FELDSPAR_BAGGING_ORDER = declare(
     "requested,bagged,palletised,despatched,cancelled",
     "feldspar_consignment:ref:feldspar_consignment:r code:text:r bulk_bag_count:count "
     "bagged_grams:grams bagging_cents:cents ordered_on:date",
-    transitions=(
-        "requested>bagged requested>cancelled bagged>palletised palletised>despatched"
-    ),
+    transitions=("requested>bagged requested>cancelled bagged>palletised palletised>despatched"),
 )

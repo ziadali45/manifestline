@@ -16,7 +16,7 @@ SORGHUM_HARVEST_LOT = declare(
     "sorghum_consignment:ref:sorghum_consignment:r code:text:r supplier_name:text:r "
     "bag_count:count harvest_grams:grams lot_cents:cents received_on:date",
     transitions="received>cleaned received>rejected cleaned>graded graded>polished "
-        "polished>rejected",
+    "polished>rejected",
 )
 SORGHUM_DEHULLING_BATCH = declare(
     "sorghum_dehulling_batch",
@@ -31,7 +31,7 @@ SORGHUM_TANNIN_ASSAY = declare(
     "sorghum_consignment:ref:sorghum_consignment:r code:text:r tannin_bp:bp "
     "moisture_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 SORGHUM_MILLING_RUN = declare(
     "sorghum_milling_run",
