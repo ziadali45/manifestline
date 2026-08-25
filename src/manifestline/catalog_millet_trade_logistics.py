@@ -16,7 +16,7 @@ MILLET_HARVEST_LOT = declare(
     "millet_consignment:ref:millet_consignment:r code:text:r supplier_name:text:r "
     "bag_count:count harvest_grams:grams lot_cents:cents received_on:date",
     transitions="received>cleaned received>rejected cleaned>dehulled dehulled>polished "
-        "polished>rejected",
+    "polished>rejected",
 )
 MILLET_DEHULLING_BATCH = declare(
     "millet_dehulling_batch",
@@ -31,7 +31,7 @@ MILLET_MOISTURE_ASSAY = declare(
     "millet_consignment:ref:millet_consignment:r code:text:r moisture_bp:bp "
     "foreign_matter_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 MILLET_MILLING_RUN = declare(
     "millet_milling_run",

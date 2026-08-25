@@ -30,7 +30,7 @@ SOYBEAN_PROTEIN_ASSAY = declare(
     "soybean_consignment:ref:soybean_consignment:r code:text:r protein_bp:bp "
     "moisture_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 SOYBEAN_CRUSHING_RUN = declare(
     "soybean_crushing_run",

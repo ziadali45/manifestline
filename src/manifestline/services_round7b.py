@@ -65,9 +65,7 @@ def ship_recycling_project_position(engine: Engine, actor: str, parent_id: str) 
     return position_head(q, "vessel_kind", "yard_name", "lightweight_grams") | {
         "shipped_steel_grams": steel["lot_weight_grams"],
         "shipped_steel_cents": steel["lot_cents"],
-        "recovered_steel_bp": ratio_bp(
-            steel["lot_weight_grams"], q.row["lightweight_grams"]
-        ),
+        "recovered_steel_bp": ratio_bp(steel["lot_weight_grams"], q.row["lightweight_grams"]),
         "certified_waste_grams": waste["waste_grams"],
         "waste_disposal_cents": waste["disposal_cents"],
         "equipment_resale_cents": resale["resale_cents"],
