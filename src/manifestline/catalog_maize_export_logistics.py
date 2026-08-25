@@ -32,7 +32,7 @@ MAIZE_QUALITY_ASSAY = declare(
     "maize_export_shipment:ref:maize_export_shipment:r code:text:r moisture_bp:bp "
     "damaged_kernel_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 MAIZE_MILLING_RUN = declare(
     "maize_milling_run",
