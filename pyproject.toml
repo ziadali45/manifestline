@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=60.0"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
