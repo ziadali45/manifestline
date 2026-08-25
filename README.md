@@ -39,8 +39,8 @@ not inventory or warehousing software, and not a marina system.
 Requires Python 3.11+.
 
 ```bash
-pip install -e .
-uv run manifestline --help
+pip install -e ".[dev]"
+manifestline --help
 ```
 
 Or with pip:
@@ -141,7 +141,7 @@ writers safely for a small operations team.
 ## Development
 
 ```bash
-pip install -e . --all-groups
+pip install -e ".[dev]" --all-groups
 make gate
 ```
 

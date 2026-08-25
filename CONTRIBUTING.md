@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-pip install -e . --all-groups
+pip install -e ".[dev]" --all-groups
 ```
 
 ## Quality gate
