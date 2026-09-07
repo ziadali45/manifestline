@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 1.0.0
+
+- Twenty-seven further freight areas (banana, citrus, avocado, mango,
+  pineapple, grape and berry export; semiconductor, wind turbine
+  component, rail rolling stock, ship engine, transformer, data
+  centre equipment and medical imaging; bauxite, alumina, urea,
+  sulphur, bitumen and ethanol; vaccine, blood product, organ
+  transport, currency shipment, bullion, gemstone and watch
+  jewellery): 1,848 record types across 231 areas, 905 reports, 205
+  reconciliation checks and 238 calculators, each area with position
+  service, health analytics, guide section and exact outcome suites.
+- Commodity health and report tests are table-driven from shared
+  consignment rows; guide-derived area behaviour tests consolidate
+  into one parametrized suite; packed-check scenarios share helpers.
+- Editor configuration aligned with the formatter; security and
+  troubleshooting guidance added to the README.
+
+## 0.9.0
+
 - Twenty-eight commodity freight areas (tea, sesame, flax, hemp,
   sisal, coir, ramie, quinoa, lentil, chickpea, soybean, maize,
   sorghum, millet, zinc, lead, tin, cobalt, tungsten, molybdenum,
