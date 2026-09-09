@@ -107,9 +107,7 @@ def test_integrity_and_counts(engine: Engine) -> None:
 def test_reference_fields_are_indexed(engine: Engine) -> None:
     names = {
         row[0]
-        for row in engine.store.conn.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'index'"
-        )
+        for row in engine.store.conn.execute("SELECT name FROM sqlite_master WHERE type = 'index'")
     }
     assert "idx_charge_shipment" in names
     assert "idx_shipment_shipper" in names

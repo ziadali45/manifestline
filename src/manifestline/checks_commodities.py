@@ -1,9 +1,7 @@
 """Commodity reconciliation checks: tea through millet.
 
-Each check compares a parent consignment's declared packed quantity
-with the packed/despatch child orders that should account for it;
-an empty list is a clean answer. Aggregation stays in SQL through
-the engine primitives in checks_common.
+Packed units are reconciled against each fibre and grain
+consignment; findings name the consignment and both quantities.
 """
 
 from __future__ import annotations

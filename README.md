@@ -17,7 +17,7 @@ not inventory or warehousing software, and not a marina system.
 
 ## Features
 
-- 1632 declared record types across 204 areas, each with a workflow
+- 1848 declared record types across 231 areas, each with a workflow
   (states and legal transitions), validated fields and audit trail.
 - Exact arithmetic: money in integer cents, rates in basis points,
   mass in grams, length in millimetres. Fractional cents are refused.
@@ -26,8 +26,8 @@ not inventory or warehousing software, and not a marina system.
   consolidation closing, milestone advance, credit position, reefer
   excursion position, audit recovery position, onboarding readiness
   and credit exposure position.
-- 797 reports (per-area books plus named freight reports), 178
-  reconciliation checks, a dated diary, 210 freight calculators,
+- 905 reports (per-area books plus named freight reports), 205
+  reconciliation checks, a dated diary, 238 freight calculators,
   import/export with
   jsonschema contracts and per-row quarantine, scoped portal exports,
   authorised backup/restore, Prometheus metrics and health checks.
@@ -144,6 +144,36 @@ make gate
 
 The gate runs ruff, mypy strict, the duplication checker, pip-audit
 and the test suite with coverage. See `CONTRIBUTING.md`.
+
+## Security
+
+- The database and its WAL/SHM sidecars are created mode `0600`;
+  keep the file on a volume only the operations team can read.
+- Actor codes attribute and authorise work against the staff
+  registry; they are not authentication. Put the CLI behind your
+  normal host access controls and see `docs/security.md` for the
+  threat model, residual risks and secret-rotation procedure.
+- Secrets (error-tracking DSN, vault credentials) come from the
+  environment only and are never written to the database or logs.
+- Backup and restore require the `staff.manage` seat once a staff
+  registry exists, and restore verifies integrity and schema
+  version before replacing the live file.
+
+## Troubleshooting
+
+- Exit `2` with a stable error code means the input or environment
+  is unusable: read the code, fix the named field or path, and
+  retry; nothing was written.
+- Exit `1` is a negative or partial answer, not a crash: check
+  findings, quarantined import rows or a refused transition in the
+  output (add `--json` for the machine-readable form).
+- A locked database means another writer holds the transaction;
+  retry once it finishes. Writers serialise through WAL and
+  `BEGIN IMMEDIATE`, so a lock is brief under normal use.
+- A schema-version refusal means the database was written by a
+  newer release; upgrade the CLI rather than editing the file.
+- `manifestline --db PATH health` reports liveness, record counts
+  and schema version for a first look at any suspect database.
 
 ## Licence
 
