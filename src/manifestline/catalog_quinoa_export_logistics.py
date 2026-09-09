@@ -16,7 +16,7 @@ QUINOA_HARVEST_LOT = declare(
     "quinoa_consignment:ref:quinoa_consignment:r code:text:r supplier_name:text:r "
     "bag_count:count harvest_grams:grams lot_cents:cents received_on:date",
     transitions="received>cleaned received>rejected cleaned>desaponified "
-        "desaponified>polished polished>rejected",
+    "desaponified>polished polished>rejected",
 )
 QUINOA_SAPONIN_WASH_BATCH = declare(
     "quinoa_saponin_wash_batch",
@@ -32,7 +32,7 @@ QUINOA_MOISTURE_ASSAY = declare(
     "quinoa_consignment:ref:quinoa_consignment:r code:text:r moisture_bp:bp "
     "saponin_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 QUINOA_MILLING_RUN = declare(
     "quinoa_milling_run",

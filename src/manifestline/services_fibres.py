@@ -18,14 +18,6 @@ def tea_consignment_position(engine: Engine, actor: str, parent_id: str) -> dict
         ("tea_garden_lot", ("chest_count", "leaf_cents"), ("accepted",)),
         ("tea_warehouse_receipt", "chest_count", ("stored", "released")),
         ("tea_chest_packing_order", ("chest_count", "packed_leaf_grams"), ("despatched",)),
-        (
-            "accepted_chests",
-            "accepted_lot_cents",
-            "despatched_chests",
-            "despatched_packed_leaf_grams",
-            "despatched_chests_bp",
-            "stored_chests",
-        ),
     )
 
 
@@ -38,14 +30,6 @@ def sesame_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("sesame_harvest_lot", ("bag_count", "seed_cents"), ("accepted",)),
         ("sesame_warehouse_receipt", "bag_count", ("stored", "released")),
         ("sesame_bagging_order", ("bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "accepted_bags",
-            "accepted_lot_cents",
-            "despatched_bags",
-            "despatched_bagged_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -58,14 +42,6 @@ def flax_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         ("flax_straw_lot", ("bale_count", "straw_cents"), ("scotched",)),
         ("flax_warehouse_receipt", "bale_count", ("stored", "released")),
         ("flax_bale_pressing_order", ("bale_count", "pressed_flax_grams"), ("despatched",)),
-        (
-            "scotched_bales",
-            "scotched_lot_cents",
-            "despatched_bales",
-            "despatched_pressed_flax_grams",
-            "despatched_bales_bp",
-            "stored_bales",
-        ),
     )
 
 
@@ -78,14 +54,6 @@ def hemp_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         ("hemp_stalk_lot", ("bale_count", "stalk_cents"), ("decorticated",)),
         ("hemp_warehouse_receipt", "bale_count", ("stored", "released")),
         ("hemp_bale_wrapping_order", ("bale_count", "wrapped_hemp_grams"), ("despatched",)),
-        (
-            "decorticated_bales",
-            "decorticated_lot_cents",
-            "despatched_bales",
-            "despatched_wrapped_hemp_grams",
-            "despatched_bales_bp",
-            "stored_bales",
-        ),
     )
 
 
@@ -98,14 +66,6 @@ def sisal_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
         ("sisal_leaf_lot", ("bale_count", "leaf_cents"), ("brushed",)),
         ("sisal_warehouse_receipt", "bale_count", ("stored", "released")),
         ("sisal_bale_pressing_order", ("bale_count", "pressed_sisal_grams"), ("despatched",)),
-        (
-            "brushed_bales",
-            "brushed_lot_cents",
-            "despatched_bales",
-            "despatched_pressed_sisal_grams",
-            "despatched_bales_bp",
-            "stored_bales",
-        ),
     )
 
 
@@ -118,14 +78,6 @@ def coir_consignment_position(engine: Engine, actor: str, parent_id: str) -> dic
         ("coir_husk_lot", ("bale_count", "husk_cents"), ("defibred",)),
         ("coir_warehouse_receipt", "bale_count", ("stored", "released")),
         ("coir_bale_strapping_order", ("bale_count", "strapped_coir_grams"), ("despatched",)),
-        (
-            "defibred_bales",
-            "defibred_lot_cents",
-            "despatched_bales",
-            "despatched_strapped_coir_grams",
-            "despatched_bales_bp",
-            "stored_bales",
-        ),
     )
 
 
@@ -138,12 +90,4 @@ def ramie_consignment_position(engine: Engine, actor: str, parent_id: str) -> di
         ("ramie_ribbon_lot", ("bale_count", "ribbon_cents"), ("degummed",)),
         ("ramie_warehouse_receipt", "bale_count", ("stored", "released")),
         ("ramie_bale_packing_order", ("bale_count", "packed_ramie_grams"), ("despatched",)),
-        (
-            "degummed_bales",
-            "degummed_lot_cents",
-            "despatched_bales",
-            "despatched_packed_ramie_grams",
-            "despatched_bales_bp",
-            "stored_bales",
-        ),
     )

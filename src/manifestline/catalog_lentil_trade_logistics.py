@@ -30,7 +30,7 @@ LENTIL_MOISTURE_ASSAY = declare(
     "lentil_consignment:ref:lentil_consignment:r code:text:r moisture_bp:bp "
     "foreign_matter_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 LENTIL_COLOUR_SORTING_RUN = declare(
     "lentil_colour_sorting_run",

@@ -8,9 +8,7 @@ PERLITE_CONSIGNMENT = declare(
     "reference:text:r perlite_kind:enum:crude_ore|expanded_fines|expanded_coarse|microspheres:r "
     "product_kind:enum:insulation|growing_medium|filter_aid|lightweight_aggregate:r "
     "bulk_bag_count:count freight_cents:cents ship_on:date",
-    transitions=(
-        "contracted>expanded contracted>cancelled expanded>shipped shipped>delivered"
-    ),
+    transitions=("contracted>expanded contracted>cancelled expanded>shipped shipped>delivered"),
 )
 PERLITE_ORE_LOT = declare(
     "perlite_ore_lot",
@@ -36,8 +34,7 @@ PERLITE_DENSITY_ASSAY = declare(
     "perlite_consignment:ref:perlite_consignment:r code:text:r expansion_ratio_bp:bp "
     "moisture_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions=(
-        "sampled>tested tested>passed tested>failed failed>retested retested>passed "
-        "retested>failed"
+        "sampled>tested tested>passed tested>failed failed>retested retested>passed retested>failed"
     ),
 )
 PERLITE_SCREENING_RUN = declare(
@@ -56,9 +53,7 @@ PERLITE_EXPORT_DECLARATION = declare(
     "perlite_consignment:ref:perlite_consignment:r code:text:r "
     "declaration_kind:enum:origin|bulk_density|moisture:r mine_count:count declaration_cents:cents "
     "declared_on:date",
-    transitions=(
-        "drafted>declared declared>verified declared>rejected"
-    ),
+    transitions=("drafted>declared declared>verified declared>rejected"),
 )
 PERLITE_WAREHOUSE_RECEIPT = declare(
     "perlite_warehouse_receipt",
@@ -74,7 +69,5 @@ PERLITE_BAGGING_ORDER = declare(
     "requested,bagged,palletised,despatched,cancelled",
     "perlite_consignment:ref:perlite_consignment:r code:text:r bulk_bag_count:count "
     "bagged_grams:grams bagging_cents:cents ordered_on:date",
-    transitions=(
-        "requested>bagged requested>cancelled bagged>palletised palletised>despatched"
-    ),
+    transitions=("requested>bagged requested>cancelled bagged>palletised palletised>despatched"),
 )

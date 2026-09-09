@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args
+from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args, shipment_args
 from manifestline.cli import main
 
 
@@ -25,16 +25,7 @@ def seed_shipment(db: str) -> None:
     run(db, *CONSIGNEE_ARGS)
     run(
         db,
-        *cli_create_args(
-            "shipment",
-            reference="S-1",
-            shipper="shipper-000001",
-            consignee="consignee-000001",
-            mode="sea",
-            origin="EGALY",
-            destination="DEHAM",
-            eta="2027-01-01",
-        ),
+        *shipment_args(eta="2027-01-01"),
     )
 
 

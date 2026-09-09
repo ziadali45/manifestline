@@ -8,18 +8,14 @@ SLATE_CONSIGNMENT = declare(
     "reference:text:r slate_kind:enum:roofing|flooring|cladding|paving:r "
     "finish_kind:enum:natural_cleft|honed|polished|riven:r crate_count:count freight_cents:cents "
     "ship_on:date",
-    transitions=(
-        "contracted>split contracted>cancelled split>shipped shipped>delivered"
-    ),
+    transitions=("contracted>split contracted>cancelled split>shipped shipped>delivered"),
 )
 SLATE_BLOCK_LOT = declare(
     "slate_block_lot",
     "received,graded,split,trimmed,rejected",
     "slate_consignment:ref:slate_consignment:r code:text:r quarry_name:text:r crate_count:count "
     "block_grams:grams lot_cents:cents received_on:date",
-    transitions=(
-        "received>graded received>rejected graded>split split>trimmed trimmed>rejected"
-    ),
+    transitions=("received>graded received>rejected graded>split split>trimmed trimmed>rejected"),
 )
 SLATE_SPLITTING_BATCH = declare(
     "slate_splitting_batch",
@@ -36,8 +32,7 @@ SLATE_FLEXURAL_ASSAY = declare(
     "slate_consignment:ref:slate_consignment:r code:text:r water_absorption_bp:bp "
     "delamination_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions=(
-        "sampled>tested tested>passed tested>failed failed>retested retested>passed "
-        "retested>failed"
+        "sampled>tested tested>passed tested>failed failed>retested retested>passed retested>failed"
     ),
 )
 SLATE_TRIMMING_RUN = declare(
@@ -56,9 +51,7 @@ SLATE_ORIGIN_DECLARATION = declare(
     "slate_consignment:ref:slate_consignment:r code:text:r "
     "declaration_kind:enum:origin|quarry_source|ce_marking:r quarry_count:count "
     "declaration_cents:cents declared_on:date",
-    transitions=(
-        "drafted>declared declared>verified declared>rejected"
-    ),
+    transitions=("drafted>declared declared>verified declared>rejected"),
 )
 SLATE_WAREHOUSE_RECEIPT = declare(
     "slate_warehouse_receipt",
@@ -74,7 +67,5 @@ SLATE_CRATING_ORDER = declare(
     "requested,packed,strapped,despatched,cancelled",
     "slate_consignment:ref:slate_consignment:r code:text:r crate_count:count crated_grams:grams "
     "crating_cents:cents ordered_on:date",
-    transitions=(
-        "requested>packed requested>cancelled packed>strapped strapped>despatched"
-    ),
+    transitions=("requested>packed requested>cancelled packed>strapped strapped>despatched"),
 )

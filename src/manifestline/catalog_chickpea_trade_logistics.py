@@ -17,7 +17,7 @@ CHICKPEA_HARVEST_LOT = declare(
     "supplier_name:text:r bag_count:count harvest_grams:grams lot_cents:cents "
     "received_on:date",
     transitions="received>cleaned received>rejected cleaned>graded graded>polished "
-        "polished>rejected",
+    "polished>rejected",
 )
 CHICKPEA_DESKINNING_BATCH = declare(
     "chickpea_deskinning_batch",
@@ -33,7 +33,7 @@ CHICKPEA_MOISTURE_ASSAY = declare(
     "chickpea_consignment:ref:chickpea_consignment:r code:text:r moisture_bp:bp "
     "damaged_seed_bp:bp sample_count:count assay_cents:cents tested_on:date",
     transitions="sampled>tested tested>passed tested>failed failed>retested "
-        "retested>passed retested>failed",
+    "retested>passed retested>failed",
 )
 CHICKPEA_FLOUR_MILLING_RUN = declare(
     "chickpea_flour_milling_run",
