@@ -18,14 +18,6 @@ def quinoa_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("quinoa_harvest_lot", ("bag_count", "lot_cents"), ("polished",)),
         ("quinoa_warehouse_receipt", "bag_count", ("stored", "released")),
         ("quinoa_packing_order", ("bag_count", "packed_grams"), ("despatched",)),
-        (
-            "polished_bags",
-            "polished_lot_cents",
-            "despatched_bags",
-            "despatched_packed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -38,14 +30,6 @@ def lentil_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("lentil_harvest_lot", ("bag_count", "lot_cents"), ("polished",)),
         ("lentil_warehouse_receipt", "bag_count", ("stored", "released")),
         ("lentil_packing_order", ("bag_count", "packed_grams"), ("despatched",)),
-        (
-            "polished_bags",
-            "polished_lot_cents",
-            "despatched_bags",
-            "despatched_packed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -58,14 +42,6 @@ def chickpea_consignment_position(engine: Engine, actor: str, parent_id: str) ->
         ("chickpea_harvest_lot", ("bag_count", "lot_cents"), ("polished",)),
         ("chickpea_warehouse_receipt", "bag_count", ("stored", "released")),
         ("chickpea_packing_order", ("bag_count", "packed_grams"), ("despatched",)),
-        (
-            "polished_bags",
-            "polished_lot_cents",
-            "despatched_bags",
-            "despatched_packed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -78,14 +54,6 @@ def soybean_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("soybean_harvest_lot", ("bag_count", "lot_cents"), ("graded",)),
         ("soybean_warehouse_receipt", "bag_count", ("stored", "released")),
         ("soybean_bagging_order", ("bag_count", "bagged_grams"), ("despatched",)),
-        (
-            "graded_bags",
-            "graded_lot_cents",
-            "despatched_bags",
-            "despatched_bagged_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -98,14 +66,6 @@ def maize_export_shipment_position(engine: Engine, actor: str, parent_id: str) -
         ("maize_elevator_lot", ("wagon_count", "lot_cents"), ("loaded",)),
         ("maize_silo_receipt", "wagon_count", ("stored", "released")),
         ("maize_loading_order", ("wagon_count", "loaded_grams"), ("despatched",)),
-        (
-            "loaded_wagons",
-            "loaded_lot_cents",
-            "despatched_wagons",
-            "despatched_loaded_grams",
-            "despatched_wagons_bp",
-            "stored_wagons",
-        ),
     )
 
 
@@ -118,14 +78,6 @@ def sorghum_consignment_position(engine: Engine, actor: str, parent_id: str) -> 
         ("sorghum_harvest_lot", ("bag_count", "lot_cents"), ("polished",)),
         ("sorghum_warehouse_receipt", "bag_count", ("stored", "released")),
         ("sorghum_packing_order", ("bag_count", "packed_grams"), ("despatched",)),
-        (
-            "polished_bags",
-            "polished_lot_cents",
-            "despatched_bags",
-            "despatched_packed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )
 
 
@@ -138,12 +90,4 @@ def millet_consignment_position(engine: Engine, actor: str, parent_id: str) -> d
         ("millet_harvest_lot", ("bag_count", "lot_cents"), ("polished",)),
         ("millet_warehouse_receipt", "bag_count", ("stored", "released")),
         ("millet_packing_order", ("bag_count", "packed_grams"), ("despatched",)),
-        (
-            "polished_bags",
-            "polished_lot_cents",
-            "despatched_bags",
-            "despatched_packed_grams",
-            "despatched_bags_bp",
-            "stored_bags",
-        ),
     )

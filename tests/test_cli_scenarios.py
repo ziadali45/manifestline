@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args
+from conftest import CONSIGNEE_ARGS, SHIPPER_ARGS, cli_create_args, shipment_args
 from manifestline.cli import main
 
 
@@ -48,18 +48,7 @@ def test_quote_to_paid_invoice(db: str, capsys: pytest.CaptureFixture[str]) -> N
             ),
         ),
         ("service", "confirm-booking", "booking-000001"),
-        (
-            *cli_create_args(
-                "shipment",
-                reference="S-1",
-                booking="booking-000001",
-                shipper="shipper-000001",
-                consignee="consignee-000001",
-                mode="sea",
-                origin="EGALY",
-                destination="DEHAM",
-            ),
-        ),
+        (*shipment_args(booking="booking-000001"),),
         (
             *cli_create_args(
                 "client_account", code="ACC-1", shipper="shipper-000001", currency="USD"
@@ -112,17 +101,7 @@ def test_customs_scenario(db: str, capsys: pytest.CaptureFixture[str]) -> None:
     steps = [
         (*SHIPPER_ARGS,),
         (*CONSIGNEE_ARGS,),
-        (
-            *cli_create_args(
-                "shipment",
-                reference="S-1",
-                shipper="shipper-000001",
-                consignee="consignee-000001",
-                mode="sea",
-                origin="EGALY",
-                destination="DEHAM",
-            ),
-        ),
+        (*shipment_args(),),
         (*cli_create_args("customs_broker", code="BRK", name="Broker", licence_no="LIC-1"),),
         (
             *cli_create_args(
