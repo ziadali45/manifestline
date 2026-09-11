@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.1
+
+- Version, lockfile and registry-count assertions agree across the
+  tree after the 1.0.0 release.
+
 ## 1.0.0
 
 - Twenty-seven further freight areas (banana, citrus, avocado, mango,
