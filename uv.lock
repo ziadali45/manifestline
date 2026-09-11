@@ -814,7 +814,7 @@ wheels = [
 
 [[package]]
 name = "manifestline"
-version = "0.9.0"
+version = "1.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
