@@ -10,6 +10,8 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any
 
+from manifestline import checks_agri_health as _agri
+from manifestline import checks_battery_minerals as _minerals
 from manifestline import checks_bulk_cargo as _bulk_cargo
 from manifestline import checks_commodities as _commodities
 from manifestline import checks_commodities2 as _commodities2
@@ -19,13 +21,11 @@ from manifestline import checks_industrial as _industrial
 from manifestline import checks_lanes as _lanes
 from manifestline import checks_marine as _marine
 from manifestline import checks_marine2 as _marine2
+from manifestline import checks_marine_works as _marine_works
+from manifestline import checks_materials_trade as _materials
 from manifestline import checks_operations as _operations
 from manifestline import checks_practice as _practice
 from manifestline import checks_quality as _quality
-from manifestline import checks_round6 as _round6
-from manifestline import checks_round7 as _round7
-from manifestline import checks_round7b as _round7b
-from manifestline import checks_round8 as _round8
 from manifestline import checks_secure_cargo as _secure_cargo
 from manifestline import checks_specialist as _specialist
 from manifestline import checks_trade as _trade
@@ -251,10 +251,10 @@ for _module in (
     _marine,
     _marine2,
     _specialist,
-    _round6,
-    _round7,
-    _round7b,
-    _round8,
+    _marine_works,
+    _materials,
+    _agri,
+    _minerals,
     _commodities,
     _commodities2,
     _fruit,

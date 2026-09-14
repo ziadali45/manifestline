@@ -1,21 +1,21 @@
-"""Round-6 analytics health: exact aggregates over seeded rows."""
+"""specialist analytics health: exact aggregates over seeded rows."""
 
 from __future__ import annotations
 
 from conftest import ACTOR
-from manifestline.analytics_round6a import (
-    canal_transit_operations_health,
-    livestock_shipping_health,
-    offshore_wind_logistics_health,
-    sugar_bulk_trade_health,
-)
-from manifestline.analytics_round6b import (
+from manifestline.analytics_live_cargo import (
     beverage_logistics_health,
     floriculture_logistics_health,
     rail_wagon_leasing_health,
     tyre_logistics_health,
 )
-from manifestline.analytics_round6c import (
+from manifestline.analytics_marine_works import (
+    canal_transit_operations_health,
+    livestock_shipping_health,
+    offshore_wind_logistics_health,
+    sugar_bulk_trade_health,
+)
+from manifestline.analytics_terminal_ops import (
     inland_container_depot_health,
     lng_terminal_operations_health,
     oil_spill_response_health,

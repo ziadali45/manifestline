@@ -1,4 +1,4 @@
-"""Round-6b services: cross-record positions for new freight areas (b4-b6)."""
+"""specialist services: cross-record positions for new freight areas (b4-b6)."""
 
 from __future__ import annotations
 

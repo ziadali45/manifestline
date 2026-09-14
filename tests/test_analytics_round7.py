@@ -1,31 +1,31 @@
-"""Round-6 analytics health (remaining areas): exact seeded aggregates."""
+"""specialist analytics health (remaining areas): exact seeded aggregates."""
 
 from __future__ import annotations
 
 from conftest import ACTOR
-from manifestline.analytics_round6a import (
-    fertilizer_logistics_health,
-    plastic_resin_logistics_health,
-    polar_shipping_health,
-    subsea_cable_logistics_health,
-)
-from manifestline.analytics_round6b import (
+from manifestline.analytics_live_cargo import (
     cosmetics_logistics_health,
     equine_transport_health,
     footwear_logistics_health,
     seafood_cold_chain_health,
 )
-from manifestline.analytics_round6c import (
-    chassis_pooling_health,
-    dry_dock_operations_health,
-    port_state_control_health,
-    shore_power_operations_health,
+from manifestline.analytics_marine_works import (
+    fertilizer_logistics_health,
+    plastic_resin_logistics_health,
+    polar_shipping_health,
+    subsea_cable_logistics_health,
 )
-from manifestline.analytics_round6d import (
+from manifestline.analytics_materials_trade import (
     aluminium_logistics_health,
     cotton_trade_health,
     cruise_ship_supply_health,
     glass_ceramics_logistics_health,
+)
+from manifestline.analytics_terminal_ops import (
+    chassis_pooling_health,
+    dry_dock_operations_health,
+    port_state_control_health,
+    shore_power_operations_health,
 )
 from manifestline.engine import Engine
 

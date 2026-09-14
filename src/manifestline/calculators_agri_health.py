@@ -1,4 +1,4 @@
-"""Round-7b freight calculators for the sixteen new specialist areas.
+"""specialist freight calculators for the sixteen new specialist areas.
 
 Integer cents, basis points, grams and millimetres throughout. Billable
 quantities round up, allowances round through ``apply_bp``, and the two

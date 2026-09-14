@@ -1,31 +1,31 @@
-"""Round-7 analytics health: exact seeded aggregates for the sixteen areas."""
+"""specialist analytics health: exact seeded aggregates for the sixteen areas."""
 
 from __future__ import annotations
 
 from conftest import ACTOR
-from manifestline.analytics_round7a import (
+from manifestline.analytics_agri_health import (
     agricultural_machinery_logistics_health,
     clinical_trial_logistics_health,
     edible_oil_logistics_health,
     flexitank_liquid_logistics_health,
 )
-from manifestline.analytics_round7b import (
+from manifestline.analytics_energy_spice import (
+    solar_panel_logistics_health,
+    spice_trade_logistics_health,
+    tobacco_leaf_logistics_health,
+    wool_trade_logistics_health,
+)
+from manifestline.analytics_food_materials import (
     frozen_meat_logistics_health,
     general_average_adjustment_health,
     granite_marble_logistics_health,
     leather_hide_logistics_health,
 )
-from manifestline.analytics_round7c import (
+from manifestline.analytics_recycling_emissions import (
     natural_rubber_logistics_health,
     nickel_logistics_health,
     ship_recycling_operations_health,
     shipping_emissions_trading_health,
-)
-from manifestline.analytics_round7d import (
-    solar_panel_logistics_health,
-    spice_trade_logistics_health,
-    tobacco_leaf_logistics_health,
-    wool_trade_logistics_health,
 )
 from manifestline.engine import Engine
 

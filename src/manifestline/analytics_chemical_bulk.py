@@ -1,4 +1,4 @@
-"""Analytics Round8B: area health analytics."""
+"""Analytics SpecialistB: area health analytics."""
 
 from __future__ import annotations
 

@@ -1,9 +1,9 @@
-"""Round-6 position services: exact cross-record outcomes."""
+"""specialist position services: exact cross-record outcomes."""
 
 from __future__ import annotations
 
 from conftest import ACTOR, child_walker
-from manifestline import services_round6 as svc
+from manifestline import services_marine_works as svc
 from manifestline.engine import Engine
 
 

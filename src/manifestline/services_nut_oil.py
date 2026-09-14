@@ -1,4 +1,4 @@
-"""Services Round8D: cross-record positions."""
+"""Services SpecialistD: cross-record positions."""
 
 from __future__ import annotations
 

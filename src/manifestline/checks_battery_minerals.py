@@ -1,4 +1,4 @@
-"""Round-8 reconciliation checks over the new specialist areas.
+"""specialist reconciliation checks over the new specialist areas.
 
 Each check compares a parent record's declared quantity with the
 aggregated child records that should account for it; an empty list is a

@@ -1,4 +1,4 @@
-"""Exact outcomes for the round-8 bulk-mineral calculators.
+"""Exact outcomes for the specialist bulk-mineral calculators.
 
 The functions are called directly: integration wires ``REGISTRY`` into
 ``manifestline.calculators.REGISTRY`` (and so the CLI dispatch), after
@@ -7,7 +7,7 @@ which these cases can move to ``calculators.run`` unchanged.
 
 import pytest
 
-from manifestline.calculators_round8 import (
+from manifestline.calculators_battery_minerals import (
     REGISTRY,
     ammonia_refrigerated_storage_cents,
     copper_concentrate_payable_cents,
