@@ -49,7 +49,17 @@ class Engine(EngineAggregates):
         staff = catalog.entity("staff_member")
         if self.store.count(staff) == 0:
             return  # single-operator mode until first admin registers
-        row = self.store.first_where_any(staff, {"code": actor, "name": actor})
+        # Code is the seat identity; a name only resolves when no code
+        # matches and exactly one staff member carries it, so a name
+        # collision can never silently pick the wrong seat.
+        by_code = self.store.find(staff, {"code": actor}, limit=1)
+        if by_code:
+            row: Row | None = by_code[0]
+        else:
+            by_name = self.store.find(staff, {"name": actor}, limit=2)
+            if len(by_name) > 1:
+                raise refuse("forbidden", f"actor {actor!r} matches multiple staff names")
+            row = by_name[0] if by_name else None
         if row is None:
             raise refuse("forbidden", f"actor {actor!r} is not registered staff")
         if row["state"] != "active":
@@ -244,7 +254,10 @@ class Engine(EngineAggregates):
                 raise refuse("not_found", f"{entity_name} {record_id} not found")
             values: Row = {}
             for name, value in payload.items():
-                values[name] = self._validate_value(entity, entity.field(name), value)
+                field = entity.field(name)
+                if field.readonly:
+                    raise refuse("readonly_field", f"{entity.name}.{name} is derived")
+                values[name] = self._validate_value(entity, field, value)
             stamp = now_iso()
             self.store.update(entity, record_id, {**values, "updated_at": stamp})
             self.store.audit(
