@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.3
+
+- Staff seat identity resolves by code first and refuses ambiguous
+  names; derived writes refuse readonly fields; portal sharing
+  requires a shipment-attached document; the reference-collision
+  check compares shipment and booking references.
+
 ## 1.0.2
 
 - Specialist analytics, calculator, check and service modules are
