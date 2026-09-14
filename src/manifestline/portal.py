@@ -47,6 +47,8 @@ def share_document(
         document = engine.get(actor, "document", document_id)
         user = engine.get(actor, "portal_user", portal_user_id)
         shipment_id = document.get("shipment")
+        if not shipment_id:
+            raise refuse("forbidden", "document is not attached to a shipment")
         if shipment_id:
             shipment = engine.get(actor, "shipment", str(shipment_id))
             account = engine.get(actor, "client_account", str(user["client_account"]))
