@@ -1,4 +1,4 @@
-"""Round-7 services: cross-record positions for unserved freight areas."""
+"""specialist services: cross-record positions for unserved freight areas."""
 
 from __future__ import annotations
 

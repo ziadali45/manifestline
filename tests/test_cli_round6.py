@@ -16,7 +16,7 @@ from cli_marine_helpers import Capsys, _analytics, _error, _get, _move, _reports
 
 @pytest.fixture()
 def db(tmp_path: Path) -> str:
-    return str(tmp_path / "round6.db")
+    return str(tmp_path / "specialist.db")
 
 
 def test_offshore_wind_logistics_cli(db: str, capsys: Capsys) -> None:

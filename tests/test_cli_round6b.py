@@ -9,7 +9,7 @@ from cli_marine_helpers import Capsys, _analytics, _get, _move, _reports, _seed
 
 @pytest.fixture()
 def db(tmp_path: Path) -> str:
-    return str(tmp_path / "round6b.db")
+    return str(tmp_path / "specialist.db")
 
 
 def test_beverage_logistics_cli(db: str, capsys: Capsys) -> None:

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.2
+
+- Specialist analytics, calculator, check and service modules are
+  named for their freight domains rather than release batches.
+
 ## 1.0.1
 
 - Version, lockfile and registry-count assertions agree across the

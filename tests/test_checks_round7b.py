@@ -1,4 +1,4 @@
-"""Round-7b reconciliation checks: seeded findings with exact details."""
+"""specialist reconciliation checks: seeded findings with exact details."""
 
 from __future__ import annotations
 
@@ -6,18 +6,18 @@ from datetime import date
 from typing import Any
 
 from conftest import ACTOR, child_walker, seed_walk
-from manifestline import checks_round7b
+from manifestline import checks_agri_health
 from manifestline.engine import Engine
 
 TODAY = date(2027, 6, 1)
 
 
 def _findings(engine: Engine, name: str) -> list[dict[str, Any]]:
-    return checks_round7b.REGISTRY[name](engine, ACTOR, TODAY)
+    return checks_agri_health.REGISTRY[name](engine, ACTOR, TODAY)
 
 
 def test_registry_names() -> None:
-    assert sorted(checks_round7b.REGISTRY) == [
+    assert sorted(checks_agri_health.REGISTRY) == [
         "clinical-trial-depot-pallets-exceed-shippers",
         "edible-oil-allocated-grams-exceed-parcel",
         "farm-machinery-delivered-units-exceed-consignment",
@@ -244,7 +244,7 @@ def test_nickel_packed_drums_short(engine: Engine, seed) -> None:
 
 
 def test_checks_empty_when_clean(engine: Engine, seed) -> None:
-    assert len(checks_round7b.REGISTRY) == 8
-    assert {name: _findings(engine, name) for name in checks_round7b.REGISTRY} == {
-        name: [] for name in checks_round7b.REGISTRY
+    assert len(checks_agri_health.REGISTRY) == 8
+    assert {name: _findings(engine, name) for name in checks_agri_health.REGISTRY} == {
+        name: [] for name in checks_agri_health.REGISTRY
     }
