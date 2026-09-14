@@ -1,10 +1,10 @@
-"""Round-8c/8d position services: exact cross-record outcomes."""
+"""specialist/8d position services: exact cross-record outcomes."""
 
 from __future__ import annotations
 
 from conftest import ACTOR, child_walker
-from manifestline import services_round8c as svc_c
-from manifestline import services_round8d as svc_d
+from manifestline import services_nut_oil as svc_d
+from manifestline import services_ore_grain as svc_c
 from manifestline.engine import Engine
 
 

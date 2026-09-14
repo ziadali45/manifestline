@@ -1,4 +1,4 @@
-"""Exact outcomes for the round-7b specialist calculators.
+"""Exact outcomes for the specialist specialist calculators.
 
 The functions are called directly: integration wires ``REGISTRY`` into
 ``manifestline.calculators.REGISTRY`` (and so the CLI dispatch), after
@@ -7,7 +7,7 @@ which these cases can move to ``calculators.run`` unchanged.
 
 import pytest
 
-from manifestline.calculators_round7b import (
+from manifestline.calculators_agri_health import (
     REGISTRY,
     clinical_trial_shipper_cents,
     edible_oil_heating_cents,

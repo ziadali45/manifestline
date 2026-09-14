@@ -1,4 +1,4 @@
-"""Round-6 checks: one exception check per new freight area."""
+"""specialist checks: one exception check per new freight area."""
 
 from __future__ import annotations
 

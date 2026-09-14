@@ -1,4 +1,4 @@
-"""Round-7b services: cross-record positions for the new specialist areas."""
+"""specialist services: cross-record positions for the new specialist areas."""
 
 from __future__ import annotations
 

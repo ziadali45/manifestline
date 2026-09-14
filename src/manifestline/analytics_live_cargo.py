@@ -1,4 +1,4 @@
-"""Analytics Round6B analytics over round-6 freight areas."""
+"""Analytics SpecialistB analytics over specialist freight areas."""
 
 from __future__ import annotations
 

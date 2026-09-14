@@ -7,7 +7,7 @@ which these cases can move to ``calculators.run`` unchanged.
 
 import pytest
 
-from manifestline.calculators_round7 import (
+from manifestline.calculators_materials_trade import (
     REGISTRY,
     aluminium_bundle_freight_cents,
     coffee_export_bagging_cents,

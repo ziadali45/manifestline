@@ -1,4 +1,4 @@
-"""Round-7 reconciliation checks: declared quantities against child records.
+"""specialist reconciliation checks: declared quantities against child records.
 
 Each check compares a parent record's declared quantity with the
 aggregated child records that should account for it; an empty list is a

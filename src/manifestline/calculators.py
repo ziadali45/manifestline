@@ -7,20 +7,20 @@ guard test fails if a helper is added without wiring.
 
 from __future__ import annotations
 
+from manifestline import calculators_agri_health as _agri
 from manifestline import calculators_allied as _allied
+from manifestline import calculators_battery_minerals as _minerals
 from manifestline import calculators_bulk_cargo as _bulk_cargo
 from manifestline import calculators_commodities as _commodities
 from manifestline import calculators_commodities2 as _commodities2
+from manifestline import calculators_consumer_equipment as _consumer
 from manifestline import calculators_freight as _freight
 from manifestline import calculators_fruit as _fruit
 from manifestline import calculators_industrial as _industrial
 from manifestline import calculators_marine as _marine
+from manifestline import calculators_marine_works as _marine_works
+from manifestline import calculators_materials_trade as _materials
 from manifestline import calculators_practice as _practice
-from manifestline import calculators_round6 as _round6
-from manifestline import calculators_round6b as _round6b
-from manifestline import calculators_round7 as _round7
-from manifestline import calculators_round7b as _round7b
-from manifestline import calculators_round8 as _round8
 from manifestline import calculators_secure_cargo as _secure_cargo
 from manifestline import calculators_services as _services
 from manifestline import calculators_specialist as _specialist
@@ -219,11 +219,11 @@ REGISTRY.update(_trade.REGISTRY)
 REGISTRY.update(_marine.REGISTRY)
 REGISTRY.update(_allied.REGISTRY)
 REGISTRY.update(_specialist.REGISTRY)
-REGISTRY.update(_round6.REGISTRY)
-REGISTRY.update(_round6b.REGISTRY)
-REGISTRY.update(_round7.REGISTRY)
-REGISTRY.update(_round7b.REGISTRY)
-REGISTRY.update(_round8.REGISTRY)
+REGISTRY.update(_marine_works.REGISTRY)
+REGISTRY.update(_consumer.REGISTRY)
+REGISTRY.update(_materials.REGISTRY)
+REGISTRY.update(_agri.REGISTRY)
+REGISTRY.update(_minerals.REGISTRY)
 REGISTRY.update(_commodities.REGISTRY)
 REGISTRY.update(_commodities2.REGISTRY)
 REGISTRY.update(_fruit.REGISTRY)

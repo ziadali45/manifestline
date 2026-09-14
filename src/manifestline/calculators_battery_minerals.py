@@ -1,4 +1,4 @@
-"""Round-8 freight calculators for the twelve new bulk-mineral areas.
+"""specialist freight calculators for the twelve new bulk-mineral areas.
 
 Integer cents, basis points and grams throughout. Billable quantities
 round up, allowances round through ``apply_bp``, and assay-derived

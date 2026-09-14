@@ -1,4 +1,4 @@
-"""Round-6 checks: seeded findings with exact details."""
+"""specialist checks: seeded findings with exact details."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from datetime import date
 from typing import Any
 
 from conftest import ACTOR, seed_walk
-from manifestline import checks_round6
+from manifestline import checks_marine_works
 from manifestline.engine import Engine
 
 TODAY = date(2027, 6, 1)
@@ -235,7 +235,7 @@ CASES: tuple[Case, ...] = (
 
 
 def _findings(engine: Engine, name: str) -> list[dict[str, Any]]:
-    return checks_round6.REGISTRY[name](engine, ACTOR, TODAY)
+    return checks_marine_works.REGISTRY[name](engine, ACTOR, TODAY)
 
 
 def _variant(fields: dict[str, Any], suffix: str, fresh_on: str | None = None) -> dict[str, Any]:
@@ -286,7 +286,7 @@ def test_lng_oil_port_shore_checks(engine: Engine, seed) -> None:
 def test_checks_empty_when_clean(engine: Engine, seed) -> None:
     for _name, entity, _flagged, clean, fields, _detail, _fresh_on in CASES:
         seed_walk(engine, seed, entity, clean, **_variant(fields, "-C"))
-    assert len(checks_round6.REGISTRY) == 24
-    assert {name: _findings(engine, name) for name in checks_round6.REGISTRY} == {
-        name: [] for name in checks_round6.REGISTRY
+    assert len(checks_marine_works.REGISTRY) == 24
+    assert {name: _findings(engine, name) for name in checks_marine_works.REGISTRY} == {
+        name: [] for name in checks_marine_works.REGISTRY
     }
