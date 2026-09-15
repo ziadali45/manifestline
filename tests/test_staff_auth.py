@@ -1,5 +1,7 @@
 """Staff bootstrap, roles and authorisation seats."""
 
+from datetime import date
+
 import pytest
 
 from conftest import ACTOR, make_shipper, refuses
@@ -82,11 +84,10 @@ def test_read_seat_authorises_once_per_run(engine: Engine) -> None:
         return original(entity, filters, limit=limit)
 
     engine.store.find = counting  # type: ignore[method-assign]
-    result = reports.run_report(engine, "view1", "catalogue-summary")
+    result = reports.run_report(engine, "view1", "catalogue-summary", today=date(2027, 1, 15))
     assert result["entities"] > 0
     assert scans == 1
     scans = 0
-    from datetime import date
 
     checks.run_all(engine, "view1", today=date(2027, 1, 15))
     assert scans == 1
@@ -108,7 +109,7 @@ def test_read_seat_does_not_cover_other_actors(engine: Engine) -> None:
 def reports_run_stranger(engine: Engine) -> None:
     from manifestline import reports
 
-    reports.run_report(engine, "stranger", "catalogue-summary")
+    reports.run_report(engine, "stranger", "catalogue-summary", today=date(2027, 1, 15))
 
 
 def test_read_seat_rechecks_after_mid_run_suspension(engine: Engine) -> None:

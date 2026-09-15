@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from conftest import ACTOR, make, make_shipment
 from manifestline import analytics_operations, reports
 from manifestline.engine import Engine
@@ -17,7 +19,7 @@ def test_quote_funnel_by_mode(engine: Engine) -> None:
     assert sea["quotes"] == 2
     assert sea["accepted"] == 1
     assert sea["win_rate_bp"] == 10_000
-    book = reports.run_report(engine, ACTOR, "quote-funnel-book")
+    book = reports.run_report(engine, ACTOR, "quote-funnel-book", today=date(2027, 1, 15))
     assert book["by_mode"] == rows
 
 

@@ -10,9 +10,8 @@ from manifestline.engine import Engine
 from manifestline.validation import format_cents
 
 
-def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
+def detention_book(engine: Engine, actor: str, *, today: date) -> dict[str, Any]:
     """Container states plus shipments past ETA still not delivered."""
-    today = today or date.today()
     overdue = [
         str(row["id"])
         for row in engine.rows_due(actor, "shipment", "eta", today.isoformat(), exclusive=True)
@@ -28,8 +27,8 @@ def detention_book(engine: Engine, actor: str, *, today: date | None = None) -> 
     }
 
 
-def dunning_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
-    ladder = services_operations.dunning_ladder(engine, actor, today=today or date.today())
+def dunning_book(engine: Engine, actor: str, *, today: date) -> dict[str, Any]:
+    ladder = services_operations.dunning_ladder(engine, actor, today=today)
     stages = ladder["stages"]
     total = sum(int(stage["outstanding_cents"]) for stage in stages.values())
     return {
@@ -58,8 +57,8 @@ def carrier_book(engine: Engine, actor: str) -> dict[str, Any]:
     }
 
 
-def milestone_book(engine: Engine, actor: str, *, today: date | None = None) -> dict[str, Any]:
-    forecast = services_operations.milestone_forecast(engine, actor, today=today or date.today())
+def milestone_book(engine: Engine, actor: str, *, today: date) -> dict[str, Any]:
+    forecast = services_operations.milestone_forecast(engine, actor, today=today)
     return {
         "by_state": engine.group_count(actor, "milestone", "state"),
         "by_kind": engine.group_count(actor, "milestone", "kind"),
