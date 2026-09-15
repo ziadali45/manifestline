@@ -325,6 +325,23 @@ class AggregateQueries:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def shared_value_rows(
+        self, entity: Entity, other: Entity, field_name: str, columns: tuple[str, ...]
+    ) -> list[Row]:
+        """Rows whose field value also appears on the other entity, one
+        SQL EXISTS pass; NULLs never count as shared."""
+        self._checked(entity, field_name)
+        self._checked(other, field_name)
+        for name in columns:
+            self._checked(entity, name)
+        selected = ", ".join(columns)
+        rows = self.conn.execute(
+            f"SELECT {selected} FROM {entity.name} WHERE {field_name} IS NOT NULL "
+            f"AND EXISTS (SELECT 1 FROM {other.name} "
+            f"WHERE {other.name}.{field_name} = {entity.name}.{field_name}) ORDER BY id"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
     def joined_ref_rows(
         self,
         entity: Entity,

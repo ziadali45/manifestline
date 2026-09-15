@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.5
+
+- Reference-collision check runs as one SQL EXISTS pass through a
+  shared store aggregate instead of loading both tables.
+
 ## 1.0.4
 
 - Report and position services take an explicit date from the CLI
