@@ -191,25 +191,19 @@ def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, 
 def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Shipment references are unique-indexed, so duplicates cannot
     exist; the live risk is a shipment reference colliding with a
-    booking reference, which confuses carrier paperwork."""
-    booking_refs = {
-        str(row["reference"])
-        for row in engine.project(actor, "booking", ("reference",), {})
-        if row.get("reference")
-    }
-    findings = []
-    for ship in engine.project(actor, "shipment", ("id", "reference"), {}):
-        reference = str(ship["reference"])
-        if reference in booking_refs:
-            findings.append(
-                _finding(
-                    "duplicate-shipment-references",
-                    "shipment",
-                    ship["id"],
-                    f"reference {reference} also used by a booking",
-                )
-            )
-    return findings
+    booking reference, which confuses carrier paperwork. Found by one
+    SQL EXISTS pass, not by loading both tables."""
+    return [
+        _finding(
+            "duplicate-shipment-references",
+            "shipment",
+            ship["id"],
+            f"reference {ship['reference']} also used by a booking",
+        )
+        for ship in engine.shared_value_rows(
+            actor, "shipment", "booking", "reference", ("id", "reference")
+        )
+    ]
 
 REGISTRY: dict[str, CheckFunc] = {
     "overdue-invoices": overdue_invoices,
