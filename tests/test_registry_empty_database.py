@@ -15,7 +15,7 @@ TODAY = date(2030, 1, 15)
 def test_all_reports_answer_on_empty_database(engine: Engine) -> None:
     assert len(reports.REGISTRY) == 905
     for name in sorted(reports.REGISTRY):
-        payload = reports.run_report(engine, ACTOR, name)
+        payload = reports.run_report(engine, ACTOR, name, today=date(2027, 1, 15))
         assert isinstance(payload, dict), name
         assert payload, name
 

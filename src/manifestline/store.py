@@ -262,23 +262,6 @@ class Store(AggregateQueries):
         rows = self.conn.execute(sql, params).fetchall()
         return [dict(row) for row in rows]
 
-    def first_where_any(self, entity: Entity, filters: Row) -> Row | None:
-        """First row matching any equality filter, one bound point query."""
-        clauses: list[str] = []
-        params: list[Any] = []
-        for name, value in filters.items():
-            if name not in {"id", "state"} and not entity.has_field(name):
-                raise refuse("unknown_field", f"{entity.name} has no field {name!r}")
-            clauses.append(f"{name} = ?")
-            params.append(value)
-        if not clauses:
-            raise refuse("bad_value", "first_where_any needs at least one filter")
-        row = self.conn.execute(
-            f"SELECT * FROM {entity.name} WHERE {' OR '.join(clauses)} ORDER BY id LIMIT 1",
-            params,
-        ).fetchone()
-        return dict(row) if row is not None else None
-
     def count_filtered(self, entity: Entity, filters: Row) -> int:
         where, params = self._filter_where(entity, filters)
         row = self.conn.execute(f"SELECT COUNT(*) FROM {entity.name}{where}", params).fetchone()

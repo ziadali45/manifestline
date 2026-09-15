@@ -1,5 +1,7 @@
 """Catalogue-wide outcomes: every entity, registry and workflow."""
 
+from datetime import date
+
 import pytest
 
 from conftest import ACTOR, EXPECTED_AREAS, EXPECTED_ENTITIES, make
@@ -17,7 +19,7 @@ def test_every_entity_creates(engine: Engine, entity: catalog.Entity) -> None:
 
 @pytest.mark.parametrize("area", catalog.AREAS)
 def test_every_area_report(engine: Engine, area: str) -> None:
-    payload = reports.run_report(engine, ACTOR, f"area-{area}")
+    payload = reports.run_report(engine, ACTOR, f"area-{area}", today=date(2027, 1, 15))
     assert payload["area"] == area
     assert len(payload["entities"]) == 8
 
