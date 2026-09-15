@@ -96,9 +96,11 @@ def record_emissions(
 
 
 def shipment_emissions(engine: Engine, actor: str, shipment_id: str) -> dict[str, int]:
-    rows = engine.list_rows(actor, "emission_record", {"shipment": shipment_id})
-    verified = sum(int(r["co2_grams"]) for r in rows if r["state"] == "verified")
-    recorded = sum(int(r["co2_grams"]) for r in rows if r["state"] == "recorded")
+    by_state = engine.group_totals(
+        actor, "emission_record", "state", "co2_grams", filters={"shipment": shipment_id}
+    )
+    verified = by_state.get("verified", 0)
+    recorded = by_state.get("recorded", 0)
     return {
         "verified_co2_grams": verified,
         "recorded_co2_grams": recorded,

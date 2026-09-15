@@ -176,17 +176,17 @@ def charges_uninvoiced(engine: Engine, actor: str, today: date) -> list[dict[str
 
 
 def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
-    findings = []
-    for permit in engine.project(actor, "permit", ("id", "expires_on"), {"state": "granted"}):
-        expires = permit.get("expires_on")
-        if expires and date.fromisoformat(str(expires)) < today:
-            findings.append(
-                _finding(
-                    "permits-expiring", "permit", permit["id"], f"expired {expires} still granted"
-                )
-            )
-    return findings
-
+    return [
+        _finding(
+            "permits-expiring",
+            "permit",
+            permit["id"],
+            f"expired {permit['expires_on']} still granted",
+        )
+        for permit in engine.rows_due(
+            actor, "permit", "expires_on", today.isoformat(), state="granted", exclusive=True
+        )
+    ]
 
 def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Shipment references are unique-indexed, so duplicates cannot

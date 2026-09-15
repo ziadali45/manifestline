@@ -26,7 +26,7 @@ def _area_report(area: str) -> ReportFunc:
         entities: dict[str, Any] = {}
         for entity in catalog.by_area(area):
             entry: dict[str, Any] = {
-                "records": engine.store.count(entity),
+                "records": engine.count_filtered(actor, entity.name, {}),
                 "by_state": engine.group_count(actor, entity.name, "state"),
             }
             if entity.money_field:

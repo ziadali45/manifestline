@@ -59,7 +59,7 @@ def detention_positions(
     shipments = {
         str(row["id"]): row for row in engine.find_in(actor, "shipment", "id", shipment_ids)
     }
-    containers = engine.group_count(actor, "container", "shipment")
+    containers = engine.group_count_in(actor, "container", "shipment", shipment_ids)
     positions = []
     for shipment_id in shipment_ids:
         shipment = shipments[shipment_id]

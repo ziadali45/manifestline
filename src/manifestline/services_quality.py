@@ -120,8 +120,13 @@ def approve_write_off(engine: Engine, actor: str, write_off_id: str) -> Row:
 
 def budget_variance(engine: Engine, actor: str, budget_id: str) -> dict[str, int | None]:
     budget = engine.get(actor, "budget", budget_id)
-    accruals = engine.list_rows(actor, "accrual", {"period_label": budget["period_label"]})
-    posted = sum(int(a["amount_cents"]) for a in accruals if a["state"] in {"posted", "settled"})
+    posted = engine.field_totals(
+        actor,
+        "accrual",
+        ("amount_cents",),
+        include_states=("posted", "settled"),
+        filters={"period_label": budget["period_label"]},
+    )["amount_cents"]
     return {
         "budget_cents": int(budget["amount_cents"]),
         "posted_accrual_cents": posted,
@@ -130,10 +135,8 @@ def budget_variance(engine: Engine, actor: str, budget_id: str) -> dict[str, int
 
 
 def edi_backlog(engine: Engine, actor: str, *, today: date) -> dict[str, int]:
-    queued = engine.list_rows(actor, "edi_message", {"state": "queued"})
-    rejected = engine.list_rows(actor, "edi_message", {"state": "rejected"})
     return {
-        "queued": len(queued),
-        "rejected": len(rejected),
+        "queued": engine.count_filtered(actor, "edi_message", {"state": "queued"}),
+        "rejected": engine.count_filtered(actor, "edi_message", {"state": "rejected"}),
         "as_of": int(today.strftime("%Y%m%d")),
     }

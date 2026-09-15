@@ -244,6 +244,12 @@ class EngineAggregates:
         self.authorize_read(actor)
         return self.store.duplicate_value_rows(catalog.entity(entity_name), field_name, columns)
 
+    def group_count_in(
+        self, actor: str, entity_name: str, field_name: str, values: list[Any]
+    ) -> dict[str, int]:
+        self.authorize_read(actor)
+        return self.store.group_count_in(catalog.entity(entity_name), field_name, values)
+
     def shared_value_rows(
         self,
         actor: str,

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.6
+
+- Detention, EDI backlog, budget variance, emissions and permit
+  expiry aggregate in SQL; area reports count through the engine
+  authorisation boundary.
+
 ## 1.0.5
 
 - Reference-collision check runs as one SQL EXISTS pass through a
