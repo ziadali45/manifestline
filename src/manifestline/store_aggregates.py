@@ -325,6 +325,19 @@ class AggregateQueries:
         ).fetchall()
         return [dict(row) for row in rows]
 
+    def group_count_in(
+        self, entity: Entity, field_name: str, values: Sequence[Any]
+    ) -> dict[str, int]:
+        """Group counts restricted to the given key values, one query."""
+        self._checked(entity, field_name)
+        rows = self.conn.execute(
+            f"SELECT {field_name}, COUNT(*) FROM {entity.name} "
+            f"WHERE {field_name} IN (SELECT value FROM json_each(?)) "
+            f"GROUP BY {field_name}",
+            [json.dumps(list(values))],
+        ).fetchall()
+        return {_key(row[0]): int(row[1]) for row in rows}
+
     def shared_value_rows(
         self, entity: Entity, other: Entity, field_name: str, columns: tuple[str, ...]
     ) -> list[Row]:
