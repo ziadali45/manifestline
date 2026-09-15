@@ -49,11 +49,10 @@ def share_document(
         shipment_id = document.get("shipment")
         if not shipment_id:
             raise refuse("forbidden", "document is not attached to a shipment")
-        if shipment_id:
-            shipment = engine.get(actor, "shipment", str(shipment_id))
-            account = engine.get(actor, "client_account", str(user["client_account"]))
-            if shipment["shipper"] != account["shipper"]:
-                raise refuse("forbidden", "document does not belong to the user's client account")
+        shipment = engine.get(actor, "shipment", str(shipment_id))
+        account = engine.get(actor, "client_account", str(user["client_account"]))
+        if shipment["shipper"] != account["shipper"]:
+            raise refuse("forbidden", "document does not belong to the user's client account")
         return engine.create(
             actor,
             "shared_document",

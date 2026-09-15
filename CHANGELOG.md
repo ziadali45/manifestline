@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.4
+
+- Report and position services take an explicit date from the CLI
+  boundary instead of reading the clock; dead store helper removed;
+  invoice payment uses the declared transition graph directly.
+
 ## 1.0.3
 
 - Staff seat identity resolves by code first and refuses ambiguous

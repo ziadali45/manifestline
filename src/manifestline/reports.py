@@ -7,9 +7,11 @@ computed here or in SQL, never in the CLI.
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable
+from datetime import date
 from importlib import import_module
-from typing import Any
+from typing import Any, cast
 
 from manifestline import catalog
 from manifestline.engine import Engine
@@ -149,12 +151,14 @@ REGISTRY: dict[str, ReportFunc] = {
 }
 
 
-def run_report(engine: Engine, actor: str, name: str) -> dict[str, Any]:
+def run_report(engine: Engine, actor: str, name: str, *, today: date) -> dict[str, Any]:
     try:
         func = REGISTRY[name]
     except KeyError:
         raise refuse("bad_value", f"unknown report: {name!r}") from None
     with engine.read_seat(actor):
+        if "today" in inspect.signature(func).parameters:
+            return cast("Callable[..., dict[str, Any]]", func)(engine, actor, today=today)
         return func(engine, actor)
 
 

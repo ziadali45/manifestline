@@ -183,7 +183,7 @@ def traction_battery_consignment_position(
 
 
 def hydrogen_consignment_position(
-    engine: Engine, actor: str, consignment_id: str, *, today: date | None = None
+    engine: Engine, actor: str, consignment_id: str, *, today: date
 ) -> dict[str, Any]:
     """Inspection, liquefaction, refuelling and purity position for one load."""
     q = _bound(engine, actor, "hydrogen_consignment", consignment_id)
@@ -200,7 +200,7 @@ def hydrogen_consignment_position(
     overdue = q.due(
         "hydrogen_purity_certificate",
         "sampled_on",
-        (today or date.today()).isoformat(),
+        today.isoformat(),
         ("sampled", "analysed"),
     )
     passed, failed = inspections.get("passed", 0), inspections.get("failed", 0)

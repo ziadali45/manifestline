@@ -14,9 +14,9 @@ def test_detention_and_lane_books(engine: Engine) -> None:
     container = make(engine, "container", shipment=shipment["id"], number="MSKU0000001")
     for target in ("loaded", "in_transit", "discharged"):
         engine.transition(ACTOR, "container", container["id"], target)
-    book = reports.run_report(engine, ACTOR, "detention-book")
+    book = reports.run_report(engine, ACTOR, "detention-book", today=date(2027, 1, 15))
     assert book["containers_by_state"] == {"discharged": 1}
-    lane = reports.run_report(engine, ACTOR, "lane-book")
+    lane = reports.run_report(engine, ACTOR, "lane-book", today=date(2027, 1, 15))
     assert lane["lane_count"] == 1
     assert lane["lanes"][0]["origin"] == "EGALY"
 
@@ -24,7 +24,7 @@ def test_detention_and_lane_books(engine: Engine) -> None:
 def test_dunning_book_and_final_notice_check(engine: Engine) -> None:
     invoice = make_invoice(engine)
     services.issue_invoice(engine, ACTOR, invoice["id"])
-    book = reports.run_report(engine, ACTOR, "dunning-book")
+    book = reports.run_report(engine, ACTOR, "dunning-book", today=date(2027, 1, 15))
     assert book["invoices_by_state"] == {"issued": 1}
     findings = checks.run_check(engine, ACTOR, "invoices-final-notice", today=date(2027, 3, 20))
     assert len(findings) == 1
@@ -39,7 +39,7 @@ def test_milestone_and_declaration_checks(engine: Engine) -> None:
     engine.transition(ACTOR, "milestone", milestone["id"], "missed")
     findings = checks.run_check(engine, ACTOR, "milestones-missed", today=date(2027, 1, 15))
     assert [item["id"] for item in findings] == [milestone["id"]]
-    book = reports.run_report(engine, ACTOR, "milestone-book")
+    book = reports.run_report(engine, ACTOR, "milestone-book", today=date(2027, 1, 15))
     assert book["by_state"] == {"missed": 1}
 
 

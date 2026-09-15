@@ -160,6 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
     report_sub.add_parser("list")
     run_report = report_sub.add_parser("run")
     run_report.add_argument("name", choices=sorted(reports.REGISTRY))
+    run_report.add_argument("--today")
 
     check = sub.add_parser("check", help="reconciliation checks")
     check_sub = check.add_subparsers(dest="check_command", required=True)
@@ -311,7 +312,7 @@ def dispatch(args: argparse.Namespace, engine: Engine, config: Config | None = N
             names = sorted(reports.REGISTRY)
             _emit(args, names, "\n".join(names))
             return 0
-        payload = reports.run_report(engine, actor, args.name)
+        payload = reports.run_report(engine, actor, args.name, today=_today(args.today))
         _emit(args, payload, render_json(payload))
         return 0
     if command == "check":

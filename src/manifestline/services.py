@@ -134,9 +134,6 @@ def record_payment(
         engine.write_derived(actor, "invoice", invoice_id, {"paid_cents": paid})
         total = int(invoice["total_cents"] or 0)
         if paid >= total and invoice["state"] != "paid":
-            # issued/part_paid/overdue -> paid is only declared from part_paid
-            if invoice["state"] == "issued" or invoice["state"] == "overdue":
-                engine.transition(actor, "invoice", invoice_id, "part_paid")
             engine.transition(actor, "invoice", invoice_id, "paid")
         elif invoice["state"] == "issued":
             engine.transition(actor, "invoice", invoice_id, "part_paid")

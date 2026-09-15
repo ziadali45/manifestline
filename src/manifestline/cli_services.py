@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import inspect
 from collections.abc import Callable
 from datetime import date
 from typing import Any
@@ -305,7 +306,11 @@ def dispatch_service(
         return 0
     elif sub in POSITION_SERVICES:
         module = POSITION_SERVICES[sub]
-        payload = getattr(module, sub.replace("-", "_"))(engine, actor, args.id)
+        func = getattr(module, sub.replace("-", "_"))
+        if "today" in inspect.signature(func).parameters:
+            payload = func(engine, actor, args.id, today=today(args.today))
+        else:
+            payload = func(engine, actor, args.id)
         emit(args, payload, render_record(payload))
         return 0
     elif sub == "credit-position":
