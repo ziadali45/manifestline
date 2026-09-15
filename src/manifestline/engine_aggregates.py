@@ -244,6 +244,19 @@ class EngineAggregates:
         self.authorize_read(actor)
         return self.store.duplicate_value_rows(catalog.entity(entity_name), field_name, columns)
 
+    def shared_value_rows(
+        self,
+        actor: str,
+        entity_name: str,
+        other_name: str,
+        field_name: str,
+        columns: tuple[str, ...],
+    ) -> list[Row]:
+        self.authorize_read(actor)
+        return self.store.shared_value_rows(
+            catalog.entity(entity_name), catalog.entity(other_name), field_name, columns
+        )
+
     def joined_ref_rows(
         self,
         actor: str,
