@@ -1,3 +1,3 @@
 """Manifestline: international freight-forwarding operations CLI."""
 
-__version__ = "1.0.6"
+__version__ = "1.0.7"

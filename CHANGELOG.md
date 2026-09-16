@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.7
+
+- No default actor: commands other than init, health and metrics
+  require --actor or MANIFESTLINE_ACTOR and refuse otherwise.
+
 ## 1.0.6
 
 - Detention, EDI backlog, budget variance, emissions and permit

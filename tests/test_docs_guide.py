@@ -30,7 +30,11 @@ def test_guide_commands_all_succeed(tmp_path: pathlib.Path) -> None:
             capture_output=True,
             text=True,
             check=False,
-            env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT / "src")},
+            env={
+                "PATH": "/usr/bin:/bin",
+                "PYTHONPATH": str(ROOT / "src"),
+                "MANIFESTLINE_ACTOR": "guide-operator",
+            },
         )
         assert result.returncode == 0, (
             f"guide command failed: manifestline {' '.join(args)}\n"

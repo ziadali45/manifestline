@@ -123,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="International freight-forwarding operations CLI",
     )
     parser.add_argument("--db", help="database path (default from MANIFESTLINE_DB)")
-    parser.add_argument("--actor", default="operator", help="acting staff code/name")
+    parser.add_argument("--actor", help="acting staff code/name (or MANIFESTLINE_ACTOR)")
     parser.add_argument("--json", action="store_true", help="emit JSON")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -286,8 +286,13 @@ def _emit(args: argparse.Namespace, payload: Any, text: str) -> None:
 
 
 def dispatch(args: argparse.Namespace, engine: Engine, config: Config | None = None) -> int:
-    actor: str = args.actor
     command: str = args.command
+    actor: str = args.actor or (config.actor if config else None) or ""
+    if command not in {"init", "health", "healthcheck", "metrics"} and not actor.strip():
+        raise refuse(
+            "actor_required",
+            "pass --actor or set MANIFESTLINE_ACTOR; there is no default actor",
+        )
     if command == "init":
         _emit(args, {"status": "initialised"}, "initialised")
         return 0
