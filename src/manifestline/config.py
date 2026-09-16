@@ -20,6 +20,7 @@ class Config:
     import_max_bytes: int = 10 * 1024 * 1024
     vat_bp: int = 2000
     detention_free_days: int = 7
+    actor: str | None = None
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Config:
@@ -34,6 +35,7 @@ class Config:
             sentry_dsn=dsn,
             vat_bp=_env_int(source, "MANIFESTLINE_VAT_BP", 2000, maximum=10000),
             detention_free_days=_env_int(source, "MANIFESTLINE_DETENTION_FREE_DAYS", 7),
+            actor=(source.get("MANIFESTLINE_ACTOR") or "").strip() or None,
         )
 
 

@@ -69,14 +69,17 @@ manifestline --db demo.db calc run volumetric-grams \
 
 Exit codes: `0` answered, `1` negative or partial answer (findings,
 quarantined import rows), `2` unusable input or environment. Add
-`--json` for machine-readable output. `--actor` names the acting
-staff member for attribution and authorisation.
+`--json` for machine-readable output. `--actor` (or `MANIFESTLINE_ACTOR`) names the acting
+staff member for attribution and authorisation; there is no
+default actor, and commands other than `init`/`health`/`metrics`
+refuse without one.
 
 ## Configuration
 
 | Variable | Meaning | Default |
 |---|---|---|
 | `MANIFESTLINE_DB` | SQLite database path | `./manifestline.db` |
+| `MANIFESTLINE_ACTOR` | Acting staff code/name | *(required)* |
 | `MANIFESTLINE_LOG_LEVEL` | DEBUG/INFO/WARNING/ERROR | `INFO` |
 | `MANIFESTLINE_SENTRY_DSN` | Optional error-tracking DSN | unset |
 | `MANIFESTLINE_VAT_BP` | VAT rate in basis points | `2000` |

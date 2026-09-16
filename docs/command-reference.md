@@ -34,7 +34,7 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   --db DB               database path (default from MANIFESTLINE_DB)
-  --actor ACTOR         acting staff code/name
+  --actor ACTOR         acting staff code/name (or MANIFESTLINE_ACTOR)
   --json                emit JSON
 ```
 
