@@ -74,3 +74,11 @@ def test_reference_collision_check_is_live(engine: Engine) -> None:
     )
     findings = checks.duplicate_shipment_references(engine, ACTOR, date(2026, 12, 28))
     assert [item["id"] for item in findings] == [shipment["id"]]
+
+
+def test_cli_has_no_default_actor(monkeypatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from manifestline.cli import main
+
+    monkeypatch.delenv("MANIFESTLINE_ACTOR", raising=False)
+    assert main(["--db", str(tmp_path / "x.db"), "catalog"]) == 2
+    assert main(["--db", str(tmp_path / "x.db"), "--actor", "boss", "catalog"]) == 0

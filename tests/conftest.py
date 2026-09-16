@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import os
 import re
 import shutil
 from collections import deque
@@ -20,6 +21,7 @@ from manifestline.engine import Engine
 from manifestline.store import Store
 
 ACTOR = "operator"
+os.environ.setdefault("MANIFESTLINE_ACTOR", ACTOR)
 # Pinned catalogue size: bumped in the same commit as a new area.
 EXPECTED_ENTITIES = 1848
 EXPECTED_AREAS = 231
