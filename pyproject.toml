@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "manifestline"
-version = "1.0.7"
+version = "1.0.8"
 description = "International freight-forwarding operations CLI"
 readme = "README.md"
 requires-python = ">=3.10"
