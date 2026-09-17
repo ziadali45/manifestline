@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.8
+
+- Assayed position and health modules are spec tables built by
+  shared factories instead of repeated function bodies.
+
 ## 1.0.7
 
 - No default actor: commands other than init, health and metrics

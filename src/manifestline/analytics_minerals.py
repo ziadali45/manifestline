@@ -1,18 +1,11 @@
-"""Analytics Minerals: area health analytics."""
+"""Minerals analytics: area health analytics."""
 
 from __future__ import annotations
 
-from typing import Any
+from manifestline.analytics_common import health_functions
 
-from manifestline.analytics_common import Scope as _Scope
-from manifestline.analytics_common import assayed_health
-from manifestline.engine import Engine
-
-
-def slate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Slate logistics consignments by slate kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+_SPECS = {
+    "slate_logistics_health": (
         "slate_consignment",
         "slate_kind",
         "crate_count",
@@ -20,13 +13,8 @@ def slate_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("slate_block_lot", "block_grams", "trimmed", "quarry_name"),
         ("slate_origin_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def limestone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Limestone logistics consignments by limestone kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "limestone_logistics_health": (
         "limestone_consignment",
         "limestone_kind",
         "wagon_count",
@@ -34,13 +22,8 @@ def limestone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("limestone_quarry_lot", "stone_grams", "screened", "quarry_name"),
         ("limestone_export_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def silica_sand_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Silica sand logistics consignments by sand kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "silica_sand_logistics_health": (
         "silica_sand_consignment",
         "sand_kind",
         "bulk_bag_count",
@@ -48,13 +31,8 @@ def silica_sand_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("silica_sand_pit_lot", "sand_grams", "dried", "pit_name"),
         ("silica_sand_export_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def feldspar_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Feldspar logistics consignments by feldspar kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "feldspar_logistics_health": (
         "feldspar_consignment",
         "feldspar_kind",
         "bulk_bag_count",
@@ -62,13 +40,8 @@ def feldspar_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("feldspar_ore_lot", "ore_grams", "milled", "mine_name"),
         ("feldspar_export_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def kaolin_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Kaolin logistics consignments by kaolin kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "kaolin_logistics_health": (
         "kaolin_consignment",
         "kaolin_kind",
         "pallet_count",
@@ -76,13 +49,8 @@ def kaolin_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("kaolin_pit_lot", "clay_grams", "refined", "pit_name"),
         ("kaolin_export_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def bentonite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Bentonite logistics consignments by bentonite kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "bentonite_logistics_health": (
         "bentonite_consignment",
         "bentonite_kind",
         "bulk_bag_count",
@@ -90,13 +58,8 @@ def bentonite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("bentonite_pit_lot", "clay_grams", "activated", "pit_name"),
         ("bentonite_export_declaration", "declaration_kind"),
         "consignments",
-    )
-
-
-def perlite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Perlite logistics consignments by perlite kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "perlite_logistics_health": (
         "perlite_consignment",
         "perlite_kind",
         "bulk_bag_count",
@@ -104,4 +67,7 @@ def perlite_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("perlite_ore_lot", "ore_grams", "expanded", "mine_name"),
         ("perlite_export_declaration", "declaration_kind"),
         "consignments",
-    )
+    ),
+}
+
+globals().update(health_functions(_SPECS))

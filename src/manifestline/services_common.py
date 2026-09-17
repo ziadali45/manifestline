@@ -126,3 +126,39 @@ def processed_position(
         (keys[5] if len(keys) > 5 else "assay_pass_bp"): ratio_bp(test.get("passed", 0), decided),
         (keys[6] if len(keys) > 6 else "failed_assays"): test.get("failed", 0),
     }
+
+
+def position_functions(specs: dict[str, tuple[Any, ...]]) -> dict[str, Any]:
+    """Build assayed-position functions from a spec table.
+
+    Each entry maps the public function name to ``(parent, head, test,
+    lot, warehouse, packed)`` exactly as ``assayed_position`` takes
+    them, so an area module is a table, not repeated function bodies.
+    """
+    functions: dict[str, Any] = {}
+    for name, (parent, head, test, lot, warehouse, packed) in specs.items():
+
+        def run(
+            engine: Engine,
+            actor: str,
+            parent_id: str,
+            _parent: str = parent,
+            _head: tuple[str, ...] = head,
+            _test: str = test,
+            _lot: Any = lot,
+            _warehouse: Any = warehouse,
+            _packed: Any = packed,
+        ) -> dict[str, Any]:
+            return assayed_position(
+                bound(engine, actor, _parent, parent_id),
+                _head,
+                _test,
+                _lot,
+                _warehouse,
+                _packed,
+            )
+
+        run.__name__ = name
+        run.__doc__ = f"Cross-record position for one {parent.replace('_', ' ')}."
+        functions[name] = run
+    return functions
