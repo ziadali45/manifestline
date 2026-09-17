@@ -2,17 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from manifestline.analytics_common import health_functions
 
-from manifestline.analytics_common import Scope as _Scope
-from manifestline.analytics_common import assayed_health
-from manifestline.engine import Engine
-
-
-def vaccine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Vaccine Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+_SPECS = {
+    "vaccine_logistics_health": (
         "vaccine_consignment",
         "vaccine_kind",
         "shipper_count",
@@ -20,13 +13,8 @@ def vaccine_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("vaccine_batch_lot", "vial_grams", "released", "facility_name"),
         ("vaccine_export_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def blood_product_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Blood Product Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "blood_product_logistics_health": (
         "blood_product_consignment",
         "component_kind",
         "cooler_count",
@@ -34,13 +22,8 @@ def blood_product_logistics_health(engine: Engine, actor: str) -> dict[str, Any]
         ("blood_product_donation_lot", "unit_grams", "cleared", "centre_name"),
         ("blood_product_transfusion_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def organ_transport_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Organ Transport Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "organ_transport_logistics_health": (
         "organ_transport_consignment",
         "organ_kind",
         "case_count",
@@ -48,13 +31,8 @@ def organ_transport_logistics_health(engine: Engine, actor: str) -> dict[str, An
         ("organ_transport_donor_referral_lot", "organ_grams", "accepted", "hospital_name"),
         ("organ_transport_transplant_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def currency_shipment_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Currency Shipment Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "currency_shipment_logistics_health": (
         "currency_shipment_consignment",
         "currency_kind",
         "cassette_count",
@@ -62,13 +40,8 @@ def currency_shipment_logistics_health(engine: Engine, actor: str) -> dict[str, 
         ("currency_shipment_vault_lot", "note_grams", "verified", "vault_name"),
         ("currency_shipment_central_bank_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def bullion_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Bullion Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "bullion_logistics_health": (
         "bullion_consignment",
         "metal_kind",
         "crate_count",
@@ -76,13 +49,8 @@ def bullion_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("bullion_refinery_lot", "bar_grams", "accepted", "refinery_name"),
         ("bullion_vault_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def gemstone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Gemstone Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "gemstone_logistics_health": (
         "gemstone_consignment",
         "stone_kind",
         "parcel_count",
@@ -90,13 +58,8 @@ def gemstone_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
         ("gemstone_mine_lot", "rough_grams", "accepted", "mine_name"),
         ("gemstone_export_certificate", "certificate_kind"),
         "consignments",
-    )
-
-
-def watch_jewellery_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
-    """Watch Jewellery Logistics consignments by kind, tests and lots."""
-    return assayed_health(
-        _Scope(engine, actor),
+    ),
+    "watch_jewellery_logistics_health": (
         "watch_jewellery_consignment",
         "piece_kind",
         "box_count",
@@ -104,4 +67,7 @@ def watch_jewellery_logistics_health(engine: Engine, actor: str) -> dict[str, An
         ("watch_jewellery_atelier_lot", "piece_grams", "accepted", "atelier_name"),
         ("watch_jewellery_valuation_certificate", "certificate_kind"),
         "consignments",
-    )
+    ),
+}
+
+globals().update(health_functions(_SPECS))

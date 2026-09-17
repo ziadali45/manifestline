@@ -111,3 +111,22 @@ def health_spec(
         group[4]: q.group(group[0], group[1], group[2], group[3]),
         count[2]: q.count(count[0], count[1]),
     }
+
+
+def health_functions(specs: dict[str, tuple[Any, ...]]) -> dict[str, Any]:
+    """Build assayed-health functions from a spec table.
+
+    Each entry maps the public function name to ``(parent, kind,
+    count, test, lot, declaration, noun)`` exactly as
+    ``assayed_health`` takes them after the scope.
+    """
+    functions: dict[str, Any] = {}
+    for name, spec in specs.items():
+
+        def run(engine: Engine, actor: str, _spec: tuple[Any, ...] = spec) -> dict[str, Any]:
+            return assayed_health(Scope(engine, actor), *_spec)
+
+        run.__name__ = name
+        run.__doc__ = f"Area health analytics: {name.replace('_', ' ')}."
+        functions[name] = run
+    return functions
