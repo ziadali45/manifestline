@@ -7,9 +7,13 @@ name = "manifestline"
 version = "1.0.8"
 description = "International freight-forwarding operations CLI"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Manifestline contributors" }]
+authors = [{ name = "Ziad Ali", email = "ziad@manifestline.dev" }]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "jsonschema>=3.2",
     "prometheus-client>=0.9",
@@ -24,7 +28,7 @@ manifestline = "manifestline.cli:main"
 dev = [
     "mypy>=0.930",
     "pip-audit>=1.0",
-    "pytest>=6.2",
+    "pytest>=8.0",
     "pytest-cov>=3.0",
     "flake8>=4.0",
     "types-jsonschema>=3.2",
@@ -35,7 +39,7 @@ packages = ["src/manifestline"]
 
 [tool.flake8]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests", "tools"]
 
 [tool.flake8.lint]
@@ -44,7 +48,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.flake8.per-file-ignores]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 files = "src/manifestline"
 warn_unused_configs = true

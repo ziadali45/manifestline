@@ -36,7 +36,7 @@ not inventory or warehousing software, and not a marina system.
 
 ## Installation
 
-Requires Python 3.10+.
+Requires Python 3.11+.
 
 ```bash
 pip install -e .

@@ -44,12 +44,24 @@ def test_subsea_cable_logistics_cli(db: str, capsys: Capsys) -> None:
     )
     _move(db, capsys, "subsea_cable_project", parent["id"], "surveyed")
     _move(
-        db, capsys, "subsea_cable_drum_load", drum["id"],
-        "spooled", "secured", "loaded", "shipped",
+        db,
+        capsys,
+        "subsea_cable_drum_load",
+        drum["id"],
+        "spooled",
+        "secured",
+        "loaded",
+        "shipped",
     )
     _move(
-        db, capsys, "subsea_cable_lay_operation", lay["id"],
-        "paying_out", "buried", "inspected", "completed",
+        db,
+        capsys,
+        "subsea_cable_lay_operation",
+        lay["id"],
+        "paying_out",
+        "buried",
+        "inspected",
+        "completed",
     )
     assert _get(db, capsys, "subsea_cable_project", parent["id"])["state"] == "surveyed"
     _reports(
@@ -106,8 +118,14 @@ def test_polar_shipping_cli(db: str, capsys: Capsys) -> None:
     _move(db, capsys, "polar_voyage", parent["id"], "provisioned")
     _move(db, capsys, "polar_cold_weather_kit", kit["id"], "checked", "loaded", "deployed")
     _move(
-        db, capsys, "polar_fuel_cache", cache["id"],
-        "inspected", "loaded", "delivered", "verified",
+        db,
+        capsys,
+        "polar_fuel_cache",
+        cache["id"],
+        "inspected",
+        "loaded",
+        "delivered",
+        "verified",
     )
     assert _get(db, capsys, "polar_voyage", parent["id"])["state"] == "provisioned"
     _reports(
@@ -429,8 +447,13 @@ def test_footwear_logistics_cli(db: str, capsys: Capsys) -> None:
     )
     _move(db, capsys, "footwear_consignment", parent["id"], "sorted")
     _move(
-        db, capsys, "footwear_store_allocation", allocation["id"],
-        "allocated", "picked", "shipped",
+        db,
+        capsys,
+        "footwear_store_allocation",
+        allocation["id"],
+        "allocated",
+        "picked",
+        "shipped",
     )
     _move(db, capsys, "footwear_carton_qc", qc["id"], "inspected", "passed")
     assert _get(db, capsys, "footwear_consignment", parent["id"])["state"] == "sorted"
@@ -539,8 +562,14 @@ def test_dry_dock_operations_cli(db: str, capsys: Capsys) -> None:
     )
     _move(db, capsys, "drydock_booking", parent["id"], "surveyed")
     _move(
-        db, capsys, "drydock_coating_run", coating["id"],
-        "blasted", "primed", "coated", "cured",
+        db,
+        capsys,
+        "drydock_coating_run",
+        coating["id"],
+        "blasted",
+        "primed",
+        "coated",
+        "cured",
     )
     _move(db, capsys, "drydock_hull_survey", survey["id"], "surveyed", "passed")
     assert _get(db, capsys, "drydock_booking", parent["id"])["state"] == "surveyed"
@@ -595,8 +624,13 @@ def test_port_state_control_cli(db: str, capsys: Capsys) -> None:
     _move(db, capsys, "port_state_inspection", parent["id"], "boarded")
     _move(db, capsys, "port_state_detention_order", detention["id"], "served", "lifted")
     _move(
-        db, capsys, "port_state_rectification", rectification["id"],
-        "in_progress", "completed", "verified",
+        db,
+        capsys,
+        "port_state_rectification",
+        rectification["id"],
+        "in_progress",
+        "completed",
+        "verified",
     )
     assert _get(db, capsys, "port_state_inspection", parent["id"])["state"] == "boarded"
     _reports(
@@ -652,12 +686,22 @@ def test_shore_power_operations_cli(db: str, capsys: Capsys) -> None:
     )
     _move(db, capsys, "shore_power_connection", parent["id"], "cable_connected")
     _move(
-        db, capsys, "shore_power_meter_reading", meter["id"],
-        "read", "validated", "invoiced",
+        db,
+        capsys,
+        "shore_power_meter_reading",
+        meter["id"],
+        "read",
+        "validated",
+        "invoiced",
     )
     _move(
-        db, capsys, "shore_power_fault_report", fault["id"],
-        "diagnosed", "repaired", "closed",
+        db,
+        capsys,
+        "shore_power_fault_report",
+        fault["id"],
+        "diagnosed",
+        "repaired",
+        "closed",
     )
     assert _get(db, capsys, "shore_power_connection", parent["id"])["state"] == "cable_connected"
     _reports(
