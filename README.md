@@ -62,7 +62,7 @@ manifestline --db demo.db report run catalogue-summary
 manifestline --db demo.db check run all
 manifestline --db demo.db sweep --today 2027-01-01
 manifestline --db demo.db search Acme
-manifestline --db demo.db analytics lane-performance
+manifestline --db demo.db analytics pharma-lane-health
 manifestline --db demo.db calc run volumetric-grams \
   --set length_mm=1200 --set width_mm=1000 --set height_mm=800 --set divisor=6000
 ```
