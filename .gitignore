@@ -26,3 +26,5 @@ SCRATCH.md
 *.db
 *.db-wal
 *.db-shm
+.flake8_cache/
+.mypy_cache/
