@@ -2,51 +2,51 @@
 
 ## Unreleased
 
-## 1.0.8
+## 1.0.8 - 2026-09-17
 
 - Assayed position and health modules are spec tables built by
   shared factories instead of repeated function bodies.
 
-## 1.0.7
+## 1.0.7 - 2026-09-16
 
 - No default actor: commands other than init, health and metrics
   require --actor or MANIFESTLINE_ACTOR and refuse otherwise.
 
-## 1.0.6
+## 1.0.6 - 2026-09-15
 
 - Detention, EDI backlog, budget variance, emissions and permit
   expiry aggregate in SQL; area reports count through the engine
   authorisation boundary.
 
-## 1.0.5
+## 1.0.5 - 2026-09-15
 
 - Reference-collision check runs as one SQL EXISTS pass through a
   shared store aggregate instead of loading both tables.
 
-## 1.0.4
+## 1.0.4 - 2026-09-15
 
 - Report and position services take an explicit date from the CLI
   boundary instead of reading the clock; dead store helper removed;
   invoice payment uses the declared transition graph directly.
 
-## 1.0.3
+## 1.0.3 - 2026-09-14
 
 - Staff seat identity resolves by code first and refuses ambiguous
   names; derived writes refuse readonly fields; portal sharing
   requires a shipment-attached document; the reference-collision
   check compares shipment and booking references.
 
-## 1.0.2
+## 1.0.2 - 2026-09-14
 
 - Specialist analytics, calculator, check and service modules are
   named for their freight domains rather than release batches.
 
-## 1.0.1
+## 1.0.1 - 2026-09-11
 
 - Version, lockfile and registry-count assertions agree across the
   tree after the 1.0.0 release.
 
-## 1.0.0
+## 1.0.0 - 2026-09-09
 
 - Twenty-seven further freight areas (banana, citrus, avocado, mango,
   pineapple, grape and berry export; semiconductor, wind turbine
@@ -63,7 +63,7 @@
 - Editor configuration aligned with the formatter; security and
   troubleshooting guidance added to the README.
 
-## 0.9.0
+## 0.9.0 - 2026-03-20
 
 - Twenty-eight commodity freight areas (tea, sesame, flax, hemp,
   sisal, coir, ramie, quinoa, lentil, chickpea, soybean, maize,
@@ -77,12 +77,12 @@
   analytics and processed positions resolve through shared spec
   builders; behaviour cases derive from the executed guide.
 
-## 0.8.1
+## 0.8.1 - 2025-07-03
 
 - Area behaviour helper no longer shadows an entity field named
   `moves`; port-operations behaviour cases pass again.
 
-## 0.8.0
+## 0.8.0 - 2025-06-30
 
 - Twenty-four further freight areas (lithium brine, rare earths,
   graphite, phosphate, potash, ammonia, methanol, soda ash, salt,
@@ -97,13 +97,13 @@
 - Area behaviour tests share one parametrize scaffold; position
   services for the new areas assert exact cross-record outcomes.
 
-## 0.7.1
+## 0.7.1 - 2025-01-22
 
 - Analytics dispatch passes the reference date to the invoice
   ageing command, which previously failed at runtime; every
   analytics command is now exercised on an empty database.
 
-## 0.7.0
+## 0.7.0 - 2025-01-10
 
 - Sixteen further freight areas (agricultural machinery, clinical
   trials, edible oils, flexitanks, frozen meat, general average,
@@ -119,13 +119,13 @@
 - Position services, health analytics, exact report outcomes and CLI
   scenarios for the new areas, wired through the shared registries.
 
-## 0.6.1
+## 0.6.1 - 2024-08-15
 
 - Overpaid-invoice and duplicate-reference checks compare in SQL
   instead of scanning projected rows in Python; report spec modules
   use consistent quoting.
 
-## 0.6.0
+## 0.6.0 - 2024-08-07
 
 - Twenty-eight further freight areas (offshore wind, subsea cable,
   canal transit, polar shipping, livestock, fertiliser, sugar, plastic
@@ -140,7 +140,7 @@
 - Shared test seeding helpers and position heads replace copied
   scaffolding; calculator ceiling and share helpers live in one home.
 
-## 0.5.1
+## 0.5.1 - 2024-02-18
 
 - Restricted-party screening matches by token overlap with the real
   score recorded; read seats re-check authorisation after staff
@@ -148,7 +148,7 @@
 - Quality totals aggregate in SQL; the unused per-entity search
   primitive is removed.
 
-## 0.5.0
+## 0.5.0 - 2024-02-08
 
 - Sixteen specialist freight areas (cement aggregates, film production,
   sports events, orchestra touring, motorsport, satellite freight,
@@ -165,7 +165,7 @@
 - Specialist and marine test scenarios share builder modules instead
   of copied seeding.
 
-## 0.4.0
+## 0.4.0 - 2023-10-16
 
 - Eighteen marine and allied areas (inland waterway, short sea, ro-ro,
   intermodal, ship agency, bunkering, salvage, offshore supply,
@@ -182,7 +182,7 @@
 - Invoice overpayment refused before writing; reference-field indexes
   for joins and group totals; search hits bounded in SQL.
 
-## 0.3.0
+## 0.3.0 - 2023-03-28
 
 - Thirty-six trade-lane areas (breakbulk, feeder, cross-trade, bonded,
   tariff and origin, plant/animal health, pharma GDP, automotive,
@@ -200,7 +200,7 @@
 - Sentry error tracking initialised from the configured DSN;
   unexpected CLI failures report as typed `internal_error`.
 
-## 0.2.0
+## 0.2.0 - 2022-07-02
 
 - Eighteen modal and practice areas: cold chain, air, rail and road
   freight, port operations, container leasing, freight audit,
@@ -214,7 +214,7 @@
 - Portal exports require the `portal.export` seat; registry imports
   moved to module tops with a guard test.
 
-## 0.1.0
+## 0.1.0 - 2021-08-14
 
 - Initial freight-forwarding operations CLI: 160 declared record
   types across parties, bookings, shipments, carriers, customs,

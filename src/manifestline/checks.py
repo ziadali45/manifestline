@@ -188,6 +188,7 @@ def permits_expiring(engine: Engine, actor: str, today: date) -> list[dict[str, 
         )
     ]
 
+
 def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> list[dict[str, Any]]:
     """Shipment references are unique-indexed, so duplicates cannot
     exist; the live risk is a shipment reference colliding with a
@@ -204,6 +205,7 @@ def duplicate_shipment_references(engine: Engine, actor: str, today: date) -> li
             actor, "shipment", "booking", "reference", ("id", "reference")
         )
     ]
+
 
 REGISTRY: dict[str, CheckFunc] = {
     "overdue-invoices": overdue_invoices,

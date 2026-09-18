@@ -32,9 +32,7 @@ def offshore_supply_run_position(engine: Engine, actor: str, run_id: str) -> dic
     }
 
 
-def towage_job_position(
-    engine: Engine, actor: str, job_id: str, *, today: date
-) -> dict[str, Any]:
+def towage_job_position(engine: Engine, actor: str, job_id: str, *, today: date) -> dict[str, Any]:
     """Dispatch, delay and invoice-collection position for one towage job."""
     q = _bound(engine, actor, "towage_job", job_id)
     dispatches = q.states("tug_dispatch")

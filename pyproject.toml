@@ -7,9 +7,13 @@ name = "manifestline"
 version = "1.0.8"
 description = "International freight-forwarding operations CLI"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Manifestline contributors" }]
+authors = [{ name = "Ziad Ali", email = "ziad@manifestline.dev" }]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "jsonschema>=4.23",
     "prometheus-client>=0.21",
@@ -24,7 +28,7 @@ manifestline = "manifestline.cli:main"
 dev = [
     "mypy>=1.14",
     "pip-audit>=2.7",
-    "pytest>=8.3",
+    "pytest>=9.0.3",
     "pytest-cov>=6.0",
     "ruff>=0.8",
     "types-jsonschema>=4.23",
@@ -35,7 +39,7 @@ packages = ["src/manifestline"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 src = ["src", "tests", "tools"]
 
 [tool.ruff.lint]
@@ -44,7 +48,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 files = "src/manifestline"
 warn_unused_configs = true
