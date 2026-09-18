@@ -311,20 +311,6 @@ class AggregateQueries:
         ).fetchall()
         return [dict(row) for row in rows]
 
-    def duplicate_value_rows(
-        self, entity: Entity, field_name: str, columns: tuple[str, ...]
-    ) -> list[Row]:
-        """Rows whose field value repeats, found by GROUP BY in SQL."""
-        for name in (field_name, *columns):
-            self._checked(entity, name)
-        selected = ", ".join(columns)
-        rows = self.conn.execute(
-            f"SELECT {selected} FROM {entity.name} WHERE {field_name} IN ("
-            f"SELECT {field_name} FROM {entity.name} "
-            f"GROUP BY {field_name} HAVING COUNT(*) > 1) ORDER BY id"
-        ).fetchall()
-        return [dict(row) for row in rows]
-
     def group_count_in(
         self, entity: Entity, field_name: str, values: Sequence[Any]
     ) -> dict[str, int]:
