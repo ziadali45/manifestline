@@ -42,10 +42,13 @@ def _template_db(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture()
-def engine(tmp_path: Path, _template_db: Path) -> Engine:
+def engine(tmp_path: Path, _template_db: Path) -> Iterator[Engine]:
     path = tmp_path / "test.db"
     shutil.copyfile(_template_db, path)
-    return Engine(Store(path))
+    eng = Engine(Store(path))
+    yield eng
+    eng.store.close()
+    shutil.rmtree(tmp_path, ignore_errors=True)
 
 
 def unique_token() -> str:
