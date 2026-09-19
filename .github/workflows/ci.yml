@@ -48,4 +48,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e . --all-groups --locked
       - name: Test with coverage floor
-        run: pytest -x -q --tb=line --no-header
+        run: pytest -x -q --tb=line --no-header -p no:cacheprovider --basetemp="$RUNNER_TEMP/pt" --override-ini="tmp_path_retention_policy=none"
