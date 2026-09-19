@@ -1,4 +1,4 @@
-"""specialist reconciliation checks over the new specialist areas.
+"""Reconciliation checks for battery and mineral logistics areas.
 
 Each check compares a parent record's declared quantity with the
 aggregated child records that should account for it; an empty list is a

@@ -13,7 +13,7 @@ type:
 	$(UV) run mypy
 
 duplication:
-	python3 tools/duplication.py --max-filtered 27.0 --max-blocks 40
+	python3 tools/duplication.py --max-filtered 27.0 --max-blocks 38
 
 audit:
 	$(UV) run pip-audit

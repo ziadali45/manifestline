@@ -25,7 +25,7 @@ jobs:
           uv export --locked --no-emit-project --format requirements-txt > /tmp/req.txt
           uv run --with pip-audit pip-audit -r /tmp/req.txt
       - name: Duplication gate
-        run: python3 tools/duplication.py --max-filtered 27.0 --max-blocks 40
+        run: python3 tools/duplication.py --max-filtered 27.0 --max-blocks 38
 
   test:
     strategy:

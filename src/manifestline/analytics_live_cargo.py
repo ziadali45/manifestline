@@ -1,4 +1,4 @@
-"""Analytics SpecialistB analytics over specialist freight areas."""
+"""Health analytics for live-cargo freight areas."""
 
 from __future__ import annotations
 

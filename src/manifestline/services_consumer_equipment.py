@@ -1,4 +1,4 @@
-"""specialist services: cross-record positions for new freight areas (b4-b6)."""
+"""Position services for consumer equipment freight areas."""
 
 from __future__ import annotations
 
