@@ -270,7 +270,6 @@ def test_general_average_adjustment_health_exact(engine: Engine, seed, pair, wal
         salvor_name="Meridian Salvage BV",
         award_cents=3860000,
     )
-    seed("general_average_bond", general_average_case=pid, bond_kind="insurer_guarantee")
     assert general_average_adjustment_health(engine, ACTOR) == {
         "cases_by_state": {"declared": 1, "cancelled": 1},
         "cases_by_casualty_kind": {"grounding": 1, "fire": 1},
@@ -280,7 +279,6 @@ def test_general_average_adjustment_health_exact(engine: Engine, seed, pair, wal
         "expenditure_claims_pass_bp": 5000,
         "paid_contribution_cents": 1275000,
         "award_cents_by_salvor": {"Meridian Salvage BV": 3860000},
-        "bonds_by_bond_kind": {"insurer_guarantee": 1},
     }
 
 

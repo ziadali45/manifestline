@@ -72,7 +72,7 @@ def granite_marble_logistics_health(engine: Engine, actor: str) -> dict[str, Any
             ("shipped",),
             "shipped_lot_grams_by_quarry",
         ),
-        ("general_average_bond", "bond_kind", "bonds_by_bond_kind"),
+        ("stone_resin_treatment_batch", "resin_kind", "resin_batches_by_resin_kind"),
     )
 
 
@@ -94,5 +94,5 @@ def leather_hide_logistics_health(engine: Engine, actor: str) -> dict[str, Any]:
             ("graded",),
             "graded_tanning_cents_by_tannery",
         ),
-        ("stone_resin_treatment_batch", "resin_kind", "resin_batches_by_resin_kind"),
+        ("leather_hide_consignment", "process_stage", "consignments_by_process_stage"),
     )

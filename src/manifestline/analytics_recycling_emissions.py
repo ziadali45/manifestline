@@ -68,7 +68,7 @@ def ship_recycling_operations_health(engine: Engine, actor: str) -> dict[str, An
             ("treated", "certified"),
             "treated_waste_grams_by_kind",
         ),
-        ("ship_recycling_project", "vessel_kind", "projects_by_vessel_kind"),
+        ("ship_recycling_equipment_resale", "equipment_kind", "equipment_resales_by_kind"),
     )
 
 
@@ -90,5 +90,5 @@ def shipping_emissions_trading_health(engine: Engine, actor: str) -> dict[str, A
             ("issued", "paid"),
             "surcharge_invoice_cents_by_customer",
         ),
-        ("emissions_voyage_account", "scheme", "accounts_by_scheme"),
+        ("emissions_biofuel_claim", "fuel_kind", "biofuel_claims_by_fuel_kind"),
     )
