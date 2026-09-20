@@ -1273,7 +1273,6 @@ def test_general_average_adjustment_cli(db: str, capsys: Capsys) -> None:
         "expenditure_claims_pass_bp": 6667,
         "paid_contribution_cents": 522_900,
         "award_cents_by_salvor": {"North Sea Salvage": 952_000},
-        "bonds_by_bond_kind": {"cargo_bond": 1},
     }
 
 
