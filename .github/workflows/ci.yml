@@ -48,4 +48,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e . --all-groups --locked
       - name: Test with coverage floor
-        run: pytest -x -q --tb=line --no-header -p no:cacheprovider
+        run: pytest -x -q --tb=line --no-header -p no:cacheprovider --cov=manifestline --cov-fail-under=90
