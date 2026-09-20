@@ -99,8 +99,6 @@ _ANALYTICS_MODULES = tuple(
 def _analytics_registry() -> dict[str, Any]:
     """Every public analytics function, named by its hyphenated name."""
     registry: dict[str, Any] = {}
-    import inspect
-
     for module in _ANALYTICS_MODULES:
         for name in dir(module):
             if name.startswith("_"):
