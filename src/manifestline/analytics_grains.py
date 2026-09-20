@@ -44,6 +44,7 @@ _SPECS = {
         "maize_quality_assay",
         ("maize_elevator_lot", "elevator_grams", "loaded", "elevator_name"),
         ("maize_export_declaration", "declaration_kind"),
+        "shipments",
     ),
     "sorghum_trade_logistics_health": (
         "sorghum_consignment",
