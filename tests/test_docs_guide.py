@@ -13,7 +13,8 @@ def _guide_commands() -> list[list[str]]:
     text = (ROOT / "docs/guide.md").read_text(encoding="utf-8")
     commands: list[list[str]] = []
     for block in re.findall(r"```bash\n(.*?)```", text, flags=re.S):
-        for line in block.splitlines():
+        joined = re.sub(r"\\\n\s*", " ", block)
+        for line in joined.splitlines():
             line = line.strip()
             if line.startswith("manifestline "):
                 commands.append(shlex.split(line)[1:])
