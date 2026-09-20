@@ -27,7 +27,7 @@ def test_all_checks_clean_on_empty_database(engine: Engine) -> None:
 
 
 def test_all_health_analytics_answer_on_empty_database(engine: Engine) -> None:
-    assert len(ANALYTICS) == 159
+    assert len(ANALYTICS) == 176
     for name in sorted(ANALYTICS):
         payload = ANALYTICS[name](engine, ACTOR)
         assert isinstance(payload, dict), name

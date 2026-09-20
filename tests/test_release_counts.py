@@ -31,5 +31,5 @@ def test_readme_reports_checks_calculators() -> None:
 def test_guide_sections_and_registries() -> None:
     sections = re.findall(r"^## \d+\.", GUIDE.read_text(encoding="utf-8"), re.M)
     assert len(sections) == 224
-    assert len(ANALYTICS) == 159
+    assert len(ANALYTICS) == 176
     assert len(POSITION_SERVICES) == 162
