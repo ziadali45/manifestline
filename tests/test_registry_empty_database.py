@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from datetime import date
 
 from conftest import ACTOR
@@ -29,10 +30,10 @@ def test_all_checks_clean_on_empty_database(engine: Engine) -> None:
 def test_all_health_analytics_answer_on_empty_database(engine: Engine) -> None:
     assert len(ANALYTICS) == 176
     for name in sorted(ANALYTICS):
-        import inspect
-        sig = inspect.signature(ANALYTICS[name])
+        func = ANALYTICS[name]
+        sig = inspect.signature(func)
+        kwargs: dict[str, object] = {}
         if "today" in sig.parameters:
-            payload = ANALYTICS[name](engine, ACTOR, today=TODAY)
-        else:
-            payload = ANALYTICS[name](engine, ACTOR)
+            kwargs["today"] = TODAY
+        payload = func(engine, ACTOR, **kwargs)
         assert isinstance(payload, (dict, list)), name
