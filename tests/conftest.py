@@ -424,10 +424,11 @@ def assayed_health_case(
     decl_entity, decl_code, decl_field, decl_value = declaration
     seed(decl_entity, **{parent: pid, "code": decl_code, decl_field: decl_value})
     initial = catalog.entity(parent).states[0]
+    noun = parent.rsplit("_", 1)[-1] + "s"
     done_key = f"{lot_state}_{measure}"
     assert health(engine, ACTOR) == {
-        "consignments_by_state": {initial: 1, "cancelled": 1},
-        f"consignments_by_{kind_field}": {row[kind_field]: 1, kind2: 1},
+        f"{noun}_by_state": {initial: 1, "cancelled": 1},
+        f"{noun}_by_{kind_field}": {row[kind_field]: 1, kind2: 1},
         count_field: row[count_field],
         "freight_cents": row["freight_cents"],
         f"{assay}_by_state": {"passed": 3, "failed": 1},
@@ -469,8 +470,9 @@ def commodity_reports_case(engine: Engine, seed: Any, rows: Any, case: Any) -> N
     group_field = next(name for name in lot_fields if name.endswith("_name"))
     initial = catalog.entity(parent).states[0]
     assay_initial = catalog.entity(assay_entity).states[0]
+    noun = parent.rsplit("_", 1)[-1] + "s"
     assert pipeline(engine, ACTOR) == {
-        "consignments_by_state": {initial: 1, "cancelled": 1},
+        f"{noun}_by_state": {initial: 1, "cancelled": 1},
         f"{lot_entity}_by_{group_field}": {lot_fields[group_field]: 1},
         f"{assay_entity}_by_state": {assay_initial: 1},
     }
