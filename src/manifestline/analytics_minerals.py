@@ -70,4 +70,4 @@ _SPECS = {
     ),
 }
 
-globals().update(health_functions(_SPECS))
+globals().update(health_functions(_SPECS, module=__name__))

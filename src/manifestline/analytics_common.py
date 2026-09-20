@@ -113,7 +113,9 @@ def health_spec(
     }
 
 
-def health_functions(specs: dict[str, tuple[Any, ...]]) -> dict[str, Any]:
+def health_functions(
+    specs: dict[str, tuple[Any, ...]], *, module: str | None = None
+) -> dict[str, Any]:
     """Build assayed-health functions from a spec table.
 
     Each entry maps the public function name to ``(parent, kind,
@@ -128,5 +130,7 @@ def health_functions(specs: dict[str, tuple[Any, ...]]) -> dict[str, Any]:
 
         run.__name__ = name
         run.__doc__ = f"Area health analytics: {name.replace('_', ' ')}."
+        if module is not None:
+            run.__module__ = module
         functions[name] = run
     return functions
