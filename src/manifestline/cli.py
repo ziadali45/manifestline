@@ -244,6 +244,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name in cli_services.POSITION_SERVICES:
         item = service_sub.add_parser(name)
         item.add_argument("id")
+        item.add_argument("--today")
     exposure = service_sub.add_parser("credit-exposure-position")
     exposure.add_argument("id")
     exposure.add_argument("--today")
@@ -277,6 +278,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("--limit", type=int, default=20)
     analytics_cmd = sub.add_parser("analytics", help="freight analytics")
     analytics_cmd.add_argument("name", choices=sorted(ANALYTICS))
+    analytics_cmd.add_argument("--today")
     audit = sub.add_parser("audit", help="audit trail")
     audit.add_argument("--limit", type=int, default=100)
     return parser
