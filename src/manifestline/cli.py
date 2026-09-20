@@ -99,18 +99,23 @@ _ANALYTICS_MODULES = tuple(
 def _analytics_registry() -> dict[str, Any]:
     """Every public analytics function, named by its hyphenated name."""
     registry: dict[str, Any] = {}
+    import inspect
+
     for module in _ANALYTICS_MODULES:
         for name in dir(module):
             if name.startswith("_"):
                 continue
             func = getattr(module, name)
-            if not name.endswith("_health"):
+            if not callable(func) or getattr(func, "__module__", None) != module.__name__:
                 continue
-            if callable(func) and getattr(func, "__module__", None) == module.__name__:
-                key = name.replace("_", "-")
-                if key in registry:
-                    raise refuse("state_conflict", f"duplicate analytics command: {key}")
-                registry[key] = func
+            sig = inspect.signature(func)
+            params = list(sig.parameters)
+            if params[:2] != ["engine", "actor"]:
+                continue
+            key = name.replace("_", "-")
+            if key in registry:
+                raise refuse("state_conflict", f"duplicate analytics command: {key}")
+            registry[key] = func
     return registry
 
 
